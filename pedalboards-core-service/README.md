@@ -267,7 +267,8 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   table. Its `author`, `categories` and `controlPorts` columns hold JSON.
 - [`migrations/0002_seed_plugins.sql`](migrations/0002_seed_plugins.sql) inserts the 50 records of
   [`data/plugins.json`](data/plugins.json). `pnpm db:seed:generate` writes it from that file, with
-  ids made from the plugin names (`MDA Overdrive` becomes `mda-overdrive`).
+  ids made from the plugin names (`MDA Overdrive` becomes `mda-overdrive`). A test fails when the
+  two differ.
 - [`migrations/0003_index_plugins_by_label.sql`](migrations/0003_index_plugins_by_label.sql)
   replaces the index of the name with the index of the label, which the list pages sort on.
 - [`migrations/0004_create_accounts.sql`](migrations/0004_create_accounts.sql) creates the tables
