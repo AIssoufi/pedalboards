@@ -1,12 +1,30 @@
+// Dependencies
+import { Link } from 'react-router';
+
 // Components
-import { NavLink, Link } from 'react-router';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faTableList } from '@fortawesome/free-solid-svg-icons';
+import NavItem from './nav-item';
 import ThemeButton from '../theme-button';
 
+// Hooks
+import useCollapsibleMenu from './hooks/useCollapsibleMenu';
+
 // Constants
-import { HOME_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
-import { AUTHOR_CREDIT, AUTHOR_URL } from './constants';
+import { PLUGINS_PATHNAME } from '../../constants/routes';
+import { SITE_NAME } from '../../utils/page-title/constants';
+import {
+  ADMIN_PANEL_LABEL,
+  GITHUB_MARK_PATH,
+  HEADER_ICON_SIZE,
+  HEADER_ICON_VIEW_BOX,
+  MAIN_NAV_LABEL,
+  MENU_BUTTON_LABEL,
+  MENU_CLOSE_ICON_PATH,
+  MENU_OPEN_ICON_PATH,
+  MENU_PANEL_ID,
+  NAV_ITEMS,
+  REPOSITORY_LABEL,
+  REPOSITORY_URL
+} from './constants';
 
 // Utils
 import { Env } from '../../utils';
@@ -20,46 +38,86 @@ const ADMIN_PANEL_URL = getAdminPanelUrl(Env.get('backend'));
 const HAS_ADMIN_PANEL = ADMIN_PANEL_URL !== null;
 
 /**
- * Bar at the top of every page: the menu icon, which leads home on small screens, the credit of
- * the author, the link to the plugins, when the CMS has an address the link to its admin
- * panel, and the button that switches the theme.
+ * Bar at the top of every page: the logo, which leads to the catalogue, the main navigation, the
+ * links to the repository and, when the CMS has an address, to its admin panel, then the button
+ * that switches the theme. On small screens a menu button shows and hides the navigation and the
+ * links. Must be rendered inside a router.
  */
-const Header = () => (
-  <nav className="toolbar">
-    <div className="toolbar-content">
-      <Link to={HOME_PATHNAME} className="mobile-menu-button" aria-label="Home">
-        <span className="icon-bar" />
-        <span className="icon-bar" />
-        <span className="icon-bar" />
-      </Link>
-      <div className="toolbar-brand-container">
-        <div className="toolbar-brand">
-          <a className="logo" href={AUTHOR_URL}>
-            {AUTHOR_CREDIT}
-          </a>
-        </div>
-      </div>
-      <div className="toolbar-option-container">
-        {/* NavLink adds the active class while the URL is under /plugins */}
-        <NavLink className="toolbar-option" to={PLUGINS_PATHNAME}>
-          <FontAwesomeIcon icon={faTableList} widthAuto />
-          <span>Plugins</span>
-        </NavLink>
-        {HAS_ADMIN_PANEL && (
-          <a
-            className="toolbar-option"
-            href={ADMIN_PANEL_URL}
-            rel="noopener noreferrer"
-            target="_blank"
+const Header = () => {
+  const {
+    isOpen, toggle, closeOnLinkClick, buttonRef
+  } = useCollapsibleMenu();
+
+  return (
+    <header className="site-header">
+      <div className="site-header-content">
+        <Link className="site-logo" to={PLUGINS_PATHNAME}>
+          <span className="site-logo-led" aria-hidden="true" />
+          {SITE_NAME}
+        </Link>
+        <button
+          ref={buttonRef}
+          type="button"
+          className="site-menu-button"
+          aria-label={MENU_BUTTON_LABEL}
+          aria-expanded={isOpen}
+          aria-controls={MENU_PANEL_ID}
+          onClick={toggle}
+        >
+          <svg
+            className="site-header-line-icon"
+            width={HEADER_ICON_SIZE}
+            height={HEADER_ICON_SIZE}
+            viewBox={HEADER_ICON_VIEW_BOX}
+            aria-hidden="true"
+            focusable="false"
           >
-            <FontAwesomeIcon icon={faUser} widthAuto />
-            <span>Admin Panel</span>
-          </a>
-        )}
+            <path d={isOpen ? MENU_CLOSE_ICON_PATH : MENU_OPEN_ICON_PATH} />
+          </svg>
+        </button>
+        {/* Hidden on small screens until the button opens it, always shown on wide ones. It only
+          listens to the clicks of its links, which Enter fires too, to close once one is followed */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <div
+          id={MENU_PANEL_ID}
+          className={isOpen ? 'site-menu open' : 'site-menu'}
+          onClick={closeOnLinkClick}
+        >
+          <nav className="site-nav" aria-label={MAIN_NAV_LABEL}>
+            {NAV_ITEMS.map(({ to, label, sectionPaths }) => (
+              <NavItem key={to} to={to} label={label} sectionPaths={sectionPaths} />
+            ))}
+          </nav>
+          <div className="site-header-links">
+            {HAS_ADMIN_PANEL && (
+              <a
+                className="site-header-link"
+                href={ADMIN_PANEL_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {ADMIN_PANEL_LABEL}
+              </a>
+            )}
+            <a className="site-header-link" href={REPOSITORY_URL}>
+              <svg
+                className="site-header-mark-icon"
+                width={HEADER_ICON_SIZE}
+                height={HEADER_ICON_SIZE}
+                viewBox={HEADER_ICON_VIEW_BOX}
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d={GITHUB_MARK_PATH} />
+              </svg>
+              {REPOSITORY_LABEL}
+            </a>
+          </div>
+        </div>
+        <ThemeButton />
       </div>
-      <ThemeButton />
-    </div>
-  </nav>
-);
+    </header>
+  );
+};
 
 export default Header;
