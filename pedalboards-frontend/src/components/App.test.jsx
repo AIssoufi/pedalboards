@@ -22,6 +22,8 @@ const CATALOGUE_HEADING = 'Find the pedal. Build the board.';
 
 // The API answers a plugin at /api/plugin/:id, and the lists at /api/plugins
 const isPluginUrl = url => String(url).includes('/api/plugin/');
+// The lists of plugins, apart from the brands and the categories of the filters at /api/facets
+const isPluginListUrl = url => String(url).includes('/api/plugins');
 
 /**
  * Renders the app at a URL of the browser, with an empty list to each fetch of the plugins.
@@ -74,12 +76,13 @@ it('shows the details of the plugin of a deep link, which load in their own chun
   expect(await screen.findByRole('heading', { name: PLUGIN_LABEL })).toBeDefined();
 });
 
-it('searches the filter and the page of a deep link', async () => {
-  renderAt({ url: '/plugins?brand=MDA&page=2' });
+it('searches the search, the filters and the page of a deep link', async () => {
+  renderAt({ url: '/plugins?q=Gx&in=category&brand=MDA&page=2' });
 
   expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
-  const { searchParams } = new URL(fetchedUrls()[0]);
-  expect(searchParams.get('filterby[brand]')).toBe('MDA');
+  const { searchParams } = new URL(fetchedUrls().find(isPluginListUrl));
+  expect(searchParams.get('filterby[categories]')).toBe('Gx');
+  expect(searchParams.getAll('brand')).toEqual(['MDA']);
   expect(searchParams.get('page')).toBe('2');
 });
 

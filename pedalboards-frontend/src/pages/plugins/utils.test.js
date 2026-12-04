@@ -2,7 +2,7 @@
 import { EMPTY_STATE_TEXT } from '../../constants/search';
 
 // Utils
-import { buildResultsStatus } from './utils';
+import { buildResultsStatus, countActiveFilters } from './utils';
 
 describe('buildResultsStatus', () => {
   it.each([
@@ -39,5 +39,20 @@ describe('buildResultsStatus', () => {
     ['after a failure with no plugin', { pluginCount: 0, hasFailed: true }]
   ])('reads nothing %s', (description, params) => {
     expect(buildResultsStatus(params)).toBe('');
+  });
+});
+
+describe('countActiveFilters', () => {
+  it.each([
+    [{ category: 'Delay', brands: ['MDA', 'TAP'] }, 3],
+    [{ category: 'Delay', brands: [] }, 1],
+    [{ brands: ['MDA'] }, 1],
+    [{ category: '  ', brands: ['', 'MDA', 'mda'] }, 1],
+    [{ search: { field: 'name', text: 'Gx' }, order: 'brand', page: 2 }, 0],
+    [{}, 0],
+    [undefined, 0],
+    [null, 0]
+  ])('counts the filters of %j as %j', (query, expected) => {
+    expect(countActiveFilters(query)).toBe(expected);
   });
 });

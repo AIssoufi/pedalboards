@@ -6,7 +6,7 @@ import Loader from '../loader';
 
 // Utils
 import { toImageDimension } from '../../utils/image-dimension';
-import { buildPluginFilterLink, isPluginFilterValue } from '../../utils/plugin-filter';
+import { buildCatalogueLink, isFacetValue } from '../../utils/catalogue-query';
 import { isPluginLabelShown } from '../../utils/plugin-label';
 import { isNonBlankText } from '../../utils/text';
 import { toScreenshotAlt } from '../../utils/screenshot-alt';
@@ -68,7 +68,7 @@ const PedalboardDetails = ({
   if (isLoading) return <Loader />;
 
   const { name: authorName = '' } = author || {};
-  const categoryList = Array.isArray(categories) ? categories.filter(isPluginFilterValue) : [];
+  const categoryList = Array.isArray(categories) ? categories.filter(isFacetValue) : [];
   const controlPortList = Array.isArray(controlPorts) ? controlPorts.filter(isControlPort) : [];
 
   return (
@@ -107,7 +107,7 @@ const PedalboardDetails = ({
       <div className="category-container">
         {categoryList.map((category, index) => (
           <Link
-            to={buildPluginFilterLink({ field: 'categories', value: category })}
+            to={buildCatalogueLink({ category })}
             key={`${category}-${index}`}
             className="plugin-category"
           >

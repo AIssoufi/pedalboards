@@ -6,8 +6,8 @@ A store of audio plugins: virtual effect pedals that visitors browse, search and
 
 ![The plugins page of the live site: a search bar, a pagination and the first plugins shown as effect pedals](docs/images/plugins-page.png)
 
-- The frontend lists the plugins, filters them by brand, category, label or name, and shows the
-  details of each one.
+- The frontend lists the plugins, searches them by name, brand or category, filters them by one
+  category and several brands, sorts them, and shows the details of each one.
 - The API online is read only: a Cloudflare Worker on a D1 database
   ([decision record](docs/decisions/0005-cloudflare-pages-and-d1-worker.md)).
 - The CMS, which creates, edits and deletes the plugins, stays in the repository but is not

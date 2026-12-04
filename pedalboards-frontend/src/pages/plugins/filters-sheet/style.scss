@@ -1,0 +1,165 @@
+// Height of the trigger, as the trigger of the sorts beside it, and of the buttons of the sheet
+$trigger-height: 40px;
+$button-height: 44px;
+// Highest part of the screen the sheet takes, the rest showing the page behind it
+$sheet-max-height: 85vh;
+$sheet-radius: 20px;
+$badge-size: 20px;
+
+.filters-sheet-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: $trigger-height;
+  box-sizing: border-box;
+  padding: 0 14px;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    box-shadow var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    box-shadow: 0 0 0 3px var(--pb-halo);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.filters-sheet-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filters-sheet-badge {
+  display: grid;
+  place-items: center;
+  min-width: $badge-size;
+  height: $badge-size;
+  box-sizing: border-box;
+  padding: 0 6px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+// A sheet that rises from the bottom of the screen, over the page
+.filters-sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: $sheet-max-height;
+  box-sizing: border-box;
+  margin: auto 0 0;
+  padding: 0;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-bottom: 0;
+  border-radius: $sheet-radius $sheet-radius 0 0;
+  box-shadow: var(--pb-shadow-pop);
+
+  &::backdrop {
+    background-color: var(--pb-overlay);
+  }
+}
+
+// The page behind the sheet does not scroll under the finger
+body:has(.filters-sheet[open]) {
+  overflow: hidden;
+}
+
+// Fills the dialog, so that a click on the dialog itself is a click on its backdrop
+.filters-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: $sheet-max-height;
+}
+
+.filters-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px 20px;
+}
+
+.filters-sheet-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.filters-sheet-close {
+  display: grid;
+  place-items: center;
+  width: $button-height;
+  height: $button-height;
+  padding: 0;
+  color: var(--pb-text);
+  background: transparent;
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  transition: background-color var(--pb-transition), border-color var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.filters-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 20px 20px;
+}
+
+.filters-sheet-footer {
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--pb-line-soft);
+}
+
+.filters-sheet-apply {
+  width: 100%;
+  height: $button-height;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border: 1px solid var(--pb-accent);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--pb-transition), border-color var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-accent-hover);
+    border-color: var(--pb-accent-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

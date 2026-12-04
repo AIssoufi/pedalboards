@@ -27,9 +27,11 @@ describe('getPlugin', () => {
   });
 });
 
-describe('getPlugins', () => {
-  it('sends the page and the page size', async () => {
-    await PedalboardService.getPlugins({ page: 3, pageSize: 20 });
+describe('findPlugins', () => {
+  const fetchedParams = () => new URL(fetchedUrl()).searchParams;
+
+  it('reads the page of the query with the page size', async () => {
+    await PedalboardService.findPlugins({ query: { page: 3 }, pageSize: 20 });
 
     const { pathname, searchParams } = new URL(fetchedUrl());
     expect(pathname).toMatch(/\/api\/plugins$/);
@@ -40,59 +42,56 @@ describe('getPlugins', () => {
   it.each([
     ['no parameters', undefined],
     ['an empty object', {}],
-    ['undefined fields', { page: undefined, pageSize: undefined }],
-    ['null fields', { page: null, pageSize: null }]
-  ])('sends the default page and page size for %s', async (description, params) => {
-    await PedalboardService.getPlugins(params);
+    ['undefined fields', { query: undefined, pageSize: undefined }],
+    ['null fields', { query: null, pageSize: null }],
+    ['a query without a page', { query: {} }]
+  ])('reads the default page and page size for %s', async (description, params) => {
+    await PedalboardService.findPlugins(params);
 
-    const { searchParams } = new URL(fetchedUrl());
-    expect(searchParams.get('page')).toBe(String(FIRST_PAGE));
-    expect(searchParams.get('pagesize')).toBe(String(DEFAULT_PAGE_SIZE));
+    expect(fetchedParams().get('page')).toBe(String(FIRST_PAGE));
+    expect(fetchedParams().get('pagesize')).toBe(String(DEFAULT_PAGE_SIZE));
+    expect(fetchedUrl()).not.toContain('filterby');
   });
-});
 
-describe('findPlugins', () => {
-  it('sends each filter, the page and the page size', async () => {
+  it('sends the search, the filters and the sort of the query', async () => {
     await PedalboardService.findPlugins({
-      filters: new URLSearchParams('brand=A%26B&label=Gx'), page: 2, pageSize: 10
+      query: {
+        search: { field: 'brand', text: 'A&B' }, category: 'Delay', brands: ['MDA', 'TAP'], order: 'brand', page: 2
+      }
     });
 
-    const { searchParams } = new URL(fetchedUrl());
-    expect(searchParams.get('filterby[brand]')).toBe('A&B');
-    expect(searchParams.get('filterby[label]')).toBe('Gx');
-    expect(searchParams.get('page')).toBe('2');
-    expect(searchParams.get('pagesize')).toBe('10');
+    expect([...fetchedParams().entries()]).toEqual([
+      ['page', '2'],
+      ['pagesize', String(DEFAULT_PAGE_SIZE)],
+      ['filterby[brand]', 'A&B'],
+      ['category', 'Delay'],
+      ['brand', 'MDA'],
+      ['brand', 'TAP'],
+      ['orderby', 'brand']
+    ]);
   });
 
   it('searches the label of a plugin along with its name', async () => {
-    await PedalboardService.findPlugins({ filters: new URLSearchParams('name=SPhaser') });
+    await PedalboardService.findPlugins({ query: { search: { field: 'name', text: 'SPhaser' } } });
 
-    const { searchParams } = new URL(fetchedUrl());
-    expect(searchParams.get('filterby[name]')).toBe('SPhaser');
-    expect(searchParams.get('filterby[label]')).toBe('SPhaser');
-  });
-
-  it('searches only the field of a filter other than the name', async () => {
-    await PedalboardService.findPlugins({ filters: new URLSearchParams('brand=MDA') });
-
-    expect(new URL(fetchedUrl()).searchParams.has('filterby[label]')).toBe(false);
-  });
-
-  it('sends the default page and page size when none is given', async () => {
-    await PedalboardService.findPlugins({ filters: new URLSearchParams('brand=MDA') });
-
-    const { searchParams } = new URL(fetchedUrl());
-    expect(searchParams.get('page')).toBe(String(FIRST_PAGE));
-    expect(searchParams.get('pagesize')).toBe(String(DEFAULT_PAGE_SIZE));
+    expect(fetchedParams().get('filterby[name]')).toBe('SPhaser');
+    expect(fetchedParams().get('filterby[label]')).toBe('SPhaser');
   });
 
   it.each([
-    ['filters that are not URLSearchParams', { filters: { brand: 'MDA' } }],
-    ['missing filters', {}],
-    ['no parameters', undefined]
+    ['a query that is not an object', { query: 'brand=MDA' }],
+    ['a blank search', { query: { search: { text: ' ' } } }]
   ])('sends no filter for %s', async (description, params) => {
     await PedalboardService.findPlugins(params);
 
-    expect(fetchedUrl()).not.toContain('filterby');
+    expect([...fetchedParams().keys()]).toEqual(['page', 'pagesize']);
+  });
+});
+
+describe('getFacets', () => {
+  it('reads the facets of the API', async () => {
+    await PedalboardService.getFacets();
+
+    expect(new URL(fetchedUrl()).pathname).toMatch(/\/api\/facets$/);
   });
 });

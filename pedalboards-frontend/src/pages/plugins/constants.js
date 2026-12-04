@@ -28,3 +28,15 @@ export const LOAD_ERROR_TEXT = 'Could not load the plugins, try again later.';
 
 /** Names the list for a screen reader once a page change moves the focus to it. */
 export const LIST_LABEL = 'Plugin list';
+
+/**
+ * Widths of a phone or a narrow tablet, where the filters leave their column for a sheet: below
+ * 960 pixels, the column and two columns of cards no longer fit side by side.
+ */
+export const NARROW_LAYOUT_QUERY = '(max-width: 959px)';
+
+/** Names the column of the filters, a landmark beside the plugins. */
+export const FILTERS_REGION_LABEL = 'Filters';
+
+/** Level of the headings of the filters inside their sheet, under its title. */
+export const SHEET_FILTERS_HEADING_LEVEL = 3;

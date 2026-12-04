@@ -1,4 +1,4 @@
-import { hasPluginFilters, toPluginsPage } from './utils';
+import { toPluginsPage } from './utils';
 
 const PLUGIN = { _id: 'abgate', label: 'Gate' };
 
@@ -50,20 +50,5 @@ describe('toPluginsPage', () => {
 
   it('keeps a count of 0', () => {
     expect(toPluginsPage({ data: [], count: 0 }).pluginCount).toBe(0);
-  });
-});
-
-describe('hasPluginFilters', () => {
-  it('is true for filters with an entry', () => {
-    expect(hasPluginFilters(new URLSearchParams('brand=MDA'))).toBe(true);
-  });
-
-  it.each([
-    ['empty filters', new URLSearchParams()],
-    ['no filters', undefined],
-    ['an object', { brand: 'MDA' }],
-    ['a query string', 'brand=MDA']
-  ])('is false for %s', (description, filters) => {
-    expect(hasPluginFilters(filters)).toBe(false);
   });
 });

@@ -2,6 +2,9 @@
 import { EMPTY_STATE_TEXT } from '../../constants/search';
 import { LOADING_STATUS_TEXT, NO_STATUS_TEXT } from './constants';
 
+// Utils
+import { isFacetValue, toBrandList } from '../../utils/catalogue-query';
+
 /**
  * Builds what the status region of the plugins page reads to a screen reader: the waiting while
  * the plugins load, then the number of plugins found. A failed request has its own alert, so the
@@ -28,4 +31,18 @@ const buildResultsStatus = ({ pluginCount = 0, isLoading = false, hasFailed = fa
   return `${pluginCount} ${noun} found`;
 };
 
-export { buildResultsStatus };
+/**
+ * Counts the filters on in a query of the catalogue: its category and each of its brands.
+ *
+ * @param {Partial<import('../../utils/catalogue-query').CatalogueQuery>} [query] - Query of the
+ *   catalogue.
+ * @returns {number} The number of filters on, 0 without a query.
+ * @example
+ * countActiveFilters({ category: 'Delay', brands: ['MDA', 'TAP'] }); // 3
+ */
+const countActiveFilters = (query) => {
+  const hasCategory = isFacetValue(query?.category);
+  return (hasCategory ? 1 : 0) + toBrandList(query?.brands).length;
+};
+
+export { buildResultsStatus, countActiveFilters };

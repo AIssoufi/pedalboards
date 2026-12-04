@@ -1,0 +1,40 @@
+// Height of the count line while it is empty, so that the bar keeps its place
+$count-line-min-height: 24px;
+
+.catalogue-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.catalogue-count {
+  min-height: $count-line-min-height;
+  margin: 0;
+  color: var(--pb-muted);
+
+  strong {
+    color: var(--pb-text);
+    font-weight: 600;
+  }
+}
+
+.catalogue-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.catalogue-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalogue-sort-label {
+  color: var(--pb-muted);
+  font-size: 14px;
+}

@@ -1,0 +1,69 @@
+// Height of a row, a target large enough for a finger, and side of a box
+$brand-row-min-height: 36px;
+$checkbox-size: 18px;
+// Tick drawn inside a ticked box
+$tick-width: 5px;
+$tick-height: 9px;
+
+.brand-checkboxes-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+}
+
+.brand-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: $brand-row-min-height;
+  color: var(--pb-text-2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+// A native checkbox drawn as the design, so that it keeps its keyboard and its state for screen
+// readers
+.brand-checkbox-input {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: $checkbox-size;
+  height: $checkbox-size;
+  margin: 0;
+  background-color: var(--pb-surface);
+  border: 1.5px solid var(--pb-line-heavy);
+  border-radius: 5px;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-subtle);
+  }
+
+  &:checked {
+    background-color: var(--pb-accent);
+    border-color: var(--pb-accent);
+
+    &::after {
+      content: '';
+      width: $tick-width;
+      height: $tick-height;
+      border: solid var(--pb-on-accent);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

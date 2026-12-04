@@ -8,7 +8,7 @@ import { PedalboardService } from '../../services';
 import { LOAD_STATUS, PLUGINS_SLICE_NAME } from './constants';
 
 // Utils
-import { hasPluginFilters, toPluginsPage } from './utils';
+import { toPluginsPage } from './utils';
 
 /**
  * State of the plugins page: the plugins of the page shown, the query string they answer, the
@@ -38,11 +38,12 @@ const initialState = {
 };
 
 /**
- * Loads a page of plugins: all of them without filters, or those matching the filters.
+ * Loads a page of the plugins that a query of the catalogue shows: all of them, or those of its
+ * search and filters, in its sort.
  *
  * @param {Object} params
- * @param {URLSearchParams} [params.filters] - Fields and values the plugins must match.
- * @param {number} params.page - Page to load, from 1.
+ * @param {Partial<import('../../utils/catalogue-query').CatalogueQuery>} [params.query] - Query of
+ *   the catalogue, whose page is the page to load.
  * @param {number} params.pageSize - Number of plugins on each page.
  * @param {string} [params.search] - Query string of the URL asking for them, which the store keeps
  *   with the answer, so that `selectPluginsPage` can tell the list of that URL is held.
@@ -50,10 +51,8 @@ const initialState = {
  */
 const loadPlugins = createAsyncThunk(
   `${PLUGINS_SLICE_NAME}/load`,
-  async ({ filters, page, pageSize }) => {
-    const answer = hasPluginFilters(filters)
-      ? await PedalboardService.findPlugins({ filters, page, pageSize })
-      : await PedalboardService.getPlugins({ page, pageSize });
+  async ({ query, pageSize }) => {
+    const answer = await PedalboardService.findPlugins({ query, pageSize });
 
     return toPluginsPage(answer);
   }

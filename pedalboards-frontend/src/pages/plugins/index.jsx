@@ -7,34 +7,47 @@ import { useSearchParams } from 'react-router';
 import {
   Search, Pagination, PluginGrid
 } from '../../components';
+import CatalogueFilters from './catalogue-filters';
+import CatalogueToolbar from './catalogue-toolbar';
+import FiltersSheet from './filters-sheet';
+
+// Hooks
+import useMediaQuery from './hooks/useMediaQuery';
 
 // Redux
+import { loadFacets, selectFacets } from '../../redux/facets/slice';
 import { loadPlugins, selectPluginsPage } from '../../redux/plugins/slice';
 
 // Constants
+import { SEARCH_FIELD_FIELD, SEARCH_VALUE_FIELD } from '../../components/search/constants';
 import { PLUGINS_PATHNAME } from '../../constants/routes';
+import { FIRST_PAGE } from '../../utils/page/constants';
 import {
+  FILTERS_REGION_LABEL,
   HERO_EYEBROW,
   HERO_INTRO,
   HERO_TITLE_LINES,
   LIST_LABEL,
   LOAD_ERROR_TEXT,
+  NARROW_LAYOUT_QUERY,
   PAGE_NAME,
-  PAGE_SIZE
+  PAGE_SIZE,
+  SHEET_FILTERS_HEADING_LEVEL
 } from './constants';
 
 // Utils
 import { buildCanonicalUrl } from '../../utils/canonical-url';
 import {
+  buildCatalogueSearch,
   buildLastPageSearch,
-  buildPluginsSearch,
-  createPluginFilters,
-  getSearchFilter,
+  createCatalogueSearch,
+  isNarrowedQuery,
   isValidPage,
-  parsePluginsSearch
-} from '../../utils/plugin-filter';
+  parseCatalogueSearch
+} from '../../utils/catalogue-query';
 import { buildPageTitle } from '../../utils/page-title';
-import { buildResultsStatus } from './utils';
+import { buildShowResultsText } from './filters-sheet/utils';
+import { buildResultsStatus, countActiveFilters } from './utils';
 
 // Style
 import './style.scss';
@@ -49,18 +62,21 @@ const [HERO_TITLE_FIRST_LINE, HERO_TITLE_SECOND_LINE] = HERO_TITLE_LINES;
 const ignoreFailure = () => {};
 
 /**
- * Catalogue of the plugins: a hero with the search bar, the grid of plugin cards and the numbered
- * pages below it. Its URL holds the filter and the page (`?brand=MDA&page=2`): a search or a page
- * change changes the URL, and the page fetches the plugins of each new URL. A page past the last
- * one, such as `?page=999`, is replaced in the history by the last page of the results. It renders
- * inside a router, since it reads and writes its query string with useSearchParams, and inside the
- * Redux store, which loads the plugins. Placeholder cards fill the grid while a page loads, and a
- * failed request shows an error message in its place. Coming back to the URL of the list in the
- * store shows it at once, and reloads it behind the scenes, so that the browser restores the
- * scroll position. A page change moves the focus to the top of the list. A visually hidden status
- * region reads the waiting, then the results, to a screen reader, which skips the placeholder
- * cards: it stays in the page, since a region added with its text may never be announced, while
- * the placeholders or the error message replace the grid.
+ * Catalogue of the plugins: a hero with the search bar, the filters in a column, the count line
+ * with the sort, the grid of plugin cards and the numbered pages below it. On a phone, a button
+ * opens the filters in a sheet. Its URL holds the search, the filters, the sort and the page
+ * (`?q=Gx&category=Delay&brand=MDA&sort=brand&page=2`): each of them changes the URL, a new
+ * search, filter or sort showing its first page, and the page fetches the plugins of each new URL.
+ * A page past the last one, such as `?page=999`, is replaced in the history by the last page of
+ * the results. It renders inside a router, since it reads and writes its query string with
+ * useSearchParams, and inside the Redux store, which loads the plugins and the brands and
+ * categories of the filters. Placeholder cards fill the grid while a page loads, and a failed
+ * request shows an error message in its place. Coming back to the URL of the list in the store
+ * shows it at once, and reloads it behind the scenes, so that the browser restores the scroll
+ * position. A page change moves the focus to the top of the list. A visually hidden status region
+ * reads the waiting, then the results, to a screen reader, which skips the placeholder cards: it
+ * stays in the page, since a region added with its text may never be announced, while the
+ * placeholders or the error message replace the grid.
  */
 const PluginsPage = () => {
   const dispatch = useDispatch();
@@ -70,21 +86,25 @@ const PluginsPage = () => {
   const {
     plugins, pageCount, pluginCount, isLoading, hasFailed
   } = useSelector(rootState => selectPluginsPage({ rootState, search }));
-  const { filters, page: currentPage } = parsePluginsSearch(search);
-  const searchFilter = getSearchFilter(filters);
+  const facets = useSelector(selectFacets);
+  const isNarrowLayout = useMediaQuery(NARROW_LAYOUT_QUERY);
+  const query = parseCatalogueSearch(search);
+  const isNarrowed = isNarrowedQuery(query);
+  const isCountKnown = !isLoading && !hasFailed;
 
-  // filters and currentPage are derived from search, so search alone tells when they change
+  // The brands and the categories change only with the data of the API: the store loads them once
+  useEffect(() => {
+    dispatch(loadFacets());
+  }, [dispatch]);
+
+  // query is derived from search, so search alone tells when it changes
   useEffect(() => {
     let isCurrentSearch = true;
-    const request = dispatch(loadPlugins({
-      filters, page: currentPage, pageSize: PAGE_SIZE, search
-    }));
+    const request = dispatch(loadPlugins({ query, pageSize: PAGE_SIZE, search }));
 
     // The count of this answer, not the one of the store, which a new search leaves stale
     request.unwrap().then(({ pageCount: answerPageCount }) => {
-      const lastPageSearch = buildLastPageSearch({
-        filters, page: currentPage, pageCount: answerPageCount
-      });
+      const lastPageSearch = buildLastPageSearch({ query, pageCount: answerPageCount });
       const shouldGoToLastPage = isCurrentSearch && lastPageSearch !== null;
 
       // Replaced, so that going back skips the page that does not exist
@@ -96,7 +116,7 @@ const PluginsPage = () => {
       isCurrentSearch = false;
       request.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- search tells when filters change
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- search tells when query changes
   }, [search, dispatch]);
 
   const showSearch = (nextSearch) => {
@@ -105,13 +125,18 @@ const PluginsPage = () => {
     if (isNewSearch) setSearchParams(nextSearch);
   };
 
-  const handleSearchSubmit = (formData) => {
-    const searchFilters = createPluginFilters({
-      field: formData.get('label'),
-      value: formData.get('value')
-    });
+  // A new search, filter or sort shows the first page of its plugins
+  const showQuery = (changes) => {
+    showSearch(buildCatalogueSearch({ ...query, ...changes, page: FIRST_PAGE }));
+  };
 
-    showSearch(buildPluginsSearch({ filters: searchFilters }));
+  const handleSearchSubmit = (formData) => {
+    showQuery({
+      search: createCatalogueSearch({
+        field: formData.get(SEARCH_FIELD_FIELD),
+        text: formData.get(SEARCH_VALUE_FIELD)
+      })
+    });
   };
 
   // The pagination sits below the list, so a page change moves the focus to the top of the list,
@@ -119,9 +144,22 @@ const PluginsPage = () => {
   const setCurrentPageHandler = (pageNumber) => {
     if (!isValidPage({ page: pageNumber, pageCount })) return;
 
-    showSearch(buildPluginsSearch({ filters, page: pageNumber }));
+    showSearch(buildCatalogueSearch({ ...query, page: pageNumber }));
     listRef.current?.focus();
   };
+
+  const filters = (
+    <CatalogueFilters
+      categories={facets.categories}
+      brands={facets.brands}
+      hasFailed={facets.hasFailed}
+      selectedCategory={query.category}
+      selectedBrands={query.brands}
+      onCategoryChange={category => showQuery({ category })}
+      onBrandsChange={brands => showQuery({ brands })}
+      headingLevel={isNarrowLayout ? SHEET_FILTERS_HEADING_LEVEL : undefined}
+    />
+  );
 
   return (
     <div className="plugins-page">
@@ -140,29 +178,54 @@ const PluginsPage = () => {
           <p className="plugins-hero-intro">{HERO_INTRO}</p>
         </div>
         <Search
-          value={searchFilter.value}
-          field={searchFilter.field}
+          value={query.search?.text}
+          field={query.search?.field}
           onSubmit={handleSearchSubmit}
         />
       </section>
       <p className="visually-hidden" role="status">
         {buildResultsStatus({ pluginCount, isLoading, hasFailed })}
       </p>
-      <section
-        ref={listRef}
-        className="plugins-list"
-        aria-label={LIST_LABEL}
-        tabIndex={-1}
-      >
-        {hasFailed
-          ? <p className="plugins-list-message" role="alert">{LOAD_ERROR_TEXT}</p>
-          : <PluginGrid isLoading={isLoading} plugins={plugins} placeholderCount={PAGE_SIZE} />}
-      </section>
-      <Pagination
-        currentPage={currentPage}
-        elementCount={pageCount}
-        onCurrentPageChange={setCurrentPageHandler}
-      />
+      <div className="catalogue">
+        {!isNarrowLayout && (
+          <aside className="catalogue-filters-column" aria-label={FILTERS_REGION_LABEL}>{filters}</aside>
+        )}
+        <div className="catalogue-results">
+          <CatalogueToolbar
+            pluginCount={pluginCount}
+            page={query.page}
+            pageCount={pageCount}
+            isNarrowed={isNarrowed}
+            isCountShown={isCountKnown}
+            order={query.order}
+            onOrderChange={order => showQuery({ order })}
+          >
+            {isNarrowLayout && (
+              <FiltersSheet
+                activeCount={countActiveFilters(query)}
+                showResultsText={buildShowResultsText({ pluginCount, isNarrowed, isCountKnown })}
+              >
+                {filters}
+              </FiltersSheet>
+            )}
+          </CatalogueToolbar>
+          <section
+            ref={listRef}
+            className="plugins-list"
+            aria-label={LIST_LABEL}
+            tabIndex={-1}
+          >
+            {hasFailed
+              ? <p className="plugins-list-message" role="alert">{LOAD_ERROR_TEXT}</p>
+              : <PluginGrid isLoading={isLoading} plugins={plugins} placeholderCount={PAGE_SIZE} />}
+          </section>
+          <Pagination
+            currentPage={query.page}
+            elementCount={pageCount}
+            onCurrentPageChange={setCurrentPageHandler}
+          />
+        </div>
+      </div>
     </div>
   );
 };

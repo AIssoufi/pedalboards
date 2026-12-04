@@ -2,9 +2,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 // Constants
+import { FACETS_SLICE_NAME } from './facets/constants';
 import { PLUGINS_SLICE_NAME } from './plugins/constants';
 
 // Reducers
+import facetsReducer from './facets/slice';
 import pluginsReducer from './plugins/slice';
 
 /**
@@ -17,6 +19,7 @@ import pluginsReducer from './plugins/slice';
  */
 const setupStore = ({ preloadedState } = {}) => configureStore({
   reducer: {
+    [FACETS_SLICE_NAME]: facetsReducer,
     [PLUGINS_SLICE_NAME]: pluginsReducer
   },
   preloadedState,

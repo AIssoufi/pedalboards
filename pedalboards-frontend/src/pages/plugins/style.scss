@@ -65,3 +65,23 @@ $hero-intro-max-width: 520px;
   color: var(--pb-muted);
   text-align: center;
 }
+
+// The column of the filters beside the plugins, from the width where the page shows it (see
+// NARROW_LAYOUT_QUERY in constants.js)
+$filters-column-width: 260px;
+$wide-layout-min-width: 960px;
+
+.catalogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+
+  @media (min-width: $wide-layout-min-width) {
+    grid-template-columns: $filters-column-width minmax(0, 1fr);
+  }
+}
+
+.catalogue-results {
+  min-width: 0;
+}
