@@ -16,8 +16,8 @@ import { jsonResponse } from '../../test-utils/fetch';
 const LOADER_TEXT = 'Loading...';
 const EMPTY_STATE_TEXT = 'No data available';
 const ERROR_TEXT = 'Could not load this plugin, try again later.';
-const NOT_FOUND_TEXT = 'This plugin does not exist. See the list of plugins';
-const LIST_LINK_NAME = 'See the list of plugins';
+const NOT_FOUND_HEADING = 'This page isn\'t plugged in.';
+const LIST_LINK_NAME = 'Back to the catalogue';
 const LIST_PAGE_TEXT = 'The list of plugins';
 const NOT_FOUND_STATUS = 404;
 const SERVER_ERROR_STATUS = 500;
@@ -177,14 +177,15 @@ it.each([
   expect(screen.queryByText(EMPTY_STATE_TEXT)).toBeNull();
 });
 
-it('shows a not-found message with a link to the list when the API knows no such id', async () => {
+it('shows the missing page, with a link to the list, when the API knows no such id', async () => {
   vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ status: NOT_FOUND_STATUS }));
   const router = renderAt('/plugin/does-not-exist');
 
-  expect((await screen.findByRole('alert')).textContent).toBe(NOT_FOUND_TEXT);
+  expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
+  expect(screen.getByText('/plugin/does-not-exist').tagName).toBe('CODE');
   expect(screen.queryByText(ERROR_TEXT)).toBeNull();
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
-  expect(readPageTitles()).toEqual(['Plugin']);
+  expect(readPageTitles()).toEqual([NOT_FOUND_HEADING]);
 
   await act(() => fireEvent.click(screen.getByRole('link', { name: LIST_LINK_NAME })));
 
@@ -196,12 +197,12 @@ it('shows the plugin of a new id after a not-found answer', async () => {
   vi.spyOn(window, 'fetch').mockResolvedValueOnce(jsonResponse({ status: NOT_FOUND_STATUS }));
   mockFetch(url => ({ uri: `https://plugin/${url.split('/').pop()}` }));
   const router = renderAt('/plugin/2');
-  expect((await screen.findByRole('alert')).textContent).toBe(NOT_FOUND_TEXT);
+  expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
 
   await navigate({ router, url: '/plugin/3' });
 
   expect(await screen.findByText('https://plugin/3')).toBeDefined();
-  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByRole('heading', { name: NOT_FOUND_HEADING })).toBeNull();
 });
 
 it('shows the plugin of a new id after an error', async () => {
@@ -314,8 +315,8 @@ describe('the title of the tab', () => {
     })));
     renderAt('/plugin/2');
 
-    expect(await screen.findByRole('alert')).toBeDefined();
-    expect(document.title).toBe('Plugin - Pedalboards');
+    expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
+    expect(document.title).toBe('Page not found - Pedalboards');
   });
 
   it('names the page on a route without an id', async () => {

@@ -2,21 +2,19 @@
 import {
   lazy, Suspense, useState, useEffect
 } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 // Components
 import {
   ErrorBoundary,
   Loader
 } from '../../components';
+import NotFound from '../not-found';
 
 // Services
 import {
   PedalboardService
 } from '../../services';
-
-// Constants
-import { PLUGINS_PATHNAME } from '../../constants/routes';
 
 // Utils
 import { buildCanonicalUrl } from '../../utils/canonical-url';
@@ -66,20 +64,10 @@ const EMPTY_CONTENT = (
   </>
 );
 
-// Shown when the API knows no plugin of that id, where retrying cannot help
-const NOT_FOUND_CONTENT = (
-  <>
-    {PAGE_TITLE}
-    <p role="alert">
-      This plugin does not exist. <Link to={PLUGINS_PATHNAME}>See the list of plugins</Link>
-    </p>
-  </>
-);
-
 /**
  * Page of one plugin, the one of the `id` parameter of its route: shows the loader while the
- * plugin is fetched, then its details, an empty state when the answer holds no plugin, a
- * not-found message with a link to the list when the API knows no plugin of that id, or an error
+ * plugin is fetched, then its details, an empty state when the answer holds no plugin, the
+ * missing page when the API knows no plugin of that id, where retrying cannot help, or an error
  * message when the request or the chunk of the details fails otherwise. The label of the plugin
  * titles the page; a visually hidden "Plugin" title replaces it in every other case.
  */
@@ -119,10 +107,8 @@ const PedalboardDetailsPage = () => {
     };
   }, [pluginId]);
 
-  // The not-found or the error message, the loader or the details, or the empty state when there
-  // is no plugin
+  // The error message, the loader or the details, or the empty state when there is no plugin
   const renderContent = () => {
-    if (isNotFound) return NOT_FOUND_CONTENT;
     if (hasFailed) return LOAD_ERROR_CONTENT;
     if (hasContent) {
       // A chunk that fails to load, on a lost connection or after a deploy that removed it, shows
@@ -138,6 +124,9 @@ const PedalboardDetailsPage = () => {
     }
     return EMPTY_CONTENT;
   };
+
+  // The missing page titles the tab and the page itself
+  if (isNotFound) return <NotFound />;
 
   return (
     <div className="pedalboard-details-wrapper">

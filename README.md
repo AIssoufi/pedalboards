@@ -269,7 +269,8 @@ origin ([decision record](docs/decisions/0005-cloudflare-pages-and-d1-worker.md)
   https://pedalboards.issoufi.fr with no query string, on a preview deployment too, so the
   filters and the pages of the list share one address for search engines.
 - Pages answers an unknown path with `index.html`, so deep links such as `/plugin/<id>` load the
-  app, except under `/assets/`:
+  app, which shows its missing page, marked `noindex`, for a path it has no route for and for a
+  plugin id that the API answers with a 404. The exception is `/assets/`:
   [`pedalboards-frontend/public/assets/404.html`](pedalboards-frontend/public/assets/404.html)
   answers a missing file there with a 404. A tab opened before a deploy asks for chunks that the
   new build no longer has: when one fails to load, the app reloads the page once, to get the new

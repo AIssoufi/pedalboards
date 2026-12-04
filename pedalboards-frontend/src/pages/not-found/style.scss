@@ -1,0 +1,143 @@
+@use '../../styles/controls';
+
+$page-max-width: 1120px;
+$search-max-width: 520px;
+// Widest phone layout, under which the heading tightens
+$narrow-max-width: 599px;
+// Height of the header and of the bottom margin of the main area: the page centers itself in
+// the rest of the screen, as the design does
+$outside-height: 142px;
+
+.not-found-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 56px;
+  box-sizing: border-box;
+  max-width: $page-max-width;
+  min-height: calc(100dvh - #{$outside-height});
+  margin: 0 auto;
+  padding: 40px 0;
+
+  @media (max-width: $narrow-max-width) {
+    gap: 32px;
+    min-height: 0;
+    padding: 32px 0 48px;
+  }
+}
+
+.not-found-text {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+
+    @media (max-width: $narrow-max-width) {
+      font-size: 36px;
+    }
+  }
+}
+
+.not-found-eyebrow {
+  margin: 0;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.not-found-help {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.not-found-path {
+  padding: 2px 8px;
+  color: var(--pb-text);
+  background-color: var(--pb-raised);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: 6px;
+  font-family: var(--pb-font-mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.not-found-search {
+  display: flex;
+  gap: 8px;
+  max-width: $search-max-width;
+  padding: 6px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-field);
+
+  // The field draws no ring of its own: the whole bar shows the focus of the keyboard
+  &:has(.not-found-search-input:focus-visible) {
+    outline: 2px solid var(--pb-focus);
+    outline-offset: 2px;
+  }
+}
+
+.not-found-search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.not-found-search-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--pb-subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.not-found-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  color: var(--pb-text);
+  background: transparent;
+  border: 0;
+  font: inherit;
+
+  &::placeholder {
+    color: var(--pb-subtle);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.not-found-search-button {
+  @include controls.primary-button;
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.not-found-link {
+  @include controls.secondary-button;
+}
