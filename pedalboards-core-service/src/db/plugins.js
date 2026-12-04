@@ -2,6 +2,7 @@ import {
 	PLUGIN_FACET_CONDITIONS,
 	PLUGIN_FACET_QUERIES,
 	PLUGIN_FILTER_CONDITIONS,
+	PLUGIN_ID_CONDITION,
 	PLUGIN_ORDER_BY,
 	PLUGIN_ORDERS
 } from '../constants.js';
@@ -52,24 +53,42 @@ const isUsableFacet = ([facet, values]) => (
 );
 
 /**
- * Builds the WHERE clause of a plugin list: the plugins that match the search, if any, and each
- * facet, if any. The search matches when one of its fields holds its text; a facet matches when
- * the plugin has one of its values; the search and the facets must all match.
+ * Builds the condition of the ids: a plugin matches when it has one of them. The ids are bound as
+ * one JSON array, whatever their number.
+ *
+ * @param {unknown} ids - Ids of the plugins, read by parsePluginIds.
+ * @returns {{ condition: string, params: string[] } | null} The condition and its bound JSON
+ * array, null without ids.
+ */
+const buildIdCondition = ids => {
+	if (!Array.isArray(ids) || !ids.length) {
+		return null;
+	}
+	return { condition: PLUGIN_ID_CONDITION, params: [JSON.stringify(ids)] };
+};
+
+/**
+ * Builds the WHERE clause of a plugin list: the plugins that match the search, if any, each
+ * facet, if any, and the ids, if any. The search matches when one of its fields holds its text; a
+ * facet matches when the plugin has one of its values, and the ids when the plugin has one of
+ * them; they must all match.
  *
  * @param {Object} params
  * @param {Record<string, string>} [params.filters] - Searched text of each field, read by parseFilters.
  * @param {Record<string, string[]>} [params.facets] - Values of each facet, read by parseFacetFilters.
- * @returns {{ clause: string, params: string[] }} The clause, empty without filters nor facets, and its bound values.
+ * @param {string[]} [params.ids] - Ids of the plugins to keep, read by parsePluginIds.
+ * @returns {{ clause: string, params: string[] }} The clause, empty without filters, facets nor
+ * ids, and its bound values.
  * @example
  * buildPluginWhere({ filters: { name: 'gate' }, facets: { brand: ['MDA', 'TAP'] } });
  * // { clause: "WHERE (name LIKE ? ESCAPE '\\') AND (brand = ? COLLATE NOCASE OR brand = ? COLLATE NOCASE)",
  * //   params: ['%gate%', 'MDA', 'TAP'] }
  */
-export const buildPluginWhere = ({ filters = {}, facets = {} } = {}) => {
+export const buildPluginWhere = ({ filters = {}, facets = {}, ids = [] } = {}) => {
 	const facetConditions = Object.entries(facets)
 		.filter(isUsableFacet)
 		.map(([facet, values]) => buildFacetCondition({ facet, values }));
-	const parts = [buildSearchCondition(filters), ...facetConditions].filter(Boolean);
+	const parts = [buildSearchCondition(filters), ...facetConditions, buildIdCondition(ids)].filter(Boolean);
 	if (!parts.length) {
 		return { clause: '', params: [] };
 	}
@@ -120,8 +139,8 @@ export const queryDatabase = async runQueries => {
 };
 
 /**
- * Reads one page of the plugins matching the filters and the facets, in the given order across
- * all the pages.
+ * Reads one page of the plugins matching the filters, the facets and the ids, in the given order
+ * across all the pages.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
@@ -129,11 +148,12 @@ export const queryDatabase = async runQueries => {
  * @param {number} params.pageSize - Number of plugins per page.
  * @param {Record<string, string>} params.filters - Searched text of each field.
  * @param {Record<string, string[]>} [params.facets] - Values of each facet. @default {}
+ * @param {string[]} [params.ids] - Ids of the plugins to keep. @default []
  * @param {string} [params.order] - Key of PLUGIN_ORDERS. @default DEFAULT_PLUGIN_ORDER
  * @returns {Promise<{ data: Object[], count: number }>} The plugins of the page and the number of matching plugins.
  */
-export const findPluginPage = ({ db, page, pageSize, filters, facets, order }) => queryDatabase(async () => {
-	const { clause, params } = buildPluginWhere({ filters, facets });
+export const findPluginPage = ({ db, page, pageSize, filters, facets, ids, order }) => queryDatabase(async () => {
+	const { clause, params } = buildPluginWhere({ filters, facets, ids });
 	const [countResult, pageResult] = await db.batch([
 		db.prepare(`SELECT COUNT(*) AS count FROM plugins ${clause}`).bind(...params),
 		db.prepare(`SELECT * FROM plugins ${clause} ${toOrderByClause(order)} LIMIT ? OFFSET ?`)

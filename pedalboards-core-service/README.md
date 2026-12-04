@@ -11,6 +11,7 @@ deployed Worker serves the read routes only, on `pedalboards.issoufi.fr/api/*`
 | `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by label whatever the case of ASCII letters, then by id |
 | `GET /api/plugins?filterby[name]=gate` | The same, for the plugins whose `name` holds `gate` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
+| `GET /api/plugins?id=abgate&id=mda-ambience` | The same, for these two plugins: the favourites of a visitor |
 | `GET /api/plugins?orderby=brand` | The same, sorted by brand, then by label |
 | `GET /api/plugins/count?name=gate` | `{ msg, data }`, where `data` is the number of plugins whose name holds `gate` |
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
@@ -28,6 +29,9 @@ deployed Worker serves the read routes only, on `pedalboards.issoufi.fr/api/*`
   case of ASCII letters: `brand=mda` finds MDA, `brand=MD` finds nothing. A facet may repeat, and
   a plugin then needs one of its values; the search and each facet must all match. Empty values
   are ignored, and a facet answers `400` past 32 values or a value of over 100 characters.
+- `id` keeps the plugins of the ids it lists, exactly, together with the search and the facets.
+  It may repeat up to 100 times, as many as the largest page, and binds its ids as one JSON array,
+  so that the query stays under the 100 bound parameters that D1 takes. An empty id is ignored.
 - `orderby` takes `label` (the default), `label-desc`, `brand` or `category` (the first category
   of each plugin). Each compares the texts whatever the case of ASCII letters, then the labels,
   then the ids, so that pages never overlap; the plugins without a brand or a category come last.

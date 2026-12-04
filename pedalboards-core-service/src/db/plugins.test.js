@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	PLUGIN_FACET_CONDITIONS,
 	PLUGIN_FILTER_CONDITIONS,
+	PLUGIN_ID_CONDITION,
 	PLUGIN_ORDER_BY,
 	PLUGIN_ORDERS
 } from '../constants.js';
@@ -84,6 +85,25 @@ describe('buildPluginWhere', () => {
 		['the name of the Object prototype', { constructor: ['x'] }]
 	])('leaves out %s', (_, facets) => {
 		expect(buildPluginWhere({ facets })).toEqual({ clause: '', params: [] });
+	});
+
+	it('binds every id as one JSON array, after the search and the facets', () => {
+		expect(buildPluginWhere({
+			filters: { name: 'gate' },
+			facets: { brand: ['MDA'] },
+			ids: ['abgate', "x' OR 1=1 --"]
+		})).toEqual({
+			clause: `WHERE (${PLUGIN_FILTER_CONDITIONS.name}) AND (${PLUGIN_FACET_CONDITIONS.brand}) AND (${PLUGIN_ID_CONDITION})`,
+			params: ['%gate%', 'MDA', '["abgate","x\' OR 1=1 --"]']
+		});
+	});
+
+	it.each([
+		['no id', []],
+		['ids that are not a list', 'abgate'],
+		['null', null]
+	])('leaves out %s', (_, ids) => {
+		expect(buildPluginWhere({ ids })).toEqual({ clause: '', params: [] });
 	});
 });
 
@@ -262,6 +282,28 @@ describe('orders and facets of the plugin lists', () => {
 
 		expect(both.data.map(plugin => plugin._id)).toEqual(['zzorder-4']);
 		expect(brandOnly.count).toBe(2);
+	});
+
+	it('keeps the plugins of the ids, in the order asked for, whatever the order of the ids', async () => {
+		const { data, count } = await findPluginPage({
+			db, page: 1, pageSize: 10, filters: {}, ids: ['zzorder-4', 'zzorder-1', 'unknown-id'], order: 'label'
+		});
+
+		expect(data.map(plugin => plugin._id)).toEqual(['zzorder-1', 'zzorder-4']);
+		expect(count).toBe(2);
+	});
+
+	it('requires the ids with the facets and the search', async () => {
+		const { data } = await findPluginPage({
+			db,
+			page: 1,
+			pageSize: 10,
+			filters: ORDER_FILTERS,
+			facets: { brand: ['yankee'] },
+			ids: ['zzorder-2', 'zzorder-4']
+		});
+
+		expect(data.map(plugin => plugin._id)).toEqual(['zzorder-4']);
 	});
 
 	it('counts each brand and category once per plugin, whatever the case, and leaves out empty ones', async () => {
