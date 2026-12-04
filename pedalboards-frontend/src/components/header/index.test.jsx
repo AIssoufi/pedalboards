@@ -65,3 +65,10 @@ it('names the menu icon after the page it leads to', async () => {
 
   expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
 });
+
+it('holds the theme button, outside the links that small screens hide', async () => {
+  await renderHeader({ cmsUrl: '' });
+
+  const themeButton = screen.getByRole('button', { name: 'Switch to light theme' });
+  expect(themeButton.closest('.toolbar-option-container')).toBeNull();
+});

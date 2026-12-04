@@ -7,6 +7,8 @@ import globals from 'globals';
 
 // Files of the app, run in the browser
 const APP_FILES = ['src/**/*.{js,jsx}'];
+// Classic scripts that Vite copies from public/ without bundling them, run in the browser
+const PUBLIC_SCRIPT_FILES = ['public/**/*.js'];
 // Test files, which Vitest runs with its globals (describe, it, expect, vi)
 const TEST_FILES = ['**/*.test.{js,jsx,mjs}'];
 // Scripts and configuration files, run by Node.js
@@ -49,5 +51,9 @@ export default [
   {
     files: NODE_FILES,
     languageOptions: { globals: globals.node }
+  },
+  {
+    files: PUBLIC_SCRIPT_FILES,
+    languageOptions: { sourceType: 'script', globals: globals.browser }
   }
 ];

@@ -28,7 +28,10 @@ export default defineConfig({
     outDir: BUILD_FOLDER,
     // The report reads the size of each module in the source maps of the minified scripts, which
     // keep no comment pointing to them, as the scripts that visitors download
-    sourcemap: IS_BUNDLE_REPORT && 'hidden'
+    sourcemap: IS_BUNDLE_REPORT && 'hidden',
+    // Every asset is its own file, never a data: URL, which the Content Security Policy of
+    // public/_headers refuses: Vite would inline the smallest font files in the stylesheet
+    assetsInlineLimit: 0
   },
   test: {
     environment: 'jsdom',

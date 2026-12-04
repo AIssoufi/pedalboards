@@ -3,8 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { config as fontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
 
-// Style
+// Style: the fonts, served by the site with the build, then the tokens that name them
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fortawesome/fontawesome-svg-core/styles.css';
+import './styles/tokens.css';
 import './index.scss';
 
 // Components

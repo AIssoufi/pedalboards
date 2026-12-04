@@ -54,6 +54,9 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   `// Components`, `// Hooks`, `// Services`, `// Constants`, `// Utils` and `// Style`.
 - A page of the frontend renders its `<title>` with `buildPageTitle` and its `h1` with
   `tabIndex={-1}`, which takes the focus after a change of route.
+- The stylesheets of the frontend read every color, font, radius and timing from the custom
+  properties of `src/styles/tokens.css` (`var(--pb-...)`), which hold the dark and the light
+  theme: no raw color in a component.
 - Constants of a source file at module level, never inside a component or a function.
 - A function of more than one argument takes one named-parameters object.
 - The core service indents with tabs, the other apps with two spaces.

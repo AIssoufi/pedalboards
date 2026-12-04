@@ -4,6 +4,15 @@ export const BUILD_ASSETS_URL = new URL('../build/assets/', import.meta.url);
 /** Extension of the script files of the build */
 export const SCRIPT_EXTENSION = '.js';
 
+/** Extension of the stylesheets of the build */
+export const STYLE_EXTENSION = '.css';
+
+/**
+ * Texts that the stylesheets may not hold: a data: URL, such as a font that Vite inlines, which
+ * the Content Security Policy of public/_headers refuses
+ */
+export const CSP_REFUSED_STYLE_MARKERS = ['data:'];
+
 /** Texts that only development code holds: none of them may ship to visitors */
 export const DEVELOPMENT_ONLY_MARKERS = [
   // The checks that Redux Toolkit runs in development only: the messages of its immutability and
