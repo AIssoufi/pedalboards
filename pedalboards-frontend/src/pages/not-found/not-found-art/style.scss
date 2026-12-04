@@ -1,0 +1,74 @@
+// Sizes of the design, then a smaller pedal on a phone
+$art-min-height: 360px;
+$art-min-height-narrow: 280px;
+$art-radius: 28px;
+$pedal-width: 150px;
+$pedal-width-narrow: 116px;
+$narrow-max-width: 599px;
+$cable-height: 10px;
+// The end of the cable hangs down, away from the pedal
+$cable-end-angle: 28deg;
+
+.not-found-art {
+  display: flex;
+  flex: 1 1 300px;
+  align-items: center;
+  justify-content: center;
+  min-height: $art-min-height;
+  border: 1px solid var(--pb-line);
+  border-radius: $art-radius;
+  background:
+    radial-gradient(circle at 50% 45%, var(--pb-accent-tint-soft), transparent 60%),
+    var(--pb-surface-2);
+
+  @media (max-width: $narrow-max-width) {
+    min-height: $art-min-height-narrow;
+  }
+}
+
+.not-found-pedal {
+  flex: none;
+  width: $pedal-width;
+
+  @media (max-width: $narrow-max-width) {
+    width: $pedal-width-narrow;
+  }
+}
+
+.not-found-cable {
+  display: flex;
+  align-items: center;
+  margin-left: 28px;
+
+  @media (max-width: $narrow-max-width) {
+    margin-left: 20px;
+  }
+}
+
+.not-found-plug {
+  width: 16px;
+  height: 22px;
+  background-color: var(--pb-jack);
+  border-radius: 4px;
+}
+
+.not-found-cable-line,
+.not-found-cable-end {
+  height: $cable-height;
+  background-color: var(--pb-line-control);
+  border-radius: calc($cable-height / 2);
+}
+
+.not-found-cable-line {
+  width: 70px;
+
+  @media (max-width: $narrow-max-width) {
+    width: 48px;
+  }
+}
+
+.not-found-cable-end {
+  width: 40px;
+  transform: rotate($cable-end-angle);
+  transform-origin: left center;
+}

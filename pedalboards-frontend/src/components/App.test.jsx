@@ -19,6 +19,12 @@ const PLUGIN = { _id: PLUGIN_ID, label: PLUGIN_LABEL };
 const PLUGIN_LIST = { data: [PLUGIN], count: 1, numberPages: 1 };
 // Main heading of the catalogue
 const CATALOGUE_HEADING = 'Find the pedal. Build the board.';
+// Main heading of the missing page
+const NOT_FOUND_HEADING = 'This page isn\'t plugged in.';
+// Message of the page of a plugin that fails to load
+const LOAD_ERROR_TEXT = 'Could not load this plugin, try again later.';
+const NOT_FOUND_STATUS = 404;
+const SERVER_ERROR_STATUS = 500;
 
 // The API answers a plugin at /api/plugin/:id, and the lists at /api/plugins
 const isPluginUrl = url => String(url).includes('/api/plugin/');
@@ -86,15 +92,53 @@ it('searches the search, the filters and the page of a deep link', async () => {
   expect(searchParams.get('page')).toBe('2');
 });
 
-it.each([
-  ['the root', '/'],
-  ['an unknown path', '/unknown/path'],
-  ['a plugin path without an id', '/plugin']
-])('redirects %s to the plugins', async (description, url) => {
-  renderAt({ url });
+it('redirects the root to the plugins', async () => {
+  renderAt({ url: '/' });
 
   expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
   expect(window.location.pathname).toBe('/plugins');
+});
+
+it.each([
+  ['an unknown path', '/unknown/path'],
+  ['a plugin path without an id', '/plugin']
+])('shows the missing page for %s', async (description, url) => {
+  renderAt({ url });
+
+  expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
+  expect(screen.getByText(url).tagName).toBe('CODE');
+  expect(window.location.pathname).toBe(url);
+});
+
+/**
+ * Renders the app at the page of a plugin, whose fetch the API answers with a status.
+ *
+ * @param {number} status - HTTP status of the answer.
+ */
+const renderPluginAnswering = (status) => {
+  vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ status }));
+  window.history.pushState({}, '', '/plugin/big-muff');
+
+  render(
+    <Provider store={setupStore()}>
+      <App />
+    </Provider>
+  );
+};
+
+it('shows the missing page for a plugin that the API does not know', async () => {
+  renderPluginAnswering(NOT_FOUND_STATUS);
+
+  expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
+  expect(screen.getByText('/plugin/big-muff').tagName).toBe('CODE');
+  expect(document.title).toBe('Page not found - Pedalboards');
+});
+
+it('keeps the error message, not the missing page, when the API fails', async () => {
+  renderPluginAnswering(SERVER_ERROR_STATUS);
+
+  expect((await screen.findByRole('alert')).textContent).toBe(LOAD_ERROR_TEXT);
+  expect(screen.queryByRole('heading', { name: NOT_FOUND_HEADING })).toBeNull();
 });
 
 describe('a change of route', () => {
