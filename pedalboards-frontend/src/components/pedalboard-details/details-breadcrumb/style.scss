@@ -1,0 +1,37 @@
+.details-breadcrumb {
+  margin-bottom: 28px;
+  font-size: 14px;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  a {
+    color: var(--pb-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--pb-accent-text);
+    }
+  }
+}
+
+.details-breadcrumb-separator {
+  color: var(--pb-subtle);
+}
+
+.details-breadcrumb-current {
+  color: var(--pb-text);
+  overflow-wrap: anywhere;
+}

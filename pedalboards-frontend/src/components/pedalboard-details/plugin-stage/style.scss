@@ -1,0 +1,124 @@
+$stage-min-height: 520px;
+$stage-min-height-narrow: 380px;
+$narrow-max-width: 599px;
+$screenshot-max-height: 400px;
+$screenshot-max-height-narrow: 280px;
+$drawn-pedal-width: 210px;
+$bypass-height: 44px;
+$led-size: 8px;
+$bypassed-opacity: 0.4;
+// Space above the pedal once the page scrolls past the top of the stage
+$content-top: 24px;
+
+.plugin-stage {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: $stage-min-height;
+  box-sizing: border-box;
+  padding: 40px 24px;
+  background:
+    radial-gradient(circle at 50% 40%, var(--pb-accent-tint), transparent 60%),
+    var(--pb-surface-2);
+  border: 1px solid var(--pb-line);
+  border-radius: 24px;
+
+  @media (max-width: $narrow-max-width) {
+    min-height: $stage-min-height-narrow;
+    padding: 32px 16px;
+  }
+}
+
+// The stage stretches to the height of the details beside it, which many controls make taller than
+// the screen: its pedal centres in a box at most as tall as the screen, which follows the scroll,
+// so that the pedal stays in view beside the controls
+.plugin-stage-content {
+  position: sticky;
+  top: $content-top;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: min(100%, calc(100dvh - #{2 * $content-top}));
+}
+
+// The size from the API gives the box of the screenshot its final size before it loads: its
+// width from the capped height and the ratio, its height from that width, so that both scale down
+// together on a narrow page. Without those properties the width is invalid, so auto, and the image
+// takes its own size
+.plugin-stage-screenshot {
+  width: calc(min(var(--screenshot-height), $screenshot-max-height) * var(--screenshot-ratio));
+  height: auto;
+  max-width: 100%;
+  max-height: $screenshot-max-height;
+  aspect-ratio: var(--screenshot-ratio, auto);
+  object-fit: contain;
+  filter: drop-shadow(0 24px 32px var(--pb-pedal-drop));
+  transition: opacity var(--pb-transition), filter var(--pb-transition);
+
+  @media (max-width: $narrow-max-width) {
+    width: calc(min(var(--screenshot-height), $screenshot-max-height-narrow) * var(--screenshot-ratio));
+    max-height: $screenshot-max-height-narrow;
+  }
+}
+
+.plugin-stage-pedal {
+  width: $drawn-pedal-width;
+  max-width: 70%;
+  transition: opacity var(--pb-transition);
+}
+
+.plugin-stage-bypassed {
+  .plugin-stage-screenshot,
+  .plugin-stage-pedal {
+    opacity: $bypassed-opacity;
+  }
+
+  .plugin-stage-screenshot {
+    filter: grayscale(0.7);
+  }
+
+  .plugin-stage-led {
+    background-color: var(--pb-led-off);
+    box-shadow: none;
+  }
+}
+
+.plugin-stage-bypass {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: $bypass-height;
+  padding: 0 18px;
+  color: var(--pb-text);
+  background-color: var(--pb-control);
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-pill);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color var(--pb-transition), border-color var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
+}
+
+.plugin-stage-led {
+  width: $led-size;
+  height: $led-size;
+  background-color: var(--pb-led-on);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--pb-led-on);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-stage-screenshot,
+  .plugin-stage-pedal,
+  .plugin-stage-bypass {
+    transition: none;
+  }
+}

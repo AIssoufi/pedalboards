@@ -2,7 +2,7 @@
 import { RequestError } from '../../helpers/request.helper';
 
 // Utils
-import { isPluginNotFound } from './utils';
+import { isPluginNotFound, pickRelatedPlugins } from './utils';
 
 describe('isPluginNotFound', () => {
   it('is true for a request error with the 404 status', () => {
@@ -33,5 +33,30 @@ describe('isPluginNotFound', () => {
     ['a number', 404]
   ])('is false, without throwing, for %s', (description, error) => {
     expect(isPluginNotFound(error)).toBe(false);
+  });
+});
+
+describe('pickRelatedPlugins', () => {
+  const plugins = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ _id: id }));
+
+  it('leaves out the plugin of the page and keeps four others', () => {
+    expect(pickRelatedPlugins({ plugins, pluginId: 'b' }).map(plugin => plugin._id)).toEqual(['a', 'c', 'd', 'e']);
+  });
+
+  it('keeps fewer when the category holds fewer', () => {
+    expect(pickRelatedPlugins({ plugins: plugins.slice(0, 2), pluginId: 'a' })).toEqual([{ _id: 'b' }]);
+  });
+
+  it('gives none when the plugin is alone in its category', () => {
+    expect(pickRelatedPlugins({ plugins: [{ _id: 'a' }], pluginId: 'a' })).toEqual([]);
+  });
+
+  it('skips the entries without an id', () => {
+    expect(pickRelatedPlugins({ plugins: [null, 'b', { _id: '  ' }, { label: 'x' }, { _id: 'c' }], pluginId: 'a' }))
+      .toEqual([{ _id: 'c' }]);
+  });
+
+  it.each([undefined, null, 'plugins', { _id: 'b' }])('gives none for the answer %j', (answer) => {
+    expect(pickRelatedPlugins({ plugins: answer, pluginId: 'a' })).toEqual([]);
   });
 });

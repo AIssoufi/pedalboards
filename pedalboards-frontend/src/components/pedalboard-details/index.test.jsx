@@ -1,5 +1,7 @@
 // Dependencies
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent, render, screen, within
+} from '@testing-library/react';
 
 // Stub
 import { MemoryRouter } from 'react-router';
@@ -8,7 +10,29 @@ import { MemoryRouter } from 'react-router';
 import PedalboardDetails from './index';
 
 const LOADER_TEXT = 'Loading...';
-const URI_LABEL = 'Plugin identifier:';
+
+const AUTOFILTER = {
+  _id: 'c-autofilter',
+  author: { name: 'MOD Team' },
+  brand: 'CAPS',
+  categories: ['Filter'],
+  controlPorts: [
+    {
+      name: 'Mode', min: 0, max: 1, default: 0
+    },
+    {
+      name: 'Q', min: 0, max: 1, default: 0.27000001072883606
+    }
+  ],
+  description: 'A versatile selection of filters.\n\nsource: http://quitte.de/dsp/caps.html#AutoFilter',
+  label: 'AutoFilter',
+  name: 'C* AutoFilter',
+  screenshotUrl: 'https://example.com/screenshot',
+  imageWidth: 357,
+  imageHeight: 430,
+  uri: 'http://moddevices.com/plugins/caps/AutoFilter',
+  version: '1:9.24-9'
+};
 
 /**
  * Renders the details of a plugin in a router.
@@ -20,92 +44,122 @@ const renderDetails = props => render(
   <MemoryRouter><PedalboardDetails {...props} /></MemoryRouter>
 ).container;
 
-it('renders without crashing', () => {
-  renderDetails({
-    author: { name: 'Lorem' },
-    categories: ['A', 'B', 'C'],
-    controlPorts: [{
-      default: 1,
-      max: 2,
-      min: 3,
-      name: 'lorem'
-    }],
-    description: 'lorem impsum',
-    label: 'lorem',
-    pedalboardCount: 42,
-    screenshotUrl: 'http://example.com/screenshot',
-    uri: 'http://example.com'
-  });
+it('shows the breadcrumb, the author, the title, the category and the version', () => {
+  renderDetails(AUTOFILTER);
+  const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  const categories = screen.getByRole('list', { name: 'Categories' });
 
-  expect(screen.getByRole('heading', { name: 'lorem' })).toBeDefined();
-  expect(screen.getByRole('img', { name: 'Screenshot of lorem' })).toBeDefined();
+  expect(breadcrumb.textContent).toBe('Catalogue/Filter/AutoFilter');
+  expect(screen.getByText('MOD Team')).toBeDefined();
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AutoFilter');
+  expect(within(categories).getByRole('link', { name: 'Filter' }).getAttribute('href')).toBe('/plugins?category=Filter');
+  expect(screen.getByText('v1:9.24-9')).toBeDefined();
 });
 
-it('titles the page with the label of the plugin', () => {
-  renderDetails({ label: 'abGate' });
+it('shows the screenshot on its stage, with the bypass button', () => {
+  renderDetails(AUTOFILTER);
 
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('abGate');
+  expect(screen.getByRole('img', { name: 'Screenshot of AutoFilter' }).getAttribute('src')).toBe(AUTOFILTER.screenshotUrl);
+  expect(screen.getByRole('button', { name: 'Effect on, click to bypass' })).toBeDefined();
 });
 
-it('leaves out the title of a label made only of spaces, which names nothing', () => {
-  renderDetails({ label: '   ' });
+it('shows the description without its source line, which the Source box links to', () => {
+  renderDetails(AUTOFILTER);
 
-  expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  expect(screen.getByText('A versatile selection of filters.')).toBeDefined();
+  expect(screen.queryByText(/^source:/)).toBeNull();
+  expect(screen.getByRole('link', { name: 'quitte.de' }).getAttribute('href')).toBe('http://quitte.de/dsp/caps.html#AutoFilter');
+  expect(screen.getByText(AUTOFILTER.uri)).toBeDefined();
 });
 
 it('displays a description holding markup as literal text', () => {
-  renderDetails({
-    author: { name: 'Lorem' },
-    categories: ['A'],
-    controlPorts: [],
-    description: '<b>x</b>',
-    label: 'lorem',
-    pedalboardCount: 42,
-    screenshotUrl: 'http://example.com/screenshot',
-    uri: 'http://example.com'
-  });
+  renderDetails({ description: '<b>x</b>' });
 
   const description = screen.getByText('<b>x</b>');
-  expect(description.className).toBe('pedalboard-description');
+  expect(description.tagName).toBe('P');
   expect(description.querySelector('b')).toBeNull();
+});
+
+it('shows a control of each port, which the reset puts back', () => {
+  renderDetails(AUTOFILTER);
+  const q = screen.getByRole('slider', { name: 'Q' });
+
+  fireEvent.change(q, { target: { value: '0.9' } });
+  expect(q.value).toBe('0.9');
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+
+  expect(q.value).toBe('0.27');
+  expect(screen.getAllByRole('slider')).toHaveLength(2);
+});
+
+it.each([
+  ['no control port', []],
+  ['control ports that are missing', null],
+  ['control ports that are not a list', 'Delay'],
+  ['entries that are not objects', [null, 'Gain']]
+])('hides the controls panel for %s', (description, controlPorts) => {
+  renderDetails({ ...AUTOFILTER, controlPorts });
+
+  expect(screen.queryByRole('region', { name: 'Controls' })).toBeNull();
+  expect(screen.queryByRole('slider')).toBeNull();
+});
+
+it('toggles the favourite and the comparison', () => {
+  const onFavouriteToggle = vi.fn();
+  const onCompareToggle = vi.fn();
+  renderDetails({
+    ...AUTOFILTER, isFavourite: true, onFavouriteToggle, onCompareToggle
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Favourite' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+
+  expect(screen.getByRole('button', { name: 'Favourite' }).getAttribute('aria-pressed')).toBe('true');
+  expect(onFavouriteToggle).toHaveBeenCalledTimes(1);
+  expect(onCompareToggle).toHaveBeenCalledTimes(1);
+});
+
+it('shows the plugins that pair well, from the first category', () => {
+  renderDetails({
+    ...AUTOFILTER,
+    categories: ['Filter', 'Equaliser'],
+    relatedPlugins: [{ _id: 'highpassfilter', label: 'HighPassFilter', brand: 'Guitarix', categories: ['Filter'] }]
+  });
+  const section = screen.getByRole('region', { name: 'Pairs well with' });
+
+  expect(within(section).getByRole('link', { name: 'See all Filter plugins' })).toBeDefined();
+  expect(within(section).getByRole('link', { name: 'HighPassFilter Guitarix, Filter' }).getAttribute('href')).toBe('/plugin/highpassfilter');
+});
+
+it('hides the plugins that pair well without any', () => {
+  renderDetails(AUTOFILTER);
+
+  expect(screen.queryByRole('region', { name: 'Pairs well with' })).toBeNull();
+});
+
+it('names a plugin without a label by its name in the breadcrumb, with no title', () => {
+  renderDetails({ ...AUTOFILTER, label: '   ' });
+
+  expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Catalogue/Filter/C* AutoFilter');
+});
+
+it('draws a pedal when the screenshot is missing', () => {
+  const container = renderDetails({ ...AUTOFILTER, screenshotUrl: '' });
+
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(container.querySelector('.ghost-pedal-plate').textContent).toBe('CAPS');
 });
 
 it('renders without props', () => {
   const container = renderDetails();
 
   expect(screen.queryByRole('img')).toBeNull();
-  expect(container.querySelector('.plugin-uri')).toBeNull();
-  expect(container.querySelector('.plugin-version')).toBeNull();
   expect(screen.queryByRole('heading')).toBeNull();
-  expect(container.querySelectorAll('.plugin-category, tbody tr')).toHaveLength(0);
+  expect(screen.queryByRole('slider')).toBeNull();
+  expect(container.querySelector('.details-meta, .details-description, .info-boxes')).toBeNull();
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Catalogue/Unnamed plugin');
   expect(container.textContent).not.toContain('undefined');
-});
-
-it.each([
-  ['an HTTP identifier', 'http://moddevices.com/plugins/mda/Overdrive'],
-  ['a URN', 'urn:maxgen:WOV_gendsp']
-])('shows %s once, labelled, as plain text', (description, uri) => {
-  const container = renderDetails({ uri });
-
-  expect(container.querySelector('.plugin-uri').textContent).toBe(`${URI_LABEL} ${uri}`);
-  expect(container.textContent.split(uri)).toHaveLength(2);
-  expect(container.querySelector('a[target="_blank"]')).toBeNull();
-  expect(screen.queryByRole('link')).toBeNull();
-});
-
-it.each([
-  ['missing', undefined],
-  ['null', null],
-  ['empty', ''],
-  ['made only of spaces', '   '],
-  ['a number', 42],
-  ['an object', { en: 'urn:maxgen:WOV_gendsp' }]
-])('shows no identifier and no label when the URI is %s', (description, uri) => {
-  const container = renderDetails({ uri, version: '1.0' });
-
-  expect(container.querySelector('.plugin-uri')).toBeNull();
-  expect(container.textContent).not.toContain(URI_LABEL);
-  expect(container.querySelector('.plugin-version').textContent).toBe('v1.0');
 });
 
 it.each([
@@ -114,49 +168,55 @@ it.each([
 ])('renders when the author, categories and control ports are %s', (description, value) => {
   const container = renderDetails({ author: value, categories: value, controlPorts: value });
 
-  expect(container.querySelectorAll('.plugin-category, tbody tr')).toHaveLength(0);
+  expect(container.querySelector('.details-categories')).toBeNull();
   expect(container.textContent).not.toContain('undefined');
 });
 
-it('skips the categories and control ports that cannot be shown', () => {
-  const container = renderDetails({
-    categories: ['', null, '  ', 'Delay'],
-    controlPorts: [
-      null,
-      'Gain',
-      { name: 'Gain', default: 1 },
-      {},
-      { name: { en: 'Level' }, default: NaN, min: 0, max: 10 }
-    ]
-  });
+it('skips the categories that cannot be shown', () => {
+  renderDetails({ categories: ['', null, '  ', 'Delay', 'Delay'] });
 
-  const categoryLinks = [...container.querySelectorAll('.plugin-category')];
-  const rows = [...container.querySelectorAll('tbody tr')]
-    .map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent));
-  expect(categoryLinks.map(link => link.textContent)).toEqual(['Delay']);
-  expect(rows).toEqual([['Gain', '1', '', ''], ['', '', '', ''], ['', '', '0', '10']]);
-});
-
-it.each([
-  ['some control ports', [{ name: 'Gain', default: 1, min: 0, max: 10 }]],
-  ['no control ports', []],
-  ['control ports that are missing', null],
-  ['control ports that are not a list', 'Delay'],
-  ['bad control-port entries', [null, 'Gain']]
-])('lets the keyboard reach the scrolling table with %s', (description, controlPorts) => {
-  renderDetails({ controlPorts });
-
-  const region = screen.getByRole('region', { name: 'Control ports' });
-  expect(region.tabIndex).toBe(0);
-  expect(region.querySelector('table')).not.toBeNull();
+  expect(within(screen.getByRole('list', { name: 'Categories' })).getAllByRole('link').map(link => link.textContent)).toEqual(['Delay']);
 });
 
 it('encodes the categories of the filter links', () => {
   const container = renderDetails({ categories: ['A&B', 'C++'] });
 
-  const hrefs = [...container.querySelectorAll('.plugin-category')]
-    .map(link => link.getAttribute('href'));
+  const hrefs = [...container.querySelectorAll('.details-category')].map(link => link.getAttribute('href'));
   expect(hrefs).toEqual(['/plugins?category=A%26B', '/plugins?category=C%2B%2B']);
+});
+
+it.each([
+  ['an HTTP identifier', 'http://moddevices.com/plugins/mda/Overdrive'],
+  ['a URN', 'urn:maxgen:WOV_gendsp']
+])('shows %s once, as plain text', (description, uri) => {
+  const container = renderDetails({ uri });
+
+  expect(container.textContent.split(uri)).toHaveLength(2);
+  expect(screen.queryByRole('link', { name: uri })).toBeNull();
+});
+
+it.each([
+  ['missing', undefined],
+  ['empty', ''],
+  ['made only of spaces', '   '],
+  ['a number', 42]
+])('shows no version when it is %s', (description, version) => {
+  const container = renderDetails({ version, categories: ['Delay'] });
+
+  expect(container.querySelector('.details-version')).toBeNull();
+});
+
+it.each([1, 42])('shows a pedalboard count of %s as text', (pedalboardCount) => {
+  renderDetails({ pedalboardCount });
+
+  expect(screen.getByText('Pedalboards using it')).toBeDefined();
+  expect(screen.getByText(String(pedalboardCount)).tagName).toBe('DD');
+});
+
+it.each([0, undefined, null, NaN, -1, 'abc'])('shows no pedalboard count when it is %j', (pedalboardCount) => {
+  renderDetails({ pedalboardCount });
+
+  expect(screen.queryByText('Pedalboards using it')).toBeNull();
 });
 
 it('shows the loader in place of the details while loading', () => {
@@ -181,68 +241,5 @@ it.each([
   renderDetails({ label: 'Gx Overdrive', isLoading });
 
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
-  expect(screen.getByText('Gx Overdrive')).toBeDefined();
-});
-
-it.each([1, 42])('shows a pedalboard count of %s as text, not a link', pedalboardCount => {
-  const container = renderDetails({ pedalboardCount });
-
-  const count = container.querySelector('.count');
-  expect(count.tagName).toBe('SPAN');
-  expect(count.textContent).toBe(String(pedalboardCount));
-  expect(container.querySelector('.count-container a')).toBeNull();
-  expect(screen.queryByRole('link')).toBeNull();
-});
-
-it.each([
-  ['0', 0],
-  ['missing', undefined],
-  ['null', null],
-  ['NaN', NaN],
-  ['negative', -1],
-  ['a text', 'abc']
-])('shows no pedalboard count when it is %s', (description, pedalboardCount) => {
-  const container = renderDetails({ pedalboardCount });
-
-  expect(container.querySelector('.count-container')).toBeNull();
-  expect(screen.queryByText('Pedalboards using it')).toBeNull();
-});
-
-it('reserves the box of the screenshot from its size', () => {
-  renderDetails({
-    label: 'abGate', screenshotUrl: 'http://example.com/screenshot', imageWidth: 261, imageHeight: 430
-  });
-
-  const screenshot = screen.getByRole('img', { name: 'Screenshot of abGate' });
-  expect(screenshot.getAttribute('width')).toBe('261');
-  expect(screenshot.getAttribute('height')).toBe('430');
-  expect(screenshot.style.getPropertyValue('--screenshot-height')).toBe('430px');
-  expect(screenshot.style.getPropertyValue('--screenshot-ratio')).toBe('261 / 430');
-});
-
-it.each([
-  ['missing', undefined, undefined],
-  ['null, as the API sends it for a plugin without a size', null, null],
-  ['zero', 0, 0],
-  ['negative', -261, -430],
-  ['texts', '261', '430'],
-  ['not a number', NaN, NaN]
-])('lets the screenshot take its own size when its size is %s', (description, imageWidth, imageHeight) => {
-  renderDetails({
-    label: 'abGate', screenshotUrl: 'http://example.com/screenshot', imageWidth, imageHeight
-  });
-
-  const screenshot = screen.getByRole('img', { name: 'Screenshot of abGate' });
-  expect(screenshot.hasAttribute('width')).toBe(false);
-  expect(screenshot.hasAttribute('height')).toBe(false);
-  expect(screenshot.hasAttribute('style')).toBe(false);
-});
-
-it('leaves the height to the screenshot when only its width is known', () => {
-  renderDetails({ label: 'abGate', screenshotUrl: 'http://example.com/screenshot', imageWidth: 261 });
-
-  const screenshot = screen.getByRole('img', { name: 'Screenshot of abGate' });
-  expect(screenshot.getAttribute('width')).toBe('261');
-  expect(screenshot.hasAttribute('height')).toBe(false);
-  expect(screenshot.hasAttribute('style')).toBe(false);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Gx Overdrive');
 });

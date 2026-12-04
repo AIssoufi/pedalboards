@@ -2,6 +2,7 @@
 import {
   lazy, Suspense, useState, useEffect
 } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router';
 
 // Components
@@ -11,16 +12,23 @@ import {
 } from '../../components';
 import NotFound from '../not-found';
 
+// Hooks
+import useRelatedPlugins from './hooks/useRelatedPlugins';
+
 // Services
 import {
   PedalboardService
 } from '../../services';
+import { selectComparedIds, toggleCompare } from '../../redux/compare/slice';
+import { selectFavouriteIds, toggleFavourite } from '../../redux/favourites/slice';
 
 // Utils
 import { buildCanonicalUrl } from '../../utils/canonical-url';
 import { buildPageTitle } from '../../utils/page-title';
+import { toPluginCategories } from '../../utils/plugin-categories';
 import { isPluginLabelShown } from '../../utils/plugin-label';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
+import { getPluginTitle } from '../../utils/plugin-title';
 import { isPluginNotFound } from './utils';
 
 // Style
@@ -28,7 +36,7 @@ import './style.scss';
 
 // The details, their helpers and their style load in their own chunk, which the plugins page
 // never downloads. The page itself stays in the main chunk, so that it fetches the plugin while
-// that chunk loads, and shows the loader in its card meanwhile, as while the plugin is fetched
+// that chunk loads, and shows the loader in its box meanwhile, as while the plugin is fetched
 const PedalboardDetails = lazy(() => import('../../components/pedalboard-details'));
 
 // Names the page whenever the label of a plugin does not: while it loads, when it fails or is
@@ -40,28 +48,28 @@ const PAGE_TITLE = <h1 className="visually-hidden" tabIndex={-1}>{PAGE_NAME}</h1
 
 // Shown when the plugin or the chunk of its details fails to load, unless the id is unknown
 const LOAD_ERROR_CONTENT = (
-  <>
+  <div className="details-state">
     {PAGE_TITLE}
     <p role="alert">Could not load this plugin, try again later.</p>
-  </>
+  </div>
 );
 
 // Shown while the chunk of the details loads
 const LOADING_CONTENT = (
-  <>
+  <div className="details-state">
     {PAGE_TITLE}
     <Loader />
-  </>
+  </div>
 );
 
 // Shown when the answer holds no plugin, or the route names none
 const EMPTY_STATE_TEXT = 'No data available';
 
 const EMPTY_CONTENT = (
-  <>
+  <div className="details-state">
     {PAGE_TITLE}
     <p>{EMPTY_STATE_TEXT}</p>
-  </>
+  </div>
 );
 
 /**
@@ -69,7 +77,9 @@ const EMPTY_CONTENT = (
  * plugin is fetched, then its details, an empty state when the answer holds no plugin, the
  * missing page when the API knows no plugin of that id, where retrying cannot help, or an error
  * message when the request or the chunk of the details fails otherwise. The label of the plugin
- * titles the page; a visually hidden "Plugin" title replaces it in every other case.
+ * titles the page; a visually hidden "Plugin" title replaces it in every other case. The
+ * details keep the plugin among the favourites and in the compare selection of the store, and
+ * show the plugins of its first category that pair well with it, fetched once it has loaded.
  */
 const PedalboardDetailsPage = () => {
   const { id: pluginId } = useParams();
@@ -86,6 +96,11 @@ const PedalboardDetailsPage = () => {
   // The details render the label as the title of the page once the plugin is loaded: no plugin
   // is known while it is fetched
   const isLabelShown = isPluginLabelShown(plugin?.label);
+  const dispatch = useDispatch();
+  const favouriteIds = useSelector(selectFavouriteIds);
+  const comparedIds = useSelector(selectComparedIds);
+  const [firstCategory] = toPluginCategories(plugin?.categories);
+  const relatedPlugins = useRelatedPlugins({ pluginId: plugin ? pluginId : undefined, category: firstCategory });
 
   useEffect(() => {
     // A route without an id names no plugin, so the page shows its empty state at once
@@ -117,7 +132,15 @@ const PedalboardDetailsPage = () => {
         <ErrorBoundary fallback={LOAD_ERROR_CONTENT}>
           <Suspense fallback={LOADING_CONTENT}>
             {!isLabelShown && PAGE_TITLE}
-            <PedalboardDetails isLoading={isFetching} {...plugin} />
+            <PedalboardDetails
+              isLoading={isFetching}
+              {...plugin}
+              relatedPlugins={relatedPlugins}
+              isFavourite={favouriteIds.includes(pluginId)}
+              onFavouriteToggle={() => dispatch(toggleFavourite(pluginId))}
+              isCompared={comparedIds.includes(pluginId)}
+              onCompareToggle={() => dispatch(toggleCompare({ id: pluginId, label: getPluginTitle(plugin) }))}
+            />
           </Suspense>
         </ErrorBoundary>
       );

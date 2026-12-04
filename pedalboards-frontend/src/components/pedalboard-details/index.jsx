@@ -3,22 +3,29 @@ import { Link } from 'react-router';
 
 // Components
 import Loader from '../loader';
+import ControlsPanel from './controls-panel';
+import DetailsActions from './details-actions';
+import DetailsBreadcrumb from './details-breadcrumb';
+import InfoBoxes from './info-boxes';
+import PairsWellWith from './pairs-well-with';
+import PluginStage from './plugin-stage';
+
+// Constants
+import { CATEGORIES_LABEL, VERSION_PREFIX } from './constants';
 
 // Utils
-import { toImageDimension } from '../../utils/image-dimension';
-import { buildCatalogueLink, isFacetValue } from '../../utils/catalogue-query';
+import { buildCatalogueLink } from '../../utils/catalogue-query';
+import { toPluginCategories } from '../../utils/plugin-categories';
 import { isPluginLabelShown } from '../../utils/plugin-label';
+import { getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
-import { toScreenshotAlt } from '../../utils/screenshot-alt';
-import {
-  hasPedalboards, isControlPort, toCellText, toScreenshotStyle
-} from './utils';
+import { findSourceUrl, splitDescription } from './utils';
 
 // Style
 import './style.scss';
 
 /**
- * Control port of a plugin, one row of the table of the details.
+ * Control port of a plugin, one control of its panel.
  *
  * @typedef {Object} ControlPort
  * @property {number} [default] - Value of the port when the plugin loads.
@@ -32,130 +39,109 @@ import './style.scss';
  *
  * @typedef {Object} PedalboardDetailsProps
  * @property {boolean} [isLoading=false] - Shows the loader in place of the details while truthy.
- * @property {{ name?: string }} [author={}] - Author of the plugin, whose name heads the details.
- * @property {Array<string>} [categories=[]] - Categories, each linking to the plugins of that
- *   category. Blank ones are skipped.
- * @property {string} [description=''] - Description, shown as plain text.
- * @property {Array<ControlPort>} [controlPorts=[]] - Control ports, one row each in the table.
- *   Entries that are not objects are skipped, and a field that is neither a text nor a number
- *   leaves its cell empty.
+ * @property {string} [_id=''] - Identifier of the plugin, from which the stage and the controls
+ *   start afresh.
+ * @property {{ name?: string }} [author={}] - Author of the plugin, above its title.
+ * @property {string} [brand=''] - Brand, on the pedal drawn when the screenshot is missing.
+ * @property {Array<string>} [categories=[]] - Categories, each a tag linking to the plugins of that
+ *   category; the first one leads the breadcrumb and the plugins that pair well. Blank ones are
+ *   skipped.
+ * @property {string} [description=''] - Description, shown as plain text paragraphs. A URL that it
+ *   holds becomes the Source box.
+ * @property {Array<ControlPort>} [controlPorts=[]] - Control ports, one control each in the panel,
+ *   which is hidden without any.
  * @property {string} [label=''] - Label, shown as the title and naming the screenshot for screen
  *   readers. The title is hidden when the label is empty or made only of spaces.
+ * @property {string} [name=''] - Name, which the breadcrumb shows when the label is blank.
  * @property {number} [pedalboardCount=0] - Number of pedalboards using the plugin. Hidden
  *   unless it is a finite number above 0.
- * @property {string} [screenshotUrl=''] - URL of the screenshot. The image is omitted when empty.
+ * @property {string} [screenshotUrl=''] - URL of the screenshot. A pedal is drawn without one.
  * @property {number} [imageWidth] - Width of the screenshot in pixels, which with its height
- *   reserves the box of the screenshot before it loads. Without a whole number above 0 for both,
- *   the screenshot takes its own size once loaded.
+ *   reserves the box of the screenshot before it loads.
  * @property {number} [imageHeight] - Height of the screenshot in pixels, see `imageWidth`.
  * @property {string} [uri=''] - LV2 URI of the plugin, an identifier rather than a web page: shown
- *   as labelled plain text. It and its label are omitted unless it is a text that is not blank.
- * @property {string} [version=''] - Version, shown after a 'v'. Hidden when empty.
+ *   as plain text in its box, which is left out unless it is a text that is not blank.
+ * @property {string} [version=''] - Version, shown after a 'v'. Hidden when blank.
+ * @property {Array<Object>} [relatedPlugins=[]] - Plugins of the first category, which pair well.
+ * @property {boolean} [isFavourite=false] - Whether the plugin is a favourite.
+ * @property {() => void} [onFavouriteToggle] - Called when its favourite button is clicked. No
+ *   button without it.
+ * @property {boolean} [isCompared=false] - Whether the plugin is in the compare selection.
+ * @property {() => void} [onCompareToggle] - Called when its compare button is clicked. No button
+ *   without it.
  */
 
 /**
- * Details of a plugin: its author, how many pedalboards use it, its label, screenshot, categories
- * linking to the plugins of each category, description, control ports, URI and version.
- * A missing field shows nothing in its place. Shows the loader in their place while `isLoading`
- * is truthy.
+ * Details of a plugin: the breadcrumb, the pedal on its stage beside its author, title, categories,
+ * version, description and actions, then the panel of its controls, the boxes of its identifier
+ * and its source, and the plugins that pair well with it. A missing field shows nothing in its
+ * place. Shows the loader in their place while `isLoading` is truthy.
  *
  * @param {PedalboardDetailsProps} props - Props of the component.
  */
 const PedalboardDetails = ({
-  author = {}, uri = '', pedalboardCount = 0, label = '', screenshotUrl = '', imageWidth,
-  imageHeight, categories = [], controlPorts = [], version = '', description = '', isLoading = false
+  _id = '', author = {}, brand = '', uri = '', pedalboardCount = 0, label = '', name = '',
+  screenshotUrl = '', imageWidth, imageHeight, categories = [], controlPorts = [], version = '',
+  description = '', relatedPlugins = [], isFavourite = false, onFavouriteToggle, isCompared = false,
+  onCompareToggle, isLoading = false
 }) => {
-  if (isLoading) return <Loader />;
+  if (isLoading) return <div className="pedalboard-details-loading"><Loader /></div>;
 
   const { name: authorName = '' } = author || {};
-  const categoryList = Array.isArray(categories) ? categories.filter(isFacetValue) : [];
-  const controlPortList = Array.isArray(controlPorts) ? controlPorts.filter(isControlPort) : [];
+  const categoryList = toPluginCategories(categories);
+  const [firstCategory] = categoryList;
+  const paragraphs = splitDescription(description);
+  const hasVersion = isNonBlankText(version);
+  const hasMeta = categoryList.length > 0 || hasVersion;
 
   return (
     <div className="pedalboard-details">
-      <header>
-        <div className="author">
-          <span className="author-name">
-            {' '}
-            {authorName}
-          </span>
-        </div>
-        {hasPedalboards(pedalboardCount)
-          ? (
-            <div className="count-container">
-              <span className="count">
-                <span>{pedalboardCount}</span>
-              </span>
-              <span className="pedalboard-count-text">Pedalboards using it</span>
+      <DetailsBreadcrumb category={firstCategory} title={getPluginTitle({ label, name })} />
+      <div className="details-main">
+        <PluginStage
+          key={_id}
+          screenshotUrl={screenshotUrl}
+          label={label}
+          brand={brand}
+          knobCount={Array.isArray(controlPorts) ? controlPorts.length : 0}
+          imageWidth={imageWidth}
+          imageHeight={imageHeight}
+        />
+        <div className="details-info">
+          <div className="details-heading">
+            {isNonBlankText(authorName) && <p className="details-author">{authorName}</p>}
+            {isPluginLabelShown(label) && <h1 tabIndex={-1}>{label}</h1>}
+            {hasMeta && (
+              <div className="details-meta">
+                {categoryList.length > 0 && (
+                  <ul className="details-categories" aria-label={CATEGORIES_LABEL}>
+                    {categoryList.map(category => (
+                      <li key={category}>
+                        <Link className="details-category" to={buildCatalogueLink({ category })}>{category}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {hasVersion && <span className="details-version">{`${VERSION_PREFIX}${version.trim()}`}</span>}
+              </div>
+            )}
+          </div>
+          {paragraphs.length > 0 && (
+            <div className="details-description">
+              {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
-          )
-          : null}
-      </header>
-      {isPluginLabelShown(label) && <h1 tabIndex={-1}>{label}</h1>}
-      <div className="plugin-media-container">
-        {screenshotUrl && (
-          <img
-            className="plugin-media"
-            src={screenshotUrl}
-            alt={toScreenshotAlt(label)}
-            width={toImageDimension(imageWidth)}
-            height={toImageDimension(imageHeight)}
-            style={toScreenshotStyle({ imageWidth, imageHeight })}
+          )}
+          <DetailsActions
+            isFavourite={isFavourite}
+            onFavouriteToggle={onFavouriteToggle}
+            isCompared={isCompared}
+            onCompareToggle={onCompareToggle}
           />
-        )}
+          <ControlsPanel key={_id} controlPorts={controlPorts} />
+          <InfoBoxes uri={uri} sourceUrl={findSourceUrl(description)} pedalboardCount={pedalboardCount} />
+        </div>
       </div>
-      <div className="category-container">
-        {categoryList.map((category, index) => (
-          <Link
-            to={buildCatalogueLink({ category })}
-            key={`${category}-${index}`}
-            className="plugin-category"
-          >
-            {category}
-
-          </Link>
-        ))}
-      </div>
-      <p className="pedalboard-description">{description}</p>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region */}
-      <div className="plugin-control-ports" role="region" aria-label="Control ports" tabIndex={0}>
-        <table>
-          <thead>
-            <tr>
-              <th>Control</th>
-              <th>Default</th>
-              <th>Min</th>
-              <th>Max</th>
-            </tr>
-          </thead>
-          <tbody>
-            {controlPortList.map((controlPort, index) => (
-              <tr key={index}>
-                <td>{toCellText(controlPort.name)}</td>
-                <td>{toCellText(controlPort.default)}</td>
-                <td>{toCellText(controlPort.min)}</td>
-                <td>{toCellText(controlPort.max)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="plugin-misc-info-container">
-        {isNonBlankText(uri) && (
-          <span className="plugin-uri">
-            <span className="plugin-uri-label">Plugin identifier:</span>
-            {' '}
-            {uri}
-          </span>
-        )}
-        {version && (
-          <span className="plugin-version">
-            v
-            {version}
-          </span>
-        )}
-      </div>
+      <PairsWellWith category={firstCategory} plugins={relatedPlugins} />
     </div>
   );
 };

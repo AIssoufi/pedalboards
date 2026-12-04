@@ -1,52 +1,89 @@
 // Constants
 import {
-  CELL_NUMBER_FORMAT, NEGATIVE_ZERO_TEXT, SCREENSHOT_HEIGHT_PROPERTY, SCREENSHOT_RATIO_PROPERTY
+  PARAGRAPH_BREAK_PATTERN,
+  SCREENSHOT_HEIGHT_PROPERTY,
+  SCREENSHOT_RATIO_PROPERTY,
+  SOURCE_LINE_PATTERN,
+  SOURCE_PROTOCOLS,
+  TRAILING_PUNCTUATION_PATTERN,
+  URL_PATTERN,
+  WWW_PREFIX
 } from './constants';
 
 // Utils
 import { toImageDimension } from '../../utils/image-dimension';
+import { isNonBlankText } from '../../utils/text';
 
 /**
- * Tells whether an entry of the control ports from the API can fill a row of the table.
+ * Splits the description of a plugin into its paragraphs, at each blank line, leaving out a
+ * paragraph that only names its source (`source: http://...`), which the Source box shows.
  *
- * @param {*} controlPort - Entry of the control ports.
- * @returns {boolean} True for an object, which may still miss some of its fields.
+ * @param {unknown} description - Description of the plugin.
+ * @returns {Array<string>} The paragraphs, trimmed, none of them blank.
+ * @example
+ * splitDescription('A filter.\n\nsource: http://quitte.de'); // ['A filter.']
  */
-const isControlPort = controlPort => typeof controlPort === 'object' && controlPort !== null;
+const splitDescription = (description) => {
+  if (!isNonBlankText(description)) return [];
 
-/**
- * Writes a number of the control ports table, rounded to 4 decimals.
- *
- * @param {number} value - Finite number of a control port.
- * @returns {string} The rounded number, `0` rather than `-0` for a negative number that rounds to
- * zero.
- */
-const formatCellNumber = (value) => {
-  const text = CELL_NUMBER_FORMAT.format(value);
-
-  return text === NEGATIVE_ZERO_TEXT ? '0' : text;
+  return description
+    .split(PARAGRAPH_BREAK_PATTERN)
+    .map(paragraph => paragraph.trim())
+    .filter(paragraph => paragraph !== '' && !SOURCE_LINE_PATTERN.test(paragraph));
 };
 
 /**
- * Gives the text of a cell of the control ports table, from a field of a control port.
+ * Reads a URL of a description as a web page, without the punctuation that ends its sentence.
  *
- * @param {*} value - Field of the control port, such as its name or its default value.
- * @returns {string} The text as it is, the finite number rounded to 4 decimals, or an empty text
- * for any other value.
- * @example
- * toCellText('Gain'); // 'Gain'
- * toCellText(0.10000000149011612); // '0.1'
- * toCellText({ en: 'Gain' }); // ''
+ * @param {string} text - URL found in the description.
+ * @returns {string|null} The URL, or null when it is not an http or https address.
  */
-const toCellText = (value) => {
-  const isText = typeof value === 'string';
-  const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
+const toSourceUrl = (text) => {
+  const trimmed = text.replace(TRAILING_PUNCTUATION_PATTERN, '');
 
-  if (isText) {
-    return value;
+  try {
+    const url = new URL(trimmed);
+    return SOURCE_PROTOCOLS.includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
   }
+};
 
-  return isFiniteNumber ? formatCellNumber(value) : '';
+/**
+ * Finds the source of a plugin in its description: the URL of its `source:` line, or else the
+ * last URL of the text, which usually links to its documentation.
+ *
+ * @param {unknown} description - Description of the plugin.
+ * @returns {string|null} The URL of the source, or null when the description holds none.
+ * @example
+ * findSourceUrl('A filter.\n\nsource: http://quitte.de/dsp/caps.html'); // 'http://quitte.de/dsp/caps.html'
+ * findSourceUrl('See http://example.com.'); // 'http://example.com/'
+ */
+const findSourceUrl = (description) => {
+  if (!isNonBlankText(description)) return null;
+
+  const sourceLine = description
+    .split('\n')
+    .map(line => line.trim())
+    .find(line => SOURCE_LINE_PATTERN.test(line));
+  const candidates = sourceLine ? [sourceLine.match(URL_PATTERN)?.[0]] : (description.match(URL_PATTERN) ?? []).reverse();
+
+  return candidates.filter(isNonBlankText).map(toSourceUrl).find(url => url !== null) ?? null;
+};
+
+/**
+ * Names the link of a source by its site, such as `quitte.de`.
+ *
+ * @param {string} sourceUrl - URL of the source.
+ * @returns {string} The host of the URL, without `www.`, or the URL itself when it has none.
+ */
+const buildSourceText = (sourceUrl) => {
+  try {
+    const { hostname } = new URL(sourceUrl);
+    return hostname.startsWith(WWW_PREFIX) ? hostname.slice(WWW_PREFIX.length) : hostname || sourceUrl;
+  } catch {
+    return String(sourceUrl);
+  }
 };
 
 /**
@@ -98,5 +135,5 @@ const toScreenshotStyle = ({ imageWidth, imageHeight } = {}) => {
 };
 
 export {
-  hasPedalboards, isControlPort, toCellText, toScreenshotStyle
+  buildSourceText, findSourceUrl, hasPedalboards, splitDescription, toScreenshotStyle
 };
