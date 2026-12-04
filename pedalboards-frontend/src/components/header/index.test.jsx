@@ -11,6 +11,7 @@ import {
 
 const CMS_URL = 'http://localhost:3002';
 const CATALOGUE_LABEL = 'Catalogue';
+const COMPARE_LABEL = 'Compare';
 const MENU_LABEL = 'Menu';
 
 /**
@@ -48,12 +49,23 @@ describe('links', () => {
     expect(screen.getByRole('link', { name: 'Pedalboards' }).getAttribute('href')).toBe('/plugins');
   });
 
-  it('lists the catalogue in the main navigation', async () => {
+  it('lists the catalogue, then the compare page, in the main navigation', async () => {
     await renderHeader();
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link').map(link => link.textContent)).toEqual([CATALOGUE_LABEL]);
+    expect(within(nav).getAllByRole('link').map(link => link.textContent)).toEqual([CATALOGUE_LABEL, COMPARE_LABEL]);
     expect(within(nav).getByRole('link', { name: CATALOGUE_LABEL }).getAttribute('href')).toBe('/plugins');
+    expect(within(nav).getByRole('link', { name: COMPARE_LABEL }).getAttribute('href')).toBe('/compare');
+  });
+
+  it.each([
+    ['the compare page', '/compare', 'page'],
+    ['a shared comparison', '/compare?ids=abgate', 'page'],
+    ['the catalogue', '/plugins', null]
+  ])('marks the compare page as current on %s', async (description, url, current) => {
+    await renderHeader({ url });
+
+    expect(screen.getByRole('link', { name: COMPARE_LABEL }).getAttribute('aria-current')).toBe(current);
   });
 
   it.each([

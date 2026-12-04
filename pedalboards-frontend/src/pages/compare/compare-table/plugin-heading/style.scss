@@ -1,0 +1,79 @@
+// Height of the pedal, as in the design
+$pedal-height: 134px;
+// Side of the remove button, a target large enough for a finger
+$remove-button-size: 36px;
+// Room above the pedal and on the right of the title, which the remove button takes
+$remove-button-inset: 12px;
+
+.compare-plugin-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 calc(#{$remove-button-size} - 8px);
+}
+
+.compare-plugin-picture {
+  // Above the title, which comes first for screen readers
+  order: -1;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: $pedal-height;
+  // Shows the whole pedal: cropping would cut its knobs
+  object-fit: contain;
+}
+
+.compare-plugin-name {
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-accent-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.compare-remove-button {
+  position: absolute;
+  top: $remove-button-inset;
+  right: $remove-button-inset;
+  display: grid;
+  place-items: center;
+  width: $remove-button-size;
+  height: $remove-button-size;
+  padding: 0;
+  color: var(--pb-muted);
+  background-color: var(--pb-control);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  transition:
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    color: var(--pb-text);
+    border-color: var(--pb-line-heavy);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

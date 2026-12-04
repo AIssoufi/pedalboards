@@ -1,0 +1,121 @@
+// Width of the column of the row names, and least width of a column of a plugin, under which the
+// box scrolls sideways: narrower on a phone, where the row names stay in view
+$row-name-width: 200px;
+$plugin-min-width: 220px;
+$row-name-width-narrow: 112px;
+$plugin-min-width-narrow: 196px;
+// Widest phone layout, under which the cells tighten
+$compare-narrow-max-width: 599px;
+$table-radius: 20px;
+
+// The box draws the border and the corners, and scrolls the table sideways on a phone
+.compare-table-box {
+  // Holds the visually hidden texts of the cells, which would widen the page from outside it
+  position: relative;
+  overflow-x: auto;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: $table-radius;
+  overscroll-behavior-x: contain;
+}
+
+.compare-table {
+  --compare-row-name-width: #{$row-name-width};
+  --compare-plugin-min-width: #{$plugin-min-width};
+  --compare-cell-padding-x: 20px;
+
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  // The row names, then each plugin, never narrower than their least width
+  min-width: calc(var(--compare-row-name-width) + var(--compare-columns, 1) * var(--compare-plugin-min-width));
+
+  @media (max-width: $compare-narrow-max-width) {
+    --compare-row-name-width: #{$row-name-width-narrow};
+    --compare-plugin-min-width: #{$plugin-min-width-narrow};
+    --compare-cell-padding-x: 14px;
+  }
+
+  th,
+  td {
+    padding: 14px var(--compare-cell-padding-x);
+    border-top: 1px solid var(--pb-line);
+    border-left: 1px solid var(--pb-line);
+    vertical-align: middle;
+  }
+
+  // The box draws the outer border
+  thead th {
+    border-top: 0;
+  }
+
+  th:first-child {
+    border-left: 0;
+  }
+
+  // Sits at the foot of the headings of the plugins, level with their titles
+  .compare-table-corner {
+    vertical-align: bottom;
+  }
+}
+
+.compare-table-corner {
+  width: var(--compare-row-name-width);
+  box-sizing: border-box;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+// Holds the remove button of its plugin in its top right corner
+.compare-table-plugin {
+  position: relative;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  font-weight: inherit;
+}
+
+// Stays in view while the plugins scroll sideways on a phone
+.compare-table-corner,
+.compare-table-row-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--pb-surface);
+  // Keeps the line beside the row names, which the cells scroll away with them
+  box-shadow: 1px 0 0 var(--pb-line);
+}
+
+.compare-table-row-name {
+  color: var(--pb-muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.compare-table td {
+  color: var(--pb-text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.compare-table-controls {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+
+  &.is-most {
+    color: var(--pb-accent-text);
+  }
+}
+
+.compare-table-code {
+  color: var(--pb-text-2);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+}
+
+.compare-table-unknown {
+  color: var(--pb-subtle);
+}

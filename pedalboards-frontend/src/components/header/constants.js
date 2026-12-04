@@ -1,5 +1,5 @@
 // Constants
-import { PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
+import { COMPARE_PATHNAME, PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
 
 /** Page of the CMS where the admin panel starts. */
 export const ADMIN_PANEL_PATH = '/login';
@@ -18,13 +18,14 @@ export const MAIN_NAV_LABEL = 'Main';
 
 /**
  * Entries of the main navigation, in their order. `sectionPaths` lists the paths under which the
- * entry is the current one: the page of a plugin belongs to the catalogue. My pedalboard and
- * Compare join the list with their pages.
+ * entry is the current one: the page of a plugin belongs to the catalogue. My pedalboard joins the
+ * list, before Compare, with its page.
  *
  * @type {ReadonlyArray<{ to: string, label: string, sectionPaths: string[] }>}
  */
 export const NAV_ITEMS = Object.freeze([
-  { to: PLUGINS_PATHNAME, label: 'Catalogue', sectionPaths: [PLUGINS_PATHNAME, PLUGIN_DETAILS_PATHNAME] }
+  { to: PLUGINS_PATHNAME, label: 'Catalogue', sectionPaths: [PLUGINS_PATHNAME, PLUGIN_DETAILS_PATHNAME] },
+  { to: COMPARE_PATHNAME, label: 'Compare', sectionPaths: [COMPARE_PATHNAME] }
 ]);
 
 /** Id of the panel of the links, which the menu button shows and hides on small screens. */

@@ -50,6 +50,13 @@ const compareSlice = createSlice({
         getKey: getCompareItemId
       });
     },
+    /**
+     * Removes a plugin from the selection, by its id. An id that the selection lacks changes
+     * nothing, so that removing a plugin of a shared link never adds it.
+     */
+    removeCompared: (state, action) => {
+      state.items = state.items.filter(item => item.id !== action.payload);
+    },
     /** Empties the selection. */
     clearCompare: (state) => {
       state.items = [];
@@ -74,6 +81,6 @@ const selectCompareItems = rootState => rootState[COMPARE_SLICE_NAME].items;
  */
 const selectComparedIds = createSelector([selectCompareItems], items => items.map(getCompareItemId));
 
-export const { clearCompare, toggleCompare } = compareSlice.actions;
+export const { clearCompare, removeCompared, toggleCompare } = compareSlice.actions;
 export { readStoredCompare, selectComparedIds, selectCompareItems };
 export default compareSlice.reducer;

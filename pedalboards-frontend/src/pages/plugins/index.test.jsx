@@ -1089,7 +1089,7 @@ describe('PluginsPage', () => {
 
       expect(getCompareCheckbox('Echo').checked).toBe(true);
       expect(getTray().querySelector('p').textContent).toBe('1 selected Echo');
-      expect(within(getTray()).getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('/compare');
+      expect(within(getTray()).getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe(`/compare?ids=${PLUGIN._id}`);
       expect(JSON.parse(window.localStorage.getItem(COMPARE_STORAGE_KEY))).toEqual([{ id: PLUGIN._id, label: 'Echo' }]);
     });
 

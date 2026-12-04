@@ -2,10 +2,10 @@
 import { Link } from 'react-router';
 
 // Constants
-import { COMPARE_PATHNAME } from '../../constants/routes';
 import { CLEAR_TEXT, COMPARE_LINK_TEXT, TRAY_LABEL } from './constants';
 
 // Utils
+import { buildComparePath } from '../../utils/compare-link';
 import { buildSelectedCount, joinItemNames, toNamedItems } from './utils';
 
 // Style
@@ -23,14 +23,16 @@ import './style.scss';
 /**
  * Tray of the compare selection, which sticks to the bottom of the screen as soon as one plugin is
  * ticked: it counts and names the plugins, such as "2 selected abGate, Distortion", empties the
- * selection, and links to the page that compares them side by side. It renders nothing for an
- * empty selection.
+ * selection, and links to the page that compares them side by side, whose address names them so
+ * that it can be shared. It renders nothing for an empty selection.
  *
  * @param {CompareTrayProps} props
  */
 const CompareTray = ({ items = [], onClear }) => {
   const namedItems = toNamedItems(items);
   if (namedItems.length === 0) return null;
+
+  const comparePath = buildComparePath(namedItems.map(item => item.id));
 
   return (
     <section className="compare-tray" aria-label={TRAY_LABEL}>
@@ -49,7 +51,7 @@ const CompareTray = ({ items = [], onClear }) => {
         >
           {CLEAR_TEXT}
         </button>
-        <Link className="compare-tray-link" to={COMPARE_PATHNAME}>{COMPARE_LINK_TEXT}</Link>
+        <Link className="compare-tray-link" to={comparePath}>{COMPARE_LINK_TEXT}</Link>
       </div>
     </section>
   );

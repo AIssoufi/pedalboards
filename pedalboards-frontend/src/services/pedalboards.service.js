@@ -4,9 +4,11 @@ import { RequestHelper } from '../helpers';
 // Utils
 import { Env } from '../utils';
 import { hasNoFavouriteToList, toApiParams } from '../utils/catalogue-query';
+import { toCompareIds } from '../utils/compare-link';
 
 // Constants
 import { FIRST_PAGE } from '../utils/page/constants';
+import { API_ID_PARAM } from '../utils/catalogue-query/constants';
 import { DEFAULT_PAGE_SIZE, EMPTY_PLUGINS_ANSWER } from './constants';
 
 /**
@@ -64,6 +66,26 @@ class PedalboardsService {
 
     toApiParams(query).forEach((value, param) => {
       url.searchParams.append(param, value);
+    });
+
+    return RequestHelper.get(url);
+  }
+
+  /**
+   * Reads the plugins to compare side by side: those of some ids, on one page. The API answers
+   * them in the order of their labels and leaves out the ids it does not know. Without a valid
+   * id, it answers an empty list without a request: the API would read no id as no filter.
+   *
+   * @param {unknown} ids - Ids of the plugins, up to MAX_COMPARE_COUNT; the others are dropped.
+   * @returns {Promise<*>} The answer of the API.
+   */
+  async findPluginsByIds(ids) {
+    const compareIds = toCompareIds(ids);
+    if (compareIds.length === 0) return EMPTY_PLUGINS_ANSWER;
+
+    const url = this.pluginsUrl({ page: FIRST_PAGE, pageSize: compareIds.length });
+    compareIds.forEach((id) => {
+      url.searchParams.append(API_ID_PARAM, id);
     });
 
     return RequestHelper.get(url);
