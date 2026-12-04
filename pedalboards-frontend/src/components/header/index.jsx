@@ -2,6 +2,7 @@
 import { NavLink, Link } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faTableList } from '@fortawesome/free-solid-svg-icons';
+import ThemeButton from '../theme-button';
 
 // Constants
 import { HOME_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
@@ -20,11 +21,11 @@ const HAS_ADMIN_PANEL = ADMIN_PANEL_URL !== null;
 
 /**
  * Bar at the top of every page: the menu icon, which leads home on small screens, the credit of
- * the author, the link to the plugins and, when the CMS has an address, the link to its admin
- * panel.
+ * the author, the link to the plugins, when the CMS has an address the link to its admin
+ * panel, and the button that switches the theme.
  */
 const Header = () => (
-  <nav className="toolbar whiteframe">
+  <nav className="toolbar">
     <div className="toolbar-content">
       <Link to={HOME_PATHNAME} className="mobile-menu-button" aria-label="Home">
         <span className="icon-bar" />
@@ -56,6 +57,7 @@ const Header = () => (
           </a>
         )}
       </div>
+      <ThemeButton />
     </div>
   </nav>
 );
