@@ -37,8 +37,66 @@ export const PLUGIN_FILTER_CONDITIONS = {
 	name: "name LIKE ? ESCAPE '\\'"
 };
 
-/** Order of the plugin lists: by the printed label whatever the case, then by id, so that pages never overlap */
-export const PLUGIN_ORDER_BY = 'ORDER BY label COLLATE NOCASE, id';
+/**
+ * SQL condition of each facet parameter of a list request, true when the plugin has the bound
+ * value, whole and whatever the case of ASCII letters: `brand=MDA` keeps the plugins of MDA, not
+ * those of a brand holding "mda". Only these parameters keep plugins by facet: a parameter name of
+ * the request never reaches the SQL.
+ */
+export const PLUGIN_FACET_CONDITIONS = {
+	brand: 'brand = ? COLLATE NOCASE',
+	category: 'EXISTS (SELECT 1 FROM json_each(plugins.categories) WHERE value = ? COLLATE NOCASE)'
+};
+
+/**
+ * Most values of one facet parameter. The seed holds 16 brands and 18 categories, and two full
+ * facets with the searched texts, the limit and the offset stay under the 100 bound parameters
+ * that D1 takes in one query.
+ */
+export const MAX_FACET_VALUES = 32;
+
+/** Longest value of a facet parameter, in characters: the longest brand or category of the seed holds 13 */
+export const MAX_FACET_VALUE_LENGTH = 100;
+
+/**
+ * Queries of the facets: each brand and each category, with the number of plugins that have it,
+ * sorted by name. Names that only differ by the case of ASCII letters make one entry, as the facet
+ * parameters match them, named after the first of them in byte order. Empty names, and categories
+ * that are not texts, are left out; a plugin that lists a category twice counts once.
+ */
+export const PLUGIN_FACET_QUERIES = {
+	brands: `SELECT MIN(brand) AS name, COUNT(*) AS count FROM plugins
+		WHERE brand <> ''
+		GROUP BY brand COLLATE NOCASE
+		ORDER BY name COLLATE NOCASE`,
+	categories: `SELECT MIN(category.value) AS name, COUNT(DISTINCT plugins.id) AS count
+		FROM plugins, json_each(plugins.categories) AS category
+		WHERE category.type = 'text' AND category.value <> ''
+		GROUP BY category.value COLLATE NOCASE
+		ORDER BY name COLLATE NOCASE`
+};
+
+/**
+ * Orders of the plugin lists, by value of the `orderby` parameter. Each compares the texts whatever
+ * the case of ASCII letters, and ends on the id, so that pages never overlap. Sorted by brand or by
+ * first category, the plugins without one, or with an empty one, come last.
+ */
+export const PLUGIN_ORDERS = {
+	label: 'ORDER BY label COLLATE NOCASE, id',
+	'label-desc': 'ORDER BY label COLLATE NOCASE DESC, id DESC',
+	brand: "ORDER BY brand = '', brand COLLATE NOCASE, label COLLATE NOCASE, id",
+	category: `ORDER BY IFNULL(json_extract(categories, '$[0]'), '') = '',
+		json_extract(categories, '$[0]') COLLATE NOCASE, label COLLATE NOCASE, id`
+};
+
+/** Query parameter that picks the order of a list, one of the keys of PLUGIN_ORDERS */
+export const ORDER_PARAMETER = 'orderby';
+
+/** Order of a list when the request names none: by the printed label */
+export const DEFAULT_PLUGIN_ORDER = 'label';
+
+/** Order of the plugin lists by default: by the printed label whatever the case, then by id */
+export const PLUGIN_ORDER_BY = PLUGIN_ORDERS[DEFAULT_PLUGIN_ORDER];
 
 /** Columns that the write routes may set: the id, the stability flag and the image size stay as they are */
 export const PLUGIN_WRITABLE_COLUMNS = [
@@ -93,6 +151,7 @@ export const WRITE_CORS_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
 export const MESSAGES = {
 	pluginsCount: 'plugins count',
 	pluginsFound: 'plugins found',
+	facetsFound: 'plugin facets',
 	pluginFound: 'plugin details',
 	pluginNotFound: 'plugin not found',
 	pluginCreated: 'plugin created',

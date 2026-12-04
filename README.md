@@ -90,8 +90,8 @@ pnpm build
 - The API is a Cloudflare Worker: Express 5 on a D1 database. `pnpm start:core-service` applies
   the migrations to a local D1, kept in `pedalboards-core-service/.wrangler`, then serves the
   Worker with `wrangler dev` on port 8080, with no Cloudflare account.
-- It serves the read routes only: `GET /api/plugins`, `GET /api/plugins/count` and
-  `GET /api/plugin/:id`.
+- It serves the read routes only: `GET /api/plugins`, `GET /api/plugins/count`,
+  `GET /api/plugin/:id` and `GET /api/facets`.
 - `pnpm start:core-service:local` serves a local API instead, with the write routes of the CMS
   beside them, on a local D1 and an R2 bucket that wrangler simulates. The deployed Worker never
   ships them. The [README](pedalboards-core-service/README.md) of the API describes both.
