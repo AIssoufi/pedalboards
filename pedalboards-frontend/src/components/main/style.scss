@@ -1,7 +1,14 @@
+// Widest content of the design, and the width below which the margins of a phone apply
+$main-max-width: 1360px;
+$main-narrow-max-width: 599px;
+
 .main-container {
-  // The header sits above the main area rather than over it
-  padding-top: 30px;
-  padding-bottom: 15px;
-  max-width: 1200px;
+  max-width: $main-max-width;
+  box-sizing: border-box;
   margin: 0 auto;
+  padding: 0 32px 64px;
+
+  @media (max-width: $main-narrow-max-width) {
+    padding: 0 16px 48px;
+  }
 }

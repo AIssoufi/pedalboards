@@ -1,18 +1,26 @@
 // Dependencies
 import { useId, useRef, useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 
 // Components
-import Tooltip from '../tooltip';
+import SelectMenu from '../select-menu';
 
 // Hooks
 import useDebouncedCallback from './hooks/useDebouncedCallback';
 
 // Constants
 import { MAX_SEARCH_TEXT_LENGTH } from '../../constants/search';
+import { SELECT_MENU_VARIANTS } from '../select-menu/constants';
 import {
-  SEARCH_BUTTON_NAME, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_OPTIONS, SEARCH_TEXT_NAME
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_FIELD_FIELD,
+  SEARCH_FIELD_MENU_TITLE,
+  SEARCH_FIELD_OPTIONS,
+  SEARCH_FIELD_PREFIX,
+  SEARCH_ICON_HANDLE_PATH,
+  SEARCH_ICON_SIZE,
+  SEARCH_ICON_VIEW_BOX,
+  SEARCH_TEXT_NAME,
+  SEARCH_VALUE_FIELD
 } from './constants';
 
 // Utils
@@ -26,23 +34,23 @@ import './style.scss';
  *
  * @typedef {Object} SearchProps
  * @property {string} [value=''] - Value of the filter of the URL, shown in the text field.
- * @property {string} [field] - Field of the filter of the URL, shown in the select. Brand when the
- *   select lacks it.
+ * @property {string} [field] - Field of the filter of the URL, shown in the menu. Name when the
+ *   menu lacks it.
  * @property {(formData: FormData) => void} [onSubmit] - Called with the `FormData` of the form,
  *   its `value` and `label` fields.
  */
 
 /**
- * Search form of the plugins: a text field and the field of the plugins it searches in, which
- * show the filter of the URL (`value` and `field`) and follow it when it changes. Calls
- * `onSubmit` with the data of the form on submit, and once the typing in the text field or the
- * choice of the select pauses.
+ * Search bar of the plugins: a text field and the menu of the field of the plugins it searches in
+ * ("in name", "in brand", "in category"), which show the filter of the URL (`value` and `field`)
+ * and follow it when it changes. Calls `onSubmit` with the data of the form on Enter, once the
+ * typing in the text field pauses, and at once when another field is picked.
  *
  * @param {SearchProps} props - Props of the component.
  */
 const Search = ({ value, field, onSubmit }) => {
   const formRef = useRef(null);
-  const selectId = useId();
+  const inputId = useId();
   const urlText = toSearchText(value);
   const urlField = toSearchField(field);
   const [text, setText] = useState(urlText);
@@ -59,11 +67,20 @@ const Search = ({ value, field, onSubmit }) => {
     if (!isTextOfValue({ text, value: urlText })) setText(urlText);
   }
 
-  // Reads the form when it submits, never an event, which may be gone after the debounce delay
-  const submitForm = () => {
+  /**
+   * Reads the form when it submits, never an event, which may be gone after the debounce delay.
+   *
+   * @param {Object} [params]
+   * @param {string} [params.pickedField] - Field just picked in the menu, which its hidden field
+   *   holds only after the next render.
+   */
+  const submitForm = ({ pickedField } = {}) => {
     const isSubmittable = formRef.current && typeof onSubmit === 'function';
+    if (!isSubmittable) return;
 
-    if (isSubmittable) onSubmit(new FormData(formRef.current));
+    const formData = new FormData(formRef.current);
+    if (pickedField) formData.set(SEARCH_FIELD_FIELD, pickedField);
+    onSubmit(formData);
   };
   const { run: submitLater, cancel: cancelLaterSubmit } = useDebouncedCallback({
     callback: submitForm,
@@ -82,55 +99,54 @@ const Search = ({ value, field, onSubmit }) => {
     submitLater();
   };
 
-  const handleFieldChange = (event) => {
-    setSelectedField(event.target.value);
-    submitLater();
+  // A field picked in the menu searches the text at once, typed or not
+  const handleFieldChange = (pickedField) => {
+    setSelectedField(pickedField);
+    cancelLaterSubmit();
+    submitForm({ pickedField });
   };
 
   return (
     <form
       ref={formRef}
-      className="search-container"
+      role="search"
+      className="search"
       onSubmit={handleFormSubmit}
     >
-      <div className="search">
+      <label htmlFor={inputId} className="visually-hidden">{SEARCH_TEXT_NAME}</label>
+      <div className="search-field">
+        <svg
+          className="search-icon"
+          width={SEARCH_ICON_SIZE}
+          height={SEARCH_ICON_SIZE}
+          viewBox={SEARCH_ICON_VIEW_BOX}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d={SEARCH_ICON_HANDLE_PATH} />
+        </svg>
         <input
-          type="text"
-          name="value"
+          id={inputId}
+          className="search-input"
+          type="search"
+          name={SEARCH_VALUE_FIELD}
           placeholder={SEARCH_TEXT_NAME}
-          aria-label={SEARCH_TEXT_NAME}
           maxLength={MAX_SEARCH_TEXT_LENGTH}
           value={text}
           onChange={handleTextChange}
         />
-        <Tooltip
-          content={<i>Click to launch the search</i>}
-          placement="top"
-        >
-          <button type="submit" aria-label={SEARCH_BUTTON_NAME}>
-            <FontAwesomeIcon icon={faMagnifyingGlass} widthAuto />
-          </button>
-        </Tooltip>
       </div>
-      <div className="filter">
-        <label htmlFor={selectId}>in</label>
-        <Tooltip
-          content={<i>Choose a search filter</i>}
-          placement="bottom"
-        >
-          <select
-            id={selectId}
-            name="label"
-            value={selectedField}
-            onChange={handleFieldChange}
-          >
-            {SEARCH_FIELD_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </Tooltip>
-      </div>
-
+      <SelectMenu
+        name={SEARCH_FIELD_FIELD}
+        options={SEARCH_FIELD_OPTIONS}
+        value={selectedField}
+        onChange={handleFieldChange}
+        title={SEARCH_FIELD_MENU_TITLE}
+        label={SEARCH_FIELD_MENU_TITLE}
+        triggerPrefix={SEARCH_FIELD_PREFIX}
+        variant={SELECT_MENU_VARIANTS.CONTROL}
+      />
     </form>
   );
 };

@@ -1,27 +1,67 @@
-.plugins-page-container {
-  text-align: center;
-  header {
-    margin-bottom: 60px;
+// Widest phone layout, under which the hero tightens
+$plugins-narrow-max-width: 599px;
+// Room of the hero text and of the search bar before the bar wraps under the text
+$hero-text-basis: 480px;
+$hero-search-basis: 440px;
+$hero-intro-max-width: 520px;
 
-    h1 {
-      color: var(--pb-text);
-      font-family: var(--pb-font-display);
-      text-transform: uppercase;
-      font-size: 2rem;
-      margin: 0;
-    }
-    // No italic: the fonts of the site hold upright letters only, which the browser would slant
-    p {
-      color: var(--pb-muted);
-      font-size: 1.25rem;
-      margin: 0;
-    }
+.plugins-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 56px 0 36px;
 
-    hr {
-      width: 100px;
-      border: none;
-      margin-top: 30px;
-      border-top: 1px solid var(--pb-accent);
+  // Shrinks below the width of its text field on a phone, which would push it past the margin
+  .search {
+    flex: 1 1 $hero-search-basis;
+    min-width: 0;
+  }
+
+  @media (max-width: $plugins-narrow-max-width) {
+    gap: 24px;
+    padding: 32px 0 24px;
+  }
+}
+
+.plugins-hero-text {
+  flex: 1 1 $hero-text-basis;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-size: 52px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+
+    @media (max-width: $plugins-narrow-max-width) {
+      font-size: 36px;
     }
   }
+}
+
+.plugins-hero-eyebrow {
+  margin: 0 0 12px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plugins-hero-intro {
+  max-width: $hero-intro-max-width;
+  margin: 16px 0 0;
+  color: var(--pb-muted);
+  font-size: 17px;
+}
+
+.plugins-list-message {
+  margin: 48px 0;
+  color: var(--pb-muted);
+  text-align: center;
 }

@@ -27,8 +27,14 @@ describe('buildResultsStatus', () => {
   });
 
   it.each([
-    ['while loading', { pluginCount: 3, isLoading: true }],
-    ['while the first list loads', { pluginCount: 0, isLoading: true }],
+    ['a list', { pluginCount: 3, isLoading: true }],
+    ['the first list', { pluginCount: 0, isLoading: true }],
+    ['a new search after a failure', { pluginCount: 3, isLoading: true, hasFailed: true }]
+  ])('reads the waiting while %s loads', (description, params) => {
+    expect(buildResultsStatus(params)).toBe('Loading plugins');
+  });
+
+  it.each([
     ['after a failure', { pluginCount: 3, hasFailed: true }],
     ['after a failure with no plugin', { pluginCount: 0, hasFailed: true }]
   ])('reads nothing %s', (description, params) => {

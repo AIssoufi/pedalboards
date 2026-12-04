@@ -50,6 +50,7 @@
   --pb-accent-icon: #FFB224;      /* accent used for icons and the favourite heart */
   --pb-accent-tint: rgba(255, 178, 36, 0.12);   /* "On your board" button, chip of an active filter */
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
+  --pb-accent-tint-soft: rgba(255, 178, 36, 0.08);  /* selected option of a menu */
   --pb-focus: #FFB224;            /* keyboard focus ring */
   --pb-halo: rgba(255, 178, 36, 0.28);          /* hover halo of a toggle button */
   --pb-accent-glow: rgba(255, 178, 36, 0.6);    /* glow of the LED dot of the logo */
@@ -111,6 +112,7 @@
   --pb-accent-icon: #C26A00;
   --pb-accent-tint: rgba(255, 178, 36, 0.12);
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
+  --pb-accent-tint-soft: rgba(255, 178, 36, 0.08);
   --pb-focus: #C26A00;
   --pb-halo: rgba(255, 178, 36, 0.28);
   --pb-accent-glow: rgba(255, 178, 36, 0.6);

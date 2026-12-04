@@ -1,64 +1,63 @@
-.search-container {
+// Height of the text field, as the trigger of the menu beside it
+$search-input-height: 44px;
+
+.search {
+  position: relative;
   display: flex;
-  flex-flow: column nowrap;
-  margin: 20px auto 40px auto;
-  max-width: 450px;
-  .filter {
-    display: flex;
-    flex-flow: row nowrap;
-    justify-content: flex-end;
-    align-items: center;
-    padding: 10px 0;
-    margin-top: 10px;
-    label {
-      margin: 0 10px;
-      font-size: 1.2rem;
-      color: var(--pb-text-2);
-    }
-    select {
-      min-width: 120px;
-      padding: 4px 6px;
-      color: var(--pb-text);
-      background-color: var(--pb-surface);
-      border: 1px solid var(--pb-line-strong);
-      border-radius: var(--pb-radius-control);
-    }
-  }
-  .search {
-    display: flex;
-    flex-flow: row nowrap;
-    align-items: center;
-    overflow: hidden;
-    background-color: var(--pb-surface);
-    border: 1px solid var(--pb-line-strong);
-    border-radius: var(--pb-radius-field);
-    input {
-      width: 100%;
-      border: none;
-      padding: 5px 10px;
-      font-size: 1.5rem;
-      color: var(--pb-text);
-      background-color: transparent;
-      &::placeholder {
-        color: var(--pb-subtle);
-      }
-    }
-    button {
-      width: 40px;
-      height: 40px;
-      padding: 10px;
-      color: var(--pb-on-accent);
-      background-color: var(--pb-accent);
-      border: none;
-      cursor: pointer;
-      transition: background-color var(--pb-transition);
-      &:hover {
-        background-color: var(--pb-accent-hover);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    }
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 6px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-field);
+  transition: border-color var(--pb-transition);
+
+  // The field draws no ring of its own: the whole bar shows the focus of the keyboard
+  &:has(.search-input:focus-visible) {
+    outline: 2px solid var(--pb-focus);
+    outline-offset: 2px;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.search-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--pb-subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: $search-input-height;
+  padding: 0;
+  color: var(--pb-text);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+  font-size: 16px;
+
+  &::placeholder {
+    color: var(--pb-subtle);
+  }
+
+  // The bar has no clear button in the design
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
 }
