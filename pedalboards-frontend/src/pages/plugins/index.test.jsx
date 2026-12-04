@@ -12,6 +12,10 @@ import {
 // Redux - store
 import setupStore from '../../redux/store';
 
+// Constants
+import { COMPARE_STORAGE_KEY } from '../../redux/compare/constants';
+import { FAVOURITES_STORAGE_KEY } from '../../redux/favourites/constants';
+
 // Services
 import { PedalboardService } from '../../services';
 
@@ -982,6 +986,132 @@ describe('PluginsPage', () => {
     });
   });
 
+  describe('its favourites', () => {
+    const OTHER_PLUGIN = { ...PLUGIN, _id: '7a1e9c3d', label: 'Shimmer' };
+    const getSwitch = () => screen.getByRole('switch', { name: 'Favourites only' });
+    const storeFavourites = ids => window.localStorage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify(ids));
+    const readStoredFavourites = () => JSON.parse(window.localStorage.getItem(FAVOURITES_STORAGE_KEY));
+
+    it('fills the heart of a favourite kept by the browser', async () => {
+      storeFavourites([OTHER_PLUGIN._id]);
+      await renderPage({ url: '/plugins', plugins: [PLUGIN, OTHER_PLUGIN] });
+
+      expect(screen.getByRole('button', { name: 'Favourite Echo' }).getAttribute('aria-pressed')).toBe('false');
+      expect(screen.getByRole('button', { name: 'Favourite Shimmer' }).getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('keeps a plugin among the favourites from its heart, then lets it go', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      const heart = screen.getByRole('button', { name: 'Favourite Echo' });
+
+      fireEvent.click(heart);
+
+      expect(heart.getAttribute('aria-pressed')).toBe('true');
+      expect(readStoredFavourites()).toEqual([PLUGIN._id]);
+
+      fireEvent.click(heart);
+
+      expect(heart.getAttribute('aria-pressed')).toBe('false');
+      expect(readStoredFavourites()).toEqual([]);
+    });
+
+    it('does not fetch the list again when a favourite changes while every plugin shows', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Favourite Echo' }));
+      await flushAnswers();
+
+      expect(fetchCount()).toBe(1);
+    });
+
+    it('lists the favourites only from its switch, on the first page, keeping the other filters', async () => {
+      storeFavourites([PLUGIN._id, OTHER_PLUGIN._id]);
+      await renderPage({ url: '/plugins?brand=MDA&sort=brand&page=2', countPlugins: 3 });
+
+      fireEvent.click(getSwitch());
+      await flushAnswers();
+
+      expect(location.search).toBe('?brand=MDA&favourites=only&sort=brand');
+      expect(getSwitch().checked).toBe(true);
+      expect(lastFetch()).toEqual({
+        filters: [['brand', 'MDA'], ['id', PLUGIN._id], ['id', OTHER_PLUGIN._id], ['orderby', 'brand']],
+        page: 1,
+        pageSize: 10
+      });
+    });
+
+    it('lists every plugin again once the switch is off', async () => {
+      storeFavourites([PLUGIN._id]);
+      await renderPage({ url: '/plugins?favourites=only' });
+
+      fireEvent.click(getSwitch());
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+      expect(lastFetch()).toEqual({ filters: [], page: 1, pageSize: 10 });
+    });
+
+    it('fetches the favourites again once one is let go, under the same URL', async () => {
+      storeFavourites([PLUGIN._id, OTHER_PLUGIN._id]);
+      await renderPage({ url: '/plugins?favourites=only', plugins: [PLUGIN, OTHER_PLUGIN] });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Favourite Echo' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('?favourites=only');
+      expect(fetchCount()).toBe(2);
+      expect(lastFetch().filters).toEqual([['id', OTHER_PLUGIN._id]]);
+    });
+
+    it('shows the empty state without a request when there is no favourite', async () => {
+      await renderPage({ url: '/plugins?favourites=only', plugins: [PLUGIN] });
+
+      expect(fetchCount()).toBe(0);
+      expect(screen.getByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+    });
+  });
+
+  describe('its compare selection', () => {
+    const getTray = () => screen.queryByRole('region', { name: 'Compare selection' });
+    const getCompareCheckbox = name => screen.getByRole('checkbox', { name: `Compare ${name}` });
+
+    it('shows no tray while no plugin is ticked', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      expect(getCompareCheckbox('Echo').checked).toBe(false);
+      expect(getTray()).toBeNull();
+    });
+
+    it('names the plugins ticked in a tray that links to the compare page', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      fireEvent.click(getCompareCheckbox('Echo'));
+
+      expect(getCompareCheckbox('Echo').checked).toBe(true);
+      expect(getTray().querySelector('p').textContent).toBe('1 selected Echo');
+      expect(within(getTray()).getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('/compare');
+      expect(JSON.parse(window.localStorage.getItem(COMPARE_STORAGE_KEY))).toEqual([{ id: PLUGIN._id, label: 'Echo' }]);
+    });
+
+    it('empties the selection from the tray', async () => {
+      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify([{ id: PLUGIN._id, label: 'Echo' }]));
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      fireEvent.click(within(getTray()).getByRole('button', { name: 'Clear' }));
+
+      expect(getTray()).toBeNull();
+      expect(getCompareCheckbox('Echo').checked).toBe(false);
+    });
+
+    it('keeps the tray of plugins ticked on another page, without fetching them', async () => {
+      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify([{ id: 'elsewhere', label: 'Shimmer' }]));
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      expect(getTray().querySelector('p').textContent).toBe('1 selected Shimmer');
+      expect(fetchCount()).toBe(1);
+    });
+  });
+
   describe('on a phone', () => {
     const getSheetButton = () => screen.getByRole('button', { name: /^Filters/ });
     const getSheet = () => document.querySelector('dialog.filters-sheet');
@@ -1011,6 +1141,12 @@ describe('PluginsPage', () => {
       await renderPage({ url: '/plugins?q=Gx&category=Delay&brand=MDA&brand=TAP' });
 
       expect(getSheetButton().getAttribute('aria-label')).toBe('Filters (3 on)');
+    });
+
+    it('counts "Favourites only" among the filters on', async () => {
+      await renderPage({ url: '/plugins?brand=MDA&favourites=only' });
+
+      expect(getSheetButton().getAttribute('aria-label')).toBe('Filters (2 on)');
     });
 
     it('shows the filters in the sheet, under its title', async () => {

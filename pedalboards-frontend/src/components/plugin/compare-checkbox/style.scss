@@ -1,0 +1,41 @@
+@use '../../../styles/controls';
+
+// Height of the box, the height of the buttons of the card
+$box-height: 40px;
+
+.compare-checkbox {
+  // Above the link of the title, which covers the card
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: $box-height;
+  box-sizing: border-box;
+  padding: 0 10px;
+  color: var(--pb-muted);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:has(.compare-checkbox-input:checked) {
+    color: var(--pb-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.compare-checkbox-input {
+  @include controls.drawn-checkbox;
+}

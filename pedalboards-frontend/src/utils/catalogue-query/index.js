@@ -2,6 +2,7 @@
 import { PLUGINS_PATHNAME } from '../../constants/routes';
 import { FIRST_PAGE } from '../page/constants';
 import {
+  API_ID_PARAM,
   API_LABEL_FIELD,
   API_ORDER_PARAM,
   API_SEARCH_FIELDS,
@@ -9,6 +10,8 @@ import {
   CATEGORY_PARAM,
   DEFAULT_ORDER,
   DEFAULT_SEARCH_FIELD,
+  FAVOURITES_ONLY_VALUE,
+  FAVOURITES_PARAM,
   LEGACY_SEARCH_PARAMS,
   MAX_BRAND_COUNT,
   MAX_FACET_VALUE_LENGTH,
@@ -22,6 +25,7 @@ import {
 
 // Utils
 import { isPageCount, isPageNumber } from '../page';
+import { toPluginIdList } from '../plugin-id';
 import { capSearchText } from '../search-text';
 import { isNonBlankText } from '../text';
 
@@ -41,13 +45,21 @@ import { isNonBlankText } from '../text';
  * @property {CatalogueSearch | null} search - Text searched, if any.
  * @property {string | null} category - Category picked among the chips, if any.
  * @property {Array<string>} brands - Brands ticked, a plugin of any of them matching.
+ * @property {boolean} favouritesOnly - Whether the catalogue lists the favourites only.
  * @property {string} order - Sort, one of PLUGIN_ORDERS.
  * @property {number} page - Number of the page shown, from 1.
+ * @property {Array<string>} [favouriteIds] - Ids of the favourites, which the browser keeps and the
+ *   URL never holds: the API lists them when `favouritesOnly` is true.
  */
 
 /** Query of the catalogue without a search, a filter or a sort, on its first page. */
 const EMPTY_QUERY = Object.freeze({
-  search: null, category: null, brands: Object.freeze([]), order: DEFAULT_ORDER, page: FIRST_PAGE
+  search: null,
+  category: null,
+  brands: Object.freeze([]),
+  favouritesOnly: false,
+  order: DEFAULT_ORDER,
+  page: FIRST_PAGE
 });
 
 const SEARCH_FIELD_LIST = Object.values(SEARCH_FIELDS);
@@ -161,7 +173,8 @@ const parsePage = (value) => {
  * @returns {CatalogueQuery} The query of the catalogue.
  * @example
  * parseCatalogueSearch('?brand=MDA&brand=TAP&sort=brand');
- * // { search: null, category: null, brands: ['MDA', 'TAP'], order: 'brand', page: 1 }
+ * // { search: null, category: null, brands: ['MDA', 'TAP'], favouritesOnly: false, order: 'brand',
+ * //   page: 1 }
  */
 const parseCatalogueSearch = (search) => {
   const searchParams = new URLSearchParams(typeof search === 'string' ? search : '');
@@ -172,6 +185,7 @@ const parseCatalogueSearch = (search) => {
     search: parseSearch(searchParams),
     category: category ? category.trim() : null,
     brands: toBrandList(searchParams.getAll(BRAND_PARAM).map(brand => brand.trim())),
+    favouritesOnly: searchParams.getAll(FAVOURITES_PARAM).includes(FAVOURITES_ONLY_VALUE),
     order: ORDER_LIST.includes(order) ? order : DEFAULT_ORDER,
     page: parsePage(searchParams.get(PAGE_PARAM))
   };
@@ -203,7 +217,7 @@ const toWholeQuery = (query) => {
  */
 const buildCatalogueSearch = (query) => {
   const {
-    search, category, brands, order, page
+    search, category, brands, favouritesOnly, order, page
   } = toWholeQuery(query);
   const searchParams = new URLSearchParams();
   const catalogueSearch = createCatalogueSearch(search ?? {});
@@ -214,6 +228,7 @@ const buildCatalogueSearch = (query) => {
   }
   if (isFacetValue(category)) searchParams.append(CATEGORY_PARAM, category.trim());
   toBrandList(brands).forEach(brand => searchParams.append(BRAND_PARAM, brand));
+  if (favouritesOnly === true) searchParams.append(FAVOURITES_PARAM, FAVOURITES_ONLY_VALUE);
   if (ORDER_LIST.includes(order) && order !== DEFAULT_ORDER) searchParams.append(ORDER_PARAM, order);
   if (isPageNumber(page) && page !== FIRST_PAGE) searchParams.append(PAGE_PARAM, page);
 
@@ -223,8 +238,8 @@ const buildCatalogueSearch = (query) => {
 
 /**
  * Gives the parameters of the API for a query, but its page: the search as `filterby[<field>]`,
- * a name search searching the label too, the filters as `category` and repeated `brand`, and the
- * sort as `orderby`.
+ * a name search searching the label too, the filters as `category` and repeated `brand`, the
+ * favourites as repeated `id` when the query lists them only, and the sort as `orderby`.
  *
  * @param {Partial<CatalogueQuery>} [query] - Query of the catalogue.
  * @returns {URLSearchParams} The parameters, empty for a query without a search, a filter or a
@@ -235,7 +250,7 @@ const buildCatalogueSearch = (query) => {
  */
 const toApiParams = (query) => {
   const {
-    search, category, brands, order
+    search, category, brands, favouritesOnly, favouriteIds, order
   } = toWholeQuery(query);
   const apiParams = new URLSearchParams();
   const catalogueSearch = createCatalogueSearch(search ?? {});
@@ -246,9 +261,22 @@ const toApiParams = (query) => {
   }
   if (isFacetValue(category)) apiParams.append(CATEGORY_PARAM, category.trim());
   toBrandList(brands).forEach(brand => apiParams.append(BRAND_PARAM, brand));
+  if (favouritesOnly === true) toPluginIdList(favouriteIds).forEach(id => apiParams.append(API_ID_PARAM, id));
   if (ORDER_LIST.includes(order) && order !== DEFAULT_ORDER) apiParams.append(API_ORDER_PARAM, order);
 
   return apiParams;
+};
+
+/**
+ * Tells whether a query lists the favourites only while there is none: the API, which reads no id
+ * as no filter, cannot answer it, and its list is empty.
+ *
+ * @param {Partial<CatalogueQuery>} [query] - Query of the catalogue.
+ * @returns {boolean} True when the query lists the favourites only, without any id.
+ */
+const hasNoFavouriteToList = (query) => {
+  const { favouritesOnly, favouriteIds } = toWholeQuery(query);
+  return favouritesOnly === true && toPluginIdList(favouriteIds).length === 0;
 };
 
 /**
@@ -256,11 +284,16 @@ const toApiParams = (query) => {
  * as results rather than as the whole library.
  *
  * @param {Partial<CatalogueQuery>} [query] - Query of the catalogue.
- * @returns {boolean} True with a search, a category or a brand.
+ * @returns {boolean} True with a search, a category, a brand or the favourites only.
  */
 const isNarrowedQuery = (query) => {
-  const { search, category, brands } = toWholeQuery(query);
-  return createCatalogueSearch(search ?? {}) !== null || isFacetValue(category) || toBrandList(brands).length > 0;
+  const {
+    search, category, brands, favouritesOnly
+  } = toWholeQuery(query);
+  const hasSearch = createCatalogueSearch(search ?? {}) !== null;
+  const hasFacet = isFacetValue(category) || toBrandList(brands).length > 0;
+
+  return hasSearch || hasFacet || favouritesOnly === true;
 };
 
 /**
@@ -314,6 +347,7 @@ export {
   buildCatalogueSearch,
   buildLastPageSearch,
   createCatalogueSearch,
+  hasNoFavouriteToList,
   isFacetValue,
   isNarrowedQuery,
   isSameFacetValue,

@@ -3,11 +3,11 @@ import { RequestHelper } from '../helpers';
 
 // Utils
 import { Env } from '../utils';
-import { toApiParams } from '../utils/catalogue-query';
+import { hasNoFavouriteToList, toApiParams } from '../utils/catalogue-query';
 
 // Constants
 import { FIRST_PAGE } from '../utils/page/constants';
-import { DEFAULT_PAGE_SIZE } from './constants';
+import { DEFAULT_PAGE_SIZE, EMPTY_PLUGINS_ANSWER } from './constants';
 
 /**
  * Client of the API of the core service. Each method rejects with a `RequestError` when the
@@ -47,7 +47,9 @@ class PedalboardsService {
 
   /**
    * Reads a page of the plugins that a query of the catalogue shows: its search, its filters and
-   * its sort (see `toApiParams`). A query without them reads all the plugins, sorted by name.
+   * its sort (see `toApiParams`). A query without them reads all the plugins, sorted by name. The
+   * favourites only, while there is none, answer an empty list without a request: the API would
+   * read no id as no filter.
    *
    * @param {Object} [params]
    * @param {Partial<import('../utils/catalogue-query').CatalogueQuery>} [params.query] - Query of
@@ -56,6 +58,8 @@ class PedalboardsService {
    * @returns {Promise<*>} The answer of the API.
    */
   async findPlugins({ query, pageSize } = {}) {
+    if (hasNoFavouriteToList(query)) return EMPTY_PLUGINS_ANSWER;
+
     const url = this.pluginsUrl({ page: query?.page, pageSize });
 
     toApiParams(query).forEach((value, param) => {

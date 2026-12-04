@@ -1,0 +1,89 @@
+// Gap between the tray and the bottom of the screen, where it sticks
+$tray-bottom-gap: 16px;
+$tray-radius: 16px;
+// Height of its buttons, the minimum target size of a phone with a margin
+$button-height: 44px;
+// Above the cards, whose hover lifts them
+$tray-z-index: 30;
+
+.compare-tray {
+  position: sticky;
+  bottom: $tray-bottom-gap;
+  z-index: $tray-z-index;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 12px 12px 20px;
+  background-color: var(--pb-control);
+  border: 1px solid var(--pb-line-control);
+  border-radius: $tray-radius;
+  box-shadow: var(--pb-shadow-pop);
+}
+
+.compare-tray-text {
+  min-width: 0;
+  margin: 0;
+  color: var(--pb-text);
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.compare-tray-names {
+  color: var(--pb-muted);
+}
+
+.compare-tray-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.compare-tray-clear,
+.compare-tray-link {
+  display: flex;
+  align-items: center;
+  height: $button-height;
+  box-sizing: border-box;
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.compare-tray-clear {
+  padding: 0 16px;
+  color: var(--pb-text-2);
+  background: transparent;
+  border: 1px solid var(--pb-line-control);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+}
+
+.compare-tray-link {
+  padding: 0 18px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border: 1px solid var(--pb-accent);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--pb-accent-hover);
+    border-color: var(--pb-accent-hover);
+  }
+}

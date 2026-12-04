@@ -7,13 +7,15 @@ import { EMPTY_STATE_TEXT } from '../../constants/search';
 import { FIRST_ROW_CARD_COUNT } from './constants';
 
 // Utils
-import { toPlaceholderCount } from './utils';
+import { isInIdList, toPlaceholderCount } from './utils';
 
 // Styles
 import './style.scss';
 
 // Plugins of a grid given none, so that it shows its empty state
 const NO_PLUGINS = [];
+// Ids of a grid given none, so that no heart is filled and no checkbox ticked
+const NO_IDS = [];
 
 /**
  * Props of {@link PluginGrid}.
@@ -25,6 +27,14 @@ const NO_PLUGINS = [];
  *   each.
  * @property {number} [placeholderCount=10] - Placeholder cards while loading, such as the size of
  *   a page.
+ * @property {Array<string>} [favouriteIds=[]] - Ids of the favourites, whose hearts are filled.
+ * @property {(id: string) => void} [onFavouriteToggle] - Called with the id of a plugin whose
+ *   heart is clicked. The cards show no heart without it.
+ * @property {Array<string>} [comparedIds=[]] - Ids of the plugins of the compare selection, whose
+ *   checkboxes are ticked.
+ * @property {(item: { id: string, label: string }) => void} [onCompareToggle] - Called with the id
+ *   and the title of a plugin whose "Compare" checkbox changes. The cards show no checkbox without
+ *   it.
  */
 
 /**
@@ -36,7 +46,15 @@ const NO_PLUGINS = [];
  *
  * @param {PluginGridProps} props - Props of the component.
  */
-const PluginGrid = ({ plugins = NO_PLUGINS, isLoading = false, placeholderCount }) => {
+const PluginGrid = ({
+  plugins = NO_PLUGINS,
+  isLoading = false,
+  placeholderCount,
+  favouriteIds = NO_IDS,
+  onFavouriteToggle,
+  comparedIds = NO_IDS,
+  onCompareToggle
+}) => {
   if (isLoading) {
     const placeholderKeys = Array.from({ length: toPlaceholderCount(placeholderCount) }, (_, index) => index);
     return (
@@ -50,11 +68,21 @@ const PluginGrid = ({ plugins = NO_PLUGINS, isLoading = false, placeholderCount 
   const pluginList = Array.isArray(plugins) ? plugins : NO_PLUGINS;
   if (pluginList.length === 0) return <p className="plugin-grid-empty">{EMPTY_STATE_TEXT}</p>;
 
+  const isFavourite = id => isInIdList({ ids: favouriteIds, id });
+  const isCompared = id => isInIdList({ ids: comparedIds, id });
+
   return (
     <ul className="plugin-grid">
       {pluginList.map((plugin, index) => (
         <li key={plugin._id}>
-          <Plugin {...plugin} isScreenshotLazy={index >= FIRST_ROW_CARD_COUNT} />
+          <Plugin
+            {...plugin}
+            isScreenshotLazy={index >= FIRST_ROW_CARD_COUNT}
+            isFavourite={isFavourite(plugin._id)}
+            onFavouriteToggle={onFavouriteToggle}
+            isCompared={isCompared(plugin._id)}
+            onCompareToggle={onCompareToggle}
+          />
         </li>
       ))}
     </ul>

@@ -1,5 +1,6 @@
 // The details of a plugin are not exported here: the details page loads them in their own chunk,
 // which an import from this barrel would bring back into the main one
+import CompareTray from './compare-tray';
 import ErrorBoundary from './error-boundary';
 import Header from './header';
 import Loader from './loader';
@@ -10,6 +11,7 @@ import PluginGrid from './plugin-grid';
 import Search from './search';
 
 export {
+  CompareTray,
   ErrorBoundary,
   Header,
   Loader,

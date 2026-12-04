@@ -69,6 +69,18 @@ $card-hover-lift: -2px;
   border-top: 1px solid var(--pb-line-soft);
 }
 
+// The title and the brand, with the heart of the favourites beside them
+.plugin-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plugin-card-names {
+  min-width: 0;
+}
+
 .plugin-card-title {
   margin: 0;
   font-family: var(--pb-font-display);
@@ -103,11 +115,19 @@ $card-hover-lift: -2px;
   }
 }
 
-// Sits right under the title, within the gap of the body
+// Sits right under the title
 .plugin-card-brand {
-  margin: -8px 0 0;
+  margin: 2px 0 0;
   color: var(--pb-subtle);
   font-size: 13px;
+}
+
+// The controls at the foot of the card, which stay at the bottom of cards of the same row
+.plugin-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .plugin-card-tags {

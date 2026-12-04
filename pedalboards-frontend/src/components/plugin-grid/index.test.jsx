@@ -1,5 +1,5 @@
 // Dependencies
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 // Components
@@ -108,4 +108,40 @@ it.each([
 
   expect(container.querySelector('.plugin-card-placeholder')).toBeNull();
   expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
+});
+
+describe('favourites and compare selection', () => {
+  it('fills the hearts of the favourites and ticks the plugins of the selection', () => {
+    renderGrid({
+      plugins: PLUGINS,
+      favouriteIds: ['auto-wah'],
+      onFavouriteToggle: vi.fn(),
+      comparedIds: ['abgate'],
+      onCompareToggle: vi.fn()
+    });
+
+    const pressed = screen.getAllByRole('button').map(button => button.getAttribute('aria-pressed'));
+    const ticked = screen.getAllByRole('checkbox').map(checkbox => checkbox.checked);
+    expect(pressed).toEqual(['false', 'true']);
+    expect(ticked).toEqual([true, false]);
+  });
+
+  it('calls back with the plugin of a card', () => {
+    const onFavouriteToggle = vi.fn();
+    const onCompareToggle = vi.fn();
+    renderGrid({ plugins: PLUGINS, onFavouriteToggle, onCompareToggle });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favourite Wah' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Compare abGate' }));
+
+    expect(onFavouriteToggle).toHaveBeenCalledWith('auto-wah');
+    expect(onCompareToggle).toHaveBeenCalledWith({ id: 'abgate', label: 'abGate' });
+  });
+
+  it('shows no control without callbacks, and reads ids that are not a list as none', () => {
+    renderGrid({ plugins: PLUGINS, favouriteIds: 'abgate', comparedIds: null });
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
 });
