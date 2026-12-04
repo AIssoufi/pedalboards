@@ -79,7 +79,7 @@ it('shows the details of the plugin of a deep link, which load in their own chun
 it('searches the search, the filters and the page of a deep link', async () => {
   renderAt({ url: '/plugins?q=Gx&in=category&brand=MDA&page=2' });
 
-  expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+  expect(await screen.findByRole('heading', { level: 2, name: 'No plugin in a category called “Gx”' })).toBeDefined();
   const { searchParams } = new URL(fetchedUrls().find(isPluginListUrl));
   expect(searchParams.get('filterby[categories]')).toBe('Gx');
   expect(searchParams.getAll('brand')).toEqual(['MDA']);

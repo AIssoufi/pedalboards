@@ -7,9 +7,6 @@ export const ADMIN_PANEL_PATH = '/login';
 /** Name of the link to the admin panel of the CMS. */
 export const ADMIN_PANEL_LABEL = 'Admin Panel';
 
-/** Repository of the site, which the header links to in place of the former credit. */
-export const REPOSITORY_URL = 'https://github.com/AIssoufi/pedalboards';
-
 /** Name of the link to the repository. */
 export const REPOSITORY_LABEL = 'View on GitHub';
 

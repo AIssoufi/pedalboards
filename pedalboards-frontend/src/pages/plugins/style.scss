@@ -60,12 +60,6 @@ $hero-intro-max-width: 520px;
   font-size: 17px;
 }
 
-.plugins-list-message {
-  margin: 48px 0;
-  color: var(--pb-muted);
-  text-align: center;
-}
-
 // The column of the filters beside the plugins, from the width where the page shows it (see
 // NARROW_LAYOUT_QUERY in constants.js)
 $filters-column-width: 260px;

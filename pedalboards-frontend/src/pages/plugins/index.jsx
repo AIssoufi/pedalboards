@@ -1,5 +1,5 @@
 // Dependencies
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router';
 
@@ -7,6 +7,8 @@ import { useSearchParams } from 'react-router';
 import {
   CompareTray, Search, Pagination, PluginGrid
 } from '../../components';
+import CatalogueEmpty from './catalogue-empty';
+import CatalogueError from './catalogue-error';
 import CatalogueFilters from './catalogue-filters';
 import CatalogueToolbar from './catalogue-toolbar';
 import FiltersSheet from './filters-sheet';
@@ -32,7 +34,6 @@ import {
   HERO_INTRO,
   HERO_TITLE_LINES,
   LIST_LABEL,
-  LOAD_ERROR_TEXT,
   NARROW_LAYOUT_QUERY,
   PAGE_NAME,
   PAGE_SIZE,
@@ -50,6 +51,7 @@ import {
   parseCatalogueSearch
 } from '../../utils/catalogue-query';
 import { buildPageTitle } from '../../utils/page-title';
+import { buildEmptyStatus, pickEmptyKind } from './catalogue-empty/utils';
 import { buildShowResultsText } from './filters-sheet/utils';
 import { buildListKey, buildResultsStatus, countActiveFilters } from './utils';
 
@@ -74,16 +76,18 @@ const ignoreFailure = () => {};
  * The "Favourites only" switch adds `favourites=only` to it: the favourites stay in the browser, so
  * the page fetches their list again whenever they change. Each card keeps its plugin among the
  * favourites and in the compare selection, which a tray below the list names, empties and opens
- * side by side. A page past the last one, such as `?page=999`, is replaced in the history by the last page of
- * the results. It renders inside a router, since it reads and writes its query string with
- * useSearchParams, and inside the Redux store, which loads the plugins and the brands and
- * categories of the filters. Placeholder cards fill the grid while a page loads, and a failed
- * request shows an error message in its place. Coming back to the URL of the list in the store
- * shows it at once, and reloads it behind the scenes, so that the browser restores the scroll
- * position. A page change moves the focus to the top of the list. A visually hidden status region
- * reads the waiting, then the results, to a screen reader, which skips the placeholder cards: it
- * stays in the page, since a region added with its text may never be announced, while the
- * placeholders or the error message replace the grid.
+ * side by side. A page past the last one, such as `?page=999`, is replaced in the history by the
+ * last page of the results. It renders inside a router, since it reads and writes its query string
+ * with useSearchParams, and inside the Redux store, which loads the plugins and the brands and
+ * categories of the filters. Placeholder cards fill the grid while a page loads. A search or
+ * filters without a result, or the favourites only while there is none, show a panel in its place
+ * whose actions change the query; a failed request shows an alert, without the pagination, whose
+ * "Try again" repeats it. Coming back to the URL of the list in the store shows it at once, and
+ * reloads it behind the scenes, so that the browser restores the scroll position. A page change,
+ * or an action of a panel, moves the focus to the top of the list. A visually hidden status region
+ * reads the waiting, then the results or the empty state, to a screen reader, which skips the
+ * placeholder cards: it stays in the page, since a region added with its text may never be
+ * announced, while the placeholders or the panels replace the grid.
  */
 const PluginsPage = () => {
   const dispatch = useDispatch();
@@ -97,12 +101,19 @@ const PluginsPage = () => {
   // The list of the favourites only changes with them, under the same URL
   const listKey = buildListKey({ search, query, favouriteIds });
   const {
-    plugins, pageCount, pluginCount, isLoading, hasFailed
+    plugins, pageCount, pluginCount, isLoading, hasFailed, errorStatus
   } = useSelector(rootState => selectPluginsPage({ rootState, search: listKey }));
   const facets = useSelector(selectFacets);
   const isNarrowLayout = useMediaQuery(NARROW_LAYOUT_QUERY);
   const isNarrowed = isNarrowedQuery(query);
   const isCountKnown = !isLoading && !hasFailed;
+  // Each "Try again" asks for the same list once more
+  const [attempt, setAttempt] = useState(0);
+  // A list without a result shows the panel of what narrows it, a list of nothing else the grid
+  const emptyKind = pickEmptyKind(query);
+  const hasEmptyState = isCountKnown && pluginCount === 0 && emptyKind !== null;
+  // The pages of the last answer do not belong to a failed request
+  const shownPageCount = hasFailed ? 0 : pageCount;
 
   // The brands and the categories change only with the data of the API: the store loads them once
   useEffect(() => {
@@ -110,7 +121,7 @@ const PluginsPage = () => {
   }, [dispatch]);
 
   // query is derived from search, and the key from both and the favourites, so the key alone tells
-  // when the list changes
+  // when the list changes; a new attempt asks for the same list again
   useEffect(() => {
     let isCurrentSearch = true;
     const request = dispatch(loadPlugins({ query: { ...query, favouriteIds }, pageSize: PAGE_SIZE, search: listKey }));
@@ -130,7 +141,7 @@ const PluginsPage = () => {
       request.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key tells when the list changes
-  }, [listKey, dispatch]);
+  }, [listKey, attempt, dispatch]);
 
   const showSearch = (nextSearch) => {
     const isNewSearch = new URLSearchParams(nextSearch).toString() !== search;
@@ -159,6 +170,37 @@ const PluginsPage = () => {
 
     showSearch(buildCatalogueSearch({ ...query, page: pageNumber }));
     listRef.current?.focus();
+  };
+
+  // The placeholder cards replace the panel whose button was pressed, so the focus moves to the
+  // top of the list, as after a page change
+  const changeQueryFromPanel = (changes) => {
+    showQuery(changes);
+    listRef.current?.focus();
+  };
+
+  const retryLoading = () => {
+    setAttempt(count => count + 1);
+    listRef.current?.focus();
+  };
+
+  const renderList = () => {
+    if (hasFailed) return <CatalogueError page={query.page} status={errorStatus} onRetry={retryLoading} />;
+    if (hasEmptyState) {
+      return <CatalogueEmpty query={query} categories={facets.categories} onQueryChange={changeQueryFromPanel} />;
+    }
+
+    return (
+      <PluginGrid
+        isLoading={isLoading}
+        plugins={plugins}
+        placeholderCount={PAGE_SIZE}
+        favouriteIds={favouriteIds}
+        onFavouriteToggle={id => dispatch(toggleFavourite(id))}
+        comparedIds={comparedIds}
+        onCompareToggle={item => dispatch(toggleCompare(item))}
+      />
+    );
   };
 
   const filters = (
@@ -199,7 +241,9 @@ const PluginsPage = () => {
         />
       </section>
       <p className="visually-hidden" role="status">
-        {buildResultsStatus({ pluginCount, isLoading, hasFailed })}
+        {buildResultsStatus({
+          pluginCount, isLoading, hasFailed, emptyText: buildEmptyStatus(query)
+        })}
       </p>
       <div className="catalogue">
         {!isNarrowLayout && (
@@ -230,23 +274,11 @@ const PluginsPage = () => {
             aria-label={LIST_LABEL}
             tabIndex={-1}
           >
-            {hasFailed
-              ? <p className="plugins-list-message" role="alert">{LOAD_ERROR_TEXT}</p>
-              : (
-                <PluginGrid
-                  isLoading={isLoading}
-                  plugins={plugins}
-                  placeholderCount={PAGE_SIZE}
-                  favouriteIds={favouriteIds}
-                  onFavouriteToggle={id => dispatch(toggleFavourite(id))}
-                  comparedIds={comparedIds}
-                  onCompareToggle={item => dispatch(toggleCompare(item))}
-                />
-              )}
+            {renderList()}
           </section>
           <Pagination
             currentPage={query.page}
-            elementCount={pageCount}
+            elementCount={shownPageCount}
             onCurrentPageChange={setCurrentPageHandler}
           />
           <CompareTray items={compareItems} onClear={() => dispatch(clearCompare())} />

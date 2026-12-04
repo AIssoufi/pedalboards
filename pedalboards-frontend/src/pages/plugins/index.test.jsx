@@ -28,7 +28,10 @@ import PluginsPage from './index';
 const EMPTY_GRID_TEXT = 'No plugin matches your search!';
 // The status region of the page reads the same text as the grid
 const GRID_ONLY = { ignore: '[role="status"]' };
-const ERROR_TEXT = 'Could not load the plugins, try again later.';
+// Headings of the panels that replace the grid
+const ERROR_TITLE = 'The plugin library is unplugged';
+const FILTERS_TITLE = 'Nothing matches these filters';
+const FAVOURITES_TITLE = 'No favourites yet';
 const LOADING_TEXT = 'Loading plugins';
 const HEADING_TEXT = 'Find the pedal. Build the board.';
 const SERVER_ERROR_STATUS = 500;
@@ -310,7 +313,7 @@ describe('PluginsPage', () => {
       await openPluginAndComeBack();
       await flushAnswers();
 
-      expect(screen.queryByText(ERROR_TEXT)).toBeNull();
+      expect(screen.queryByText(ERROR_TITLE)).toBeNull();
       expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
     });
 
@@ -420,7 +423,7 @@ describe('PluginsPage', () => {
     fireEvent.submit(fillSearch({ value: 'Gx' }));
     await flushAnswers();
 
-    expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+    expect((await screen.findByRole('alert')).textContent).toContain(ERROR_TITLE);
     expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
     expect(screen.queryByText(LOADING_TEXT)).toBeNull();
   });
@@ -624,7 +627,7 @@ describe('PluginsPage', () => {
       await flushAnswers();
 
       expect(location.search).toBe('?brand=MDA');
-      expect(screen.getByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+      expect(screen.getByRole('heading', { level: 2, name: FILTERS_TITLE })).toBeDefined();
     });
 
     it.each(['0', '-3', 'abc', ''])('stays on the URL of the invalid page %j', async (page) => {
@@ -641,7 +644,7 @@ describe('PluginsPage', () => {
       await flushAnswers();
 
       expect(location.search).toBe('?page=999');
-      expect(screen.getByText(ERROR_TEXT)).toBeDefined();
+      expect(screen.getByText(ERROR_TITLE)).toBeDefined();
     });
 
     it('ignores the count of a search left before its answer', async () => {
@@ -700,7 +703,7 @@ describe('PluginsPage', () => {
     it('reads the empty text when no plugin matches', async () => {
       await renderPage({ url: '/plugins?brand=MDA' });
 
-      expect(statusText()).toBe(EMPTY_GRID_TEXT);
+      expect(statusText()).toBe(`${FILTERS_TITLE}. No plugin ticks every box. Remove a filter to widen the search.`);
     });
 
     it('stays the same element through a search, and reads the waiting until an answer of the same count', async () => {
@@ -736,7 +739,7 @@ describe('PluginsPage', () => {
       fireEvent.submit(fillSearch({ value: 'Gx' }));
       await flushAnswers();
 
-      expect(statusText()).toBe(EMPTY_GRID_TEXT);
+      expect(statusText()).toBe('No plugin called “Gx”. Check the spelling, or look for it in another field.');
     });
 
     it.each([
@@ -749,7 +752,7 @@ describe('PluginsPage', () => {
       fireEvent.submit(fillSearch({ value: 'Gx' }));
       await flushAnswers();
 
-      expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+      expect((await screen.findByRole('alert')).textContent).toContain(ERROR_TITLE);
       expect(statusText()).toBe('');
     });
 
@@ -1067,7 +1070,103 @@ describe('PluginsPage', () => {
       await renderPage({ url: '/plugins?favourites=only', plugins: [PLUGIN] });
 
       expect(fetchCount()).toBe(0);
-      expect(screen.getByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+      expect(screen.getByRole('heading', { level: 2, name: FAVOURITES_TITLE })).toBeDefined();
+    });
+  });
+
+  describe('its empty and error states', () => {
+    const getList = () => screen.getByRole('region', { name: 'Plugin list' });
+    // The panel of a state, around its heading
+    const getPanel = name => screen.getByRole('heading', { level: 2, name }).parentElement;
+    const searchParams = () => new URLSearchParams(location.search);
+
+    it('searches the text of a search without a result in another field', async () => {
+      await renderPage({ url: '/plugins?q=Gx', countPlugins: 0 });
+      const panel = getPanel('No plugin called “Gx”');
+
+      expect(within(panel).getByText('0 results')).toBeDefined();
+      fireEvent.click(within(panel).getByRole('button', { name: 'Search “Gx” in brand' }));
+      await flushAnswers();
+
+      expect(searchParams().get('q')).toBe('Gx');
+      expect(searchParams().get('in')).toBe('brand');
+      expect(lastFetch().filters).toEqual([['brand', 'Gx']]);
+      expect(document.activeElement).toBe(getList());
+    });
+
+    it('clears the search, keeping the filters', async () => {
+      await renderPage({ url: '/plugins?q=Gx&brand=MDA', countPlugins: 0 });
+      const panel = getPanel('No plugin called “Gx”');
+
+      expect(within(panel).getByText(/Your filters are also narrowing the list\./)).toBeDefined();
+      fireEvent.click(within(panel).getByRole('button', { name: 'Clear search' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('?brand=MDA');
+    });
+
+    it('browses a category of the library instead of the search', async () => {
+      await renderPage({ url: '/plugins?q=Gx', countPlugins: 0 });
+      const panel = getPanel('No plugin called “Gx”');
+
+      expect(within(panel).getAllByRole('button', { name: /^(Distortion|Delay|Reverb|Modulator)$/ })
+        .map(button => button.textContent)).toEqual(['Delay', 'Reverb']);
+      fireEvent.click(within(panel).getByRole('button', { name: 'Reverb' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('?category=Reverb');
+    });
+
+    it('removes one filter with its chip, then all of them', async () => {
+      await renderPage({ url: '/plugins?category=Reverb&brand=MDA&brand=TAP', countPlugins: 0 });
+
+      fireEvent.click(within(getPanel(FILTERS_TITLE)).getByRole('button', { name: 'Remove filter MDA' }));
+      await flushAnswers();
+
+      expect(searchParams().get('category')).toBe('Reverb');
+      expect(searchParams().getAll('brand')).toEqual(['TAP']);
+      expect(document.activeElement).toBe(getList());
+
+      fireEvent.click(within(getPanel(FILTERS_TITLE)).getByRole('button', { name: 'Clear all filters' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+    });
+
+    it('shows all the plugins from the state of the favourites', async () => {
+      await renderPage({ url: '/plugins?favourites=only', plugins: [PLUGIN] });
+
+      expect(within(getPanel(FAVOURITES_TITLE)).getByText('0 favourites')).toBeDefined();
+      fireEvent.click(within(getPanel(FAVOURITES_TITLE)).getByRole('button', { name: 'Show all plugins' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+    });
+
+    it('repeats the failed request with "Try again", and hides the pagination meanwhile', async () => {
+      await renderPage({ url: '/plugins', countPlugins: 3, plugins: [PLUGIN] });
+      window.fetch.mockResolvedValue(jsonResponse({ status: SERVER_ERROR_STATUS }));
+      fireEvent.click(getPageButton(2));
+      await flushAnswers();
+
+      const alert = await screen.findByRole('alert');
+      expect(within(alert).getByText('GET /api/plugins?page=2 failed, status 500')).toBeDefined();
+      expect(within(alert).getByRole('link', { name: 'Report the problem' }).getAttribute('href'))
+        .toBe('https://github.com/AIssoufi/pedalboards/issues');
+      expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+      const failedFetchCount = fetchCount();
+
+      window.fetch.mockResolvedValue(jsonResponse({ body: { data: [PLUGIN], count: 21, numberPages: 3 } }));
+      fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+      expect(document.activeElement).toBe(getList());
+      await flushAnswers();
+
+      expect(fetchCount()).toBe(failedFetchCount + 1);
+      expect(lastFetch().page).toBe(2);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+      expect(getPageButton(2).getAttribute('aria-current')).toBe('page');
     });
   });
 

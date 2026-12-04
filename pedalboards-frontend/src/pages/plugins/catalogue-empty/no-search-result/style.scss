@@ -1,0 +1,52 @@
+@use '../../../../styles/controls';
+
+// Height of a category chip, a target large enough for a finger
+$chip-min-height: 36px;
+
+.no-search-result-actions,
+.no-search-result-browse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.no-search-result-field {
+  @include controls.secondary-button;
+}
+
+.no-search-result-clear {
+  @include controls.primary-button;
+}
+
+.no-search-result-browse {
+  margin-top: 8px;
+  color: var(--pb-subtle);
+  font-size: 14px;
+}
+
+.no-search-result-category {
+  min-height: $chip-min-height;
+  padding: 0 14px;
+  color: var(--pb-text-2);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-pill);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

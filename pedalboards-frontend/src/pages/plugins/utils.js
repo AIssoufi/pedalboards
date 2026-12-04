@@ -5,27 +5,33 @@ import { FAVOURITES_KEY_SEPARATOR, LOADING_STATUS_TEXT, NO_STATUS_TEXT } from '.
 // Utils
 import { isFacetValue, toBrandList } from '../../utils/catalogue-query';
 import { toPluginIdList } from '../../utils/plugin-id';
+import { isNonBlankText } from '../../utils/text';
 
 /**
  * Builds what the status region of the plugins page reads to a screen reader: the waiting while
- * the plugins load, then the number of plugins found. A failed request has its own alert, so the
- * region reads nothing.
+ * the plugins load, then the number of plugins found, or the empty state. A failed request has its
+ * own alert, so the region reads nothing.
  *
  * @param {Object} params
  * @param {number} [params.pluginCount=0] - Number of plugins of the results, on all their pages.
  * @param {boolean} [params.isLoading=false] - Whether the plugins are loading.
  * @param {boolean} [params.hasFailed=false] - Whether the last request failed.
+ * @param {string | null} [params.emptyText] - Heading and help of the empty state that the page
+ *   shows, read when no plugin is found. EMPTY_STATE_TEXT when it is not a text.
  * @returns {string} The waiting, the number of plugins, the empty state, or an empty text.
  * @example
  * buildResultsStatus({ pluginCount: 12 }); // '12 plugins found'
  * buildResultsStatus({ pluginCount: 1 }); // '1 plugin found'
  * buildResultsStatus({ pluginCount: 0 }); // 'No plugin matches your search!'
+ * buildResultsStatus({ pluginCount: 0, emptyText: 'No favourites yet.' }); // 'No favourites yet.'
  * buildResultsStatus({ isLoading: true }); // 'Loading plugins'
  */
-const buildResultsStatus = ({ pluginCount = 0, isLoading = false, hasFailed = false } = {}) => {
+const buildResultsStatus = ({
+  pluginCount = 0, isLoading = false, hasFailed = false, emptyText
+} = {}) => {
   if (isLoading) return LOADING_STATUS_TEXT;
   if (hasFailed) return NO_STATUS_TEXT;
-  if (pluginCount === 0) return EMPTY_STATE_TEXT;
+  if (pluginCount === 0) return isNonBlankText(emptyText) ? emptyText : EMPTY_STATE_TEXT;
 
   const noun = pluginCount === 1 ? 'plugin' : 'plugins';
 

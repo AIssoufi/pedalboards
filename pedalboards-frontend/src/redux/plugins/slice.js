@@ -1,5 +1,7 @@
 // Dependencies
-import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import {
+  createAsyncThunk, createSelector, createSlice, miniSerializeError
+} from '@reduxjs/toolkit';
 
 // Services
 import { PedalboardService } from '../../services';
@@ -12,8 +14,8 @@ import { toPluginsPage } from './utils';
 
 /**
  * State of the plugins page: the plugins of the page shown, the query string they answer, the
- * number of pages and of plugins of the results, where their loading stands, and the message of
- * its last failure.
+ * number of pages and of plugins of the results, where their loading stands, and the message and
+ * the HTTP status of its last failure.
  *
  * @typedef {Object} PluginsState
  * @property {Object[]} plugins - Plugins of the page shown.
@@ -23,6 +25,8 @@ import { toPluginsPage } from './utils';
  * @property {number} pluginCount - Number of plugins of the results, on all their pages.
  * @property {string} status - One of LOAD_STATUS.
  * @property {string|null} error - Message of the failed request, null otherwise.
+ * @property {number|null} errorStatus - HTTP status that the failed request got, null without an
+ *   answer, such as when the network fails, or without a failure.
  * @property {string|null} requestId - Id of the request whose answer the state waits for.
  */
 
@@ -34,8 +38,21 @@ const initialState = {
   pluginCount: 0,
   status: LOAD_STATUS.IDLE,
   error: null,
+  errorStatus: null,
   requestId: null
 };
+
+/**
+ * Serializes the error of a failed request as Redux Toolkit does, keeping its HTTP status, which
+ * the error state of the catalogue shows.
+ *
+ * @param {unknown} error - Error thrown by the request, a `RequestError` of the service.
+ * @returns {Object} The serialized error, with `status` set to a number or null.
+ */
+const serializeRequestError = error => ({
+  ...miniSerializeError(error),
+  status: Number.isInteger(error?.status) ? error.status : null
+});
 
 /**
  * Loads a page of the plugins that a query of the catalogue shows: all of them, or those of its
@@ -47,7 +64,8 @@ const initialState = {
  * @param {number} params.pageSize - Number of plugins on each page.
  * @param {string} [params.search] - Query string of the URL asking for them, which the store keeps
  *   with the answer, so that `selectPluginsPage` can tell the list of that URL is held.
- * @returns The thunk, whose fulfilled action holds the page read by `toPluginsPage`.
+ * @returns The thunk, whose fulfilled action holds the page read by `toPluginsPage`, and whose
+ *   rejected action holds the HTTP status of the failure in `error.status`.
  */
 const loadPlugins = createAsyncThunk(
   `${PLUGINS_SLICE_NAME}/load`,
@@ -55,7 +73,8 @@ const loadPlugins = createAsyncThunk(
     const answer = await PedalboardService.findPlugins({ query, pageSize });
 
     return toPluginsPage(answer);
-  }
+  },
+  { serializeError: serializeRequestError }
 );
 
 // Only the answer of the last request changes the state: a late one for an older search is lost
@@ -70,6 +89,7 @@ const pluginsSlice = createSlice({
       .addCase(loadPlugins.pending, (state, action) => {
         state.status = LOAD_STATUS.LOADING;
         state.error = null;
+        state.errorStatus = null;
         state.requestId = action.meta.requestId;
       })
       .addCase(loadPlugins.fulfilled, (state, action) => {
@@ -89,6 +109,7 @@ const pluginsSlice = createSlice({
         const isAborted = action.meta.aborted;
         state.status = isAborted ? LOAD_STATUS.IDLE : LOAD_STATUS.FAILED;
         state.error = isAborted ? null : action.error.message ?? null;
+        state.errorStatus = isAborted ? null : action.error.status ?? null;
         state.requestId = null;
       });
   }
@@ -104,25 +125,27 @@ const pluginsSlice = createSlice({
  * @param {string} [params.search] - Query string of the URL shown.
  * @returns {{
  *   plugins: Object[], pageCount: number, pluginCount: number, isLoading: boolean,
- *   hasFailed: boolean
+ *   hasFailed: boolean, errorStatus: number | null
  * }} The plugins, the numbers of pages and of plugins, whether the page shows the loader (a list
- * that is not held is loading, or none was asked yet), and whether it shows the failure of its
- * last request.
+ * that is not held is loading, or none was asked yet), whether it shows the failure of its last
+ * request, and the HTTP status of that failure, null without an answer or a failure shown.
  */
 const selectPluginsPage = createSelector(
   [({ rootState }) => rootState[PLUGINS_SLICE_NAME], ({ search }) => search],
   ({
-    plugins, heldSearch, pageCount, pluginCount, status
+    plugins, heldSearch, pageCount, pluginCount, status, errorStatus
   }, search) => {
     const isListHeld = heldSearch !== null && heldSearch === search;
     const isWaiting = status === LOAD_STATUS.IDLE || status === LOAD_STATUS.LOADING;
+    const hasFailed = !isListHeld && status === LOAD_STATUS.FAILED;
 
     return {
       plugins,
       pageCount,
       pluginCount,
       isLoading: !isListHeld && isWaiting,
-      hasFailed: !isListHeld && status === LOAD_STATUS.FAILED
+      hasFailed,
+      errorStatus: hasFailed ? errorStatus ?? null : null
     };
   }
 );

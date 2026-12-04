@@ -5,9 +5,8 @@ import {
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
 // Constants
-import {
-  ADMIN_PANEL_LABEL, ADMIN_PANEL_PATH, MENU_PANEL_ID, REPOSITORY_URL
-} from './constants';
+import { REPOSITORY_URL } from '../../constants/repository';
+import { ADMIN_PANEL_LABEL, ADMIN_PANEL_PATH, MENU_PANEL_ID } from './constants';
 
 const CMS_URL = 'http://localhost:3002';
 const CATALOGUE_LABEL = 'Catalogue';

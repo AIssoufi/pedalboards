@@ -40,7 +40,7 @@ afterEach(() => {
 describe('loadPlugins', () => {
   it('is loading before the first request, as the page shows the loader at once', () => {
     expect(selectPage({ store: setupStore() })).toEqual({
-      plugins: [], pageCount: 0, pluginCount: 0, isLoading: true, hasFailed: false
+      plugins: [], pageCount: 0, pluginCount: 0, isLoading: true, hasFailed: false, errorStatus: null
     });
   });
 
@@ -54,7 +54,7 @@ describe('loadPlugins', () => {
     await request;
 
     expect(selectPage({ store })).toEqual({
-      plugins: [PLUGIN], pageCount: 1, pluginCount: 15, isLoading: false, hasFailed: false
+      plugins: [PLUGIN], pageCount: 1, pluginCount: 15, isLoading: false, hasFailed: false, errorStatus: null
     });
     expect(fetchedUrl().searchParams.get('page')).toBe('2');
     expect(fetchedUrl().searchParams.get('pagesize')).toBe(String(PAGE_SIZE));
@@ -88,6 +88,29 @@ describe('loadPlugins', () => {
     expect(store.getState().plugins.error).toContain('/api/plugins');
   });
 
+  it.each([
+    ['the API answers an error', () => Promise.resolve(jsonResponse({ status: SERVER_ERROR_STATUS })), SERVER_ERROR_STATUS],
+    ['the network fails', () => Promise.reject(new TypeError('Failed to fetch')), null],
+    ['the answer is not JSON', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new SyntaxError('<html>')) }), 200]
+  ])('keeps the HTTP status of the failure when %s', async (description, answer, expectedStatus) => {
+    vi.spyOn(window, 'fetch').mockImplementation(answer);
+    const store = setupStore();
+
+    await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
+
+    expect(store.getState().plugins.errorStatus).toBe(expectedStatus);
+    expect(selectPage({ store }).errorStatus).toBe(expectedStatus);
+  });
+
+  it('gives no status while no failure shows', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ body: { data: [PLUGIN], numberPages: 1 } }));
+    const store = setupStore();
+
+    await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
+
+    expect(selectPage({ store }).errorStatus).toBeNull();
+  });
+
   it('keeps the plugins of the last page when a request fails', async () => {
     vi.spyOn(window, 'fetch')
       .mockResolvedValueOnce(jsonResponse({ body: { data: [PLUGIN], numberPages: 1 } }))
@@ -103,14 +126,15 @@ describe('loadPlugins', () => {
   });
 
   it('clears the failure when a new request starts', async () => {
-    vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
+    vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ status: SERVER_ERROR_STATUS }));
     const store = setupStore();
     await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
     store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
-    expect(selectPage({ store })).toMatchObject({ isLoading: true, hasFailed: false });
+    expect(selectPage({ store })).toMatchObject({ isLoading: true, hasFailed: false, errorStatus: null });
     expect(store.getState().plugins.error).toBeNull();
+    expect(store.getState().plugins.errorStatus).toBeNull();
   });
 
   it('ignores the late answer of an earlier request', async () => {
@@ -179,7 +203,7 @@ describe('loadPlugins', () => {
       store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
 
       expect(selectPage({ store, search: HELD_SEARCH })).toEqual({
-        plugins: [PLUGIN], pageCount: 3, pluginCount: 1, isLoading: false, hasFailed: false
+        plugins: [PLUGIN], pageCount: 3, pluginCount: 1, isLoading: false, hasFailed: false, errorStatus: null
       });
     });
 
@@ -194,12 +218,12 @@ describe('loadPlugins', () => {
 
     it('keeps showing the list when its reload fails', async () => {
       const store = await setupHeldList();
-      vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
+      vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ status: SERVER_ERROR_STATUS }));
 
       await store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
 
       expect(selectPage({ store, search: HELD_SEARCH })).toMatchObject({
-        plugins: [PLUGIN], isLoading: false, hasFailed: false
+        plugins: [PLUGIN], isLoading: false, hasFailed: false, errorStatus: null
       });
     });
 

@@ -1,0 +1,89 @@
+$panel-min-height: 520px;
+$panel-padding: 56px 32px;
+$panel-padding-narrow: 40px 16px;
+$title-max-width: 640px;
+$text-max-width: 500px;
+// Widest phone layout, where the panel and its heading tighten
+$panel-narrow-max-width: 599px;
+
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: $panel-min-height;
+  box-sizing: border-box;
+  padding: $panel-padding;
+  text-align: center;
+  border: 1px solid var(--state-panel-line);
+  border-radius: var(--pb-radius-panel);
+  background:
+    radial-gradient(circle at 50% 28%, var(--state-panel-glow), transparent 55%),
+    var(--state-panel-background);
+
+  @media (max-width: $panel-narrow-max-width) {
+    min-height: 0;
+    padding: $panel-padding-narrow;
+  }
+}
+
+.state-panel-accent {
+  --state-panel-line: var(--pb-line-2);
+  --state-panel-glow: var(--pb-accent-tint);
+  --state-panel-background: var(--pb-surface-2);
+  --state-panel-badge-color: var(--pb-on-accent);
+  --state-panel-badge-background: var(--pb-accent);
+}
+
+.state-panel-error {
+  --state-panel-line: var(--pb-error-line);
+  --state-panel-glow: var(--pb-error-glow);
+  --state-panel-background: var(--pb-error-bg);
+  --state-panel-badge-color: var(--pb-on-error);
+  --state-panel-badge-background: var(--pb-error);
+}
+
+.state-panel-art {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.state-panel-badge {
+  margin: 0;
+  padding: 5px 14px;
+  color: var(--state-panel-badge-color);
+  background-color: var(--state-panel-badge-background);
+  border-radius: var(--pb-radius-pill);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.state-panel-title {
+  max-width: $title-max-width;
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  // A long searched text has no space to break at
+  overflow-wrap: anywhere;
+
+  @media (max-width: $panel-narrow-max-width) {
+    font-size: 28px;
+  }
+}
+
+.state-panel-text {
+  max-width: $text-max-width;
+  margin: 0;
+  color: var(--pb-text-4);
+  font-size: 17px;
+  line-height: 1.5;
+}
