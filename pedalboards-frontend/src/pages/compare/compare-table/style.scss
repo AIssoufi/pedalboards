@@ -13,7 +13,7 @@ $table-radius: 20px;
   // Holds the visually hidden texts of the cells, which would widen the page from outside it
   position: relative;
   overflow-x: auto;
-  background-color: var(--pb-surface);
+  background-color: var(--pb-surface-2);
   border: 1px solid var(--pb-line);
   border-radius: $table-radius;
   overscroll-behavior-x: contain;
@@ -38,15 +38,20 @@ $table-radius: 20px;
 
   th,
   td {
-    padding: 14px var(--compare-cell-padding-x);
-    border-top: 1px solid var(--pb-line);
-    border-left: 1px solid var(--pb-line);
+    padding: 16px var(--compare-cell-padding-x);
+    border-top: 1px solid var(--pb-line-soft);
+    border-left: 1px solid var(--pb-line-soft);
     vertical-align: middle;
   }
 
   // The box draws the outer border
   thead th {
     border-top: 0;
+  }
+
+  // A stronger line parts the headings of the plugins from their rows
+  tbody tr:first-child > * {
+    border-top-color: var(--pb-line);
   }
 
   th:first-child {
@@ -84,24 +89,26 @@ $table-radius: 20px;
   position: sticky;
   left: 0;
   z-index: 1;
-  background-color: var(--pb-surface);
+  background-color: var(--pb-surface-2);
   // Keeps the line beside the row names, which the cells scroll away with them
-  box-shadow: 1px 0 0 var(--pb-line);
+  box-shadow: 1px 0 0 var(--pb-line-soft);
 }
 
 .compare-table-row-name {
   color: var(--pb-muted);
-  font-weight: 400;
+  font-weight: 500;
   text-align: left;
 }
 
 .compare-table td {
   color: var(--pb-text);
+  font-size: 15px;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .compare-table-controls {
+  font-family: var(--pb-font-mono);
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 
@@ -111,7 +118,7 @@ $table-radius: 20px;
 }
 
 .compare-table-code {
-  color: var(--pb-text-2);
+  color: var(--pb-text-3);
   font-family: var(--pb-font-mono);
   font-size: 12px;
 }

@@ -83,7 +83,7 @@ it('sets the version and the identifier in the monospace font', () => {
 it('sits in a box that the keyboard can reach and scroll', () => {
   renderTable({ plugins: [ABGATE] });
 
-  const box = screen.getByRole('region', { name: 'Comparison' });
+  const box = screen.getByRole('region', { name: 'Plugin comparison' });
   expect(box.getAttribute('tabindex')).toBe('0');
   expect(within(box).getByRole('table', { name: 'Plugins side by side' })).toBeDefined();
 });
@@ -98,7 +98,7 @@ it('removes a plugin from the button of its column', () => {
   const onRemove = vi.fn();
   renderTable({ plugins: [ABGATE, DISTORTION], onRemove });
 
-  fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion from comparison' }));
 
   expect(onRemove).toHaveBeenCalledWith('rkr-distortion');
 });

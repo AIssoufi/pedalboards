@@ -1,5 +1,8 @@
-/** Start of the name of the button that removes a plugin from the table. */
+/** Start of the name of the button that removes a plugin from the table, before its title. */
 export const REMOVE_LABEL = 'Remove';
+
+/** End of the name of the button that removes a plugin, after the title of the plugin. */
+export const REMOVE_LABEL_END = 'from comparison';
 
 /** Class of the remove buttons, which the page finds to move the focus after a removal. */
 export const REMOVE_BUTTON_CLASS = 'compare-remove-button';

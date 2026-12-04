@@ -123,26 +123,26 @@ describe('ComparePage', () => {
     it('takes the plugin out of the selection, then focuses the next remove button', async () => {
       await renderPage({ selection: toSelection(PLUGINS) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion from comparison' }));
 
       expect(columnNames()).toEqual(['abGate', 'AutoFilter']);
       expect(storedSelection().map(item => item.id)).toEqual(['abgate', 'c-autofilter']);
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove AutoFilter' }));
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove AutoFilter from comparison' }));
       expect(PedalboardService.findPluginsByIds).toHaveBeenCalledTimes(1);
     });
 
     it('focuses the button of the previous column once the last one is removed', async () => {
       await renderPage({ selection: toSelection([ABGATE, DISTORTION]) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion from comparison' }));
 
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove abGate' }));
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
     });
 
     it('shows the empty state and focuses the heading once no column is left', async () => {
       await renderPage({ selection: toSelection([ABGATE]) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
 
       expect(screen.getByText('Nothing to compare yet')).toBeDefined();
       expect(document.activeElement).toBe(getHeading());
@@ -151,30 +151,30 @@ describe('ComparePage', () => {
     it('takes the plugin out of a shared link, leaving a selection that lacks it', async () => {
       await renderPage({ url: '/compare?ids=abgate,rkr-distortion', selection: toSelection([AUTOFILTER]) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
       await flushAnswers();
 
       expect(location.search).toBe('?ids=rkr-distortion');
       expect(columnNames()).toEqual(['Distortion']);
       expect(storedSelection()).toEqual(toSelection([AUTOFILTER]));
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Distortion' }));
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Distortion from comparison' }));
     });
 
     it('takes the plugin out of both the link and the selection that hold it', async () => {
       await renderPage({ url: '/compare?ids=abgate,rkr-distortion', selection: toSelection([ABGATE, DISTORTION]) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
       await flushAnswers();
 
       expect(location.search).toBe('?ids=rkr-distortion');
       expect(storedSelection()).toEqual(toSelection([DISTORTION]));
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Distortion' }));
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Distortion from comparison' }));
     });
 
     it('keeps an empty link once its last plugin is removed, rather than showing the selection', async () => {
       await renderPage({ url: '/compare?ids=abgate', selection: toSelection([DISTORTION]) });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
       await flushAnswers();
 
       expect(location.search).toBe('?ids=');

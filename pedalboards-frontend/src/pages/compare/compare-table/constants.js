@@ -1,5 +1,5 @@
 /** Names the box of the table, which scrolls sideways on a phone. */
-export const TABLE_REGION_LABEL = 'Comparison';
+export const TABLE_REGION_LABEL = 'Plugin comparison';
 
 /** Caption of the table for screen readers. */
 export const TABLE_CAPTION = 'Plugins side by side';
