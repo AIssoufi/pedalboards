@@ -1,167 +1,109 @@
-// Widest viewport where the control-port table tightens its cells to keep every column in view
-$control-ports-narrow-viewport: 480px;
-$control-ports-narrow-font-size: 0.875em;
-$control-ports-narrow-cell-padding: 6px;
-$screenshot-max-height: 400px;
+// Widest phone layout, under which the title tightens
+$narrow-max-width: 599px;
+$description-max-width: 620px;
+$loading-min-height: 520px;
 
 .pedalboard-details {
-  header {
-    display: flex;
-    justify-content: space-between;
-    .author {
-      display: flex;
-      flex-flow: column nowrap;
-      min-width: 0;
-      .author-name {
-        font-weight: bold;
-        color: var(--pb-text-2);
-      }
-    }
-    .count-container {
-      display: flex;
-      flex-flow: column nowrap;
-      align-items: center;
-      .count {
-        display: inline-block;
-        height: 40px;
-        width: 40px;
-        text-align: center;
-        line-height: 40px;
-        margin: 3px;
-        background-color: var(--pb-accent);
-        color: var(--pb-on-accent);
-        border-radius: var(--pb-radius-control);
-        font-weight: bold;
-        font-size: 1.5em;
-        span {
-          text-align: center;
-          line-height: 40px;
-          color: var(--pb-on-accent);
-          font-weight: bold;
-          font-size: 1.5em;
-        }
-      }
-    }
-  }
+  min-width: 0;
+}
 
-  // Keeps the margins that the title had as an h2
-  & > h1 {
-    font-family: var(--pb-font-display);
-    font-weight: bold;
-    font-size: 1.5em;
-    margin: 0.83em 0;
+// Holds the place of the details while the plugin loads
+.pedalboard-details-loading {
+  display: grid;
+  place-items: center;
+  min-height: $loading-min-height;
+}
+
+.details-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 40px;
+
+  @media (max-width: $narrow-max-width) {
+    gap: 28px;
+  }
+}
+
+.details-info {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.details-heading {
+  h1 {
+    margin: 6px 0 12px;
     color: var(--pb-text);
-  }
-
-  .plugin-media-container {
-    max-width: 100%;
-    max-height: $screenshot-max-height;
-    text-align: center;
-
-    // The size from the API gives the box of the screenshot its final size before it loads: its
-    // width from the capped height and the ratio, its height from that width, so that both scale
-    // down together on a narrow page. Without those properties the width is invalid, so auto, and
-    // the image takes its own size. A screenshot whose real ratio differs slightly from the API
-    // fits inside the box rather than stretching
-    img {
-      width: calc(min(var(--screenshot-height), $screenshot-max-height) * var(--screenshot-ratio));
-      height: auto;
-      max-width: 100%;
-      max-height: $screenshot-max-height;
-      aspect-ratio: var(--screenshot-ratio, auto);
-      object-fit: contain;
-    }
-  }
-
-  .category-container {
-    display: flex;
-    justify-content: center;
-      .plugin-category {
-        padding: 3px 8px;
-        background-color: var(--pb-line-soft);
-        color: var(--pb-text-2);
-        text-decoration: none;
-        font-size: 12px;
-        display: inline-block;
-        margin: 5px;
-        border-radius: var(--pb-radius-tag);
-      }
-  }
-
-  // A long URL wraps rather than scrolling the page
-  .pedalboard-description {
+    font-family: var(--pb-font-display);
+    font-size: 56px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    line-height: 1.5em;
+
+    @media (max-width: $narrow-max-width) {
+      font-size: 40px;
+    }
+  }
+}
+
+.details-author {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.details-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.details-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.details-category {
+  display: inline-block;
+  padding: 3px 10px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-tag);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--pb-accent-hover);
+  }
+}
+
+.details-version {
+  color: var(--pb-subtle);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+}
+
+// A long URL wraps rather than widening the page, and a single line break stays
+.details-description {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: $description-max-width;
+
+  p {
+    margin: 0;
     color: var(--pb-text-3);
-  }
-
-  .plugin-control-ports {
-    overflow: auto;
-    margin: 15px auto;
-    table {
-      width: 100%;
-      border-spacing: 0;
-      border-collapse: collapse;
-      text-align: center;
-
-      thead > tr > th {
-        padding: 8px;
-        border-bottom: 2px solid var(--pb-line);
-        color: var(--pb-subtle);
-        vertical-align: middle;
-        text-align: left;
-      }
-
-      tbody > tr > td {
-          padding: 8px;
-          border-top: 2px solid var(--pb-line-soft);
-          vertical-align: middle;
-          text-align: left;
-      }
-
-      // A long control name wraps rather than scrolling the table
-      tbody > tr > td:first-child {
-        overflow-wrap: anywhere;
-      }
-
-      // The values of the ports
-      tbody > tr > td:not(:first-child) {
-        font-family: var(--pb-font-mono);
-      }
-
-      @media (max-width: $control-ports-narrow-viewport) {
-        font-size: $control-ports-narrow-font-size;
-
-        thead > tr > th,
-        tbody > tr > td {
-          padding: $control-ports-narrow-cell-padding;
-        }
-      }
-    }
-  }
-
-  .plugin-misc-info-container {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-
-    .plugin-uri {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      font-family: var(--pb-font-mono);
-    }
-
-    .plugin-uri-label {
-      font-family: var(--pb-font-body);
-      font-weight: bold;
-    }
-
-    // Stays on the right when no URI comes before it
-    .plugin-version {
-      flex-shrink: 0;
-      margin-left: auto;
-      font-family: var(--pb-font-mono);
-    }
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 }

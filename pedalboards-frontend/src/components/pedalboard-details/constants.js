@@ -1,17 +1,29 @@
-/**
- * Formats the numbers of the control ports table: the API stores them with 32-bit precision
- * (0.10000000149011612 for 0.1), so they are rounded to 4 decimals, without thousands separators.
- */
-export const CELL_NUMBER_FORMAT = new Intl.NumberFormat('en', {
-  maximumFractionDigits: 4,
-  useGrouping: false
-});
-
-/** Text the formatter gives to a negative number that rounds to zero, such as -0.00001. */
-export const NEGATIVE_ZERO_TEXT = '-0';
-
 /** Custom property of the screenshot holding its height from the API, which reserves its box. */
 export const SCREENSHOT_HEIGHT_PROPERTY = '--screenshot-height';
 
 /** Custom property of the screenshot holding its ratio from the API, which scales its box. */
 export const SCREENSHOT_RATIO_PROPERTY = '--screenshot-ratio';
+
+/** Starts the version of the plugin, such as `v1:9.24-9`. */
+export const VERSION_PREFIX = 'v';
+
+/** Names the list of the categories of the plugin. */
+export const CATEGORIES_LABEL = 'Categories';
+
+/** Blank line between two paragraphs of a description. */
+export const PARAGRAPH_BREAK_PATTERN = /\n\s*\n/;
+
+/** Line or paragraph of a description that only names its source, such as `source: http://...`. */
+export const SOURCE_LINE_PATTERN = /^source:\s*https?:\/\/\S+$/i;
+
+/** URL in a description. */
+export const URL_PATTERN = /https?:\/\/[^\s<>"]+/g;
+
+/** Punctuation that ends the sentence of a URL rather than the URL itself. */
+export const TRAILING_PUNCTUATION_PATTERN = /[.,;:!?)\]'"]+$/;
+
+/** Protocols of a source that the page links to. */
+export const SOURCE_PROTOCOLS = ['http:', 'https:'];
+
+/** Start of a host that its link text leaves out. */
+export const WWW_PREFIX = 'www.';

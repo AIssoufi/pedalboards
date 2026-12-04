@@ -1,5 +1,5 @@
 import {
-  act, fireEvent, render, screen, waitFor
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import setupStore from '../redux/store';
@@ -53,6 +53,9 @@ const renderAt = ({ url, plugin, list = EMPTY_PLUGIN_LIST }) => {
     </Provider>
   );
 };
+
+// Link of the main navigation of the header, apart from the breadcrumb of a plugin page
+const getNavLink = name => within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
 
 const fetchedUrls = () => window.fetch.mock.calls.map(([url]) => String(url));
 
@@ -162,7 +165,7 @@ describe('a change of route', () => {
     await headingOf(PLUGIN_LABEL);
     expect(document.title).toBe(`${PLUGIN_LABEL} - Pedalboards`);
 
-    fireEvent.click(screen.getByRole('link', { name: 'Catalogue' }));
+    fireEvent.click(getNavLink('Catalogue'));
 
     await headingOf(CATALOGUE_HEADING);
     expect(document.title).toBe('Plugins - Pedalboards');
@@ -179,7 +182,7 @@ describe('a change of route', () => {
 
   it('focuses the heading of the list from the link of the header, which keeps no focus', async () => {
     renderAt({ url: `/plugin/${PLUGIN_ID}`, plugin: PLUGIN });
-    const link = screen.getByRole('link', { name: 'Catalogue' });
+    const link = getNavLink('Catalogue');
     link.focus();
 
     fireEvent.click(link);

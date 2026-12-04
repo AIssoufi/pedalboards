@@ -1,0 +1,133 @@
+$knob-size: 64px;
+$knob-cap-size: 52px;
+// The knob turns over three quarters of a circle, from the bottom left to the bottom right
+$knob-sweep: 270deg;
+$knob-start: 225deg;
+// Turn of the cap at the lowest value, from its pointer straight up
+$knob-rest: -135deg;
+$slider-height: 24px;
+$track-height: 4px;
+$thumb-size: 16px;
+$thumb-border: 3px;
+
+.control-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 12px 12px;
+  background-color: var(--pb-raised);
+  border: 1px solid var(--pb-line);
+  border-radius: 14px;
+}
+
+.control-knob {
+  --knob-angle: calc(var(--knob-turn, 0) * #{$knob-sweep});
+
+  display: grid;
+  place-items: center;
+  width: $knob-size;
+  height: $knob-size;
+  border-radius: 50%;
+  background: conic-gradient(
+    from $knob-start,
+    var(--pb-accent) 0deg var(--knob-angle),
+    var(--pb-line-2) var(--knob-angle) $knob-sweep,
+    transparent $knob-sweep
+  );
+}
+
+.control-knob-cap {
+  position: relative;
+  width: $knob-cap-size;
+  height: $knob-cap-size;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--pb-line-heavy), var(--pb-surface) 70%);
+  transform: rotate(calc(#{$knob-rest} + var(--knob-angle)));
+
+  // The pointer, at the top of the cap before it turns
+  &::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 3px;
+    height: 12px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background-color: var(--pb-text);
+  }
+}
+
+.control-value {
+  color: var(--pb-text);
+  font-family: var(--pb-font-mono);
+  font-size: 15px;
+}
+
+.control-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  color: var(--pb-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.control-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+// The input keeps a taller box than its track, so that it is easier to grab
+.control-slider {
+  width: 100%;
+  height: $slider-height;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+
+  &::-webkit-slider-runnable-track {
+    height: $track-height;
+    background-color: var(--pb-line-strong);
+    border-radius: calc($track-height / 2);
+  }
+
+  &::-webkit-slider-thumb {
+    width: $thumb-size;
+    height: $thumb-size;
+    margin-top: calc(($track-height - $thumb-size) / 2);
+    background-color: var(--pb-accent);
+    border: $thumb-border solid var(--pb-raised);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--pb-accent);
+    appearance: none;
+  }
+
+  &::-moz-range-track {
+    height: $track-height;
+    background-color: var(--pb-line-strong);
+    border-radius: calc($track-height / 2);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: $thumb-size;
+    height: $thumb-size;
+    background-color: var(--pb-accent);
+    border: $thumb-border solid var(--pb-raised);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--pb-accent);
+  }
+}
+
+.control-range {
+  color: var(--pb-subtle);
+  font-family: var(--pb-font-mono);
+  font-size: 11px;
+  text-align: center;
+}

@@ -1,46 +1,81 @@
+// Utils
 import {
-  hasPedalboards, isControlPort, toCellText, toScreenshotStyle
+  buildSourceText, findSourceUrl, hasPedalboards, splitDescription, toScreenshotStyle
 } from './utils';
 
-describe('isControlPort', () => {
-  it.each([{}, { name: 'Gain', default: 1 }])('accepts %p', (value) => {
-    expect(isControlPort(value)).toBe(true);
+const AUTOFILTER_DESCRIPTION = 'A versatile selection of filters. The cutoff can be modulated.\n\n'
+  + 'The extent of filter modulation is set\nthrough the range parameter.\n\n'
+  + 'source: http://quitte.de/dsp/caps.html#AutoFilter';
+
+describe('splitDescription', () => {
+  it('splits the paragraphs and leaves out the source line', () => {
+    expect(splitDescription(AUTOFILTER_DESCRIPTION)).toEqual([
+      'A versatile selection of filters. The cutoff can be modulated.',
+      'The extent of filter modulation is set\nthrough the range parameter.'
+    ]);
   });
 
-  it.each([undefined, null, 'Gain', 1, true])('refuses %p', (value) => {
-    expect(isControlPort(value)).toBe(false);
+  it('keeps a paragraph that mentions a URL among other words', () => {
+    expect(splitDescription('Ported from http://plugin.org.uk by Steve.')).toEqual(['Ported from http://plugin.org.uk by Steve.']);
+  });
+
+  it('trims the paragraphs and skips the blank ones', () => {
+    expect(splitDescription('  One. \n \n\n\n Two.\n')).toEqual(['One.', 'Two.']);
+  });
+
+  it('keeps markup as text', () => {
+    expect(splitDescription('<b>Bold</b>')).toEqual(['<b>Bold</b>']);
+  });
+
+  it.each([undefined, null, '', '   ', 3, ['A']])('gives no paragraph for %j', (description) => {
+    expect(splitDescription(description)).toEqual([]);
   });
 });
 
-describe('toCellText', () => {
-  it.each(['Gain', '', '0.10000000149011612'])('keeps the text %p', (value) => {
-    expect(toCellText(value)).toBe(value);
+describe('findSourceUrl', () => {
+  it('reads the URL of the source line', () => {
+    expect(findSourceUrl(AUTOFILTER_DESCRIPTION)).toBe('http://quitte.de/dsp/caps.html#AutoFilter');
+  });
+
+  it('prefers the source line to the other URLs', () => {
+    expect(findSourceUrl('See http://a.example.\nSource: https://b.example/doc\nAnd http://c.example'))
+      .toBe('https://b.example/doc');
+  });
+
+  it('takes the last URL of a text without a source line', () => {
+    expect(findSourceUrl('By Steve (http://plugin.org.uk.) See http://tap-plugins.sourceforge.net/ladspa/eq.html'))
+      .toBe('http://tap-plugins.sourceforge.net/ladspa/eq.html');
   });
 
   it.each([
-    [0.10000000149011612, '0.1'],
-    [0.5, '0.5'],
-    [0.1234, '0.1234'],
-    [0.12345, '0.1235'],
-    [0.99999, '1'],
-    [0.00004, '0'],
-    [4000, '4000'],
-    [-70, '-70'],
-    [-0.25, '-0.25'],
-    [0, '0'],
-    [-0, '0'],
-    [-0.00001, '0'],
-    [Number.MAX_SAFE_INTEGER, '9007199254740991']
-  ])('writes %p as %p', (value, text) => {
-    expect(toCellText(value)).toBe(text);
+    ['See http://example.com/doc.', 'http://example.com/doc'],
+    ['(see http://example.com/doc)', 'http://example.com/doc'],
+    ['"http://example.com/doc",', 'http://example.com/doc']
+  ])('drops the punctuation that ends the sentence of %j', (description, expected) => {
+    expect(findSourceUrl(description)).toBe(expected);
   });
 
-  it.each([undefined, null, NaN, Infinity, true, { en: 'Gain' }, ['Gain']])(
-    'gives an empty text for %p',
-    (value) => {
-      expect(toCellText(value)).toBe('');
-    }
-  );
+  it('skips a URL that is not valid', () => {
+    expect(findSourceUrl('See http://[bad and http://[worse')).toBeNull();
+  });
+
+  it.each([undefined, null, '', 'No link here.', 'ftp://example.com/file', 3])('finds no source in %j', (description) => {
+    expect(findSourceUrl(description)).toBeNull();
+  });
+});
+
+describe('buildSourceText', () => {
+  it.each([
+    ['http://quitte.de/dsp/caps.html#AutoFilter', 'quitte.de'],
+    ['https://www.example.com/doc', 'example.com'],
+    ['http://tap-plugins.sourceforge.net/ladspa/eq.html', 'tap-plugins.sourceforge.net']
+  ])('names %j by its site', (sourceUrl, expected) => {
+    expect(buildSourceText(sourceUrl)).toBe(expected);
+  });
+
+  it('keeps a text that is not a URL', () => {
+    expect(buildSourceText('not a url')).toBe('not a url');
+  });
 });
 
 describe('hasPedalboards', () => {

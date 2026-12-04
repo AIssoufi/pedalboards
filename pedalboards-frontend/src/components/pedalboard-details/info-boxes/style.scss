@@ -1,0 +1,48 @@
+$box-min-width: 220px;
+
+.info-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min($box-min-width, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+
+  dt {
+    color: var(--pb-subtle);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 6px 0 0;
+    color: var(--pb-text);
+    font-size: 14px;
+  }
+
+  a {
+    color: var(--pb-accent-text);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.info-box {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--pb-line);
+  border-radius: 14px;
+}
+
+// An identifier is one long word, which breaks anywhere rather than widening the page
+.info-boxes .info-box-identifier,
+.info-boxes .info-box-count {
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+}
+
+.info-boxes .info-box-identifier {
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,15 @@
 /** HTTP status that the API answers for an id that names no plugin. */
 const NOT_FOUND_STATUS = 404;
 
-export { NOT_FOUND_STATUS };
+/** Most plugins that pair well with the plugin of the page. */
+const MAX_RELATED_COUNT = 4;
+
+/** Plugins read for those that pair well: one more, as the plugin of the page may be among them. */
+const RELATED_PAGE_SIZE = MAX_RELATED_COUNT + 1;
+
+/** No plugin that pairs well, the same list on each render. */
+const NO_RELATED_PLUGINS = Object.freeze([]);
+
+export {
+  MAX_RELATED_COUNT, NO_RELATED_PLUGINS, NOT_FOUND_STATUS, RELATED_PAGE_SIZE
+};

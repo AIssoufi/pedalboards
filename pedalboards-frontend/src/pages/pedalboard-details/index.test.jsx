@@ -2,10 +2,14 @@
 import {
   act, fireEvent, render, screen
 } from '@testing-library/react';
+import { Provider } from 'react-redux';
 
 // Stub
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+
+// Store
+import setupStore from '../../redux/store';
 
 // Components
 import PedalboardDetails from './index';
@@ -51,6 +55,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// Renders an element in a store of its own, which the page reads its favourites and comparison from
+const renderInStore = element => render(<Provider store={setupStore()}>{element}</Provider>);
+
 /**
  * Renders the page in a router started at a URL. Its `/plugin` route has no id parameter.
  *
@@ -66,7 +73,7 @@ const renderAt = (url) => {
     ],
     { initialEntries: [url] }
   );
-  render(<RouterProvider router={router} />);
+  renderInStore(<RouterProvider router={router} />);
   return router;
 };
 
@@ -218,7 +225,7 @@ it('shows the plugin of a new id after an error', async () => {
 });
 
 it.each([
-  ['outside a router', () => render(<PedalboardDetails />)],
+  ['outside a router', () => renderInStore(<PedalboardDetails />)],
   ['on a route without an id', () => renderAt('/plugin')]
 ])('renders its empty state %s, without fetching', async (description, renderPage) => {
   mockFetch(() => undefined);
@@ -270,13 +277,16 @@ it('shows an error message, not a blank app, when the details fail to load', asy
   });
   vi.resetModules();
   const { default: PageWithFailingDetails } = await import('./index');
+  // The modules load again, so the page reads the context of their own react-redux
+  const { Provider: FreshProvider } = await import('react-redux');
+  const { default: setupFreshStore } = await import('../../redux/store');
   mockFetch(() => ({ uri: 'https://plugin/2' }));
 
   const router = createMemoryRouter(
     [{ path: '/plugin/:id', element: <PageWithFailingDetails /> }],
     { initialEntries: ['/plugin/2'] }
   );
-  render(<RouterProvider router={router} />);
+  render(<FreshProvider store={setupFreshStore()}><RouterProvider router={router} /></FreshProvider>);
 
   expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
@@ -422,4 +432,45 @@ it.each([
   renderAt('/plugin/2');
 
   expect((await screen.findByRole('heading', { name })).getAttribute('tabindex')).toBe('-1');
+});
+
+describe('the actions and the plugins that pair well', () => {
+  const AUTOFILTER = {
+    _id: 'c-autofilter', label: 'AutoFilter', categories: ['Filter'], uri: 'https://plugin/c-autofilter'
+  };
+  const FILTERS = [
+    AUTOFILTER,
+    {
+      _id: 'highpassfilter', label: 'HighPassFilter', brand: 'Guitarix', categories: ['Filter']
+    }
+  ];
+
+  // Answers the plugin at /api/plugin/:id and the plugins of its category at /api/plugins
+  const mockApi = () => vi.spyOn(window, 'fetch').mockImplementation(url => Promise.resolve(jsonResponse({
+    body: { data: String(url).includes('/api/plugins') ? FILTERS : AUTOFILTER }
+  })));
+
+  it('shows the others of its first category', async () => {
+    mockApi();
+    renderAt('/plugin/c-autofilter');
+
+    const section = await screen.findByRole('region', { name: 'Pairs well with' });
+    expect(section.querySelectorAll('.related-plugin')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'HighPassFilter Guitarix, Filter' }).getAttribute('href')).toBe('/plugin/highpassfilter');
+  });
+
+  it('keeps the plugin among the favourites and in the comparison', async () => {
+    mockApi();
+    renderAt('/plugin/c-autofilter');
+    const favourite = await screen.findByRole('button', { name: 'Favourite' });
+    const compare = screen.getByRole('button', { name: 'Compare' });
+
+    fireEvent.click(favourite);
+    fireEvent.click(compare);
+
+    expect(favourite.getAttribute('aria-pressed')).toBe('true');
+    expect(compare.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(favourite);
+    expect(favourite.getAttribute('aria-pressed')).toBe('false');
+  });
 });
