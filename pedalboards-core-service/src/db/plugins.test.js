@@ -1,9 +1,20 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { PLUGIN_FILTER_CONDITIONS, PLUGIN_ORDER_BY } from '../constants.js';
+import {
+	PLUGIN_FACET_CONDITIONS,
+	PLUGIN_FILTER_CONDITIONS,
+	PLUGIN_ORDER_BY,
+	PLUGIN_ORDERS
+} from '../constants.js';
 import { insertPlugin } from './plugin-writes.js';
-import { buildPluginWhere, findPluginPage, toPlugin } from './plugins.js';
+import {
+	buildPluginWhere,
+	findPluginFacets,
+	findPluginPage,
+	toOrderByClause,
+	toPlugin
+} from './plugins.js';
 
 const { DB: db } = env;
 
@@ -21,22 +32,75 @@ const NO_LABEL_FILTERS = { name: 'No Label' };
 const TEST_PLUGINS = [...TIED_PLUGINS, NO_LABEL_PLUGIN];
 
 describe('buildPluginWhere', () => {
-	it('gives no clause without filters', () => {
+	it('gives no clause without filters nor facets', () => {
 		expect(buildPluginWhere({})).toEqual({ clause: '', params: [] });
+		expect(buildPluginWhere()).toEqual({ clause: '', params: [] });
+		expect(buildPluginWhere({ filters: {}, facets: {} })).toEqual({ clause: '', params: [] });
 	});
 
 	it('joins the conditions of the filtered fields with OR, in the order of their patterns', () => {
-		expect(buildPluginWhere({ brand: 'mda', categories: 'Delay' })).toEqual({
-			clause: `WHERE ${PLUGIN_FILTER_CONDITIONS.brand} OR ${PLUGIN_FILTER_CONDITIONS.categories}`,
+		expect(buildPluginWhere({ filters: { brand: 'mda', categories: 'Delay' } })).toEqual({
+			clause: `WHERE (${PLUGIN_FILTER_CONDITIONS.brand} OR ${PLUGIN_FILTER_CONDITIONS.categories})`,
 			params: ['%mda%', '%Delay%']
 		});
 	});
 
 	it('binds the searched text as an escaped pattern, never in the SQL', () => {
-		const { clause, params } = buildPluginWhere({ name: "50%' OR 1=1 --" });
+		const { clause, params } = buildPluginWhere({ filters: { name: "50%' OR 1=1 --" } });
 
 		expect(clause).not.toContain('OR 1=1');
 		expect(params).toEqual(["%50\\%' OR 1=1 --%"]);
+	});
+
+	it('joins the values of one facet with OR', () => {
+		expect(buildPluginWhere({ facets: { brand: ['MDA', 'TAP'] } })).toEqual({
+			clause: `WHERE (${PLUGIN_FACET_CONDITIONS.brand} OR ${PLUGIN_FACET_CONDITIONS.brand})`,
+			params: ['MDA', 'TAP']
+		});
+	});
+
+	it('requires the search and every facet, with their values in the order of the clause', () => {
+		const { clause, params } = buildPluginWhere({
+			filters: { name: 'gate' },
+			facets: { brand: ['MDA'], category: ['Dynamics', 'Gate'] }
+		});
+
+		expect(clause).toBe(`WHERE (${PLUGIN_FILTER_CONDITIONS.name}) AND (${PLUGIN_FACET_CONDITIONS.brand}) AND (`
+			+ `${PLUGIN_FACET_CONDITIONS.category} OR ${PLUGIN_FACET_CONDITIONS.category})`);
+		expect(params).toEqual(['%gate%', 'MDA', 'Dynamics', 'Gate']);
+	});
+
+	it('binds the values of a facet as they are, never in the SQL', () => {
+		const { clause, params } = buildPluginWhere({ facets: { brand: ["MDA' OR 1=1 --"] } });
+
+		expect(clause).not.toContain('OR 1=1');
+		expect(params).toEqual(["MDA' OR 1=1 --"]);
+	});
+
+	it.each([
+		['an unknown facet', { categories: ['Delay'] }],
+		['a facet without a value', { brand: [] }],
+		['a facet whose values are not a list', { brand: 'MDA' }],
+		['the name of the Object prototype', { constructor: ['x'] }]
+	])('leaves out %s', (_, facets) => {
+		expect(buildPluginWhere({ facets })).toEqual({ clause: '', params: [] });
+	});
+});
+
+describe('toOrderByClause', () => {
+	it.each(Object.entries(PLUGIN_ORDERS))('gives the clause of the order "%s"', (order, clause) => {
+		expect(toOrderByClause(order)).toBe(clause);
+	});
+
+	it.each([undefined, '', 'LABEL', 'name; DROP TABLE plugins', '__proto__', null, ['brand']])(
+		'gives the order by label for %j',
+		order => {
+			expect(toOrderByClause(order)).toBe(PLUGIN_ORDER_BY);
+		}
+	);
+
+	it('ends every order on the id, so that pages never overlap', () => {
+		Object.values(PLUGIN_ORDERS).forEach(clause => expect(clause).toMatch(/\bid( DESC)?$/));
 	});
 });
 
@@ -118,5 +182,105 @@ describe('the order of the plugin lists', () => {
 
 		expect(plan).toContain('plugins_by_label');
 		expect(plan).not.toContain('TEMP B-TREE');
+	});
+});
+
+// Brands and categories that the seed lacks, with a brand in two cases, an empty brand, a category
+// listed twice, an empty first category and no category. The tests share the local D1, so they
+// remove these plugins afterwards
+const ORDERED_PLUGINS = [
+	{ id: 'zzorder-1', name: 'Zzorder 1', label: 'Bravo', brand: 'Yankee', categories: ['zulu'] },
+	{ id: 'zzorder-2', name: 'Zzorder 2', label: 'echo', brand: '', categories: ['Alpha', 'Alpha'] },
+	{ id: 'zzorder-3', name: 'Zzorder 3', label: 'Charlie', brand: 'xray', categories: [] },
+	{ id: 'zzorder-4', name: 'Zzorder 4', label: 'delta', brand: 'YANKEE', categories: ['', 'Mike'] }
+];
+// A category that is not a text, which the CMS never writes
+const NUMBER_CATEGORY_PLUGIN = { id: 'zznumber', name: 'Zznumber', label: 'Zznumber', categories: [7] };
+const ORDER_FILTERS = { name: 'Zzorder' };
+const FACET_TEST_PLUGINS = [...ORDERED_PLUGINS, NUMBER_CATEGORY_PLUGIN];
+
+/**
+ * Reads the ids of the ordered test plugins, in the given order.
+ *
+ * @param {string} [order] - Key of PLUGIN_ORDERS.
+ * @returns {Promise<string[]>} The ids.
+ */
+const readOrderedIds = async order => {
+	const { data } = await findPluginPage({ db, page: 1, pageSize: 10, filters: ORDER_FILTERS, order });
+	return data.map(plugin => plugin._id);
+};
+
+describe('orders and facets of the plugin lists', () => {
+	beforeEach(async () => {
+		await Promise.all(FACET_TEST_PLUGINS.map(plugin => insertPlugin({ db, plugin })));
+	});
+
+	afterEach(async () => {
+		const ids = FACET_TEST_PLUGINS.map(plugin => plugin.id);
+		await db.prepare(`DELETE FROM plugins WHERE id IN (${ids.map(() => '?').join(', ')})`).bind(...ids).run();
+	});
+
+	it.each([
+		['label', ['zzorder-1', 'zzorder-3', 'zzorder-4', 'zzorder-2']],
+		['label-desc', ['zzorder-2', 'zzorder-4', 'zzorder-3', 'zzorder-1']],
+		// xray, then Yankee and YANKEE by label, then the empty brand
+		['brand', ['zzorder-3', 'zzorder-1', 'zzorder-4', 'zzorder-2']],
+		// Alpha, zulu, then no category and an empty first category, by label
+		['category', ['zzorder-2', 'zzorder-1', 'zzorder-3', 'zzorder-4']]
+	])('sorts by %s', async (order, expectedIds) => {
+		expect(await readOrderedIds(order)).toEqual(expectedIds);
+	});
+
+	it('sorts by label without an order, or with an unknown one', async () => {
+		const byLabel = await readOrderedIds('label');
+
+		expect(await readOrderedIds(undefined)).toEqual(byLabel);
+		expect(await readOrderedIds('label; DROP TABLE plugins')).toEqual(byLabel);
+	});
+
+	it('keeps the plugins of one of the brands, whatever the case', async () => {
+		const { data, count } = await findPluginPage({
+			db, page: 1, pageSize: 10, filters: {}, facets: { brand: ['yankee', 'XRAY'] }, order: 'label'
+		});
+
+		expect(data.map(plugin => plugin._id)).toEqual(['zzorder-1', 'zzorder-3', 'zzorder-4']);
+		expect(count).toBe(3);
+	});
+
+	it('keeps the plugins of a whole brand only, not of a brand holding the text', async () => {
+		const { count } = await findPluginPage({ db, page: 1, pageSize: 10, filters: {}, facets: { brand: ['Yank'] } });
+
+		expect(count).toBe(0);
+	});
+
+	it('requires the brand and the category, and the search', async () => {
+		const read = facets => findPluginPage({ db, page: 1, pageSize: 10, filters: ORDER_FILTERS, facets });
+		const [both, brandOnly] = await Promise.all([
+			read({ brand: ['Yankee'], category: ['mike'] }),
+			read({ brand: ['Yankee'] })
+		]);
+
+		expect(both.data.map(plugin => plugin._id)).toEqual(['zzorder-4']);
+		expect(brandOnly.count).toBe(2);
+	});
+
+	it('counts each brand and category once per plugin, whatever the case, and leaves out empty ones', async () => {
+		const { brands, categories } = await findPluginFacets({ db });
+		const findFacet = ({ list, name }) => list.find(facet => facet.name.toLowerCase() === name.toLowerCase());
+
+		expect(findFacet({ list: brands, name: 'yankee' })).toEqual({ name: 'YANKEE', count: 2 });
+		expect(findFacet({ list: brands, name: 'xray' })).toEqual({ name: 'xray', count: 1 });
+		expect(brands.some(facet => facet.name === '')).toBe(false);
+		expect(findFacet({ list: categories, name: 'alpha' })).toEqual({ name: 'Alpha', count: 1 });
+		expect(findFacet({ list: categories, name: 'mike' })).toEqual({ name: 'Mike', count: 1 });
+		expect(categories.some(facet => facet.name === '' || typeof facet.name !== 'string')).toBe(false);
+	});
+
+	it('sorts the facets by name, whatever the case', async () => {
+		const { brands, categories } = await findPluginFacets({ db });
+		const names = list => list.map(facet => facet.name.toLowerCase());
+
+		expect(names(brands)).toEqual(names(brands).toSorted());
+		expect(names(categories)).toEqual(names(categories).toSorted());
 	});
 });

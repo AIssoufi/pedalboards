@@ -2,7 +2,7 @@ import { exports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
 import plugins from '../data/plugins.json';
-import { MAX_PAGE_SIZE, MESSAGES } from './constants.js';
+import { MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MESSAGES } from './constants.js';
 import { toPluginId } from './utils/plugin-id.js';
 
 const API_URL = 'https://pedalboards.issoufi.fr/api';
@@ -108,6 +108,174 @@ describe('GET /api/plugins', () => {
 
 		expect(status).toBe(400);
 		expect(body).toEqual({ msg: MESSAGES.invalidInput });
+	});
+});
+
+/**
+ * Labels of the seed plugins that pass a test, in the order of the default list.
+ *
+ * @param {(plugin: Object) => boolean} isKept - Tells whether a plugin is kept.
+ * @returns {string[]} The labels.
+ */
+const keptLabels = isKept => plugins.filter(isKept).map(plugin => plugin.label).toSorted(byLabel);
+
+/** Compares two texts as COLLATE NOCASE does, for ASCII texts */
+const byText = (first, second) => byLabel(first ?? '', second ?? '');
+
+/**
+ * Labels of the seed plugins sorted by a text of theirs, then by label.
+ *
+ * @param {(plugin: Object) => (string | undefined)} toText - Gives the sorted text of a plugin.
+ * @returns {string[]} The labels.
+ */
+const labelsSortedBy = toText => plugins
+	.toSorted((first, second) => byText(toText(first), toText(second)) || byLabel(first.label, second.label))
+	.map(plugin => plugin.label);
+
+/** Pages of the whole seed, 10 plugins each */
+const SEED_PAGES = [1, 2, 3, 4, 5];
+
+/** Categories of the generators and instruments of the seed */
+const SOUND_SOURCE_CATEGORIES = ['Generator', 'Instrument'];
+
+/**
+ * Builds the query of a repeated facet parameter.
+ *
+ * @param {Object} params
+ * @param {string} params.facet - Name of the parameter, such as `brand`.
+ * @param {string[]} params.values - Its values.
+ * @returns {string} The query, such as `brand=MDA&brand=TAP`.
+ */
+const toFacetQuery = ({ facet, values }) => values.map(value => `${facet}=${encodeURIComponent(value)}`).join('&');
+
+describe('GET /api/plugins with facets and an order', () => {
+	it('keeps the plugins of one of the brands', async () => {
+		const { status, body } = await callApi({ path: '/plugins?pagesize=100&brand=MDA&brand=Guitarix' });
+		const expected = keptLabels(plugin => ['MDA', 'Guitarix'].includes(plugin.brand));
+
+		expect(status).toBe(200);
+		expect(body.count).toBe(16);
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected);
+	});
+
+	it('compares the brand whatever the case, but whole', async () => {
+		const [{ body: lowerCase }, { body: part }] = await Promise.all([
+			callApi({ path: '/plugins?brand=mda' }),
+			callApi({ path: '/plugins?brand=MD' })
+		]);
+
+		expect(lowerCase.count).toBe(7);
+		expect(part.count).toBe(0);
+	});
+
+	it('requires the category, the brands and the searched text together', async () => {
+		const { body } = await callApi({
+			path: '/plugins?pagesize=100&category=Reverb&brand=MDA&brand=TAP&brand=Guitarix&filterby[name]=r'
+		});
+		const expected = keptLabels(plugin => plugin.categories.includes('Reverb')
+			&& ['MDA', 'TAP', 'Guitarix'].includes(plugin.brand)
+			&& plugin.name.toLowerCase().includes('r'));
+
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected);
+		expect(body.count).toBe(expected.length);
+	});
+
+	it('keeps the plugins of one of the categories, and pages them', async () => {
+		const facetQuery = toFacetQuery({ facet: 'category', values: SOUND_SOURCE_CATEGORIES });
+		const { body } = await callApi({ path: `/plugins?pagesize=5&page=2&${facetQuery}` });
+		const isSoundSource = plugin => plugin.categories.some(category => SOUND_SOURCE_CATEGORIES.includes(category));
+		const expected = keptLabels(isSoundSource);
+
+		expect(body).toMatchObject({ count: expected.length, currentPage: 2, numberPages: Math.ceil(expected.length / 5) });
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected.slice(5, 10));
+	});
+
+	it('answers an empty list to an unknown brand', async () => {
+		const { status, body } = await callApi({ path: '/plugins?brand=Unknown' });
+
+		expect(status).toBe(200);
+		expect(body).toMatchObject({ data: [], count: 0, numberPages: 0 });
+	});
+
+	it('ignores an empty brand', async () => {
+		const { body } = await callApi({ path: '/plugins?brand=&category=' });
+
+		expect(body.count).toBe(50);
+	});
+
+	it.each([
+		['label', sortedLabels],
+		['label-desc', sortedLabels.toReversed()],
+		['brand', labelsSortedBy(plugin => plugin.brand)],
+		['category', labelsSortedBy(plugin => plugin.categories[0])]
+	])('sorts the whole list by %s before paging', async (order, expected) => {
+		const readPage = page => callApi({ path: `/plugins?pagesize=10&page=${page}&orderby=${order}` });
+		const pages = await Promise.all(SEED_PAGES.map(readPage));
+
+		expect(pages.flatMap(({ body }) => body.data.map(plugin => plugin.label))).toEqual(expected);
+	});
+
+	it.each([
+		['an unknown order', 'orderby=name'],
+		['an order in another case', 'orderby=Brand'],
+		['a repeated order', 'orderby=label&orderby=brand'],
+		['a brand too long', `brand=${'a'.repeat(MAX_FACET_VALUE_LENGTH + 1)}`],
+		['too many brands', toFacetQuery({
+			facet: 'brand',
+			values: Array.from({ length: MAX_FACET_VALUES + 1 }, (_, index) => `b${index}`)
+		})]
+	])('answers 400 with a short message to %s', async (_, query) => {
+		const { status, body } = await callApi({ path: `/plugins?${query}` });
+
+		expect(status).toBe(400);
+		expect(body).toEqual({ msg: MESSAGES.invalidInput });
+	});
+
+	it('takes as many brands as allowed, each as long as allowed', async () => {
+		const toLongestBrand = (_, index) => `${index}`.padStart(MAX_FACET_VALUE_LENGTH, 'a');
+		const brands = Array.from({ length: MAX_FACET_VALUES }, toLongestBrand);
+		const { status } = await callApi({ path: `/plugins?${toFacetQuery({ facet: 'brand', values: brands })}&category=Reverb` });
+
+		expect(status).toBe(200);
+	});
+});
+
+/**
+ * Counts the seed plugins of each name, sorted by name as COLLATE NOCASE does. A plugin that lists
+ * a name twice counts once.
+ *
+ * @param {string[][]} namesOfPlugins - Names of each plugin, such as its categories.
+ * @returns {{ name: string, count: number }[]} The facets.
+ */
+const countFacets = namesOfPlugins => {
+	const counts = new Map();
+	const countName = name => counts.set(name, (counts.get(name) ?? 0) + 1);
+	namesOfPlugins.forEach(names => new Set(names).forEach(countName));
+	return [...counts].map(([name, count]) => ({ name, count })).toSorted((first, second) => byLabel(first.name, second.name));
+};
+
+describe('GET /api/facets', () => {
+	it('lists each brand and each category of the seed with its number of plugins', async () => {
+		const { status, body } = await callApi({ path: '/facets' });
+
+		expect(status).toBe(200);
+		expect(body).toEqual({
+			msg: MESSAGES.facetsFound,
+			data: {
+				brands: countFacets(plugins.map(plugin => [plugin.brand])),
+				categories: countFacets(plugins.map(plugin => plugin.categories))
+			}
+		});
+		expect(body.data.brands).toHaveLength(16);
+		expect(body.data.categories).toHaveLength(18);
+	});
+
+	it('gives each brand the count that its filter finds', async () => {
+		const { body: { data: { brands } } } = await callApi({ path: '/facets' });
+		const readBrand = ({ name }) => callApi({ path: `/plugins?${toFacetQuery({ facet: 'brand', values: [name] })}` });
+		const lists = await Promise.all(brands.map(readBrand));
+
+		expect(lists.map(({ body }) => body.count)).toEqual(brands.map(({ count }) => count));
 	});
 });
 

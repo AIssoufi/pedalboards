@@ -10,8 +10,11 @@ deployed Worker serves the read routes only, on `pedalboards.issoufi.fr/api/*`
 | --- | --- |
 | `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by label whatever the case of ASCII letters, then by id |
 | `GET /api/plugins?filterby[name]=gate` | The same, for the plugins whose `name` holds `gate` |
+| `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
+| `GET /api/plugins?orderby=brand` | The same, sorted by brand, then by label |
 | `GET /api/plugins/count?name=gate` | `{ msg, data }`, where `data` is the number of plugins whose name holds `gate` |
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
+| `GET /api/facets` | `{ msg, data: { brands, categories } }`: each brand and each category, as `{ name, count }`, with its number of plugins |
 
 - `page` and `pagesize` fall back to 1 and 10 unless they are integers of at least 1, and
   `pagesize` stops at 100.
@@ -21,6 +24,17 @@ deployed Worker serves the read routes only, on `pedalboards.issoufi.fr/api/*`
 - A searched text answers `400` when its LIKE pattern exceeds the 50 UTF-8 bytes that D1 takes:
   the text, a `%` on each side and a `\` before each `%`, `_` and `\`. So 48 ASCII letters is
   the longest text, and an `é` costs two bytes.
+- The facets (`brand` and `category`) keep the plugins that have the whole value, whatever the
+  case of ASCII letters: `brand=mda` finds MDA, `brand=MD` finds nothing. A facet may repeat, and
+  a plugin then needs one of its values; the search and each facet must all match. Empty values
+  are ignored, and a facet answers `400` past 32 values or a value of over 100 characters.
+- `orderby` takes `label` (the default), `label-desc`, `brand` or `category` (the first category
+  of each plugin). Each compares the texts whatever the case of ASCII letters, then the labels,
+  then the ids, so that pages never overlap; the plugins without a brand or a category come last.
+  Another value, or a repeated `orderby`, answers `400`.
+- `GET /api/facets` sorts each list by name whatever the case of ASCII letters, merges the names
+  that only differ by that case, and leaves out the empty ones. Its counts are those of the
+  facets: `count` plugins answer `brand=<name>`.
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
   fails, `500` otherwise, and a JSON `404` for an unknown route.
 

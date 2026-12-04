@@ -1,28 +1,92 @@
-import { PLUGIN_FILTER_CONDITIONS, PLUGIN_ORDER_BY } from '../constants.js';
+import {
+	PLUGIN_FACET_CONDITIONS,
+	PLUGIN_FACET_QUERIES,
+	PLUGIN_FILTER_CONDITIONS,
+	PLUGIN_ORDER_BY,
+	PLUGIN_ORDERS
+} from '../constants.js';
 import { DatabaseError } from '../errors.js';
 import { createLikePattern } from '../utils/filters.js';
+import { isPluginOrder } from '../utils/plugin-order.js';
 
 /**
- * Builds the WHERE clause of a plugin search: a plugin matches when one of the filtered fields
+ * Builds the condition of a plugin search: a plugin matches when one of the filtered fields
  * contains its searched text, whatever the case of ASCII letters.
  *
  * @param {Record<string, string>} filters - Searched text of each field, read by parseFilters.
- * @returns {{ clause: string, params: string[] }} The clause, empty without filters, and its bound LIKE patterns.
- * @example
- * buildPluginWhere({ brand: 'mda' });
- * // { clause: "WHERE brand LIKE ? ESCAPE '\\'", params: ['%mda%'] }
+ * @returns {{ condition: string, params: string[] } | null} The condition and its bound LIKE
+ * patterns, null without filters.
  */
-export const buildPluginWhere = filters => {
+const buildSearchCondition = filters => {
 	const entries = Object.entries(filters);
 	if (!entries.length) {
-		return { clause: '', params: [] };
+		return null;
 	}
-	const conditions = entries.map(([field]) => PLUGIN_FILTER_CONDITIONS[field]);
 	return {
-		clause: `WHERE ${conditions.join(' OR ')}`,
+		condition: entries.map(([field]) => PLUGIN_FILTER_CONDITIONS[field]).join(' OR '),
 		params: entries.map(([, text]) => createLikePattern(text))
 	};
 };
+
+/**
+ * Builds the condition of one facet: a plugin matches when it has one of the values.
+ *
+ * @param {Object} params
+ * @param {string} params.facet - Key of PLUGIN_FACET_CONDITIONS, such as `brand`.
+ * @param {string[]} params.values - Values of the facet, read by parseFacetFilters.
+ * @returns {{ condition: string, params: string[] }} The condition and its bound values.
+ */
+const buildFacetCondition = ({ facet, values }) => ({
+	condition: values.map(() => PLUGIN_FACET_CONDITIONS[facet]).join(' OR '),
+	params: values
+});
+
+/**
+ * Tells whether an entry of the facets keeps some plugins: a known facet with at least one value.
+ *
+ * @param {[string, unknown]} entry - Facet and its values.
+ * @returns {boolean} True when the entry gives a condition.
+ */
+const isUsableFacet = ([facet, values]) => (
+	Object.hasOwn(PLUGIN_FACET_CONDITIONS, facet) && Array.isArray(values) && values.length > 0
+);
+
+/**
+ * Builds the WHERE clause of a plugin list: the plugins that match the search, if any, and each
+ * facet, if any. The search matches when one of its fields holds its text; a facet matches when
+ * the plugin has one of its values; the search and the facets must all match.
+ *
+ * @param {Object} params
+ * @param {Record<string, string>} [params.filters] - Searched text of each field, read by parseFilters.
+ * @param {Record<string, string[]>} [params.facets] - Values of each facet, read by parseFacetFilters.
+ * @returns {{ clause: string, params: string[] }} The clause, empty without filters nor facets, and its bound values.
+ * @example
+ * buildPluginWhere({ filters: { name: 'gate' }, facets: { brand: ['MDA', 'TAP'] } });
+ * // { clause: "WHERE (name LIKE ? ESCAPE '\\') AND (brand = ? COLLATE NOCASE OR brand = ? COLLATE NOCASE)",
+ * //   params: ['%gate%', 'MDA', 'TAP'] }
+ */
+export const buildPluginWhere = ({ filters = {}, facets = {} } = {}) => {
+	const facetConditions = Object.entries(facets)
+		.filter(isUsableFacet)
+		.map(([facet, values]) => buildFacetCondition({ facet, values }));
+	const parts = [buildSearchCondition(filters), ...facetConditions].filter(Boolean);
+	if (!parts.length) {
+		return { clause: '', params: [] };
+	}
+	return {
+		clause: `WHERE ${parts.map(({ condition }) => `(${condition})`).join(' AND ')}`,
+		params: parts.flatMap(part => part.params)
+	};
+};
+
+/**
+ * Gives the ORDER BY clause of an order of the plugin lists.
+ *
+ * @param {unknown} order - Key of PLUGIN_ORDERS, read by parsePluginOrder.
+ * @returns {string} Its clause, or the default one for any other value: a text of the request
+ * never reaches the SQL.
+ */
+export const toOrderByClause = order => (isPluginOrder(order) ? PLUGIN_ORDERS[order] : PLUGIN_ORDER_BY);
 
 /**
  * Turns a row of the plugins table into the plugin that the API returns.
@@ -56,20 +120,23 @@ export const queryDatabase = async runQueries => {
 };
 
 /**
- * Reads one page of the plugins matching the filters, sorted by label across all the pages.
+ * Reads one page of the plugins matching the filters and the facets, in the given order across
+ * all the pages.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
  * @param {number} params.page - Page, from 1.
  * @param {number} params.pageSize - Number of plugins per page.
  * @param {Record<string, string>} params.filters - Searched text of each field.
+ * @param {Record<string, string[]>} [params.facets] - Values of each facet. @default {}
+ * @param {string} [params.order] - Key of PLUGIN_ORDERS. @default DEFAULT_PLUGIN_ORDER
  * @returns {Promise<{ data: Object[], count: number }>} The plugins of the page and the number of matching plugins.
  */
-export const findPluginPage = ({ db, page, pageSize, filters }) => queryDatabase(async () => {
-	const { clause, params } = buildPluginWhere(filters);
+export const findPluginPage = ({ db, page, pageSize, filters, facets, order }) => queryDatabase(async () => {
+	const { clause, params } = buildPluginWhere({ filters, facets });
 	const [countResult, pageResult] = await db.batch([
 		db.prepare(`SELECT COUNT(*) AS count FROM plugins ${clause}`).bind(...params),
-		db.prepare(`SELECT * FROM plugins ${clause} ${PLUGIN_ORDER_BY} LIMIT ? OFFSET ?`)
+		db.prepare(`SELECT * FROM plugins ${clause} ${toOrderByClause(order)} LIMIT ? OFFSET ?`)
 			.bind(...params, pageSize, (page - 1) * pageSize)
 	]);
 	return { data: pageResult.results.map(toPlugin), count: countResult.results[0].count };
@@ -84,8 +151,26 @@ export const findPluginPage = ({ db, page, pageSize, filters }) => queryDatabase
  * @returns {Promise<number>} The number of matching plugins.
  */
 export const countPlugins = ({ db, filters }) => queryDatabase(async () => {
-	const { clause, params } = buildPluginWhere(filters);
+	const { clause, params } = buildPluginWhere({ filters });
 	return db.prepare(`SELECT COUNT(*) AS count FROM plugins ${clause}`).bind(...params).first('count');
+});
+
+/**
+ * Reads the facets of the plugins: each brand and each category, with the number of plugins that
+ * have it, sorted by name whatever the case of ASCII letters. An empty brand or category is left
+ * out.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins.
+ * @returns {Promise<{ brands: { name: string, count: number }[], categories: { name: string, count: number }[] }>}
+ * The facets.
+ */
+export const findPluginFacets = ({ db }) => queryDatabase(async () => {
+	const [brandResult, categoryResult] = await db.batch([
+		db.prepare(PLUGIN_FACET_QUERIES.brands),
+		db.prepare(PLUGIN_FACET_QUERIES.categories)
+	]);
+	return { brands: brandResult.results, categories: categoryResult.results };
 });
 
 /**
