@@ -1,0 +1,89 @@
+// Widest phone layout, under which the heading tightens
+$compare-narrow-max-width: 599px;
+// Height of the link to the catalogue, the minimum target size of a phone with a margin
+$link-height: 44px;
+// Height of the box that holds the place of the table while it loads
+$placeholder-height: 480px;
+$box-radius: 20px;
+
+.compare-page {
+  padding: 40px 0 56px;
+
+  @media (max-width: $compare-narrow-max-width) {
+    padding: 28px 0 40px;
+  }
+}
+
+.compare-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.compare-page-titles {
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+
+    @media (max-width: $compare-narrow-max-width) {
+      font-size: 32px;
+    }
+  }
+}
+
+.compare-page-subtitle {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+}
+
+.compare-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: $link-height;
+  box-sizing: border-box;
+  padding: 0 16px;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  text-decoration: none;
+  transition: border-color var(--pb-transition);
+
+  svg {
+    fill: none;
+    stroke: var(--pb-accent-icon);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.compare-page-message {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.compare-page-placeholder {
+  height: $placeholder-height;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: $box-radius;
+}

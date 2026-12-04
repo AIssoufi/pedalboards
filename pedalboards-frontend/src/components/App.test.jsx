@@ -143,6 +143,25 @@ describe('a change of route', () => {
     expect(document.activeElement).toBe(await headingOf(CATALOGUE_HEADING));
   });
 
+  it('opens the compare page from the link of the header, titled and focused', async () => {
+    renderAt({ url: '/plugins' });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Compare' }));
+
+    const heading = await headingOf('Compare plugins');
+    expect(document.title).toBe('Compare plugins - Pedalboards');
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.getByRole('link', { name: 'Compare' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('compares the plugins of a shared link', async () => {
+    renderAt({ url: `/compare?ids=${PLUGIN_ID}`, list: PLUGIN_LIST });
+
+    expect(await screen.findByRole('columnheader', { name: PLUGIN_LABEL })).toBeDefined();
+    const { searchParams } = new URL(fetchedUrls().find(isPluginListUrl));
+    expect(searchParams.getAll('id')).toEqual([PLUGIN_ID]);
+  });
+
   it('gives the focus back to the card that the Back button returns to', async () => {
     renderAt({ url: '/plugins', plugin: PLUGIN, list: PLUGIN_LIST });
     await openPluginCard();

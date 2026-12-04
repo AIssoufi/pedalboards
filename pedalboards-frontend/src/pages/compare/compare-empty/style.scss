@@ -1,0 +1,51 @@
+// Height of the link, the minimum target size of a phone with a margin
+$link-height: 44px;
+$box-radius: 20px;
+
+.compare-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  text-align: center;
+  background-color: var(--pb-surface);
+  border: 1px dashed var(--pb-line-strong);
+  border-radius: $box-radius;
+}
+
+.compare-empty-title {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.compare-empty-text {
+  max-width: 420px;
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.compare-empty-link {
+  display: inline-flex;
+  align-items: center;
+  height: $link-height;
+  margin-top: 8px;
+  padding: 0 18px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-control);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-accent-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

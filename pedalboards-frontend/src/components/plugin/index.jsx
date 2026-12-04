@@ -12,7 +12,8 @@ import { CATEGORIES_LABEL } from './constants';
 import { toImageDimension } from '../../utils/image-dimension';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
 import { isNonBlankText } from '../../utils/text';
-import { getCardCategories, getCardTitle } from './utils';
+import { toPluginCategories } from '../../utils/plugin-categories';
+import { getPluginTitle } from '../../utils/plugin-title';
 
 // Style
 import './style.scss';
@@ -73,8 +74,8 @@ const Plugin = ({
   isCompared = false,
   onCompareToggle
 }) => {
-  const title = getCardTitle({ label, name });
-  const categoryList = getCardCategories(categories);
+  const title = getPluginTitle({ label, name });
+  const categoryList = toPluginCategories(categories);
   // A blank id names no plugin page, so the card links nowhere and keeps no favourite
   const hasDetailsLink = isNonBlankText(_id);
   const pictureUrl = [screenshotUrl, thumbnailUrl].find(isNonBlankText);

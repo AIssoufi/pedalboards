@@ -1,6 +1,6 @@
 // Redux
 import reducer, {
-  clearCompare, readStoredCompare, selectComparedIds, selectCompareItems, toggleCompare
+  clearCompare, readStoredCompare, removeCompared, selectComparedIds, selectCompareItems, toggleCompare
 } from './slice';
 
 // Constants
@@ -78,6 +78,24 @@ describe('the compare reducer', () => {
     const state = { items: [AMBIENCE] };
 
     expect(reducer(state, toggleCompare(payload))).toEqual(state);
+  });
+});
+
+describe('removeCompared', () => {
+  it('removes the plugin of an id, keeping the order of the others', () => {
+    const state = { items: createItems(3) };
+
+    expect(reducer(state, removeCompared('plugin-1')).items.map(item => item.id)).toEqual(['plugin-0', 'plugin-2']);
+  });
+
+  it.each([
+    ['an id that the selection lacks', 'abgate'],
+    ['a plugin rather than an id', AMBIENCE],
+    ['nothing', undefined]
+  ])('changes nothing for %s', (_case, payload) => {
+    const state = { items: [AMBIENCE] };
+
+    expect(reducer(state, removeCompared(payload))).toEqual(state);
   });
 });
 

@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router';
 import Plugin from './index';
 
 // Constants
-import { UNNAMED_PLUGIN_TITLE } from './constants';
+import { UNNAMED_PLUGIN_TITLE } from '../../utils/plugin-title/constants';
 
 const SCREENSHOT_URL = 'http://example.com/screenshot';
 const THUMBNAIL_URL = 'http://example.com/thumbnail';

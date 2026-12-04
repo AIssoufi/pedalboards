@@ -103,6 +103,36 @@ describe('findPlugins', () => {
   });
 });
 
+describe('findPluginsByIds', () => {
+  const fetchedParams = () => new URL(fetchedUrl()).searchParams;
+
+  it('reads the plugins of the ids on one page', async () => {
+    await PedalboardService.findPluginsByIds(['rkr-distortion', 'abgate']);
+
+    const { pathname, searchParams } = new URL(fetchedUrl());
+    expect(pathname).toMatch(/\/api\/plugins$/);
+    expect([...searchParams.entries()]).toEqual([
+      ['page', '1'], ['pagesize', '2'], ['id', 'rkr-distortion'], ['id', 'abgate']
+    ]);
+  });
+
+  it('sends each valid id once, up to 4', async () => {
+    await PedalboardService.findPluginsByIds(['a', 'a', '', 'b', 'c', 'd', 'e']);
+
+    expect(fetchedParams().getAll('id')).toEqual(['a', 'b', 'c', 'd']);
+    expect(fetchedParams().get('pagesize')).toBe('4');
+  });
+
+  it.each([[[]], [['', '  ']], [null], ['abgate']])('answers an empty list without a request for %j', async (ids) => {
+    const answer = await PedalboardService.findPluginsByIds(ids);
+
+    expect(answer).toEqual({
+      data: [], count: 0, currentPage: 1, numberPages: 0
+    });
+    expect(window.fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('getFacets', () => {
   it('reads the facets of the API', async () => {
     await PedalboardService.getFacets();

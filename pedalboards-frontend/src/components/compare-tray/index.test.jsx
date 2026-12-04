@@ -22,10 +22,10 @@ it('counts and names the plugins of the selection in a region', () => {
   expect(tray.querySelector('strong').textContent).toBe('2 selected');
 });
 
-it('links to the compare page', () => {
+it('links to the compare page of the plugins, which can be shared', () => {
   renderTray({ items: ITEMS });
 
-  expect(screen.getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('/compare');
+  expect(screen.getByRole('link', { name: 'Compare side by side' }).getAttribute('href')).toBe('/compare?ids=abgate,rkr-distortion');
 });
 
 it('empties the selection from "Clear"', () => {
