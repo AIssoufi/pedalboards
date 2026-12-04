@@ -18,6 +18,18 @@ describe('buildResultsStatus', () => {
     expect(buildResultsStatus({ pluginCount: 0 })).toBe(EMPTY_STATE_TEXT);
   });
 
+  it('reads the empty state that the page shows for no plugin', () => {
+    expect(buildResultsStatus({ pluginCount: 0, emptyText: 'No favourites yet.' })).toBe('No favourites yet.');
+  });
+
+  it('reads the count, not the empty state, once plugins are found', () => {
+    expect(buildResultsStatus({ pluginCount: 2, emptyText: 'No favourites yet.' })).toBe('2 plugins found');
+  });
+
+  it.each([null, '', '  ', 3])('reads the empty text of the grid for the empty state %j', (emptyText) => {
+    expect(buildResultsStatus({ pluginCount: 0, emptyText })).toBe(EMPTY_STATE_TEXT);
+  });
+
   it.each([
     ['no params', undefined],
     ['empty params', {}],

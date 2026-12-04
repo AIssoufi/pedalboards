@@ -9,6 +9,7 @@ import ThemeButton from '../theme-button';
 import useCollapsibleMenu from './hooks/useCollapsibleMenu';
 
 // Constants
+import { REPOSITORY_URL } from '../../constants/repository';
 import { PLUGINS_PATHNAME } from '../../constants/routes';
 import { SITE_NAME } from '../../utils/page-title/constants';
 import {
@@ -22,8 +23,7 @@ import {
   MENU_OPEN_ICON_PATH,
   MENU_PANEL_ID,
   NAV_ITEMS,
-  REPOSITORY_LABEL,
-  REPOSITORY_URL
+  REPOSITORY_LABEL
 } from './constants';
 
 // Utils

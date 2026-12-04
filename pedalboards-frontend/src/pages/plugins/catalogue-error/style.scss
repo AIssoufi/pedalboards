@@ -1,0 +1,92 @@
+@use '../../../styles/controls';
+
+// Sizes of the design, then shorter cables on a phone, where the drawing must fit a narrow panel
+$pedal-width: 90px;
+$cable-width: 60px;
+$cable-width-narrow: 36px;
+$cable-height: 8px;
+$plug-width: 16px;
+$plug-height: 24px;
+$spark-width: 46px;
+$narrow-max-width: 599px;
+// The pedal stays in the background of the broken cable
+$pedal-opacity: 0.55;
+
+.catalogue-error-art {
+  display: flex;
+  align-items: center;
+}
+
+.catalogue-error-pedal {
+  flex: none;
+  width: $pedal-width;
+  opacity: $pedal-opacity;
+}
+
+.catalogue-error-cable {
+  flex: none;
+  width: $cable-width;
+  height: $cable-height;
+  background-color: var(--pb-line-control);
+  border-radius: calc($cable-height / 2);
+
+  @media (max-width: $narrow-max-width) {
+    width: $cable-width-narrow;
+  }
+}
+
+.catalogue-error-cable-start {
+  margin-left: 10px;
+}
+
+.catalogue-error-plug,
+.catalogue-error-socket {
+  flex: none;
+  width: $plug-width;
+  height: $plug-height;
+  border-radius: 4px;
+}
+
+.catalogue-error-plug {
+  background-color: var(--pb-jack);
+}
+
+.catalogue-error-socket {
+  background-color: var(--pb-line-heavy);
+}
+
+.catalogue-error-spark {
+  flex: none;
+  width: $spark-width;
+  fill: none;
+  stroke: var(--pb-error);
+  stroke-width: 2.2;
+}
+
+.catalogue-error-request {
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--pb-error-text);
+  background-color: var(--pb-error-chip);
+  border: 1px solid var(--pb-error-line);
+  border-radius: 8px;
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.catalogue-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.catalogue-error-retry {
+  @include controls.primary-button;
+}
+
+.catalogue-error-report {
+  @include controls.secondary-button;
+}

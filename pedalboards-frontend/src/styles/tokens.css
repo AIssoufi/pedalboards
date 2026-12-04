@@ -62,10 +62,14 @@
   --pb-error-bg: #141012;
   --pb-error-line: #3A2424;
   --pb-error-chip: #1F1416;
+  --pb-on-error: #1A0A08;         /* text on the error badge */
+  --pb-error-glow: rgba(255, 90, 77, 0.12);     /* glow at the top of the error state */
 
   /* Ghost pedals of the empty states */
   --pb-ghost: #26262B;
   --pb-ghost-ink: #6A6A72;
+  --pb-ghost-2: #2C2C31;          /* pedal of the error state and of the missing page */
+  --pb-ghost-ink-2: #8B8B94;
   --pb-jack: #8E8E95;
 
   /* Shadows */
@@ -123,16 +127,20 @@
   --pb-error-bg: #FFF6F5;
   --pb-error-line: #F3C9C4;
   --pb-error-chip: #FDECEA;
+  --pb-on-error: #1A0A08;
+  --pb-error-glow: rgba(255, 90, 77, 0.12);
 
   --pb-ghost: #E7E5DF;
   --pb-ghost-ink: #A9A59C;
+  --pb-ghost-2: #E7E5DF;
+  --pb-ghost-ink-2: #8A867D;
   --pb-jack: #B5B1A8;
 
   --pb-shadow-card: 0 16px 32px rgba(60, 48, 30, 0.14);
   --pb-shadow-pop: 0 24px 48px rgba(60, 48, 30, 0.14);
 }
 
-/* Type, radii and motion, the same in both themes */
+/* Type, radii, pedal hardware and motion, the same in both themes */
 :root {
   /*
    * The variable fonts of the @fontsource-variable packages, imported by src/index.jsx, name
@@ -150,6 +158,15 @@
   --pb-radius-card: 18px;         /* plugin cards */
   --pb-radius-panel: 24px;        /* stage, signal chain, empty states */
   --pb-radius-pill: 999px;        /* chips, badges, switch */
+
+  /* Hardware of a drawn pedal */
+  --pb-knob: radial-gradient(circle at 35% 30%, #4A4A52, #111114 70%);
+  --pb-knob-pointer: #F2F2F3;
+  --pb-footswitch: radial-gradient(circle at 40% 35%, #F4F4F6, #9A9AA2 60%, #5B5B62);
+  --pb-led-off: #4A1A17;
+  --pb-pedal-highlight: rgba(255, 255, 255, 0.28);
+  --pb-pedal-shade: rgba(0, 0, 0, 0.32);
+  --pb-pedal-drop: rgba(0, 0, 0, 0.55);
 
   /* Motion */
   --pb-transition: 150ms;         /* background, border, color, shadow, transform */

@@ -2,6 +2,7 @@
 // which an import from this barrel would bring back into the main one
 import CompareTray from './compare-tray';
 import ErrorBoundary from './error-boundary';
+import GhostPedal from './ghost-pedal';
 import Header from './header';
 import Loader from './loader';
 import Main from './main';
@@ -13,6 +14,7 @@ import Search from './search';
 export {
   CompareTray,
   ErrorBoundary,
+  GhostPedal,
   Header,
   Loader,
   Main,

@@ -1,0 +1,69 @@
+// Sizes of the design, then tighter on a phone, where the drawing must fit a narrow panel
+$pedal-width: 76px;
+$cable-width: 34px;
+$slot-width: 104px;
+$slot-height: 166px;
+$pedal-width-narrow: 60px;
+$cable-width-narrow: 20px;
+$slot-width-narrow: 84px;
+$slot-height-narrow: 134px;
+$slot-icon-size-narrow: 36px;
+$narrow-max-width: 599px;
+// The ghost pedals stay in the background of the slot
+$pedal-opacity: 0.45;
+
+.empty-slot-art {
+  display: flex;
+  align-items: center;
+}
+
+.empty-slot-pedal {
+  flex: none;
+  width: $pedal-width;
+  opacity: $pedal-opacity;
+
+  @media (max-width: $narrow-max-width) {
+    width: $pedal-width-narrow;
+  }
+}
+
+.empty-slot-cable {
+  flex: none;
+  width: $cable-width;
+  height: 3px;
+  background-color: var(--pb-line-control);
+  border-radius: 2px;
+
+  @media (max-width: $narrow-max-width) {
+    width: $cable-width-narrow;
+  }
+}
+
+.empty-slot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $slot-width;
+  height: $slot-height;
+  box-sizing: border-box;
+  background-color: var(--pb-accent-tint-soft);
+  border: 2px dashed var(--pb-accent);
+  border-radius: 14px;
+  box-shadow: 0 0 40px var(--pb-accent-tint);
+
+  @media (max-width: $narrow-max-width) {
+    width: $slot-width-narrow;
+    height: $slot-height-narrow;
+  }
+}
+
+.empty-slot-icon {
+  fill: none;
+  stroke: var(--pb-accent-icon);
+  stroke-width: 1.8;
+
+  @media (max-width: $narrow-max-width) {
+    width: $slot-icon-size-narrow;
+    height: $slot-icon-size-narrow;
+  }
+}

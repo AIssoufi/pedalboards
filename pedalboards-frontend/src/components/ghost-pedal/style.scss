@@ -1,0 +1,131 @@
+// Every part is sized in hundredths of the width of the pedal (cqw), so that the class of its
+// parent sets its width alone, as in the drawing of the design
+
+// A container, whose width the parts read; full width unless the parent sets one
+.ghost-pedal {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.ghost-pedal-faint {
+  --ghost-pedal-color: var(--pb-ghost);
+  --ghost-pedal-ink: var(--pb-ghost-ink);
+}
+
+.ghost-pedal-strong {
+  --ghost-pedal-color: var(--pb-ghost-2);
+  --ghost-pedal-ink: var(--pb-ghost-ink-2);
+}
+
+.ghost-pedal-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8cqw;
+  width: 100%;
+  // A string, which Sass would otherwise read as a division
+  aspect-ratio: #{'5 / 8'};
+  box-sizing: border-box;
+  padding: 11cqw 8cqw 9cqw;
+  color: var(--ghost-pedal-ink);
+  background-color: var(--ghost-pedal-color);
+  border-radius: 9cqw;
+  box-shadow:
+    inset 0 1px 0 var(--pb-pedal-highlight),
+    inset 0 -10cqw 18cqw var(--pb-pedal-shade),
+    0 10cqw 18cqw var(--pb-pedal-drop);
+  font-family: var(--pb-font-display);
+
+  // The jacks, on each side
+  &::before,
+  &::after {
+    position: absolute;
+    top: 30%;
+    width: 5cqw;
+    height: 14cqw;
+    background-color: var(--pb-jack);
+    border-radius: 2cqw;
+    content: '';
+  }
+
+  &::before {
+    left: -4cqw;
+  }
+
+  &::after {
+    right: -4cqw;
+  }
+}
+
+.ghost-pedal-knobs {
+  display: flex;
+  justify-content: center;
+  gap: 5cqw;
+  min-height: 20cqw;
+}
+
+.ghost-pedal-knob {
+  position: relative;
+  width: 18cqw;
+  height: 18cqw;
+  background: var(--pb-knob);
+  border-radius: 50%;
+  box-shadow: 0 2cqw 3cqw var(--pb-pedal-drop);
+
+  // The pointer, straight up
+  &::after {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    width: 1.6cqw;
+    height: 6cqw;
+    margin-left: -0.8cqw;
+    background-color: var(--pb-knob-pointer);
+    border-radius: 1cqw;
+    content: '';
+  }
+}
+
+.ghost-pedal-plate {
+  padding: 2cqw 6cqw;
+  border: 1.4cqw solid currentcolor;
+  border-radius: 4cqw;
+  font-size: 10cqw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  // Keeps the height of a line without a label
+  &:empty::before {
+    content: '\a0';
+  }
+}
+
+.ghost-pedal-led {
+  width: 5cqw;
+  height: 5cqw;
+  background-color: var(--pb-led-off);
+  border-radius: 50%;
+}
+
+.ghost-pedal-footswitch {
+  width: 24cqw;
+  height: 24cqw;
+  background: var(--pb-footswitch);
+  border-radius: 50%;
+  box-shadow: 0 2cqw 4cqw var(--pb-pedal-drop);
+}
+
+.ghost-pedal-name {
+  max-width: 100%;
+  margin-top: auto;
+  overflow: hidden;
+  font-size: 9cqw;
+  font-weight: 500;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

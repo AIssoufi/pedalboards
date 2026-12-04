@@ -23,9 +23,6 @@ export const HERO_INTRO = 'Browse the audio plugins of the library, each shown a
 /** Number of plugins on each page, and of placeholder cards while a page loads. */
 export const PAGE_SIZE = 10;
 
-/** Shown in place of the grid when the plugins fail to load. */
-export const LOAD_ERROR_TEXT = 'Could not load the plugins, try again later.';
-
 /** Names the list for a screen reader once a page change moves the focus to it. */
 export const LIST_LABEL = 'Plugin list';
 
