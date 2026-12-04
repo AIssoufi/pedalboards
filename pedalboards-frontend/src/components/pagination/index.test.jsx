@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Pagination from './index';
 
 // Names of the controls around the page numbers
-const END_BUTTON_NAMES = ['PREVIOUS', 'NEXT'];
+const END_BUTTON_NAMES = ['Previous page', 'Next page'];
 
 it('renders without crashing', () => {
   render(<Pagination currentPage={6} elementCount={54} onCurrentPageChange={() => { }} />);
@@ -25,7 +25,7 @@ describe('Pagination', () => {
     ({ container } = render(<Pagination {...props} />));
   };
 
-  const getItemTexts = () => [...container.querySelectorAll('.page-numbers > *')]
+  const getItemTexts = () => [...container.querySelectorAll('.pagination-button:not([aria-label]), .pagination-gap')]
     .map(item => item.textContent);
 
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe('Pagination', () => {
     renderPagination({ currentPage: 6, elementCount: 54 });
 
     expect(getItemTexts()).toEqual(['1', '...', '5', '6', '7', '...', '54']);
-    expect(screen.getByRole('button', { name: '6' }).className).toBe('current-page');
+    expect(screen.getByRole('button', { name: '6' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getAllByText('...').map(gap => gap.tagName)).toEqual(['SPAN', 'SPAN']);
     expect(console.error).not.toHaveBeenCalled();
   });
@@ -66,13 +66,13 @@ describe('Pagination', () => {
     renderPagination({ currentPage: 6, elementCount: 54, onCurrentPageChange });
 
     fireEvent.click(screen.getByRole('button', { name: '54' }));
-    fireEvent.click(screen.getByRole('button', { name: 'PREVIOUS' }));
-    fireEvent.click(screen.getByRole('button', { name: 'NEXT' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
     expect(onCurrentPageChange.mock.calls).toEqual([[54], [5], [7]]);
   });
 
-  it('makes PREVIOUS and NEXT buttons that the keyboard reaches and presses', () => {
+  it('makes the buttons of the page before and after that the keyboard reaches and presses', () => {
     renderPagination({ currentPage: 6, elementCount: 54 });
 
     END_BUTTON_NAMES.forEach((name) => {
@@ -112,20 +112,20 @@ describe('Pagination', () => {
       }
     );
 
-    it('does not call back from PREVIOUS on the first page', () => {
+    it('does not call back from the page before on the first page', () => {
       const onCurrentPageChange = vi.fn();
       renderPagination({ currentPage: 1, elementCount: 5, onCurrentPageChange });
 
-      fireEvent.click(getButton('PREVIOUS'));
+      fireEvent.click(getButton('Previous page'));
 
       expect(onCurrentPageChange).not.toHaveBeenCalled();
     });
 
-    it('does not call back from NEXT on the last page', () => {
+    it('does not call back from the page after on the last page', () => {
       const onCurrentPageChange = vi.fn();
       renderPagination({ currentPage: 5, elementCount: 5, onCurrentPageChange });
 
-      fireEvent.click(getButton('NEXT'));
+      fireEvent.click(getButton('Next page'));
 
       expect(onCurrentPageChange).not.toHaveBeenCalled();
     });
@@ -136,35 +136,35 @@ describe('Pagination', () => {
         <Pagination currentPage={1} elementCount={5} onCurrentPageChange={onCurrentPageChange} />
       );
 
-      fireEvent.click(getButton('NEXT'));
+      fireEvent.click(getButton('Next page'));
       rerender(
         <Pagination currentPage={5} elementCount={5} onCurrentPageChange={onCurrentPageChange} />
       );
-      fireEvent.click(getButton('PREVIOUS'));
+      fireEvent.click(getButton('Previous page'));
 
       expect(onCurrentPageChange.mock.calls).toEqual([[2], [4]]);
     });
 
-    it('keeps the focus on NEXT when it reaches the last page', () => {
+    it('keeps the focus on the page after when it reaches the last page', () => {
       const { rerender } = render(<Pagination currentPage={4} elementCount={5} />);
-      const nextButton = getButton('NEXT');
+      const nextButton = getButton('Next page');
       nextButton.focus();
 
       rerender(<Pagination currentPage={5} elementCount={5} />);
 
-      expect(getButton('NEXT')).toBe(nextButton);
+      expect(getButton('Next page')).toBe(nextButton);
       expect(document.activeElement).toBe(nextButton);
       expect(nextButton.disabled).toBe(false);
     });
 
-    it('keeps the focus on PREVIOUS when it reaches the first page', () => {
+    it('keeps the focus on the page before when it reaches the first page', () => {
       const { rerender } = render(<Pagination currentPage={2} elementCount={5} />);
-      const previousButton = getButton('PREVIOUS');
+      const previousButton = getButton('Previous page');
       previousButton.focus();
 
       rerender(<Pagination currentPage={1} elementCount={5} />);
 
-      expect(getButton('PREVIOUS')).toBe(previousButton);
+      expect(getButton('Previous page')).toBe(previousButton);
       expect(document.activeElement).toBe(previousButton);
       expect(previousButton.disabled).toBe(false);
     });
@@ -178,12 +178,14 @@ describe('Pagination', () => {
     });
   });
 
-  it('keeps the arrows as wide as their glyph, not the fixed width of Font Awesome 7', () => {
+  it('is a navigation named apart from the main one, with an arrow in each end button', () => {
     renderPagination({ currentPage: 2, elementCount: 3 });
 
-    const arrows = [...container.querySelectorAll('svg')];
-    expect(arrows).toHaveLength(2);
-    arrows.forEach(arrow => expect(arrow.classList.contains('fa-width-auto')).toBe(true));
+    expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeDefined();
+    END_BUTTON_NAMES.forEach((name) => {
+      const arrow = screen.getByRole('button', { name }).querySelector('svg');
+      expect(arrow.getAttribute('aria-hidden')).toBe('true');
+    });
   });
 
   it('renders nothing without props', () => {
@@ -201,7 +203,7 @@ describe('Pagination', () => {
   it('shows the first page and clicks safely without a valid page or a callback', () => {
     renderPagination({ currentPage: NaN, elementCount: 3 });
 
-    expect(screen.getByRole('button', { name: '1' }).className).toBe('current-page');
-    expect(() => fireEvent.click(screen.getByRole('button', { name: 'NEXT' }))).not.toThrow();
+    expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page');
+    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Next page' }))).not.toThrow();
   });
 });

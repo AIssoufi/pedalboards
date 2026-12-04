@@ -8,7 +8,6 @@ import Pagination from './pagination';
 import Plugin from './plugin';
 import PluginGrid from './plugin-grid';
 import Search from './search';
-import Tooltip from './tooltip';
 
 export {
   ErrorBoundary,
@@ -18,6 +17,5 @@ export {
   Pagination,
   Plugin,
   PluginGrid,
-  Search,
-  Tooltip
+  Search
 };

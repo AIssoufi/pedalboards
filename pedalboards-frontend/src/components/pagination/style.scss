@@ -1,65 +1,69 @@
-.navigation {
+// Side of a button, the minimum target size of a phone with a margin
+$pagination-button-size: 44px;
+
+.pagination {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  .page-numbers {
-    margin: 40px 20px;
-    button {
-      margin: 0 3px;
-      color: var(--pb-text-2);
-      background-color: var(--pb-surface);
-      border: 1px solid var(--pb-line-control);
-      border-radius: 5px;
-      transition:
-        background-color var(--pb-transition),
-        border-color var(--pb-transition),
-        color var(--pb-transition);
-      &:hover{
-        color: var(--pb-text);
-        background-color: var(--pb-hover);
-        border-color: var(--pb-line-heavy);
-        cursor: pointer;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    }
-    .gap {
-      margin: 0 3px;
-    }
-    // After the hover, which keeps the amber of the current page
-    .current-page,
-    .current-page:hover {
-      color: var(--pb-on-accent);
-      background-color: var(--pb-accent);
-      border-color: var(--pb-accent);
-      font-weight: bold;
-      font-size: 1.5em;
-    }
+  gap: 6px;
+  margin-top: 36px;
+}
+
+.pagination-button {
+  display: grid;
+  place-items: center;
+  width: $pagination-button-size;
+  height: $pagination-button-size;
+  padding: 0;
+  color: var(--pb-text);
+  background: transparent;
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-control);
+    border-color: var(--pb-line-heavy);
   }
-  .previous-page, .next-page {
-    display: flex;
-    align-items: center;
-    // Native buttons, drawn as the plain text and icons they replaced
-    padding: 0;
-    color: inherit;
-    font: inherit;
-    background: none;
-    border: none;
-    &:hover{
-      color: var(--pb-accent-text);
-      cursor: pointer;
-    }
-    // After the hover, which it cancels, since nothing happens on a click. Keeps a contrast of
-    // 4.5:1 on the background of the page in both themes
-    &[aria-disabled='true'] {
-      color: var(--pb-subtle);
-      cursor: default;
-    }
-    span {
-      margin: 0 10px;
-    }
-    svg {
-      font-size: 2em;
-    }
+
+  &:active {
+    transform: translateY(1px);
   }
+
+  // After the hover, which keeps the amber of the current page
+  &.current-page,
+  &.current-page:hover {
+    color: var(--pb-on-accent);
+    background-color: var(--pb-accent);
+    border-color: var(--pb-accent);
+    cursor: default;
+  }
+
+  // After the hover, which it cancels, since nothing happens on a click
+  &[aria-disabled='true'],
+  &[aria-disabled='true']:hover {
+    color: var(--pb-line-heavy);
+    background: transparent;
+    border-color: var(--pb-line);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.pagination-gap {
+  min-width: 20px;
+  color: var(--pb-subtle);
+  text-align: center;
 }

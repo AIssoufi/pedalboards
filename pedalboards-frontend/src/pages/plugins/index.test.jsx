@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen
+  act, fireEvent, render, screen, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
@@ -22,7 +22,8 @@ const EMPTY_GRID_TEXT = 'No plugin matches your search!';
 // The status region of the page reads the same text as the grid
 const GRID_ONLY = { ignore: '[role="status"]' };
 const ERROR_TEXT = 'Could not load the plugins, try again later.';
-const LOADER_TEXT = 'Loading...';
+const LOADING_TEXT = 'Loading plugins';
+const HEADING_TEXT = 'Find the pedal. Build the board.';
 const SERVER_ERROR_STATUS = 500;
 
 const PLUGIN = {
@@ -106,15 +107,19 @@ describe('PluginsPage', () => {
     };
   };
 
-  // The page shows the pagination above and below the grid: these helpers take the first one
-  const getPaginationButton = name => screen.getAllByRole('button', { name })[0];
+  const getPaginationButton = name => within(screen.getByRole('navigation', { name: 'Pagination' }))
+    .getByRole('button', { name });
   const getPageButton = pageNumber => getPaginationButton(String(pageNumber));
 
-  // The fields are filled without an input event, which would start the debounce of the field
+  // The trigger of the menu of the fields, named after the field searched, such as 'Search in brand'
+  const getFieldTrigger = () => screen.getByRole('button', { name: /^Search in/ });
+
+  // The fields are filled without an input event, which would start the debounce of the field. The
+  // field to search in is the hidden input of its menu
   const fillSearch = ({ value, filter }) => {
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('searchbox');
     input.value = value;
-    if (filter) screen.getByRole('combobox').value = filter;
+    if (filter) input.form.elements.label.value = filter;
     return input.form;
   };
 
@@ -122,7 +127,7 @@ describe('PluginsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the loader, then the plugins of the answer', async () => {
+  it('shows placeholder cards, then the plugins of the answer', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({
       body: { data: [PLUGIN], count: 1, numberPages: 1 }
     }));
@@ -134,9 +139,9 @@ describe('PluginsPage', () => {
       </Provider>
     );
 
-    expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+    expect(screen.getByText(LOADING_TEXT)).toBeDefined();
     expect(await screen.findByRole('link', { name: 'Echo' })).toBeDefined();
-    expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+    expect(screen.queryByText(LOADING_TEXT)).toBeNull();
   });
 
   it('keeps the order of the answer, which the API sorts on the printed labels', async () => {
@@ -154,7 +159,7 @@ describe('PluginsPage', () => {
     await renderPage({ url: '/plugins' });
 
     expect(screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent))
-      .toEqual(['Plugins']);
+      .toEqual([HEADING_TEXT]);
   });
 
   it('shows the empty state for an answer without plugins', async () => {
@@ -174,21 +179,37 @@ describe('PluginsPage', () => {
     await renderPage({ url: '/plugins?categories=Delay&page=3', countPlugins: 4 });
 
     expect(lastFetch()).toEqual({ filters: [['categories', 'Delay']], page: 3, pageSize: 10 });
-    expect(getPageButton(3).className).toBe('current-page');
+    expect(getPageButton(3).getAttribute('aria-current')).toBe('page');
   });
 
-  it.each([
-    ['brand', 'A&B', [['brand', 'A&B']], '?brand=A%26B'],
-    ['label', 'Echo', [['label', 'Echo']], '?label=Echo'],
-    ['category', 'Delay', [['categories', 'Delay']], '?categories=Delay']
-  ])('filters the grid when the %s of a card is clicked', async (field, linkName, filters, search) => {
+  it('introduces the library above the search', async () => {
+    await renderPage({ url: '/plugins' });
+
+    expect(screen.getByText('LV2 effects library')).toBeDefined();
+    expect(screen.getByText('Browse the audio plugins of the library, each shown as its pedal.'))
+      .toBeDefined();
+    expect(screen.getByRole('search')).toBeDefined();
+  });
+
+  it('opens the page of a plugin from the one link of its card', async () => {
     await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+    const card = screen.getByRole('article');
 
-    fireEvent.click(screen.getByRole('link', { name: linkName }));
-    await flushAnswers();
+    expect(within(card).getAllByRole('link')).toHaveLength(1);
+    fireEvent.click(within(card).getByRole('link', { name: 'Echo' }));
 
-    expect(location.search).toBe(search);
-    expect(lastFetch()).toEqual({ filters, page: 1, pageSize: 10 });
+    expect(location.pathname).toBe(`/plugin/${PLUGIN._id}`);
+  });
+
+  it('shows one pagination, below the list', async () => {
+    await renderPage({ url: '/plugins', countPlugins: 3, plugins: [PLUGIN] });
+
+    const paginations = screen.getAllByRole('navigation', { name: 'Pagination' });
+    const list = screen.getByRole('region', { name: 'Plugin list' });
+    expect(paginations).toHaveLength(1);
+    // compareDocumentPosition answers with a bit mask
+    expect(list.compareDocumentPosition(paginations[0]) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
   });
 
   it('keeps the filter when it goes to another page', async () => {
@@ -204,7 +225,7 @@ describe('PluginsPage', () => {
   it('keeps the filter on the next page', async () => {
     await renderPage({ url: '/plugins?brand=MDA&page=2', countPlugins: 3 });
 
-    fireEvent.click(getPaginationButton('NEXT'));
+    fireEvent.click(getPaginationButton('Next page'));
     await flushAnswers();
 
     expect(location.search).toBe('?brand=MDA&page=3');
@@ -212,8 +233,8 @@ describe('PluginsPage', () => {
   });
 
   it.each([
-    ['next', 'NEXT', '/plugins?brand=MDA&page=3'],
-    ['previous', 'PREVIOUS', '/plugins?brand=MDA']
+    ['next', 'Next page', '/plugins?brand=MDA&page=3'],
+    ['previous', 'Previous page', '/plugins?brand=MDA']
   ])('stays on the page when there is no %s page', async (direction, buttonName, url) => {
     await renderPage({ url, countPlugins: 3 });
     const { search } = location;
@@ -238,15 +259,15 @@ describe('PluginsPage', () => {
       ['another page', '/plugins?page=3'],
       ['a filtered list', '/plugins?brand=MDA'],
       ['a filtered list on another page', '/plugins?brand=MDA&page=2']
-    ])('shows the list of %s while it reloads, with no loader', async (listName, url) => {
+    ])('shows the list of %s while it reloads, with no placeholder cards', async (listName, url) => {
       await renderPage({ url, countPlugins: 3, plugins: [PLUGIN] });
       vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
 
       await openPluginAndComeBack();
 
       expect(window.fetch).toHaveBeenCalled();
-      expect(screen.queryByText(LOADER_TEXT)).toBeNull();
-      expect(screen.getByAltText(/Echo/)).toBeDefined();
+      expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
     });
 
     it('reloads the list behind the scenes', async () => {
@@ -265,10 +286,10 @@ describe('PluginsPage', () => {
       await flushAnswers();
 
       expect(screen.queryByText(ERROR_TEXT)).toBeNull();
-      expect(screen.getByAltText(/Echo/)).toBeDefined();
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
     });
 
-    it('shows the loader for a list that the store no longer holds', async () => {
+    it('shows placeholder cards for a list that the store no longer holds', async () => {
       await renderPage({ url: '/plugins', countPlugins: 3, plugins: [PLUGIN] });
       fireEvent.click(getPageButton(2));
       await flushAnswers();
@@ -276,56 +297,44 @@ describe('PluginsPage', () => {
 
       await act(async () => { navigate(-1); });
 
-      expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
     });
   });
 
   describe('moving the focus on a page change', () => {
-    const getLastButton = name => screen.getAllByRole('button', { name }).at(-1);
     const getList = () => screen.getByRole('region', { name: 'Plugin list' });
 
     it.each([
-      ['NEXT', '?page=3'],
-      ['PREVIOUS', ''],
+      ['Next page', '?page=3'],
+      ['Previous page', ''],
       ['3', '?page=3']
-    ])('moves it to the list after %s below the list', async (name, search) => {
+    ])('moves it to the list after %s', async (name, search) => {
       await renderPage({ url: '/plugins?page=2', countPlugins: 3, plugins: [PLUGIN] });
 
-      fireEvent.click(getLastButton(name));
+      fireEvent.click(getPaginationButton(name));
       await flushAnswers();
 
       expect(location.search).toBe(search);
       expect(document.activeElement).toBe(getList());
     });
 
-    it('keeps the focus on the list while the loader replaces the grid', async () => {
+    it('keeps the focus on the list while placeholder cards replace the grid', async () => {
       await renderPage({ url: '/plugins', countPlugins: 3, plugins: [PLUGIN] });
       vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
 
-      fireEvent.click(getLastButton('NEXT'));
+      fireEvent.click(getPaginationButton('Next page'));
       await flushAnswers();
 
-      expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
       expect(document.activeElement).toBe(getList());
     });
 
-    it('leaves it alone after NEXT above the list', async () => {
-      await renderPage({ url: '/plugins', countPlugins: 3, plugins: [PLUGIN] });
-      const nextButton = getPaginationButton('NEXT');
-      nextButton.focus();
-
-      fireEvent.click(nextButton);
-      await flushAnswers();
-
-      expect(document.activeElement).toBe(nextButton);
-    });
-
     it.each([
-      ['next', 'NEXT', '/plugins?page=3'],
-      ['previous', 'PREVIOUS', '/plugins']
-    ])('leaves it alone below the list when there is no %s page', async (direction, name, url) => {
+      ['next', 'Next page', '/plugins?page=3'],
+      ['previous', 'Previous page', '/plugins']
+    ])('leaves it alone when there is no %s page', async (direction, name, url) => {
       await renderPage({ url, countPlugins: 3, plugins: [PLUGIN] });
-      const button = getLastButton(name);
+      const button = getPaginationButton(name);
       button.focus();
 
       fireEvent.click(button);
@@ -338,12 +347,25 @@ describe('PluginsPage', () => {
   it('starts a new search on the first page', async () => {
     await renderPage({ url: '/plugins?brand=MDA&page=4', countPlugins: 5 });
 
-    fireEvent.submit(fillSearch({ value: ' Gx ', filter: 'label' }));
+    fireEvent.submit(fillSearch({ value: ' Gx ', filter: 'categories' }));
     await flushAnswers();
 
-    expect(location.search).toBe('?label=Gx');
+    expect(location.search).toBe('?categories=Gx');
     expect(location.pathname).toBe('/plugins');
-    expect(lastFetch()).toEqual({ filters: [['label', 'Gx']], page: 1, pageSize: 10 });
+    expect(lastFetch()).toEqual({ filters: [['categories', 'Gx']], page: 1, pageSize: 10 });
+  });
+
+  it('searches the text at once in the field picked in the menu', async () => {
+    await renderPage({ url: '/plugins?page=2', countPlugins: 3 });
+    fillSearch({ value: 'Gx' });
+
+    fireEvent.click(getFieldTrigger());
+    fireEvent.click(screen.getByRole('option', { name: /^Brand/ }));
+    await flushAnswers();
+
+    expect(location.search).toBe('?brand=Gx');
+    expect(lastFetch()).toEqual({ filters: [['brand', 'Gx']], page: 1, pageSize: 10 });
+    expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in brand');
   });
 
   it('lists all the plugins again when the search is emptied', async () => {
@@ -368,7 +390,7 @@ describe('PluginsPage', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
     expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
-    expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+    expect(screen.queryByText(LOADING_TEXT)).toBeNull();
   });
 
   it('shows the plugins again once a new search answers', async () => {
@@ -385,21 +407,25 @@ describe('PluginsPage', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows the filter of the URL in the search form', async () => {
-    await renderPage({ url: '/plugins?label=Gx' });
+  it.each([
+    ['a field of the menu', '/plugins?brand=Gx', 'Search in brand'],
+    // The label is no longer in the menu: the name stands in, since a name search finds labels too
+    ['the label, which the menu no longer offers', '/plugins?label=Gx', 'Search in name']
+  ])('shows the filter of the URL in the search form for %s', async (_case, url, triggerName) => {
+    await renderPage({ url });
 
-    expect(screen.getByRole('textbox').value).toBe('Gx');
-    expect(screen.getByRole('combobox').value).toBe('label');
+    expect(screen.getByRole('searchbox').value).toBe('Gx');
+    expect(getFieldTrigger().getAttribute('aria-label')).toBe(triggerName);
   });
 
-  it('shows the filter of a card link in the search form', async () => {
+  it('shows the filter of a new URL in the search form', async () => {
     await renderPage({ url: '/plugins?brand=MDA', plugins: [PLUGIN] });
 
-    fireEvent.click(screen.getByRole('link', { name: 'Delay' }));
+    await act(async () => { navigate('/plugins?categories=Delay'); });
     await flushAnswers();
 
-    expect(screen.getByRole('textbox').value).toBe('Delay');
-    expect(screen.getByRole('combobox').value).toBe('categories');
+    expect(screen.getByRole('searchbox').value).toBe('Delay');
+    expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in category');
   });
 
   describe('with the debounce delay of the search field', () => {
@@ -413,7 +439,7 @@ describe('PluginsPage', () => {
 
     it('runs one search for several keystrokes', async () => {
       await renderPage({ url: '/plugins' });
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
 
       ['M', 'MD', 'MDA'].forEach((value) => {
         fireEvent.change(input, { target: { value } });
@@ -430,7 +456,7 @@ describe('PluginsPage', () => {
 
     it('finds a word of the printed label through the name of the URL, Back included', async () => {
       await renderPage({ url: '/plugins' });
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
 
       fireEvent.change(input, { target: { value: 'SPhaser' } });
       fireEvent.submit(input.form);
@@ -438,7 +464,7 @@ describe('PluginsPage', () => {
 
       expect(location.search).toBe('?name=SPhaser');
       expect(lastFetch().filters).toEqual([['name', 'SPhaser'], ['label', 'SPhaser']]);
-      expect(screen.getByLabelText('in').value).toBe('name');
+      expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in name');
 
       act(() => {
         navigate(-1);
@@ -452,7 +478,7 @@ describe('PluginsPage', () => {
 
     it('adds one history entry when the search is typed, then submitted', async () => {
       await renderPage({ url: '/plugins' });
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
 
       fireEvent.change(input, { target: { value: 'Gx' } });
       fireEvent.submit(input.form);
@@ -492,7 +518,7 @@ describe('PluginsPage', () => {
 
       expect(location.search).toBe('?page=5');
       expect(lastFetch()).toEqual({ filters: [], page: 5, pageSize: 10 });
-      expect(getPageButton(5).className).toBe('current-page');
+      expect(getPageButton(5).getAttribute('aria-current')).toBe('page');
       expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
       expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
     });
@@ -609,15 +635,14 @@ describe('PluginsPage', () => {
   });
 
   describe('its status region', () => {
-    // The loader is a status too, placed after the region in the page
-    const getRegion = () => screen.getAllByRole('status')[0];
+    const getRegion = () => screen.getByRole('status');
     const statusText = () => getRegion().textContent;
 
-    it('is in the page, empty, before any answer', () => {
+    it('reads the waiting before the first answer', () => {
       vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
       renderAt('/plugins');
 
-      expect(statusText()).toBe('');
+      expect(statusText()).toBe(LOADING_TEXT);
     });
 
     it('is hidden from the eye', async () => {
@@ -642,7 +667,7 @@ describe('PluginsPage', () => {
       expect(statusText()).toBe(EMPTY_GRID_TEXT);
     });
 
-    it('stays the same element through a search, and clears until an answer of the same count', async () => {
+    it('stays the same element through a search, and reads the waiting until an answer of the same count', async () => {
       await renderPage({ url: '/plugins', plugins: [PLUGIN] });
       const region = getRegion();
       let answerSearch;
@@ -653,9 +678,9 @@ describe('PluginsPage', () => {
       fireEvent.submit(fillSearch({ value: 'Gx' }));
       await flushAnswers();
 
-      expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
       expect(getRegion()).toBe(region);
-      expect(region.textContent).toBe('');
+      expect(region.textContent).toBe(LOADING_TEXT);
 
       await act(async () => {
         answerSearch(jsonResponse({ body: { data: [PLUGIN], count: 1, numberPages: 1 } }));
@@ -706,7 +731,7 @@ describe('PluginsPage', () => {
 
     it('leaves the focus on the search input', async () => {
       await renderPage({ url: '/plugins', plugins: [PLUGIN] });
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       input.focus();
 
       fireEvent.submit(fillSearch({ value: 'Gx' }));
@@ -752,7 +777,7 @@ describe('PluginsPage', () => {
     it('makes the heading focusable by a script only', async () => {
       await renderPage({ url: '/plugins' });
 
-      const heading = screen.getByRole('heading', { level: 1, name: 'Plugins' });
+      const heading = screen.getByRole('heading', { level: 1, name: HEADING_TEXT });
       expect(heading.getAttribute('tabindex')).toBe('-1');
     });
   });

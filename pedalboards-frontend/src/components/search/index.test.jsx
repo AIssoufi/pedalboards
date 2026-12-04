@@ -8,35 +8,58 @@ import Search from './index';
 import { MAX_SEARCH_TEXT_LENGTH } from '../../constants/search';
 import { SEARCH_DEBOUNCE_MS } from './constants';
 
+const getText = () => screen.getByRole('searchbox');
+const getFieldTrigger = () => screen.getByRole('button', { name: /^Search in/ });
+const getFieldShown = () => getFieldTrigger().querySelector('.select-menu-value').textContent;
+const readForm = () => Object.fromEntries(new FormData(getText().form));
+
 /**
- * Gives the tooltip that describes an element.
+ * Picks a field in the menu of the search, as a visitor does.
  *
- * @param {HTMLElement} element - Element with an `aria-describedby` attribute.
- * @returns {?HTMLElement} The tooltip, `null` when the element has no description.
+ * @param {string} optionName - Name of the option, such as `Category`.
  */
-const getDescription = element => document.getElementById(element.getAttribute('aria-describedby'));
+const pickField = (optionName) => {
+  fireEvent.click(getFieldTrigger());
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(`^${optionName}`) }));
+};
 
 it('renders without crashing', () => {
   render(<Search onSubmit={() => { }} />);
 
-  expect(screen.getByRole('textbox')).toBeDefined();
+  expect(getText()).toBeDefined();
 });
 
-it('names each field to search in', () => {
+it('is a search landmark, with a named text field and no submit button', () => {
   render(<Search />);
 
+  expect(screen.getByRole('search')).toBeDefined();
+  expect(screen.getByRole('searchbox', { name: 'Search plugins' }).getAttribute('placeholder')).toBe('Search plugins');
+  expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
+});
+
+it('names each field to search in, with an example', () => {
+  render(<Search />);
+
+  fireEvent.click(getFieldTrigger());
+
   const optionTexts = screen.getAllByRole('option').map(option => option.textContent);
-  expect(optionTexts).toEqual(['name', 'brand', 'category', 'label']);
+  expect(optionTexts).toEqual(['Namee.g. AutoFilter', 'Brande.g. Guitarix', 'Categorye.g. Reverb']);
+  expect(screen.getByRole('listbox', { name: 'Search in' })).toBeDefined();
+});
+
+it('names the trigger of the fields after the field searched', () => {
+  render(<Search field="brand" />);
+
+  expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in brand');
+  expect(getFieldTrigger().textContent).toBe('inbrand');
 });
 
 it('calls onSubmit with the text and the field to search in', () => {
   const onSubmit = vi.fn();
-  render(<Search onSubmit={onSubmit} />);
-  const input = screen.getByRole('textbox');
-  input.value = 'MDA';
-  screen.getByRole('combobox').value = 'categories';
+  render(<Search onSubmit={onSubmit} field="categories" />);
+  fireEvent.change(getText(), { target: { value: 'MDA' } });
 
-  fireEvent.submit(input.form);
+  fireEvent.submit(getText().form);
 
   expect(onSubmit).toHaveBeenCalledTimes(1);
   const [formData] = onSubmit.mock.calls[0];
@@ -48,9 +71,8 @@ it('calls onSubmit with the form once the typing in the text field pauses', () =
   try {
     const onSubmit = vi.fn();
     render(<Search onSubmit={onSubmit} />);
-    const input = screen.getByRole('textbox');
 
-    fireEvent.change(input, { target: { value: 'MDA' } });
+    fireEvent.change(getText(), { target: { value: 'MDA' } });
     expect(onSubmit).not.toHaveBeenCalled();
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
@@ -62,100 +84,90 @@ it('calls onSubmit with the form once the typing in the text field pauses', () =
   }
 });
 
-it('submits nothing when the focus leaves the select', () => {
+it('calls onSubmit at once with the picked field and the text', () => {
   const onSubmit = vi.fn();
   render(<Search onSubmit={onSubmit} />);
-  const select = screen.getByRole('combobox');
+  fireEvent.change(getText(), { target: { value: 'Reverb' } });
 
-  fireEvent.focus(select);
-  fireEvent.blur(select);
+  pickField('Category');
 
-  expect(onSubmit).not.toHaveBeenCalled();
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  expect(Object.fromEntries(onSubmit.mock.calls[0][0])).toEqual({ value: 'Reverb', label: 'categories' });
+  expect(getFieldShown()).toBe('category');
+  expect(readForm()).toEqual({ value: 'Reverb', label: 'categories' });
 });
 
-it('calls onSubmit with the form once the choice of the select pauses', () => {
+it('drops the pending search of the typing once a field is picked', () => {
   vi.useFakeTimers();
   try {
     const onSubmit = vi.fn();
     render(<Search onSubmit={onSubmit} />);
-    const select = screen.getByRole('combobox');
+    fireEvent.change(getText(), { target: { value: 'MDA' } });
 
-    fireEvent.change(select, { target: { value: 'categories' } });
-    fireEvent.change(select, { target: { value: 'label' } });
-    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
-    expect(onSubmit).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
+    pickField('Brand');
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    const [formData] = onSubmit.mock.calls[0];
-    expect(Object.fromEntries(formData)).toEqual({ value: '', label: 'label' });
+    expect(onSubmit.mock.calls[0][0].get('label')).toBe('brand');
   } finally {
     vi.useRealTimers();
   }
 });
 
-it('names the text field and the search button, and ties the label to the select', () => {
-  render(<Search />);
+it('submits nothing when the field picked is the one shown', () => {
+  const onSubmit = vi.fn();
+  render(<Search onSubmit={onSubmit} />);
 
-  expect(screen.getByRole('textbox', { name: 'Search Plugins' })).toBeDefined();
-  expect(screen.getByRole('button', { name: 'Search' })).toBeDefined();
-  expect(screen.getByLabelText('in').tagName).toBe('SELECT');
+  pickField('Name');
+
+  expect(onSubmit).not.toHaveBeenCalled();
 });
 
-it('gives each search its own select id', () => {
+it('submits nothing when the menu opens and closes', () => {
+  const onSubmit = vi.fn();
+  render(<Search onSubmit={onSubmit} />);
+
+  fireEvent.click(getFieldTrigger());
+  fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('gives each search its own text field id', () => {
   render(<><Search /><Search /></>);
 
-  const [firstSelect, secondSelect] = screen.getAllByLabelText('in');
-  expect(firstSelect.id).not.toBe(secondSelect.id);
+  const [first, second] = screen.getAllByRole('searchbox');
+  expect(first.id).not.toBe(second.id);
+  expect(screen.getAllByLabelText('Search plugins')).toEqual([first, second]);
 });
 
 it('limits the text to the length the API accepts', () => {
   render(<Search />);
 
-  expect(screen.getByRole('textbox').maxLength).toBe(MAX_SEARCH_TEXT_LENGTH);
+  expect(getText().maxLength).toBe(MAX_SEARCH_TEXT_LENGTH);
 });
 
 it('submits without onSubmit', () => {
   render(<Search />);
 
-  expect(() => fireEvent.submit(screen.getByRole('textbox').form)).not.toThrow();
-});
-
-it('describes the search button and the select with their tooltips', () => {
-  render(<Search />);
-
-  expect(getDescription(screen.getByRole('button')).textContent)
-    .toBe('Click to launch the search');
-  expect(getDescription(screen.getByRole('combobox')).textContent).toBe('Choose a search filter');
-});
-
-it('shows the tooltip of the search button when it gets the focus', () => {
-  render(<Search />);
-  const button = screen.getByRole('button');
-
-  // In jsdom, a real focus matches `:focus-visible` or not after the events of earlier tests.
-  vi.spyOn(button, 'matches').mockReturnValueOnce(true);
-  fireEvent.focus(button);
-
-  expect(getDescription(button).classList.contains('open')).toBe(true);
+  expect(() => fireEvent.submit(getText().form)).not.toThrow();
+  expect(() => pickField('Brand')).not.toThrow();
 });
 
 describe('with the filter of the URL', () => {
-  const getText = () => screen.getByRole('textbox');
-  const getField = () => screen.getByRole('combobox');
-
   it('shows the value and the field of the filter', () => {
-    render(<Search value="Gx" field="label" />);
+    render(<Search value="Gx" field="brand" />);
 
     expect(getText().value).toBe('Gx');
-    expect(getField().value).toBe('label');
+    expect(getFieldShown()).toBe('brand');
+    expect(readForm().label).toBe('brand');
   });
 
   it('shows a filter on the name of the plugins', () => {
     render(<Search value="chorus" field="name" />);
 
     expect(getText().value).toBe('chorus');
-    expect(getField().value).toBe('name');
+    expect(getFieldShown()).toBe('name');
   });
 
   it.each([
@@ -164,7 +176,7 @@ describe('with the filter of the URL', () => {
   ])('shows an empty text in the name %s', (description, props) => {
     render(<Search {...props} />);
 
-    expect(getField().value).toBe('name');
+    expect(getFieldShown()).toBe('name');
     expect(getText().value).toBe('');
   });
 
@@ -175,29 +187,29 @@ describe('with the filter of the URL', () => {
     expect(getText().value).toBe(value);
   });
 
-  it('shows the text of an unknown field in the name', () => {
-    render(<Search field="title" value="Gx" />);
+  it.each(['title', 'label'])('shows the text of the field "%s", which the menu lacks, in the name', (field) => {
+    render(<Search field={field} value="Gx" />);
 
-    expect(getField().value).toBe('name');
+    expect(getFieldShown()).toBe('name');
     expect(getText().value).toBe('Gx');
   });
 
   it('follows a new filter of the URL', () => {
-    const { rerender } = render(<Search value="Gx" field="label" />);
+    const { rerender } = render(<Search value="Gx" field="brand" />);
 
     rerender(<Search value="Delay" field="categories" />);
 
     expect(getText().value).toBe('Delay');
-    expect(getField().value).toBe('categories');
+    expect(getFieldShown()).toBe('category');
   });
 
   it('empties the fields when the URL loses its filter', () => {
-    const { rerender } = render(<Search value="Gx" field="label" />);
+    const { rerender } = render(<Search value="Gx" field="brand" />);
 
     rerender(<Search />);
 
     expect(getText().value).toBe('');
-    expect(getField().value).toBe('name');
+    expect(getFieldShown()).toBe('name');
   });
 
   it('keeps the text as typed when the URL searches the same value', () => {
@@ -210,10 +222,10 @@ describe('with the filter of the URL', () => {
   });
 
   it('keeps the typed text while the filter of the URL stays the same', () => {
-    const { rerender } = render(<Search value="Gx" field="label" />);
+    const { rerender } = render(<Search value="Gx" field="brand" />);
     fireEvent.change(getText(), { target: { value: 'Gx2' } });
 
-    rerender(<Search value="Gx" field="label" />);
+    rerender(<Search value="Gx" field="brand" />);
 
     expect(getText().value).toBe('Gx2');
   });
@@ -231,10 +243,9 @@ describe('with the debounce delay of the text field', () => {
   it('calls onSubmit once for several keystrokes, with the last text', () => {
     const onSubmit = vi.fn();
     render(<Search onSubmit={onSubmit} />);
-    const input = screen.getByRole('textbox');
 
     ['M', 'MD', 'MDA'].forEach((value) => {
-      fireEvent.change(input, { target: { value } });
+      fireEvent.change(getText(), { target: { value } });
       vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS / 2);
     });
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
@@ -246,10 +257,9 @@ describe('with the debounce delay of the text field', () => {
   it('calls onSubmit once when the text is submitted before the delay is over', () => {
     const onSubmit = vi.fn();
     render(<Search onSubmit={onSubmit} />);
-    const input = screen.getByRole('textbox');
 
-    fireEvent.change(input, { target: { value: 'MDA' } });
-    fireEvent.submit(input.form);
+    fireEvent.change(getText(), { target: { value: 'MDA' } });
+    fireEvent.submit(getText().form);
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -259,7 +269,7 @@ describe('with the debounce delay of the text field', () => {
     const onSubmit = vi.fn();
     const { unmount } = render(<Search onSubmit={onSubmit} />);
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'MDA' } });
+    fireEvent.change(getText(), { target: { value: 'MDA' } });
     unmount();
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
@@ -271,7 +281,7 @@ describe('with the debounce delay of the text field', () => {
     const last = vi.fn();
     const { rerender } = render(<Search onSubmit={first} />);
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'MDA' } });
+    fireEvent.change(getText(), { target: { value: 'MDA' } });
     rerender(<Search onSubmit={last} />);
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 

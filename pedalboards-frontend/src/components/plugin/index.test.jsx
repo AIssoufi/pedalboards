@@ -1,11 +1,17 @@
 // Dependencies
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 // Stub
 import { MemoryRouter } from 'react-router';
 
 // Components
 import Plugin from './index';
+
+// Constants
+import { UNNAMED_PLUGIN_TITLE } from './constants';
+
+const SCREENSHOT_URL = 'http://example.com/screenshot';
+const THUMBNAIL_URL = 'http://example.com/thumbnail';
 
 /**
  * Renders the plugin card in a router.
@@ -15,158 +21,174 @@ import Plugin from './index';
  */
 const renderPlugin = props => render(<MemoryRouter><Plugin {...props} /></MemoryRouter>).container;
 
-it('renders without crashing', () => {
-  renderPlugin({
+/** Gives the texts of the category tags of the card. */
+const getTagTexts = () => {
+  const list = screen.queryByRole('list', { name: 'Categories' });
+  return list ? within(list).getAllByRole('listitem').map(item => item.textContent) : [];
+};
+
+it('renders every field of a plugin of the API', () => {
+  const container = renderPlugin({
     _id: 'ghjklmljhjkjhj',
-    author: {
-      avatarUrl: 'http://example.com',
-      name: 'Lorem'
-    },
-    brand: 'lorem',
-    categories: ['A', 'B', 'C'],
+    author: { avatarUrl: 'http://example.com', name: 'Lorem' },
+    brand: 'Guitarix',
+    categories: ['Reverb', 'Delay'],
     controlPorts: [{
-      default: 1,
-      max: 2,
-      min: 3,
-      name: 'lorem'
+      default: 1, max: 2, min: 3, name: 'lorem'
     }],
     description: 'lorem impsum',
     imageHeight: 400,
     imageWidth: 400,
-    label: 'lorem',
-    name: 'I Love U',
+    label: 'Gx Reverb',
+    name: 'GxReverb',
     pedalboardCount: 42,
-    screenshotUrl: 'http://example.com/screenshot',
+    screenshotUrl: SCREENSHOT_URL,
     stable: true,
-    thumbnailUrl: 'http://example.com/thumbnail',
+    thumbnailUrl: THUMBNAIL_URL,
     uri: 'http://example.com'
   });
 
-  expect(screen.getByRole('img', { name: 'Screenshot of lorem' })).toBeDefined();
+  expect(screen.getByRole('article')).toBeDefined();
+  expect(screen.getByRole('heading', { level: 2, name: 'Gx Reverb' })).toBeDefined();
+  expect(screen.getByText('Guitarix')).toBeDefined();
+  expect(getTagTexts()).toEqual(['Reverb', 'Delay']);
+  expect(container.querySelector('img').getAttribute('src')).toBe(SCREENSHOT_URL);
+  expect(container.textContent).not.toContain('Lorem');
 });
 
 it('renders without props', () => {
   const container = renderPlugin();
 
-  expect(screen.queryByRole('img')).toBeNull();
+  expect(screen.getByRole('heading', { name: UNNAMED_PLUGIN_TITLE })).toBeDefined();
+  expect(container.querySelector('img')).toBeNull();
   expect(screen.queryByRole('link')).toBeNull();
-  expect(container.querySelectorAll('.category, .info')).toHaveLength(0);
+  expect(screen.queryByRole('list')).toBeNull();
   expect(container.textContent).not.toContain('undefined');
 });
 
-it.each([
-  ['missing', undefined],
-  ['null', null],
-  ['not an array', 'Delay'],
-  ['holding blank or non-string values', ['', '  ', 42, null, 'Delay']]
-])('shows only the usable categories when they are %s', (description, categories) => {
-  const container = renderPlugin({ categories });
-
-  const shownCategories = [...container.querySelectorAll('.category')]
-    .map(link => link.textContent);
-  expect(shownCategories).toEqual(Array.isArray(categories) ? ['Delay'] : []);
-});
-
-it('encodes the values of the filter links', () => {
-  renderPlugin({ brand: 'A&B', categories: ['C++'], label: 'Gate Dynamics' });
-
-  const hrefs = screen.getAllByRole('link').map(link => link.getAttribute('href'));
-  expect(hrefs).toEqual([
-    '/plugins?categories=C%2B%2B',
-    '/plugins?label=Gate+Dynamics',
-    '/plugins?brand=A%26B'
-  ]);
-});
-
-describe('tooltips', () => {
-  it('describes each link with its tooltip', () => {
+describe('link', () => {
+  it('has a single link, named by the title, which leads to the page of the plugin', () => {
     renderPlugin({
-      _id: 'ghjklmljhjkjhj',
-      brand: 'Antanas',
-      categories: ['Dynamics'],
-      label: 'abGate',
-      name: 'abGate',
-      screenshotUrl: 'http://example.com/screenshot'
+      _id: 'abgate', label: 'abGate', brand: 'Antanas', categories: ['Dynamics'], screenshotUrl: SCREENSHOT_URL
     });
 
-    const descriptions = screen.getAllByRole('link')
-      .map(link => document.getElementById(link.getAttribute('aria-describedby')).textContent);
-    expect(descriptions).toEqual([
-      'Click to discovermore details about abGate.',
-      'CategoryClick to filter pluginby Dynamics categories.',
-      'LabelClick to filter pluginby abGate labels.',
-      'BrandClick to filter pluginby Antanas brands.'
-    ]);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent).toBe('abGate');
+    expect(links[0].getAttribute('href')).toBe('/plugin/abgate');
+    expect(links[0].closest('h2')).not.toBeNull();
   });
 
-  it('shows the tooltip of the screenshot when its link gets the focus', () => {
-    renderPlugin({ _id: 'ghjklmljhjkjhj', screenshotUrl: 'http://example.com/screenshot' });
+  it('encodes the id in the address', () => {
+    renderPlugin({ _id: 'a/b c', label: 'abGate' });
 
-    const link = screen.getByRole('link');
+    expect(screen.getByRole('link', { name: 'abGate' }).getAttribute('href')).toBe('/plugin/a%2Fb%20c');
+  });
 
-    // In jsdom, a real focus matches `:focus-visible` or not after the events of earlier tests.
-    vi.spyOn(link, 'matches').mockReturnValueOnce(true);
-    fireEvent.focus(link);
+  it.each([
+    ['no id', undefined],
+    ['a blank id', '   '],
+    ['an id that is not a text', 42]
+  ])('shows the title without a link when the plugin has %s', (_case, id) => {
+    renderPlugin({ _id: id, label: 'abGate' });
 
-    expect(screen.getByRole('tooltip').classList.contains('open')).toBe(true);
+    expect(screen.getByRole('heading', { name: 'abGate' })).toBeDefined();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('names the link of a plugin without a label or a name with the generic title', () => {
+    renderPlugin({ _id: 'abgate' });
+
+    expect(screen.getByRole('link', { name: UNNAMED_PLUGIN_TITLE })).toBeDefined();
+  });
+});
+
+describe('title', () => {
+  it('falls back to the name when the label is blank', () => {
+    renderPlugin({ label: '  ', name: 'abGate' });
+
+    expect(screen.getByRole('heading', { name: 'abGate' })).toBeDefined();
   });
 
   it('displays fields holding markup as literal text', () => {
     const markup = '<b>x</b>';
-    renderPlugin({
-      _id: 'ghjklmljhjkjhj',
-      author: { name: 'Lorem' },
-      brand: markup,
-      categories: [markup],
-      label: markup,
-      name: markup,
-      screenshotUrl: 'http://example.com/screenshot'
+    const container = renderPlugin({
+      _id: 'abgate', brand: markup, categories: [markup], label: markup
     });
-    const tooltips = screen.getAllByRole('tooltip');
-    expect(tooltips).toHaveLength(4);
-    tooltips.forEach((tooltip) => {
-      expect(tooltip.textContent).toContain(markup);
-      expect(tooltip.innerHTML).not.toContain(markup);
-    });
+
+    expect(screen.getByRole('link').textContent).toBe(markup);
+    expect(getTagTexts()).toEqual([markup]);
+    expect(container.querySelector('b')).toBeNull();
   });
 });
 
-it.each([
-  ['a plain id', 'auto-wah', '/plugin/auto-wah'],
-  ['an id that needs encoding', 'a/b c', '/plugin/a%2Fb%20c']
-])('links the screenshot to the details of a plugin with %s', (_case, id, href) => {
-  renderPlugin({ _id: id, screenshotUrl: 'http://example.com/screenshot' });
+describe('brand', () => {
+  it.each([
+    ['missing', undefined],
+    ['blank', '  '],
+    ['not a text', 42]
+  ])('is hidden when %s', (_case, brand) => {
+    const container = renderPlugin({ label: 'abGate', brand });
 
-  expect(screen.getByRole('link').getAttribute('href')).toBe(href);
+    expect(container.querySelector('.plugin-card-brand')).toBeNull();
+  });
 });
 
-it.each([
-  ['no id', undefined],
-  ['a blank id', '   '],
-  ['an id that is not a text', 42]
-])('shows the screenshot without a link to the details when the plugin has %s', (_case, id) => {
-  renderPlugin({ _id: id, screenshotUrl: 'http://example.com/screenshot' });
+describe('categories', () => {
+  it.each([
+    ['missing', undefined, []],
+    ['null', null, []],
+    ['not an array', 'Delay', []],
+    ['empty', [], []],
+    ['holding blank, repeated or non-string values', ['', '  ', 42, null, 'Delay', 'Delay'], ['Delay']]
+  ])('shows only the usable categories when they are %s', (_case, categories, expected) => {
+    renderPlugin({ categories });
 
-  expect(screen.getByRole('img').getAttribute('src')).toBe('http://example.com/screenshot');
-  expect(screen.queryByRole('link')).toBeNull();
+    expect(getTagTexts()).toEqual(expected);
+  });
+
+  it('shows the categories as plain tags, not links', () => {
+    renderPlugin({ _id: 'abgate', label: 'abGate', categories: ['Delay'] });
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
 });
 
-it('describes the screenshot of a plugin without a label with a generic text', () => {
-  renderPlugin({ screenshotUrl: 'http://example.com/screenshot' });
+describe('picture', () => {
+  /** Gives the picture of the card, which screen readers skip. */
+  const getPicture = container => container.querySelector('img');
 
-  expect(screen.getByRole('img', { name: 'Plugin screenshot' })).toBeDefined();
-});
+  it('is decorative, since the title names the card', () => {
+    const container = renderPlugin({ label: 'abGate', screenshotUrl: SCREENSHOT_URL });
 
-describe('screenshot', () => {
-  const SCREENSHOT_URL = 'http://example.com/screenshot';
+    expect(getPicture(container).getAttribute('alt')).toBe('');
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['blank', ' '],
+    ['not a text', 42]
+  ])('shows the thumbnail when the screenshot is %s', (_case, screenshotUrl) => {
+    const container = renderPlugin({ screenshotUrl, thumbnailUrl: THUMBNAIL_URL });
+
+    expect(getPicture(container).getAttribute('src')).toBe(THUMBNAIL_URL);
+  });
+
+  it('is left out when the screenshot and the thumbnail are missing', () => {
+    const container = renderPlugin({ screenshotUrl: '', thumbnailUrl: null });
+
+    expect(getPicture(container)).toBeNull();
+    expect(container.querySelector('.plugin-card-stage')).not.toBeNull();
+  });
 
   it('gets the size of the API and loads at once by default', () => {
-    renderPlugin({ screenshotUrl: SCREENSHOT_URL, imageWidth: 261, imageHeight: 430 });
+    const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, imageWidth: 261, imageHeight: 430 });
 
-    const screenshot = screen.getByRole('img');
-    expect(screenshot.getAttribute('width')).toBe('261');
-    expect(screenshot.getAttribute('height')).toBe('430');
-    expect(screenshot.hasAttribute('loading')).toBe(false);
+    const picture = getPicture(container);
+    expect(picture.getAttribute('width')).toBe('261');
+    expect(picture.getAttribute('height')).toBe('430');
+    expect(picture.hasAttribute('loading')).toBe(false);
   });
 
   it.each([
@@ -176,17 +198,17 @@ describe('screenshot', () => {
     ['negative', -261],
     ['not a number', NaN],
     ['a string', '261']
-  ])('has no size when the size of the API is %s', (description, size) => {
-    renderPlugin({ screenshotUrl: SCREENSHOT_URL, imageWidth: size, imageHeight: size });
+  ])('has no size when the size of the API is %s', (_case, size) => {
+    const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, imageWidth: size, imageHeight: size });
 
-    const screenshot = screen.getByRole('img');
-    expect(screenshot.hasAttribute('width')).toBe(false);
-    expect(screenshot.hasAttribute('height')).toBe(false);
+    const picture = getPicture(container);
+    expect(picture.hasAttribute('width')).toBe(false);
+    expect(picture.hasAttribute('height')).toBe(false);
   });
 
   it('loads only near the viewport when lazy', () => {
-    renderPlugin({ screenshotUrl: SCREENSHOT_URL, isScreenshotLazy: true });
+    const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, isScreenshotLazy: true });
 
-    expect(screen.getByRole('img').getAttribute('loading')).toBe('lazy');
+    expect(getPicture(container).getAttribute('loading')).toBe('lazy');
   });
 });

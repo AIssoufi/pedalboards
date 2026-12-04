@@ -1,0 +1,96 @@
+// Sizes of the card of plugin/style.scss, so that the grid keeps its place when the cards arrive
+$stage-height: 250px;
+$pedal-width: 112px;
+$pedal-height: 179px;
+$title-width: 60%;
+$brand-width: 35%;
+$tag-width: 64px;
+$line-height: 14px;
+$title-height: 20px;
+// One pass of the shimmer across a card
+$shimmer-duration: 1.4s;
+
+@keyframes plugin-card-placeholder-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.plugin-card-placeholder {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.plugin-card-placeholder-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $stage-height;
+  background: var(--pb-stage);
+}
+
+// The pedal, the lines and the tags shimmer from the line color to the control color
+%placeholder-shape {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--pb-line-soft) 25%,
+    var(--pb-control) 50%,
+    var(--pb-line-soft) 75%
+  );
+  background-size: 300% 100%;
+  animation: plugin-card-placeholder-shimmer $shimmer-duration ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.plugin-card-placeholder-pedal {
+  @extend %placeholder-shape;
+  width: $pedal-width;
+  height: $pedal-height;
+  border-radius: var(--pb-radius-control);
+}
+
+.plugin-card-placeholder-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-top: 1px solid var(--pb-line-soft);
+}
+
+.plugin-card-placeholder-line {
+  @extend %placeholder-shape;
+  height: $line-height;
+  border-radius: var(--pb-radius-tag);
+
+  &.title {
+    width: $title-width;
+    height: $title-height;
+  }
+
+  &.brand {
+    width: $brand-width;
+  }
+
+  &.tag {
+    width: $tag-width;
+    height: 20px;
+  }
+}
+
+.plugin-card-placeholder-tags {
+  display: flex;
+  gap: 6px;
+}

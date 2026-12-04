@@ -6,8 +6,8 @@
 # the console. It allows the API on the site origin, which the preview deployments on
 # *.pages.dev call across origins, and the plugin screenshots of the MOD Devices API. The styles
 # come from the site only: Font Awesome adds no <style> element, since src/index.jsx imports its
-# CSS and turns autoAddCss off. React sets the style attributes of the tooltip through the DOM,
-# which the policy allows.
+# CSS and turns autoAddCss off. React sets the style attributes of the screenshot of the plugin
+# page through the DOM, which the policy allows.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY

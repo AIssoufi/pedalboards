@@ -6,7 +6,6 @@ import { MemoryRouter } from 'react-router';
 import PluginGrid from './index';
 
 const EMPTY_STATE_TEXT = 'No plugin matches your search!';
-const LOADER_TEXT = 'Loading...';
 const PLUGINS = [
   { _id: 'abgate', name: 'abGate', brand: 'abGate' },
   { _id: 'auto-wah', name: 'Wah', brand: 'MDA' }
@@ -51,27 +50,52 @@ it('renders a card linking to the details of each plugin', () => {
   expect(screen.queryByText(EMPTY_STATE_TEXT)).toBeNull();
 });
 
+it('lists the cards, so that screen readers tell how many plugins the page holds', () => {
+  const { container } = renderGrid({ plugins: PLUGINS });
+
+  const grid = container.querySelector('.plugin-grid');
+  expect(grid.tagName).toBe('UL');
+  expect([...grid.children].map(item => item.tagName)).toEqual(['LI', 'LI']);
+});
+
 it('loads the screenshots of the first row at once, the others once they near the viewport', () => {
   const plugins = Array.from({ length: 7 }, (value, index) => ({
     _id: `plugin-${index}`, screenshotUrl: `http://example.com/screenshot-${index}`
   }));
-  renderGrid({ plugins });
+  const { container } = renderGrid({ plugins });
 
-  const loadings = screen.getAllByRole('img').map(screenshot => screenshot.getAttribute('loading'));
+  const loadings = [...container.querySelectorAll('img')]
+    .map(screenshot => screenshot.getAttribute('loading'));
   expect(loadings).toEqual([null, null, null, null, null, 'lazy', 'lazy']);
 });
 
-it('shows the loader in place of the cards while loading', () => {
-  renderGrid({ plugins: PLUGINS, isLoading: true });
+it('shows placeholder cards, hidden from screen readers, in place of the cards while loading', () => {
+  const { container } = renderGrid({ plugins: PLUGINS, isLoading: true });
 
-  expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+  // The page that shows the grid announces the waiting in its own status region
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(container.textContent).toBe('');
   expect(screen.queryAllByRole('link')).toHaveLength(0);
+  expect(screen.queryByRole('list')).toBeNull();
+  expect(container.querySelectorAll('.plugin-card-placeholder')).toHaveLength(10);
 });
 
-it('shows the loader for a truthy isLoading that is not a boolean', () => {
-  renderGrid({ plugins: PLUGINS, isLoading: 'yes' });
+it.each([
+  ['the size of a page', 4, 4],
+  ['more than the largest page', 500, 100],
+  ['zero', 0, 10],
+  ['not a whole number', 2.5, 10],
+  ['a text', '4', 10]
+])('shows as many placeholder cards as asked for when it is %s', (_case, placeholderCount, expected) => {
+  const { container } = renderGrid({ isLoading: true, placeholderCount });
 
-  expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+  expect(container.querySelectorAll('.plugin-card-placeholder')).toHaveLength(expected);
+});
+
+it('shows the placeholders for a truthy isLoading that is not a boolean', () => {
+  const { container } = renderGrid({ plugins: PLUGINS, isLoading: 'yes' });
+
+  expect(container.querySelectorAll('.plugin-card-placeholder')).toHaveLength(10);
 });
 
 it.each([
@@ -80,8 +104,8 @@ it.each([
   ['zero', 0],
   ['empty', '']
 ])('shows the cards when isLoading is %s', (description, isLoading) => {
-  renderGrid({ plugins: PLUGINS, isLoading });
+  const { container } = renderGrid({ plugins: PLUGINS, isLoading });
 
-  expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+  expect(container.querySelector('.plugin-card-placeholder')).toBeNull();
   expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
 });

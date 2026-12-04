@@ -1,73 +1,128 @@
-// Height of the box of every screenshot, about that of a 357x430 one scaled to the card
-$screenshot-height: 240px;
-// Takes an info link from its 18px line to the minimum target size of 24px
-$info-link-growth: 6px;
+// Height of the stage, and of the pedals on it, which keep their proportions
+$stage-height: 250px;
+$pedal-height: 190px;
+// Part of the stage that the widest pedal may take
+$pedal-max-width: 75%;
+// Lift of a hovered card
+$card-hover-lift: -2px;
 
-.plugin {
-  // With its padding, its border and its margins, the $plugin-card-column-width of
-  // plugin-grid/style.scss
-  width: 198px;
+.plugin-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   background-color: var(--pb-surface);
   border: 1px solid var(--pb-line);
   border-radius: var(--pb-radius-card);
-  padding: 10px;
-  margin: 10px;
+  transition:
+    border-color var(--pb-transition),
+    box-shadow var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-line-hover);
+    box-shadow: var(--pb-shadow-card);
+    transform: translateY($card-hover-lift);
+  }
+
+  // The link of the title covers the card, so the card shows its focus
+  &:has(.plugin-card-link:focus-visible) {
+    outline: 2px solid var(--pb-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.plugin-card-stage {
   display: flex;
-  flex-flow: column nowrap;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  height: $stage-height;
+  // The pedal stands on a soft light, as on a stage
+  background: var(--pb-stage);
 
   img {
     display: block;
-    width: 100%;
-    height: $screenshot-height;
+    width: auto;
+    max-width: $pedal-max-width;
+    height: $pedal-height;
     // Shows the whole pedal: cropping would cut its knobs
     object-fit: contain;
-    // The pedal stands on a soft light, as on a stage
-    background: var(--pb-stage);
-    border-radius: calc(var(--pb-radius-card) - 6px);
   }
-  hr {
-    width: 80%;
-    margin: 10px auto;
-    border: 0;
-    border-top: 1px solid var(--pb-line-soft);
+}
+
+.plugin-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-top: 1px solid var(--pb-line-soft);
+}
+
+.plugin-card-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plugin-card-link {
+  color: var(--pb-text);
+  text-decoration: none;
+  transition: color var(--pb-transition);
+
+  // Covers the whole card, which is the target of the link
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
-  .category-container {
-    display: flex;
-    justify-content: center;
-    margin-top: auto;
-    .category {
-      padding: 3px 8px;
-      background-color: var(--pb-line-soft);
-      color: var(--pb-text-2);
-      text-decoration: none;
-      font-size: 12px;
-      display: inline-block;
-      margin: 5px;
-      border-radius: var(--pb-radius-tag);
-    }
+  // The card draws the ring of the focus
+  &:focus-visible {
+    outline: none;
   }
 
-  .info-container {
-    display: flex;
-    flex-flow: column nowrap;
-    // Inside the span of their Tooltip the links stay inline, so their padding moves neither their
-    // text nor the card. Each one grows away from the other, above and below the container, so
-    // that the two targets never overlap
-    .info {
-      padding-top: $info-link-growth;
-      text-decoration: none;
-      color: var(--pb-text);
-      font-family: var(--pb-font-display);
-      font-weight: 600;
-      &.brand {
-        padding-top: 0;
-        padding-bottom: $info-link-growth;
-        color: var(--pb-subtle);
-        font-family: var(--pb-font-body);
-        font-weight: normal;
-      }
-    }
+  .plugin-card:hover & {
+    color: var(--pb-accent-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Sits right under the title, within the gap of the body
+.plugin-card-brand {
+  margin: -8px 0 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}
+
+.plugin-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 3px 8px;
+    color: var(--pb-text-2);
+    background-color: var(--pb-line-soft);
+    border-radius: var(--pb-radius-tag);
+    font-size: 12px;
   }
 }

@@ -17,6 +17,8 @@ const PLUGIN_LABEL = 'MDA Overdrive';
 const PLUGIN = { _id: PLUGIN_ID, label: PLUGIN_LABEL };
 // Answer of the API for a list of that plugin alone
 const PLUGIN_LIST = { data: [PLUGIN], count: 1, numberPages: 1 };
+// Main heading of the catalogue
+const CATALOGUE_HEADING = 'Find the pedal. Build the board.';
 
 // The API answers a plugin at /api/plugin/:id, and the lists at /api/plugins
 const isPluginUrl = url => String(url).includes('/api/plugin/');
@@ -115,7 +117,7 @@ describe('a change of route', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Catalogue' }));
 
-    await headingOf('Plugins');
+    await headingOf(CATALOGUE_HEADING);
     expect(document.title).toBe('Plugins - Pedalboards');
   });
 
@@ -135,7 +137,7 @@ describe('a change of route', () => {
 
     fireEvent.click(link);
 
-    expect(document.activeElement).toBe(await headingOf('Plugins'));
+    expect(document.activeElement).toBe(await headingOf(CATALOGUE_HEADING));
   });
 
   it('gives the focus back to the card that the Back button returns to', async () => {
@@ -152,7 +154,7 @@ describe('a change of route', () => {
   it('leaves the focus of the browser after the redirect of the first address', async () => {
     renderAt({ url: '/' });
 
-    await headingOf('Plugins');
+    await headingOf(CATALOGUE_HEADING);
 
     expect(document.activeElement).toBe(document.body);
   });

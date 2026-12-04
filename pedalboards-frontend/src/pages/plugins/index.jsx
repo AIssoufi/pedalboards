@@ -13,6 +13,15 @@ import { loadPlugins, selectPluginsPage } from '../../redux/plugins/slice';
 
 // Constants
 import { PLUGINS_PATHNAME } from '../../constants/routes';
+import {
+  HERO_EYEBROW,
+  HERO_INTRO,
+  HERO_TITLE_LINES,
+  LIST_LABEL,
+  LOAD_ERROR_TEXT,
+  PAGE_NAME,
+  PAGE_SIZE
+} from './constants';
 
 // Utils
 import { buildCanonicalUrl } from '../../utils/canonical-url';
@@ -30,34 +39,28 @@ import { buildResultsStatus } from './utils';
 // Style
 import './style.scss';
 
-// Heading of the page
-const PAGE_NAME = 'Plugins';
 // Title of the tab
 const PAGE_TITLE = buildPageTitle(PAGE_NAME);
 // Address of the page for search engines, the same for every filter and page of the list
 const CANONICAL_URL = buildCanonicalUrl(PLUGINS_PATHNAME);
-// Number of plugins on each page
-const PAGE_SIZE = 10;
-// Shown in place of the grid when the plugins fail to load
-const LOAD_ERROR_TEXT = 'Could not load the plugins, try again later.';
-// Names the list for a screen reader once a page change moves the focus to it
-const LIST_LABEL = 'Plugin list';
+const [HERO_TITLE_FIRST_LINE, HERO_TITLE_SECOND_LINE] = HERO_TITLE_LINES;
 
 // A failed or dropped request already shows its state through the store
 const ignoreFailure = () => {};
 
 /**
- * Page listing the plugins, with a search, numbered pages and the grid of plugin cards. Its URL
- * holds the filter and the page (`?brand=MDA&page=2`): a search, a page change or a filter link
- * of a card changes the URL, and the page fetches the plugins of each new URL. A page past the
- * last one, such as `?page=999`, is replaced in the history by the last page of the results.
- * It renders inside a router, since it reads and writes its query string with useSearchParams,
- * and inside the Redux store, which loads the plugins. A failed request shows an error message in
- * place of the grid. Coming back to the URL of the list in the store shows it at once, and reloads
- * it behind the scenes, so that the browser restores the scroll position. A page change from the
- * pagination below the list moves the focus to the top of the list. A visually hidden status
- * region reads the results to a screen reader: it stays in the page, since a region added with
- * its text may never be announced, while the loader or the error message replaces the grid.
+ * Catalogue of the plugins: a hero with the search bar, the grid of plugin cards and the numbered
+ * pages below it. Its URL holds the filter and the page (`?brand=MDA&page=2`): a search or a page
+ * change changes the URL, and the page fetches the plugins of each new URL. A page past the last
+ * one, such as `?page=999`, is replaced in the history by the last page of the results. It renders
+ * inside a router, since it reads and writes its query string with useSearchParams, and inside the
+ * Redux store, which loads the plugins. Placeholder cards fill the grid while a page loads, and a
+ * failed request shows an error message in its place. Coming back to the URL of the list in the
+ * store shows it at once, and reloads it behind the scenes, so that the browser restores the
+ * scroll position. A page change moves the focus to the top of the list. A visually hidden status
+ * region reads the waiting, then the results, to a screen reader, which skips the placeholder
+ * cards: it stays in the page, since a region added with its text may never be announced, while
+ * the placeholders or the error message replace the grid.
  */
 const PluginsPage = () => {
   const dispatch = useDispatch();
@@ -111,51 +114,54 @@ const PluginsPage = () => {
     showSearch(buildPluginsSearch({ filters: searchFilters }));
   };
 
+  // The pagination sits below the list, so a page change moves the focus to the top of the list,
+  // which stays in the page while the placeholder cards replace its grid
   const setCurrentPageHandler = (pageNumber) => {
     if (!isValidPage({ page: pageNumber, pageCount })) return;
 
     showSearch(buildPluginsSearch({ filters, page: pageNumber }));
-  };
-
-  // The list stays in the page while the loader replaces its grid, so the focus is not lost
-  const setPageFromBelowHandler = (pageNumber) => {
-    if (!isValidPage({ page: pageNumber, pageCount })) return;
-
-    setCurrentPageHandler(pageNumber);
     listRef.current?.focus();
   };
 
   return (
-    <div className="plugins-page-container">
+    <div className="plugins-page">
       <title>{PAGE_TITLE}</title>
       <link rel="canonical" href={CANONICAL_URL} />
-      <header>
-        <h1 tabIndex={-1}>{PAGE_NAME}</h1>
-        <p>Here be plugins</p>
-        <hr />
-      </header>
-      <Search
-        value={searchFilter.value}
-        field={searchFilter.field}
-        onSubmit={handleSearchSubmit}
-      />
+      <section className="plugins-hero">
+        <div className="plugins-hero-text">
+          <p className="plugins-hero-eyebrow">{HERO_EYEBROW}</p>
+          {/* The space keeps the two lines apart for screen readers, which skip the line break */}
+          <h1 tabIndex={-1}>
+            {HERO_TITLE_FIRST_LINE}
+            {' '}
+            <br />
+            {HERO_TITLE_SECOND_LINE}
+          </h1>
+          <p className="plugins-hero-intro">{HERO_INTRO}</p>
+        </div>
+        <Search
+          value={searchFilter.value}
+          field={searchFilter.field}
+          onSubmit={handleSearchSubmit}
+        />
+      </section>
       <p className="visually-hidden" role="status">
         {buildResultsStatus({ pluginCount, isLoading, hasFailed })}
       </p>
-      <Pagination
-        currentPage={currentPage}
-        elementCount={pageCount}
-        onCurrentPageChange={setCurrentPageHandler}
-      />
-      <section ref={listRef} aria-label={LIST_LABEL} tabIndex={-1}>
+      <section
+        ref={listRef}
+        className="plugins-list"
+        aria-label={LIST_LABEL}
+        tabIndex={-1}
+      >
         {hasFailed
-          ? <p role="alert">{LOAD_ERROR_TEXT}</p>
-          : <PluginGrid isLoading={isLoading} plugins={plugins} />}
+          ? <p className="plugins-list-message" role="alert">{LOAD_ERROR_TEXT}</p>
+          : <PluginGrid isLoading={isLoading} plugins={plugins} placeholderCount={PAGE_SIZE} />}
       </section>
       <Pagination
         currentPage={currentPage}
         elementCount={pageCount}
-        onCurrentPageChange={setPageFromBelowHandler}
+        onCurrentPageChange={setCurrentPageHandler}
       />
     </div>
   );

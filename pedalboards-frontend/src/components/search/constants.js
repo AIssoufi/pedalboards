@@ -1,21 +1,47 @@
 /** Name of the text field, read by screen readers and shown while it is empty. */
-export const SEARCH_TEXT_NAME = 'Search Plugins';
+export const SEARCH_TEXT_NAME = 'Search plugins';
 
-/** Name of the submit button, which shows only an icon, read by screen readers. */
-export const SEARCH_BUTTON_NAME = 'Search';
+/** Name of the field of the form that holds the searched text. */
+export const SEARCH_VALUE_FIELD = 'value';
+
+/** Name of the field of the form that holds the field of the plugins searched in. */
+export const SEARCH_FIELD_FIELD = 'label';
 
 /** Pause of the typing in the text field after which the search submits, in milliseconds. */
 export const SEARCH_DEBOUNCE_MS = 900;
 
 /**
- * Fields of a plugin that the select of the form searches in, with the text of their option.
+ * Fields of a plugin that the search looks in, as the options of its menu: the name of the
+ * option, an example, and the word of the trigger, such as "in name".
+ *
+ * @type {import('../select-menu/utils').SelectMenuOption[]}
  */
-export const SEARCH_FIELD_OPTIONS = [
-  { value: 'name', label: 'name' },
-  { value: 'brand', label: 'brand' },
-  { value: 'categories', label: 'category' },
-  { value: 'label', label: 'label' }
-];
+export const SEARCH_FIELD_OPTIONS = Object.freeze([
+  {
+    value: 'name', label: 'Name', hint: 'e.g. AutoFilter', triggerLabel: 'name'
+  },
+  {
+    value: 'brand', label: 'Brand', hint: 'e.g. Guitarix', triggerLabel: 'brand'
+  },
+  {
+    value: 'categories', label: 'Category', hint: 'e.g. Reverb', triggerLabel: 'category'
+  }
+]);
 
-/** Field the select shows when the URL filters on none of SEARCH_FIELD_OPTIONS. */
+/** Field the menu shows when the URL filters on none of SEARCH_FIELD_OPTIONS. */
 export const DEFAULT_SEARCH_FIELD = 'name';
+
+/** Title of the menu of the fields, and name of its trigger before the selected field. */
+export const SEARCH_FIELD_MENU_TITLE = 'Search in';
+
+/** Muted word of the trigger before the selected field. */
+export const SEARCH_FIELD_PREFIX = 'in';
+
+/** Side of the magnifying glass, in pixels. */
+export const SEARCH_ICON_SIZE = 18;
+
+/** Box of the magnifying glass, drawn in 24 by 24 as the other line icons of the design. */
+export const SEARCH_ICON_VIEW_BOX = '0 0 24 24';
+
+/** Handle of the magnifying glass, from its lens of radius 7 at (11, 11). */
+export const SEARCH_ICON_HANDLE_PATH = 'm20 20-3.5-3.5';

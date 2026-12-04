@@ -1,15 +1,17 @@
-// Room of a card: its width, its padding, its border and its margins, in plugin/style.scss
-$plugin-card-column-width: 240px;
+// Narrowest column of a card: the grid shows as many as fit, sharing the rest of the row
+$plugin-card-min-width: 230px;
 
-.plugin-container {
+.plugin-grid {
   display: grid;
-  // Empty columns keep their place, so a short row starts at the first column, with the gap of a
-  // full row
-  grid-template-columns: repeat(auto-fill, $plugin-card-column-width);
-  justify-content: space-around;
+  grid-template-columns: repeat(auto-fill, minmax($plugin-card-min-width, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  // The empty state takes the whole row, not the first column
-  p {
-    grid-column: 1 / -1;
-  }
+.plugin-grid-empty {
+  margin: 48px 0;
+  color: var(--pb-muted);
+  text-align: center;
 }
