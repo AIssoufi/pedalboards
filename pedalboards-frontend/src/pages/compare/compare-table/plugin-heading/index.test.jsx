@@ -59,7 +59,7 @@ it('removes the plugin from its button, named after it', () => {
   const onRemove = vi.fn();
   renderHeading({ plugin: ABGATE, onRemove });
 
-  fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove abGate from comparison' }));
 
   expect(onRemove).toHaveBeenCalledWith('abgate');
 });

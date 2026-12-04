@@ -3,7 +3,12 @@ import { Link } from 'react-router';
 
 // Constants
 import {
-  CROSS_ICON_PATH, CROSS_ICON_SIZE, CROSS_ICON_VIEW_BOX, REMOVE_BUTTON_CLASS, REMOVE_LABEL
+  CROSS_ICON_PATH,
+  CROSS_ICON_SIZE,
+  CROSS_ICON_VIEW_BOX,
+  REMOVE_BUTTON_CLASS,
+  REMOVE_LABEL,
+  REMOVE_LABEL_END
 } from './constants';
 
 // Utils
@@ -53,7 +58,7 @@ const PluginHeading = ({ plugin = {}, onRemove }) => {
         <button
           type="button"
           className={REMOVE_BUTTON_CLASS}
-          aria-label={`${REMOVE_LABEL} ${title}`}
+          aria-label={`${REMOVE_LABEL} ${title} ${REMOVE_LABEL_END}`}
           onClick={() => onRemove(id)}
         >
           <svg
