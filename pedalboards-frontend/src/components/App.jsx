@@ -18,9 +18,6 @@ import {
 // Constants
 import { ANY_OTHER_ROUTE, PLUGIN_DETAILS_ROUTE, PLUGINS_PATHNAME } from '../constants/routes';
 
-// Style
-import './App.css';
-
 /**
  * Root component of the app: the router, the header shown on every page and the main area with
  * its routes. `/plugins` lists the plugins, `/plugin/:id` shows the details of one, and any other

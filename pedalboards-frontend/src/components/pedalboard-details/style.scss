@@ -1,5 +1,3 @@
-@use '../../styles/globals';
-
 // Widest viewport where the control-port table tightens its cells to keep every column in view
 $control-ports-narrow-viewport: 480px;
 $control-ports-narrow-font-size: 0.875em;
@@ -16,7 +14,7 @@ $screenshot-max-height: 400px;
       min-width: 0;
       .author-name {
         font-weight: bold;
-        color: #444;
+        color: var(--pb-text-2);
       }
     }
     .count-container {
@@ -30,14 +28,15 @@ $screenshot-max-height: 400px;
         text-align: center;
         line-height: 40px;
         margin: 3px;
-        background-color: globals.$bg-primary-color;
-        color: globals.$bg-text-primary-color;
+        background-color: var(--pb-accent);
+        color: var(--pb-on-accent);
+        border-radius: var(--pb-radius-control);
         font-weight: bold;
         font-size: 1.5em;
         span {
           text-align: center;
           line-height: 40px;
-          color: globals.$bg-text-primary-color;
+          color: var(--pb-on-accent);
           font-weight: bold;
           font-size: 1.5em;
         }
@@ -47,10 +46,11 @@ $screenshot-max-height: 400px;
 
   // Keeps the margins that the title had as an h2
   & > h1 {
+    font-family: var(--pb-font-display);
     font-weight: bold;
     font-size: 1.5em;
     margin: 0.83em 0;
-    color: globals.$bg-primary-color;
+    color: var(--pb-text);
   }
 
   .plugin-media-container {
@@ -77,14 +77,14 @@ $screenshot-max-height: 400px;
     display: flex;
     justify-content: center;
       .plugin-category {
-        padding: 5px;
-        background-color: globals.$bg-primary-color;
-        color: globals.$bg-text-primary-color;
+        padding: 3px 8px;
+        background-color: var(--pb-line-soft);
+        color: var(--pb-text-2);
         text-decoration: none;
-        font-size: .8em;
+        font-size: 12px;
         display: inline-block;
         margin: 5px;
-        border-radius: 5px;
+        border-radius: var(--pb-radius-tag);
       }
   }
 
@@ -93,7 +93,7 @@ $screenshot-max-height: 400px;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     line-height: 1.5em;
-    color: #444;
+    color: var(--pb-text-3);
   }
 
   .plugin-control-ports {
@@ -107,14 +107,15 @@ $screenshot-max-height: 400px;
 
       thead > tr > th {
         padding: 8px;
-        border-bottom: 2px solid #ddd;
+        border-bottom: 2px solid var(--pb-line);
+        color: var(--pb-subtle);
         vertical-align: middle;
         text-align: left;
       }
-  
+
       tbody > tr > td {
           padding: 8px;
-          border-top: 2px solid #ddd;
+          border-top: 2px solid var(--pb-line-soft);
           vertical-align: middle;
           text-align: left;
       }
@@ -122,6 +123,11 @@ $screenshot-max-height: 400px;
       // A long control name wraps rather than scrolling the table
       tbody > tr > td:first-child {
         overflow-wrap: anywhere;
+      }
+
+      // The values of the ports
+      tbody > tr > td:not(:first-child) {
+        font-family: var(--pb-font-mono);
       }
 
       @media (max-width: $control-ports-narrow-viewport) {
@@ -143,9 +149,11 @@ $screenshot-max-height: 400px;
     .plugin-uri {
       min-width: 0;
       overflow-wrap: anywhere;
+      font-family: var(--pb-font-mono);
     }
 
     .plugin-uri-label {
+      font-family: var(--pb-font-body);
       font-weight: bold;
     }
 
@@ -153,6 +161,7 @@ $screenshot-max-height: 400px;
     .plugin-version {
       flex-shrink: 0;
       margin-left: auto;
+      font-family: var(--pb-font-mono);
     }
   }
 }

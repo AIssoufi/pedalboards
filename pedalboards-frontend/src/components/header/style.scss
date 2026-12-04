@@ -1,16 +1,11 @@
-@use '../../styles/globals';
-
-.whiteframe {
-  box-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.1);
-}
-
 .toolbar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 60px;
-  background-color: globals.$bg-text-primary-color;
+  background-color: var(--pb-bg);
+  border-bottom: 1px solid var(--pb-line);
   z-index: 1;
   transition: height 0.2s;
 }
@@ -21,6 +16,7 @@
   flex: 1 1 auto;
   flex-direction: row;
   align-items: center;
+  gap: 8px;
   height: 100%;
   margin: 0 15px;
 }
@@ -44,7 +40,9 @@
   }
 
   .logo {
-    color: globals.$bg-primary-color
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-weight: 600;
   }
 }
 
@@ -80,7 +78,7 @@
   }
 
   :hover {
-    background-color: #f6f6f6;
+    background-color: var(--pb-control);
   }
 
   & > img {
@@ -90,10 +88,17 @@
 }
 
   a.toolbar-option {
-      color: #444;
+      color: var(--pb-muted);
       text-decoration: none;
+      transition: color var(--pb-transition);
+      &:hover {
+        color: var(--pb-text);
+      }
       &.active {
-        color: globals.$bg-primary-color;
+        color: var(--pb-accent-text);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
@@ -105,7 +110,7 @@
     height: 3px;
     width: 19px;
     margin-top: 3px;
-    background-color: globals.$text-primary-color;
+    background-color: var(--pb-text);
     border-radius: 1px;
   }
 }
@@ -124,7 +129,7 @@
   max-height: calc(100% - 60px);
   overflow-y: auto;
   display: none;
-  background-color: globals.$bg-text-primary-color;
+  background-color: var(--pb-surface);
   z-index: 1;
 
   .menu-container {
@@ -139,13 +144,13 @@
       padding: 0 50px;
       min-height: 50px;
       line-height: 50px;
-      background-color: #f6f6f6;
-      border-top: 1px solid #dfe5e9;
+      background-color: var(--pb-surface-2);
+      border-top: 1px solid var(--pb-line);
       cursor: pointer;
 
       a {
         text-decoration: none;
-        color: globals.$text-primary-color;
+        color: var(--pb-text);
         width: 100%;
         margin: 0 -50px;
         padding: 0 50px;
@@ -157,9 +162,9 @@
 
         .menu-item {
           font-weight: normal;
-          background-color: globals.$bg-text-primary-color;
+          background-color: var(--pb-surface);
         }
       }
     }
-  } 
+  }
 }

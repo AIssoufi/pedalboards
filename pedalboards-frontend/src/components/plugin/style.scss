@@ -1,33 +1,36 @@
-@use '../../styles/globals';
-
 // Height of the box of every screenshot, about that of a 357x430 one scaled to the card
 $screenshot-height: 240px;
 // Takes an info link from its 18px line to the minimum target size of 24px
 $info-link-growth: 6px;
 
 .plugin {
-  // With the padding and the margins, the $plugin-card-column-width of plugin-grid/style.scss
-  width: 200px;
-  background-color: globals.$bg-text-primary-color;
+  // With its padding, its border and its margins, the $plugin-card-column-width of
+  // plugin-grid/style.scss
+  width: 198px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
   padding: 10px;
   margin: 10px;
   display: flex;
   flex-flow: column nowrap;
   justify-content: space-between;
-  box-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.1);
-  
+
   img {
     display: block;
     width: 100%;
     height: $screenshot-height;
     // Shows the whole pedal: cropping would cut its knobs
     object-fit: contain;
+    // The pedal stands on a soft light, as on a stage
+    background: var(--pb-stage);
+    border-radius: calc(var(--pb-radius-card) - 6px);
   }
   hr {
     width: 80%;
     margin: 10px auto;
     border: 0;
-    border-top: 1px solid #cccccc;
+    border-top: 1px solid var(--pb-line-soft);
   }
 
   .category-container {
@@ -35,14 +38,14 @@ $info-link-growth: 6px;
     justify-content: center;
     margin-top: auto;
     .category {
-      padding: 5px;
-      background-color: globals.$bg-primary-color;
-      color: globals.$bg-text-primary-color;
+      padding: 3px 8px;
+      background-color: var(--pb-line-soft);
+      color: var(--pb-text-2);
       text-decoration: none;
-      font-size: .8em;
+      font-size: 12px;
       display: inline-block;
       margin: 5px;
-      border-radius: 5px;
+      border-radius: var(--pb-radius-tag);
     }
   }
 
@@ -55,11 +58,15 @@ $info-link-growth: 6px;
     .info {
       padding-top: $info-link-growth;
       text-decoration: none;
-      color: globals.$text-primary-color;
+      color: var(--pb-text);
+      font-family: var(--pb-font-display);
+      font-weight: 600;
       &.brand {
         padding-top: 0;
         padding-bottom: $info-link-growth;
-        color: globals.$bg-primary-color;
+        color: var(--pb-subtle);
+        font-family: var(--pb-font-body);
+        font-weight: normal;
       }
     }
   }

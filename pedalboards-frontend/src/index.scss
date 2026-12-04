@@ -1,14 +1,35 @@
+// The colors, fonts and radii are the custom properties of styles/tokens.css, for both themes
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  color: var(--pb-text);
+  background-color: var(--pb-bg);
+  font-family: var(--pb-font-body);
+  font-size: var(--pb-font-size-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Fields and buttons take the font of the page rather than that of the system
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+  font-family: var(--pb-font-mono);
+}
+
+a {
+  color: var(--pb-accent-text);
+}
+
+// The keyboard focus only: a click draws no ring
+:focus-visible {
+  outline: 2px solid var(--pb-focus);
+  outline-offset: 2px;
 }
 
 // Read by screen readers but never seen, such as a title that the design does not show
