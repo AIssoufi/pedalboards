@@ -1,170 +1,182 @@
-.toolbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 60px;
+// Narrowest screen that holds the logo, the navigation, the links and the theme button on one
+// row: below it, the menu button shows and hides the navigation and the links
+$header-wide-min-width: 900px;
+// Widest content of the design
+$header-max-width: 1360px;
+// Side of the menu button and height of the links, the minimum target size of a phone with a margin
+$header-control-size: 40px;
+$logo-led-size: 10px;
+
+.site-header {
   background-color: var(--pb-bg);
   border-bottom: 1px solid var(--pb-line);
-  z-index: 1;
-  transition: height 0.2s;
 }
 
-.toolbar-content {
-  position: relative;
+.site-header-content {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: $header-max-width;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 12px 16px;
+
+  @media (min-width: $header-wide-min-width) {
+    flex-wrap: nowrap;
+    gap: 24px;
+    padding: 18px 32px;
+  }
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pb-text);
+  border-radius: var(--pb-radius-tag);
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-accent-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Amber LED of the logo, lit
+.site-logo-led {
+  flex: none;
+  width: $logo-led-size;
+  height: $logo-led-size;
+  background-color: var(--pb-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px 2px var(--pb-accent-glow);
+}
+
+// Buttons and links of the header that look like secondary buttons
+%site-header-control {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
-  height: 100%;
-  margin: 0 15px;
-}
+  height: $header-control-size;
+  box-sizing: border-box;
+  color: var(--pb-text-2);
+  background: transparent;
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition),
+    transform var(--pb-transition);
 
-.toolbar-brand-container {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  padding: 10px 0;
-}
-
-.toolbar-brand {
-  display: inherit;
-  a {
-    text-decoration: none;
-  }
-
-  img {
-    height: 35px;
-    transition: all 0.2s;
-  }
-
-  .logo {
+  &:hover {
     color: var(--pb-text);
-    font-family: var(--pb-font-display);
-    font-weight: 600;
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
-
-.toolbar-option-container {
-  display: none;
-  flex: 1 1 auto;
-  flex-direction: row;
-  height: 100%;
-  justify-content: flex-end;
-}
-
-@media(min-width: 768px) {
-  .toolbar-option-container {
-      display: flex;
-  }
-}
-
-.toolbar-option {
-  display: flex;
-  flex: 1 1 auto;
-  max-width: 120px;
-  min-width: 60px;
+.site-menu-button {
+  @extend %site-header-control;
   justify-content: center;
-  align-items: center;
-  padding: 5px;
-  text-transform: uppercase;
+  width: $header-control-size;
+  margin-left: auto;
+  padding: 0;
   cursor: pointer;
-  font-size: .9em;
 
-  span {
-    margin-left: 10px;
-  }
-
-  :hover {
-    background-color: var(--pb-control);
-  }
-
-  & > img {
-    width: 1em;
-    height: 1em;
-}
-}
-
-  a.toolbar-option {
-      color: var(--pb-muted);
-      text-decoration: none;
-      transition: color var(--pb-transition);
-      &:hover {
-        color: var(--pb-text);
-      }
-      &.active {
-        color: var(--pb-accent-text);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-.mobile-menu-button {
-  display: block;
-
-  .icon-bar {
-    display: block;
-    height: 3px;
-    width: 19px;
-    margin-top: 3px;
-    background-color: var(--pb-text);
-    border-radius: 1px;
+  @media (min-width: $header-wide-min-width) {
+    display: none;
   }
 }
 
-@media(min-width: 768px) {
-  .mobile-menu-button {
-      display: none;
-  }
-}
-
-.mobile-menu {
-  position: fixed;
-  top: 60px;
-  left: 0;
-  right: 0;
-  max-height: calc(100% - 60px);
-  overflow-y: auto;
+// Navigation and links: a column under the bar once opened on small screens, the rest of the bar
+// on wide ones
+.site-menu {
   display: none;
-  background-color: var(--pb-surface);
-  z-index: 1;
+  order: 1;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0 4px;
 
-  .menu-container {
-    display: block;
-    position: relative;
-    margin: 0;
+  &.open {
+    display: flex;
+  }
+
+  @media (min-width: $header-wide-min-width) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    order: 0;
     padding: 0;
+  }
+}
 
-    & > .menu-item {
-      display: block;
-      font-weight: bold;
-      padding: 0 50px;
-      min-height: 50px;
-      line-height: 50px;
-      background-color: var(--pb-surface-2);
-      border-top: 1px solid var(--pb-line);
-      cursor: pointer;
+.site-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 
-      a {
-        text-decoration: none;
-        color: var(--pb-text);
-        width: 100%;
-        margin: 0 -50px;
-        padding: 0 50px;
-      }
+  @media (min-width: $header-wide-min-width) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: 16px;
+  }
+}
 
-      & > .menu-sub-item-container {
-        display: none;
-        margin: 0 -50px;
+.site-header-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 
-        .menu-item {
-          font-weight: normal;
-          background-color: var(--pb-surface);
-        }
-      }
-    }
+  @media (min-width: $header-wide-min-width) {
+    margin-left: auto;
+  }
+}
+
+.site-header-link {
+  @extend %site-header-control;
+  padding: 0 14px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+// Lines of the color of the button, as the icon of the theme button
+.site-header-line-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+// Filled mark of the color of the link
+.site-header-mark-icon {
+  flex: none;
+  fill: currentColor;
+}
+
+// The theme button sits closer to the links than the gap between the parts of the bar
+.site-header .theme-button {
+  @media (min-width: $header-wide-min-width) {
+    margin-left: -12px;
   }
 }

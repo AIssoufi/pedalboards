@@ -52,6 +52,7 @@
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
   --pb-focus: #FFB224;            /* keyboard focus ring */
   --pb-halo: rgba(255, 178, 36, 0.28);          /* hover halo of a toggle button */
+  --pb-accent-glow: rgba(255, 178, 36, 0.6);    /* glow of the LED dot of the logo */
 
   /* Status */
   --pb-led-on: #FF4D3D;           /* pedal LED, effect on */
@@ -112,6 +113,7 @@
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
   --pb-focus: #C26A00;
   --pb-halo: rgba(255, 178, 36, 0.28);
+  --pb-accent-glow: rgba(255, 178, 36, 0.6);
 
   --pb-led-on: #FF4D3D;
   --pb-error: #FF6B5E;

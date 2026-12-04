@@ -1,74 +1,169 @@
 // Dependencies
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import {
+  act, fireEvent, render, screen, within
+} from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 
 // Constants
-import { ADMIN_PANEL_PATH } from './constants';
+import {
+  ADMIN_PANEL_LABEL, ADMIN_PANEL_PATH, MENU_PANEL_ID, REPOSITORY_URL
+} from './constants';
 
 const CMS_URL = 'http://localhost:3002';
-const ADMIN_PANEL_LABEL = 'Admin Panel';
+const CATALOGUE_LABEL = 'Catalogue';
+const MENU_LABEL = 'Menu';
 
 /**
  * Renders the header in a router, with the given CMS address. The header reads the address when
  * its module loads, so its module loads again after the address changes.
  *
- * @param {Object} params
- * @param {string} params.cmsUrl - Value of `VITE_BACKEND`.
- * @param {string} [params.url] - URL the router starts at. @default '/'
+ * @param {Object} [params]
+ * @param {string} [params.cmsUrl] - Value of `VITE_BACKEND`. @default ''
+ * @param {string} [params.url] - URL the router starts at. @default '/plugins'
+ * @returns {Promise<import('react-router').DataRouter>} The router, to change the page.
  */
-const renderHeader = async ({ cmsUrl, url = '/' }) => {
+const renderHeader = async ({ cmsUrl = '', url = '/plugins' } = {}) => {
   vi.stubEnv('VITE_BACKEND', cmsUrl);
   vi.resetModules();
   const { default: Header } = await import('./index');
+  const router = createMemoryRouter([{ path: '*', element: <Header /> }], { initialEntries: [url] });
 
-  render(<MemoryRouter initialEntries={[url]}><Header /></MemoryRouter>);
+  render(<RouterProvider router={router} />);
+  return router;
 };
+
+const getMenuButton = () => screen.getByRole('button', { name: MENU_LABEL });
+const getMenuPanel = () => document.getElementById(MENU_PANEL_ID);
+const isMenuOpen = () => getMenuButton().getAttribute('aria-expanded') === 'true'
+  && getMenuPanel().classList.contains('open');
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it('links to the admin panel of the CMS when the CMS has an address', async () => {
-  await renderHeader({ cmsUrl: CMS_URL });
+describe('links', () => {
+  it('leads the logo to the catalogue', async () => {
+    await renderHeader();
 
-  const adminPanelLink = screen.getByRole('link', { name: ADMIN_PANEL_LABEL });
-  expect(adminPanelLink.getAttribute('href')).toBe(`${CMS_URL}${ADMIN_PANEL_PATH}`);
+    expect(screen.getByRole('link', { name: 'Pedalboards' }).getAttribute('href')).toBe('/plugins');
+  });
+
+  it('lists the catalogue in the main navigation', async () => {
+    await renderHeader();
+
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link').map(link => link.textContent)).toEqual([CATALOGUE_LABEL]);
+    expect(within(nav).getByRole('link', { name: CATALOGUE_LABEL }).getAttribute('href')).toBe('/plugins');
+  });
+
+  it.each([
+    ['the catalogue', '/plugins?brand=MDA', 'page'],
+    ['the page of a plugin', '/plugin/2', 'true'],
+    ['an unknown page', '/pluginsx', null]
+  ])('marks the catalogue as current on %s', async (description, url, current) => {
+    await renderHeader({ url });
+
+    expect(screen.getByRole('link', { name: CATALOGUE_LABEL }).getAttribute('aria-current')).toBe(current);
+  });
+
+  it('links to the repository in place of the credit of the author', async () => {
+    await renderHeader();
+
+    const repositoryLink = screen.getByRole('link', { name: 'View on GitHub' });
+    expect(repositoryLink.getAttribute('href')).toBe(REPOSITORY_URL);
+    expect(repositoryLink.getAttribute('target')).toBeNull();
+    expect(screen.queryByText(/Made by/)).toBeNull();
+  });
+
+  it('links to the admin panel of the CMS, in a new tab, when the CMS has an address', async () => {
+    await renderHeader({ cmsUrl: CMS_URL });
+
+    const adminPanelLink = screen.getByRole('link', { name: ADMIN_PANEL_LABEL });
+    expect(adminPanelLink.getAttribute('href')).toBe(`${CMS_URL}${ADMIN_PANEL_PATH}`);
+    expect(adminPanelLink.getAttribute('target')).toBe('_blank');
+    expect(adminPanelLink.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('leaves the admin panel link out when the CMS has no address', async () => {
+    await renderHeader({ cmsUrl: '' });
+
+    expect(screen.queryByText(ADMIN_PANEL_LABEL)).toBeNull();
+  });
 });
 
-it('leaves the admin panel link out when the CMS has no address', async () => {
-  await renderHeader({ cmsUrl: '' });
+describe('menu of small screens', () => {
+  it('starts closed, and its button controls the panel of the links', async () => {
+    await renderHeader();
 
-  expect(screen.getByRole('link', { name: 'Plugins' })).toBeDefined();
-  expect(screen.queryByText(ADMIN_PANEL_LABEL)).toBeNull();
-});
+    expect(getMenuButton().getAttribute('aria-controls')).toBe(MENU_PANEL_ID);
+    expect(getMenuButton().getAttribute('type')).toBe('button');
+    expect(isMenuOpen()).toBe(false);
+  });
 
-it.each([
-  ['marks', '/plugins?brand=MDA', true],
-  ['leaves unmarked', '/plugin/2', false]
-])('%s the Plugins link as active at %s', async (description, url, isActive) => {
-  await renderHeader({ cmsUrl: '', url });
+  it('holds the navigation and the links, not the theme button, which stays in the bar', async () => {
+    await renderHeader();
 
-  const pluginsLink = screen.getByRole('link', { name: 'Plugins' });
-  expect(pluginsLink.classList.contains('active')).toBe(isActive);
-});
+    const panel = getMenuPanel();
+    expect(within(panel).getByRole('navigation', { name: 'Main' })).toBeDefined();
+    expect(within(panel).getByRole('link', { name: 'View on GitHub' })).toBeDefined();
+    expect(within(panel).queryByRole('button', { name: /Switch to/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeDefined();
+  });
 
-it('credits the author with a link to their site', async () => {
-  await renderHeader({ cmsUrl: '' });
+  it('opens and closes with its button', async () => {
+    await renderHeader();
 
-  const creditLink = screen.getByRole('link', { name: 'Made by ADAM Issoufi' });
-  expect(creditLink.getAttribute('href')).toBe('https://issoufi.fr/');
-  expect(creditLink.getAttribute('target')).toBeNull();
-});
+    fireEvent.click(getMenuButton());
+    expect(isMenuOpen()).toBe(true);
 
-it('names the menu icon after the page it leads to', async () => {
-  await renderHeader({ cmsUrl: '' });
+    fireEvent.click(getMenuButton());
+    expect(isMenuOpen()).toBe(false);
+  });
 
-  expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
-});
+  it('closes on Escape and gives the focus back to its button', async () => {
+    await renderHeader();
+    fireEvent.click(getMenuButton());
+    screen.getByRole('link', { name: CATALOGUE_LABEL }).focus();
 
-it('holds the theme button, outside the links that small screens hide', async () => {
-  await renderHeader({ cmsUrl: '' });
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
 
-  const themeButton = screen.getByRole('button', { name: 'Switch to light theme' });
-  expect(themeButton.closest('.toolbar-option-container')).toBeNull();
+    expect(isMenuOpen()).toBe(false);
+    expect(document.activeElement).toBe(getMenuButton());
+  });
+
+  it('ignores the other keys', async () => {
+    await renderHeader();
+    fireEvent.click(getMenuButton());
+
+    fireEvent.keyDown(document, { key: 'Enter' });
+
+    expect(isMenuOpen()).toBe(true);
+  });
+
+  it('closes once a link of the panel is followed, even to the page shown', async () => {
+    await renderHeader({ url: '/plugins' });
+    fireEvent.click(getMenuButton());
+
+    fireEvent.click(screen.getByRole('link', { name: CATALOGUE_LABEL }));
+
+    expect(isMenuOpen()).toBe(false);
+  });
+
+  it('stays open on a click of the panel outside its links', async () => {
+    await renderHeader();
+    fireEvent.click(getMenuButton());
+
+    fireEvent.click(screen.getByRole('navigation', { name: 'Main' }));
+
+    expect(isMenuOpen()).toBe(true);
+  });
+
+  it('closes when another page is reached by other means, such as the Back button', async () => {
+    const router = await renderHeader({ url: '/plugin/2' });
+    fireEvent.click(getMenuButton());
+
+    await act(() => router.navigate('/plugins'));
+
+    expect(isMenuOpen()).toBe(false);
+  });
 });

@@ -54,7 +54,7 @@ afterEach(() => {
 it('renders without crashing', async () => {
   renderAt({ url: '/plugins' });
 
-  expect(screen.getByRole('link', { name: 'Plugins' })).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Catalogue' })).toBeDefined();
   // The grid shows its empty state once the answer is in the store
   expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
 });
@@ -113,7 +113,7 @@ describe('a change of route', () => {
     await headingOf(PLUGIN_LABEL);
     expect(document.title).toBe(`${PLUGIN_LABEL} - Pedalboards`);
 
-    fireEvent.click(screen.getByRole('link', { name: 'Plugins' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Catalogue' }));
 
     await headingOf('Plugins');
     expect(document.title).toBe('Plugins - Pedalboards');
@@ -130,7 +130,7 @@ describe('a change of route', () => {
 
   it('focuses the heading of the list from the link of the header, which keeps no focus', async () => {
     renderAt({ url: `/plugin/${PLUGIN_ID}`, plugin: PLUGIN });
-    const link = screen.getByRole('link', { name: 'Plugins' });
+    const link = screen.getByRole('link', { name: 'Catalogue' });
     link.focus();
 
     fireEvent.click(link);

@@ -1,0 +1,48 @@
+// Height of a link, the minimum target size of a phone with a margin
+$nav-item-height: 40px;
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: $nav-item-height;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  color: var(--pb-muted);
+  border-radius: var(--pb-radius-control);
+  text-decoration: none;
+  transition:
+    background-color var(--pb-transition),
+    color var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-control);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  // The page shown, or its section
+  &.active {
+    color: var(--pb-text);
+    background-color: var(--pb-control);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.nav-item-badge {
+  padding: 1px 7px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-tag);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
