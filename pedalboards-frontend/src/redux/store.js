@@ -2,16 +2,24 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 // Constants
+import { COMPARE_SLICE_NAME } from './compare/constants';
 import { FACETS_SLICE_NAME } from './facets/constants';
+import { FAVOURITES_SLICE_NAME } from './favourites/constants';
 import { PLUGINS_SLICE_NAME } from './plugins/constants';
 
 // Reducers
+import compareReducer from './compare/slice';
 import facetsReducer from './facets/slice';
+import favouritesReducer from './favourites/slice';
 import pluginsReducer from './plugins/slice';
+
+// Middlewares
+import { createPersistenceMiddleware } from './persistence';
 
 /**
  * Creates the store of the app. Redux Toolkit adds the thunk middleware, and in development
- * only the checks that the state is never mutated nor holds values that are not serializable.
+ * only the checks that the state is never mutated nor holds values that are not serializable. The
+ * favourites and the compare selection start from the browser, which keeps each of their changes.
  *
  * @param {Object} [params]
  * @param {Object} [params.preloadedState] - State to start from, for the tests.
@@ -19,9 +27,12 @@ import pluginsReducer from './plugins/slice';
  */
 const setupStore = ({ preloadedState } = {}) => configureStore({
   reducer: {
+    [COMPARE_SLICE_NAME]: compareReducer,
     [FACETS_SLICE_NAME]: facetsReducer,
+    [FAVOURITES_SLICE_NAME]: favouritesReducer,
     [PLUGINS_SLICE_NAME]: pluginsReducer
   },
+  middleware: getDefaultMiddleware => getDefaultMiddleware().concat(createPersistenceMiddleware()),
   preloadedState,
   // The Redux DevTools extension sees the store in development only, never in production
   devTools: import.meta.env.DEV

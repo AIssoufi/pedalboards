@@ -10,6 +10,15 @@ export const CATEGORY_PARAM = 'category';
 /** Query parameter of the catalogue holding a ticked brand, repeated for each of them. */
 export const BRAND_PARAM = 'brand';
 
+/**
+ * Query parameter of the catalogue that lists the favourites only, with FAVOURITES_ONLY_VALUE, and
+ * left out otherwise.
+ */
+export const FAVOURITES_PARAM = 'favourites';
+
+/** Value of FAVOURITES_PARAM that lists the favourites only. */
+export const FAVOURITES_ONLY_VALUE = 'only';
+
 /** Query parameter of the catalogue holding the sort, left out for the default one. */
 export const ORDER_PARAM = 'sort';
 
@@ -60,6 +69,9 @@ export const DEFAULT_ORDER = PLUGIN_ORDERS.NAME;
 
 /** Query parameter of the API holding the sort. */
 export const API_ORDER_PARAM = 'orderby';
+
+/** Query parameter of the API holding the id of a plugin to keep, repeated for each of them. */
+export const API_ID_PARAM = 'id';
 
 /** Most brands that a query keeps, the most values the API takes for one facet. */
 export const MAX_BRAND_COUNT = 32;

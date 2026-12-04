@@ -1,0 +1,103 @@
+// Native form controls drawn as the design draws them, so that they keep their keyboard and their
+// state for screen readers. Each one reads its colors from the tokens of tokens.css.
+
+// Side of a drawn checkbox, and the tick drawn inside a ticked one
+$checkbox-size: 18px;
+$tick-width: 5px;
+$tick-height: 9px;
+
+// Track of a switch, and the knob that slides along it
+$switch-width: 40px;
+$switch-height: 24px;
+$switch-knob-size: 18px;
+$switch-knob-inset: 3px;
+
+// A checkbox drawn as a rounded box, amber with a tick once ticked
+@mixin drawn-checkbox {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: $checkbox-size;
+  height: $checkbox-size;
+  margin: 0;
+  background-color: var(--pb-surface);
+  border: 1.5px solid var(--pb-line-heavy);
+  border-radius: 5px;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-subtle);
+  }
+
+  &:checked {
+    background-color: var(--pb-accent);
+    border-color: var(--pb-accent);
+
+    &::after {
+      content: '';
+      width: $tick-width;
+      height: $tick-height;
+      border: solid var(--pb-on-accent);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// A checkbox drawn as a switch: a track whose knob slides to the right, amber, once on
+@mixin drawn-switch {
+  position: relative;
+  flex: none;
+  width: $switch-width;
+  height: $switch-height;
+  margin: 0;
+  background-color: var(--pb-line-strong);
+  border-radius: var(--pb-radius-pill);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--pb-transition);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: $switch-knob-inset;
+    left: $switch-knob-inset;
+    width: $switch-knob-size;
+    height: $switch-knob-size;
+    background-color: var(--pb-muted);
+    border-radius: 50%;
+    transition:
+      background-color var(--pb-transition),
+      left var(--pb-transition);
+  }
+
+  &:checked {
+    background-color: var(--pb-accent);
+
+    &::after {
+      left: $switch-width - $switch-knob-size - $switch-knob-inset;
+      background-color: var(--pb-on-accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
+  }
+}

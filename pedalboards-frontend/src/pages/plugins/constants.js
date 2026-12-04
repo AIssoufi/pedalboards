@@ -40,3 +40,9 @@ export const FILTERS_REGION_LABEL = 'Filters';
 
 /** Level of the headings of the filters inside their sheet, under its title. */
 export const SHEET_FILTERS_HEADING_LEVEL = 3;
+
+/**
+ * Separates the query string of the URL from the favourites in the key of a list that shows the
+ * favourites only. A query string never holds it, so the key of no other list can match.
+ */
+export const FAVOURITES_KEY_SEPARATOR = '#favourites=';

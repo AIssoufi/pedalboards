@@ -1,9 +1,9 @@
 import { Router } from 'express';
 
-import { MESSAGES, ORDER_PARAMETER } from '../constants.js';
+import { MESSAGES, ORDER_PARAMETER, PLUGIN_ID_PARAMETER } from '../constants.js';
 import { countPlugins, findPluginById, findPluginFacets, findPluginPage } from '../db/plugins.js';
 import { parseFilters, parseSearchText } from '../utils/filters.js';
-import { parseFacetFilters } from '../utils/plugin-facets.js';
+import { parseFacetFilters, parsePluginIds } from '../utils/plugin-facets.js';
 import { parsePluginOrder } from '../utils/plugin-order.js';
 import { countPages, parsePagination } from '../utils/pagination.js';
 
@@ -29,14 +29,15 @@ export const createReadRouter = db => {
 		res.json({ msg: MESSAGES.facetsFound, data: facets });
 	});
 
-	// One page of the plugins, with the `page`, `pagesize`, `filterby[<field>]`, `brand`, `category`
-	// and `orderby` parameters
+	// One page of the plugins, with the `page`, `pagesize`, `filterby[<field>]`, `brand`, `category`,
+	// `id` and `orderby` parameters
 	router.get('/plugins', async (req, res) => {
 		const { page, pageSize } = parsePagination(req.query);
 		const filters = parseFilters(req.query);
 		const facets = parseFacetFilters(req.query);
+		const ids = parsePluginIds(req.query[PLUGIN_ID_PARAMETER]);
 		const order = parsePluginOrder(req.query[ORDER_PARAMETER]);
-		const { data, count } = await findPluginPage({ db, page, pageSize, filters, facets, order });
+		const { data, count } = await findPluginPage({ db, page, pageSize, filters, facets, ids, order });
 		res.json({
 			msg: MESSAGES.pluginsFound,
 			data,

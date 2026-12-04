@@ -15,3 +15,6 @@ export const DEFAULT_HEADING_LEVEL = 2;
 
 /** Levels of heading that the groups can take, so that a bad level falls back to the default. */
 export const HEADING_LEVELS = Object.freeze([2, 3, 4]);
+
+/** Name of the switch that lists the favourites only. */
+export const FAVOURITES_ONLY_LABEL = 'Favourites only';

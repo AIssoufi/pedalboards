@@ -1,9 +1,10 @@
 // Constants
 import { EMPTY_STATE_TEXT } from '../../constants/search';
-import { LOADING_STATUS_TEXT, NO_STATUS_TEXT } from './constants';
+import { FAVOURITES_KEY_SEPARATOR, LOADING_STATUS_TEXT, NO_STATUS_TEXT } from './constants';
 
 // Utils
 import { isFacetValue, toBrandList } from '../../utils/catalogue-query';
+import { toPluginIdList } from '../../utils/plugin-id';
 
 /**
  * Builds what the status region of the plugins page reads to a screen reader: the waiting while
@@ -32,7 +33,8 @@ const buildResultsStatus = ({ pluginCount = 0, isLoading = false, hasFailed = fa
 };
 
 /**
- * Counts the filters on in a query of the catalogue: its category and each of its brands.
+ * Counts the filters on in a query of the catalogue: its category, each of its brands, and the
+ * "Favourites only" switch.
  *
  * @param {Partial<import('../../utils/catalogue-query').CatalogueQuery>} [query] - Query of the
  *   catalogue.
@@ -42,7 +44,32 @@ const buildResultsStatus = ({ pluginCount = 0, isLoading = false, hasFailed = fa
  */
 const countActiveFilters = (query) => {
   const hasCategory = isFacetValue(query?.category);
-  return (hasCategory ? 1 : 0) + toBrandList(query?.brands).length;
+  const isFavouritesOnly = query?.favouritesOnly === true;
+
+  return (hasCategory ? 1 : 0) + toBrandList(query?.brands).length + (isFavouritesOnly ? 1 : 0);
 };
 
-export { buildResultsStatus, countActiveFilters };
+/**
+ * Builds the key under which the store keeps the list of a URL: its query string, followed by the
+ * favourites when the list shows them only, since the same URL then lists other plugins once the
+ * favourites change.
+ *
+ * @param {Object} params
+ * @param {string} params.search - Query string of the URL.
+ * @param {Partial<import('../../utils/catalogue-query').CatalogueQuery>} [params.query] -
+ *   Query that the URL holds.
+ * @param {unknown} [params.favouriteIds] - Ids of the favourites, as the store gives them.
+ * @returns {string} The query string alone, or followed by the favourites.
+ * @example
+ * buildListKey({ search: 'q=Gx', query: {}, favouriteIds: ['abgate'] }); // 'q=Gx'
+ * buildListKey({ search: 'favourites=only', query: { favouritesOnly: true }, favouriteIds: ['abgate'] });
+ * // 'favourites=only#favourites=["abgate"]'
+ */
+const buildListKey = ({ search, query, favouriteIds }) => {
+  const isFavouritesOnly = query?.favouritesOnly === true;
+  if (!isFavouritesOnly) return search;
+
+  return `${search}${FAVOURITES_KEY_SEPARATOR}${JSON.stringify(toPluginIdList(favouriteIds))}`;
+};
+
+export { buildListKey, buildResultsStatus, countActiveFilters };

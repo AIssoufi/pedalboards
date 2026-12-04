@@ -78,6 +78,21 @@ describe('findPlugins', () => {
     expect(fetchedParams().get('filterby[label]')).toBe('SPhaser');
   });
 
+  it('sends the favourites when the query lists them only', async () => {
+    await PedalboardService.findPlugins({ query: { favouritesOnly: true, favouriteIds: ['abgate', 'mda-ambience'] } });
+
+    expect(fetchedParams().getAll('id')).toEqual(['abgate', 'mda-ambience']);
+  });
+
+  it('answers an empty list without a request for the favourites only without a favourite', async () => {
+    const answer = await PedalboardService.findPlugins({ query: { favouritesOnly: true, favouriteIds: [] } });
+
+    expect(answer).toEqual({
+      data: [], count: 0, currentPage: 1, numberPages: 0
+    });
+    expect(window.fetch).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['a query that is not an object', { query: 'brand=MDA' }],
     ['a blank search', { query: { search: { text: ' ' } } }]

@@ -13,5 +13,8 @@ export const PLUGIN_DETAILS_PATHNAME = '/plugin';
 /** Route pattern of the page of one plugin, for the router: its `id` parameter names the plugin. */
 export const PLUGIN_DETAILS_ROUTE = `${PLUGIN_DETAILS_PATHNAME}/:id`;
 
+/** Path of the page that compares the plugins of the compare selection side by side. */
+export const COMPARE_PATHNAME = '/compare';
+
 /** Route pattern matching any other path, which redirects to the list of the plugins. */
 export const ANY_OTHER_ROUTE = '*';

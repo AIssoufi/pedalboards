@@ -2,7 +2,9 @@ import { exports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
 import plugins from '../data/plugins.json';
-import { MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MESSAGES } from './constants.js';
+import {
+	MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MAX_PLUGIN_IDS, MESSAGES
+} from './constants.js';
 import { toPluginId } from './utils/plugin-id.js';
 
 const API_URL = 'https://pedalboards.issoufi.fr/api';
@@ -237,6 +239,56 @@ describe('GET /api/plugins with facets and an order', () => {
 		const { status } = await callApi({ path: `/plugins?${toFacetQuery({ facet: 'brand', values: brands })}&category=Reverb` });
 
 		expect(status).toBe(200);
+	});
+});
+
+describe('GET /api/plugins with ids', () => {
+	// Ids of the seed, whatever the order the visitor saved them in
+	const FAVOURITE_IDS = plugins.slice(0, 6).map(plugin => toPluginId(plugin.name)).toReversed();
+	const isFavourite = plugin => FAVOURITE_IDS.includes(toPluginId(plugin.name));
+
+	it('keeps the plugins of the ids, in the order of the list', async () => {
+		const { status, body } = await callApi({ path: `/plugins?pagesize=100&${toFacetQuery({ facet: 'id', values: FAVOURITE_IDS })}` });
+
+		expect(status).toBe(200);
+		expect(body.count).toBe(FAVOURITE_IDS.length);
+		expect(body.data.map(plugin => plugin.label)).toEqual(keptLabels(isFavourite));
+	});
+
+	it('requires the ids with the search, the facets and the order', async () => {
+		const [first] = plugins.filter(isFavourite);
+		const { body } = await callApi({
+			path: `/plugins?${toFacetQuery({ facet: 'id', values: FAVOURITE_IDS })}&brand=${encodeURIComponent(first.brand)}`
+				+ '&orderby=label-desc'
+		});
+		const expected = keptLabels(plugin => isFavourite(plugin) && plugin.brand === first.brand).toReversed();
+
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected);
+	});
+
+	it('answers an empty list to an unknown id, and ignores an empty one', async () => {
+		const [{ body: unknown }, { body: empty }] = await Promise.all([
+			callApi({ path: '/plugins?id=unknown-plugin' }),
+			callApi({ path: '/plugins?id=' })
+		]);
+
+		expect(unknown).toMatchObject({ data: [], count: 0, numberPages: 0 });
+		expect(empty.count).toBe(50);
+	});
+
+	it('takes as many ids as allowed beside full facets and four searched fields, and refuses one more', async () => {
+		const toId = (_, index) => `plugin-${index}`;
+		const brands = toFacetQuery({ facet: 'brand', values: Array.from({ length: MAX_FACET_VALUES }, toId) });
+		const categories = toFacetQuery({ facet: 'category', values: Array.from({ length: MAX_FACET_VALUES }, toId) });
+		const search = ['name', 'label', 'brand', 'categories'].map(field => `filterby[${field}]=a`).join('&');
+		const readIds = count => callApi({
+			path: `/plugins?${toFacetQuery({ facet: 'id', values: Array.from({ length: count }, toId) })}`
+				+ `&${brands}&${categories}&${search}`
+		});
+		const [allowed, tooMany] = await Promise.all([readIds(MAX_PLUGIN_IDS), readIds(MAX_PLUGIN_IDS + 1)]);
+
+		expect(allowed.status).toBe(200);
+		expect(tooMany).toMatchObject({ status: 400, body: { msg: MESSAGES.invalidInput } });
 	});
 });
 

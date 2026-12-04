@@ -2,7 +2,7 @@
 import { DEFAULT_PLACEHOLDER_COUNT, MAX_PLACEHOLDER_COUNT } from './constants';
 
 // Utils
-import { toPlaceholderCount } from './utils';
+import { isInIdList, toPlaceholderCount } from './utils';
 
 describe('toPlaceholderCount', () => {
   it.each([1, 4, 10, MAX_PLACEHOLDER_COUNT])('keeps the count %d', (count) => {
@@ -28,5 +28,20 @@ describe('toPlaceholderCount', () => {
     ['a list', [4]]
   ])('gives the default count when the count is %s', (_case, count) => {
     expect(toPlaceholderCount(count)).toBe(DEFAULT_PLACEHOLDER_COUNT);
+  });
+});
+
+describe('isInIdList', () => {
+  it('finds an id of the list', () => {
+    expect(isInIdList({ ids: ['abgate', 'mda-ambience'], id: 'mda-ambience' })).toBe(true);
+  });
+
+  it.each([
+    ['an id that the list lacks', { ids: ['abgate'], id: 'mda-ambience' }],
+    ['ids that are not a list', { ids: 'abgate', id: 'abgate' }],
+    ['no ids', { id: 'abgate' }],
+    ['no id', { ids: ['abgate'] }]
+  ])('is false for %s', (_case, params) => {
+    expect(isInIdList(params)).toBe(false);
   });
 });

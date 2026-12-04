@@ -8,6 +8,7 @@ import {
   buildCatalogueSearch,
   buildLastPageSearch,
   createCatalogueSearch,
+  hasNoFavouriteToList,
   isFacetValue,
   isNarrowedQuery,
   isSameFacetValue,
@@ -87,11 +88,12 @@ describe('toBrandList', () => {
 
 describe('parseCatalogueSearch', () => {
   it('reads every part of the query', () => {
-    expect(parseCatalogueSearch('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&sort=brand&page=3'))
+    expect(parseCatalogueSearch('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3'))
       .toEqual({
         search: { field: 'brand', text: 'Gx' },
         category: 'Delay',
         brands: ['MDA', 'TAP'],
+        favouritesOnly: true,
         order: 'brand',
         page: 3
       });
@@ -182,10 +184,11 @@ describe('buildCatalogueSearch', () => {
     expect(buildCatalogueSearch({
       page: 3,
       order: 'brand',
+      favouritesOnly: true,
       brands: ['MDA', 'TAP'],
       category: 'Delay',
       search: { field: 'brand', text: 'Gx' }
-    })).toBe('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&sort=brand&page=3');
+    })).toBe('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3');
   });
 
   it.each([
@@ -212,14 +215,21 @@ describe('buildCatalogueSearch', () => {
     ['a page that is not a page number', { page: 2.5 }],
     ['a page given as a text', { page: '2' }],
     ['brands that are not a list', { brands: 'MDA' }],
-    ['a category that is not a text', { category: 42 }]
+    ['a category that is not a text', { category: 42 }],
+    ['favourites only given as a text', { favouritesOnly: 'true' }],
+    ['the ids of the favourites, which the URL never holds', { favouriteIds: ['abgate'] }]
   ])('leaves out %s', (_case, query) => {
     expect(buildCatalogueSearch(query)).toBe('');
   });
 
   it('reads back as the same query', () => {
     const query = {
-      search: { field: 'category', text: 'Delay' }, category: 'Reverb', brands: ['MDA'], order: 'label-desc', page: 2
+      search: { field: 'category', text: 'Delay' },
+      category: 'Reverb',
+      brands: ['MDA'],
+      favouritesOnly: true,
+      order: 'label-desc',
+      page: 2
     };
 
     expect(parseCatalogueSearch(buildCatalogueSearch(query))).toEqual(query);
@@ -251,8 +261,40 @@ describe('toApiParams', () => {
     expect(apiEntries({ order: 'label', page: 4 })).toEqual([]);
   });
 
+  it('sends each favourite once, after the filters, when the query lists them only', () => {
+    expect(apiEntries({
+      brands: ['MDA'], favouritesOnly: true, favouriteIds: ['abgate', '', 'abgate', 'mda-ambience'], order: 'brand'
+    })).toEqual([['brand', 'MDA'], ['id', 'abgate'], ['id', 'mda-ambience'], ['orderby', 'brand']]);
+  });
+
+  it.each([
+    ['without favourites only', { favouriteIds: ['abgate'] }],
+    ['with favourites only given as a text', { favouritesOnly: 'true', favouriteIds: ['abgate'] }]
+  ])('sends no favourite %s', (_case, query) => {
+    expect(apiEntries(query)).toEqual([]);
+  });
+
   it.each([undefined, null, EMPTY_QUERY])('sends nothing for %j', (query) => {
     expect(apiEntries(query)).toEqual([]);
+  });
+});
+
+describe('hasNoFavouriteToList', () => {
+  it.each([
+    ['no favourite', { favouritesOnly: true, favouriteIds: [] }],
+    ['favourites that are not ids', { favouritesOnly: true, favouriteIds: ['', 7] }],
+    ['favourites that are not a list', { favouritesOnly: true, favouriteIds: 'abgate' }],
+    ['no favourites given', { favouritesOnly: true }]
+  ])('is true for the favourites only with %s', (_case, query) => {
+    expect(hasNoFavouriteToList(query)).toBe(true);
+  });
+
+  it.each([
+    ['favourites only with a favourite', { favouritesOnly: true, favouriteIds: ['abgate'] }],
+    ['no favourite without favourites only', { favouriteIds: [] }],
+    ['no query', undefined]
+  ])('is false for %s', (_case, query) => {
+    expect(hasNoFavouriteToList(query)).toBe(false);
   });
 });
 
@@ -260,7 +302,8 @@ describe('isNarrowedQuery', () => {
   it.each([
     ['a search', { search: { field: 'name', text: 'Gx' } }],
     ['a category', { category: 'Delay' }],
-    ['a brand', { brands: ['MDA'] }]
+    ['a brand', { brands: ['MDA'] }],
+    ['the favourites only', { favouritesOnly: true }]
   ])('is true with %s', (_case, query) => {
     expect(isNarrowedQuery(query)).toBe(true);
   });

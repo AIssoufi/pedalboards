@@ -2,7 +2,7 @@
 import { EMPTY_STATE_TEXT } from '../../constants/search';
 
 // Utils
-import { buildResultsStatus, countActiveFilters } from './utils';
+import { buildListKey, buildResultsStatus, countActiveFilters } from './utils';
 
 describe('buildResultsStatus', () => {
   it.each([
@@ -49,10 +49,50 @@ describe('countActiveFilters', () => {
     [{ brands: ['MDA'] }, 1],
     [{ category: '  ', brands: ['', 'MDA', 'mda'] }, 1],
     [{ search: { field: 'name', text: 'Gx' }, order: 'brand', page: 2 }, 0],
+    [{ category: 'Delay', brands: ['MDA'], favouritesOnly: true }, 3],
+    [{ favouritesOnly: true }, 1],
+    [{ favouritesOnly: 'true' }, 0],
+    [{ favouritesOnly: false }, 0],
     [{}, 0],
     [undefined, 0],
     [null, 0]
   ])('counts the filters of %j as %j', (query, expected) => {
     expect(countActiveFilters(query)).toBe(expected);
+  });
+});
+
+describe('buildListKey', () => {
+  it('keys a list by its query string alone when it shows every plugin', () => {
+    expect(buildListKey({ search: 'q=Gx', query: { favouritesOnly: false }, favouriteIds: ['abgate'] })).toBe('q=Gx');
+  });
+
+  it('adds the favourites to the key of a list of the favourites only', () => {
+    const key = buildListKey({
+      search: 'favourites=only',
+      query: { favouritesOnly: true },
+      favouriteIds: ['abgate', 'mda-ambience']
+    });
+
+    expect(key).toBe('favourites=only#favourites=["abgate","mda-ambience"]');
+  });
+
+  it('gives another key once the favourites change', () => {
+    const params = { search: 'favourites=only', query: { favouritesOnly: true } };
+
+    expect(buildListKey({ ...params, favouriteIds: ['abgate'] }))
+      .not.toBe(buildListKey({ ...params, favouriteIds: ['abgate', 'mda-ambience'] }));
+  });
+
+  it.each([
+    ['no favourites', undefined, '[]'],
+    ['favourites that are not a list', 'abgate', '[]'],
+    ['bad and repeated ids', ['abgate', '', 42, 'abgate'], '["abgate"]']
+  ])('keeps the valid ids of %s', (_case, favouriteIds, ids) => {
+    expect(buildListKey({ search: 'favourites=only', query: { favouritesOnly: true }, favouriteIds }))
+      .toBe(`favourites=only#favourites=${ids}`);
+  });
+
+  it('keys by the query string alone without a query', () => {
+    expect(buildListKey({ search: '' })).toBe('');
   });
 });

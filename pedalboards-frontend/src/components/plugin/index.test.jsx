@@ -1,5 +1,7 @@
 // Dependencies
-import { render, screen, within } from '@testing-library/react';
+import {
+  fireEvent, render, screen, within
+} from '@testing-library/react';
 
 // Stub
 import { MemoryRouter } from 'react-router';
@@ -210,5 +212,62 @@ describe('picture', () => {
     const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, isScreenshotLazy: true });
 
     expect(getPicture(container).getAttribute('loading')).toBe('lazy');
+  });
+});
+
+describe('favourite and compare controls', () => {
+  const PLUGIN = { _id: 'abgate', label: 'abGate', brand: 'Antanas' };
+
+  it('shows no control without their callbacks', () => {
+    renderPlugin(PLUGIN);
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('shows a heart beside the title, which calls back with the id of the plugin', () => {
+    const onFavouriteToggle = vi.fn();
+    const container = renderPlugin({ ...PLUGIN, isFavourite: true, onFavouriteToggle });
+
+    const heart = screen.getByRole('button', { name: 'Favourite abGate', pressed: true });
+    fireEvent.click(heart);
+
+    expect(container.querySelector('.plugin-card-heading').contains(heart)).toBe(true);
+    expect(onFavouriteToggle).toHaveBeenCalledWith('abgate');
+  });
+
+  it('shows a "Compare" checkbox at the foot of the card, which calls back with the id and the title', () => {
+    const onCompareToggle = vi.fn();
+    const container = renderPlugin({ ...PLUGIN, label: '', name: 'abGate mono', onCompareToggle });
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Compare abGate mono' });
+    fireEvent.click(checkbox);
+
+    expect(checkbox.checked).toBe(false);
+    expect(container.querySelector('.plugin-card-actions').contains(checkbox)).toBe(true);
+    expect(onCompareToggle).toHaveBeenCalledWith({ id: 'abgate', label: 'abGate mono' });
+  });
+
+  it('ticks the checkbox of a plugin of the selection', () => {
+    renderPlugin({ ...PLUGIN, isCompared: true, onCompareToggle: vi.fn() });
+
+    expect(screen.getByRole('checkbox').checked).toBe(true);
+  });
+
+  it('keeps one link per card, the controls being apart from it', () => {
+    renderPlugin({ ...PLUGIN, onFavouriteToggle: vi.fn(), onCompareToggle: vi.fn() });
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link').contains(screen.getByRole('button'))).toBe(false);
+  });
+
+  it.each([
+    ['without an id', { ...PLUGIN, _id: '' }],
+    ['with callbacks that are not functions', { ...PLUGIN, onFavouriteToggle: 'x', onCompareToggle: true }]
+  ])('shows no control %s', (_case, props) => {
+    renderPlugin({ onFavouriteToggle: vi.fn(), onCompareToggle: vi.fn(), ...props });
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES } from '../constants.js';
+import { MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PLUGIN_IDS } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
-import { parseFacetFilters, parseFacetValues } from './plugin-facets.js';
+import { parseFacetFilters, parseFacetValues, parsePluginIds } from './plugin-facets.js';
 
 /** Distinct values, one per facet value allowed: `brand-0`, `brand-1`... */
 const createValues = count => Array.from({ length: count }, (_, index) => `brand-${index}`);
@@ -91,5 +91,30 @@ describe('parseFacetFilters', () => {
 
 	it('refuses a facet with too many values', () => {
 		expect(() => parseFacetFilters({ brand: createValues(MAX_FACET_VALUES + 1) })).toThrow(InvalidInputError);
+	});
+});
+
+describe('parsePluginIds', () => {
+	it('reads the ids of a repeated parameter, in their order, without empty or repeated ones', () => {
+		expect(parsePluginIds(['abgate', '', 'mda-ambience', 'abgate'])).toEqual(['abgate', 'mda-ambience']);
+	});
+
+	it('reads one id, and none when the parameter is missing', () => {
+		expect(parsePluginIds('abgate')).toEqual(['abgate']);
+		expect(parsePluginIds(undefined)).toEqual([]);
+	});
+
+	it('reads as many ids as allowed, more than the values of a facet, and refuses one more', () => {
+		expect(parsePluginIds(createValues(MAX_PLUGIN_IDS))).toHaveLength(MAX_PLUGIN_IDS);
+		expect(MAX_PLUGIN_IDS).toBeGreaterThan(MAX_FACET_VALUES);
+		expect(() => parsePluginIds(createValues(MAX_PLUGIN_IDS + 1))).toThrow(InvalidInputError);
+	});
+
+	it.each([
+		['an id too long', 'a'.repeat(MAX_FACET_VALUE_LENGTH + 1)],
+		['a number', 3],
+		['an object', { id: 'abgate' }]
+	])('refuses %s', (_, value) => {
+		expect(() => parsePluginIds(value)).toThrow(InvalidInputError);
 	});
 });

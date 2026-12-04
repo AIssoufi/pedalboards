@@ -1,6 +1,10 @@
 // Dependencies
 import { Link } from 'react-router';
 
+// Components
+import CompareCheckbox from './compare-checkbox';
+import FavouriteButton from './favourite-button';
+
 // Constants
 import { CATEGORIES_LABEL } from './constants';
 
@@ -34,14 +38,22 @@ import './style.scss';
  * @property {string} [screenshotUrl=''] - URL of the screenshot of the pedal.
  * @property {string} [thumbnailUrl=''] - URL of a smaller picture of the pedal, shown when the
  *   screenshot is missing. No picture when both are.
+ * @property {boolean} [isFavourite=false] - Whether the plugin is a favourite.
+ * @property {(id: string) => void} [onFavouriteToggle] - Called with the id of the plugin when its
+ *   heart is clicked. No heart without it.
+ * @property {boolean} [isCompared=false] - Whether the plugin is in the compare selection.
+ * @property {(item: { id: string, label: string }) => void} [onCompareToggle] - Called with the id
+ *   and the title of the plugin when its "Compare" checkbox changes. No checkbox without it.
  */
 
 /**
  * Card of a plugin in the grid: the pedal on a stage, then its title, its brand and its categories
  * as tags. The title links to the page of the plugin, and its link covers the whole card, so that
- * a click anywhere opens the page while the keyboard meets one link per card. A card without an
- * id shows its title without a link, and a missing brand, category or picture shows nothing in
- * its place.
+ * a click anywhere opens the page while the keyboard meets one link per card. Beside the title, a
+ * heart keeps the plugin among the favourites, and at the foot of the card a "Compare" checkbox
+ * adds it to the compare selection; both sit above the link. A card without an id shows its title
+ * without a link nor controls, and a missing brand, category or picture shows nothing in its
+ * place.
  *
  * @param {PluginProps} props - Props of the component.
  */
@@ -55,13 +67,19 @@ const Plugin = ({
   thumbnailUrl = '',
   imageWidth,
   imageHeight,
-  isScreenshotLazy = false
+  isScreenshotLazy = false,
+  isFavourite = false,
+  onFavouriteToggle,
+  isCompared = false,
+  onCompareToggle
 }) => {
   const title = getCardTitle({ label, name });
   const categoryList = getCardCategories(categories);
-  // A blank id names no plugin page, so the card links nowhere
+  // A blank id names no plugin page, so the card links nowhere and keeps no favourite
   const hasDetailsLink = isNonBlankText(_id);
   const pictureUrl = [screenshotUrl, thumbnailUrl].find(isNonBlankText);
+  const hasFavouriteButton = hasDetailsLink && typeof onFavouriteToggle === 'function';
+  const hasCompareCheckbox = hasDetailsLink && typeof onCompareToggle === 'function';
 
   return (
     <article className="plugin-card">
@@ -78,16 +96,32 @@ const Plugin = ({
         )}
       </div>
       <div className="plugin-card-body">
-        <h2 className="plugin-card-title">
-          {hasDetailsLink
-            ? <Link className="plugin-card-link" to={buildPluginPathname(_id)}>{title}</Link>
-            : title}
-        </h2>
-        {isNonBlankText(brand) && <p className="plugin-card-brand">{brand}</p>}
+        <div className="plugin-card-heading">
+          <div className="plugin-card-names">
+            <h2 className="plugin-card-title">
+              {hasDetailsLink
+                ? <Link className="plugin-card-link" to={buildPluginPathname(_id)}>{title}</Link>
+                : title}
+            </h2>
+            {isNonBlankText(brand) && <p className="plugin-card-brand">{brand}</p>}
+          </div>
+          {hasFavouriteButton && (
+            <FavouriteButton title={title} isFavourite={isFavourite} onToggle={() => onFavouriteToggle(_id)} />
+          )}
+        </div>
         {categoryList.length > 0 && (
           <ul className="plugin-card-tags" aria-label={CATEGORIES_LABEL}>
             {categoryList.map(category => <li key={category}>{category}</li>)}
           </ul>
+        )}
+        {hasCompareCheckbox && (
+          <div className="plugin-card-actions">
+            <CompareCheckbox
+              title={title}
+              isChecked={isCompared}
+              onToggle={() => onCompareToggle({ id: _id, label: title })}
+            />
+          </div>
         )}
       </div>
     </article>

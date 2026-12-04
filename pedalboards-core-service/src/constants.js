@@ -59,6 +59,22 @@ export const MAX_FACET_VALUES = 32;
 export const MAX_FACET_VALUE_LENGTH = 100;
 
 /**
+ * Query parameter of a list request that keeps the plugins of some ids, such as
+ * `id=abgate&id=mda-ambience`: the favourites that a visitor keeps in the browser.
+ */
+export const PLUGIN_ID_PARAMETER = 'id';
+
+/**
+ * SQL condition of the ids, true when the plugin has one of the ids of the bound JSON array. One
+ * bound parameter holds every id, so that the ids, the facets and the search stay under the 100
+ * bound parameters that D1 takes in one query.
+ */
+export const PLUGIN_ID_CONDITION = 'id IN (SELECT value FROM json_each(?))';
+
+/** Most ids of a list request, as many as the plugins of the largest page */
+export const MAX_PLUGIN_IDS = MAX_PAGE_SIZE;
+
+/**
  * Queries of the facets: each brand and each category, with the number of plugins that have it,
  * sorted by name. Names that only differ by the case of ASCII letters make one entry, as the facet
  * parameters match them, named after the first of them in byte order. Empty names, and categories

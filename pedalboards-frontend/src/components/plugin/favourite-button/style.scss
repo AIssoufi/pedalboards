@@ -1,0 +1,55 @@
+// Side of the button, the height of the buttons of the card
+$button-size: 40px;
+
+.favourite-button {
+  // Above the link of the title, which covers the card
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $button-size;
+  height: $button-size;
+  padding: 0;
+  background-color: var(--pb-control);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  transition:
+    border-color var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+.favourite-button-heart {
+  fill: none;
+  stroke: var(--pb-muted);
+  stroke-width: 2;
+  transition:
+    fill var(--pb-transition),
+    stroke var(--pb-transition);
+
+  .favourite-button[aria-pressed='true'] & {
+    fill: var(--pb-accent-icon);
+    stroke: var(--pb-accent-icon);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

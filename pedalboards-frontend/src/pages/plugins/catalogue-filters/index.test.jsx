@@ -56,3 +56,15 @@ it('renders "All" alone without props', () => {
 
   expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['All']);
 });
+
+it('ends on the "Favourites only" switch, which calls back with its new state', () => {
+  const onFavouritesOnlyChange = vi.fn();
+  const { container } = render(<CatalogueFilters brands={BRANDS} isFavouritesOnly onFavouritesOnlyChange={onFavouritesOnlyChange} />);
+
+  const favouritesSwitch = screen.getByRole('switch', { name: 'Favourites only' });
+  fireEvent.click(favouritesSwitch);
+
+  expect(container.querySelector('.catalogue-filters').lastElementChild.contains(favouritesSwitch)).toBe(true);
+  expect(favouritesSwitch.checked).toBe(true);
+  expect(onFavouritesOnlyChange).toHaveBeenCalledWith(false);
+});
