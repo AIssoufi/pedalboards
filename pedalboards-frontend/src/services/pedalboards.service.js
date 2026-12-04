@@ -3,7 +3,7 @@ import { RequestHelper } from '../helpers';
 
 // Utils
 import { Env } from '../utils';
-import { toApiFilters } from '../utils/plugin-filter';
+import { toApiParams } from '../utils/catalogue-query';
 
 // Constants
 import { FIRST_PAGE } from '../utils/page/constants';
@@ -46,35 +46,32 @@ class PedalboardsService {
   }
 
   /**
-   * Reads a page of all the plugins.
+   * Reads a page of the plugins that a query of the catalogue shows: its search, its filters and
+   * its sort (see `toApiParams`). A query without them reads all the plugins, sorted by name.
    *
    * @param {Object} [params]
-   * @param {number} [params.page] - Page to read, from 1.
+   * @param {Partial<import('../utils/catalogue-query').CatalogueQuery>} [params.query] - Query of
+   *   the catalogue, whose page is the page to read.
    * @param {number} [params.pageSize] - Number of plugins on each page.
    * @returns {Promise<*>} The answer of the API.
    */
-  async getPlugins({ page, pageSize } = {}) {
-    return RequestHelper.get(this.pluginsUrl({ page, pageSize }));
-  }
+  async findPlugins({ query, pageSize } = {}) {
+    const url = this.pluginsUrl({ page: query?.page, pageSize });
 
-  /**
-   * Reads a page of the plugins that match the filters.
-   *
-   * @param {Object} [params]
-   * @param {URLSearchParams} [params.filters] - Fields and values the plugins must match, where
-   * `name` searches the label too (see `toApiFilters`); any other value adds no filter.
-   * @param {number} [params.page] - Page to read, from 1.
-   * @param {number} [params.pageSize] - Number of plugins on each page.
-   * @returns {Promise<*>} The answer of the API.
-   */
-  async findPlugins({ filters, page, pageSize } = {}) {
-    const url = this.pluginsUrl({ page, pageSize });
-
-    toApiFilters(filters).forEach((value, field) => {
-      url.searchParams.append(`filterby[${field}]`, value);
+    toApiParams(query).forEach((value, param) => {
+      url.searchParams.append(param, value);
     });
 
     return RequestHelper.get(url);
+  }
+
+  /**
+   * Reads the brands and the categories of the plugins, each with its number of plugins.
+   *
+   * @returns {Promise<*>} The answer of the API, `{ data: { brands, categories } }`.
+   */
+  async getFacets() {
+    return RequestHelper.get(`${this.url}/api/facets`);
   }
 
   async getPlugin(id) {

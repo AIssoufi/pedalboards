@@ -56,14 +56,14 @@ it('names the trigger of the fields after the field searched', () => {
 
 it('calls onSubmit with the text and the field to search in', () => {
   const onSubmit = vi.fn();
-  render(<Search onSubmit={onSubmit} field="categories" />);
+  render(<Search onSubmit={onSubmit} field="category" />);
   fireEvent.change(getText(), { target: { value: 'MDA' } });
 
   fireEvent.submit(getText().form);
 
   expect(onSubmit).toHaveBeenCalledTimes(1);
   const [formData] = onSubmit.mock.calls[0];
-  expect(Object.fromEntries(formData)).toEqual({ value: 'MDA', label: 'categories' });
+  expect(Object.fromEntries(formData)).toEqual({ value: 'MDA', field: 'category' });
 });
 
 it('calls onSubmit with the form once the typing in the text field pauses', () => {
@@ -78,7 +78,7 @@ it('calls onSubmit with the form once the typing in the text field pauses', () =
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     const [formData] = onSubmit.mock.calls[0];
-    expect(Object.fromEntries(formData)).toEqual({ value: 'MDA', label: 'name' });
+    expect(Object.fromEntries(formData)).toEqual({ value: 'MDA', field: 'name' });
   } finally {
     vi.useRealTimers();
   }
@@ -92,9 +92,9 @@ it('calls onSubmit at once with the picked field and the text', () => {
   pickField('Category');
 
   expect(onSubmit).toHaveBeenCalledTimes(1);
-  expect(Object.fromEntries(onSubmit.mock.calls[0][0])).toEqual({ value: 'Reverb', label: 'categories' });
+  expect(Object.fromEntries(onSubmit.mock.calls[0][0])).toEqual({ value: 'Reverb', field: 'category' });
   expect(getFieldShown()).toBe('category');
-  expect(readForm()).toEqual({ value: 'Reverb', label: 'categories' });
+  expect(readForm()).toEqual({ value: 'Reverb', field: 'category' });
 });
 
 it('drops the pending search of the typing once a field is picked', () => {
@@ -108,7 +108,7 @@ it('drops the pending search of the typing once a field is picked', () => {
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit.mock.calls[0][0].get('label')).toBe('brand');
+    expect(onSubmit.mock.calls[0][0].get('field')).toBe('brand');
   } finally {
     vi.useRealTimers();
   }
@@ -160,7 +160,7 @@ describe('with the filter of the URL', () => {
 
     expect(getText().value).toBe('Gx');
     expect(getFieldShown()).toBe('brand');
-    expect(readForm().label).toBe('brand');
+    expect(readForm().field).toBe('brand');
   });
 
   it('shows a filter on the name of the plugins', () => {
@@ -197,7 +197,7 @@ describe('with the filter of the URL', () => {
   it('follows a new filter of the URL', () => {
     const { rerender } = render(<Search value="Gx" field="brand" />);
 
-    rerender(<Search value="Delay" field="categories" />);
+    rerender(<Search value="Delay" field="category" />);
 
     expect(getText().value).toBe('Delay');
     expect(getFieldShown()).toBe('category');

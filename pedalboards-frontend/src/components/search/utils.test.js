@@ -1,7 +1,7 @@
 import { isTextOfValue, toSearchField, toSearchText } from './utils';
 
 describe('toSearchField', () => {
-  it.each(['name', 'brand', 'categories'])('keeps the field %s', (field) => {
+  it.each(['name', 'brand', 'category'])('keeps the field %s', (field) => {
     expect(toSearchField(field)).toBe(field);
   });
 
@@ -10,6 +10,7 @@ describe('toSearchField', () => {
     ['null', null],
     ['an unknown field', 'title'],
     ['the label, which the menu no longer offers', 'label'],
+    ['the category field of the API', 'categories'],
     ['a field in another case', 'Brand'],
     ['a number', 1]
   ])('gives name for %s', (description, field) => {

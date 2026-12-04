@@ -12,6 +12,9 @@ import {
 // Redux - store
 import setupStore from '../../redux/store';
 
+// Services
+import { PedalboardService } from '../../services';
+
 // Test utils
 import { jsonResponse } from '../../test-utils/fetch';
 
@@ -44,10 +47,22 @@ const SEARCH_DEBOUNCE_WAIT_MS = 1000;
 // Lets the answers of the requests started so far reach the store, and the page render them
 const flushAnswers = () => act(async () => {});
 
-// Filters of a fetched URL, without their `filterby[...]` wrapper, such as [['brand', 'MDA']]
+// Parameters of the page in a fetched URL
+const PAGE_PARAMS = ['page', 'pagesize'];
+
+// Search, filters and sort of a fetched URL, but its page, the search without its `filterby[...]`
+// wrapper: [['name', 'Gx'], ['label', 'Gx'], ['brand', 'MDA'], ['orderby', 'brand']]
 const filtersOf = url => [...url.searchParams.entries()]
-  .filter(([key]) => key.startsWith('filterby['))
-  .map(([key, value]) => [key.slice('filterby['.length, -1), value]);
+  .filter(([key]) => !PAGE_PARAMS.includes(key))
+  .map(([key, value]) => [key.replace(/^filterby\[(.*)\]$/, '$1'), value]);
+
+// Brands and categories of the API, which the filters list
+const FACETS_ANSWER = {
+  data: {
+    brands: [{ name: 'A&B', count: 1 }, { name: 'MDA', count: 12 }, { name: 'TAP', count: 3 }],
+    categories: [{ name: 'Delay', count: 4 }, { name: 'Reverb', count: 7 }]
+  }
+};
 
 describe('PluginsPage', () => {
   let location;
@@ -119,9 +134,15 @@ describe('PluginsPage', () => {
   const fillSearch = ({ value, filter }) => {
     const input = screen.getByRole('searchbox');
     input.value = value;
-    if (filter) input.form.elements.label.value = filter;
+    if (filter) input.form.elements.field.value = filter;
     return input.form;
   };
+
+  // The brands and categories answer at once, so that the fetches of the tests are those of the
+  // plugins alone
+  beforeEach(() => {
+    vi.spyOn(PedalboardService, 'getFacets').mockResolvedValue(FACETS_ANSWER);
+  });
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -344,15 +365,19 @@ describe('PluginsPage', () => {
     });
   });
 
-  it('starts a new search on the first page', async () => {
-    await renderPage({ url: '/plugins?brand=MDA&page=4', countPlugins: 5 });
+  it('starts a new search on the first page, keeping the filters and the sort', async () => {
+    await renderPage({ url: '/plugins?brand=MDA&sort=brand&page=4', countPlugins: 5 });
 
-    fireEvent.submit(fillSearch({ value: ' Gx ', filter: 'categories' }));
+    fireEvent.submit(fillSearch({ value: ' Gx ', filter: 'category' }));
     await flushAnswers();
 
-    expect(location.search).toBe('?categories=Gx');
+    expect(location.search).toBe('?q=Gx&in=category&brand=MDA&sort=brand');
     expect(location.pathname).toBe('/plugins');
-    expect(lastFetch()).toEqual({ filters: [['categories', 'Gx']], page: 1, pageSize: 10 });
+    expect(lastFetch()).toEqual({
+      filters: [['categories', 'Gx'], ['brand', 'MDA'], ['orderby', 'brand']],
+      page: 1,
+      pageSize: 10
+    });
   });
 
   it('searches the text at once in the field picked in the menu', async () => {
@@ -363,19 +388,22 @@ describe('PluginsPage', () => {
     fireEvent.click(screen.getByRole('option', { name: /^Brand/ }));
     await flushAnswers();
 
-    expect(location.search).toBe('?brand=Gx');
+    expect(location.search).toBe('?q=Gx&in=brand');
     expect(lastFetch()).toEqual({ filters: [['brand', 'Gx']], page: 1, pageSize: 10 });
     expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in brand');
   });
 
-  it('lists all the plugins again when the search is emptied', async () => {
-    await renderPage({ url: '/plugins?brand=MDA&page=2', countPlugins: 3 });
+  it.each([
+    ['all the plugins', '/plugins?q=Gx&page=2', '', []],
+    ['the plugins of the filters', '/plugins?q=Gx&brand=MDA&page=2', '?brand=MDA', [['brand', 'MDA']]]
+  ])('lists %s again when the search is emptied', async (_case, url, search, filters) => {
+    await renderPage({ url, countPlugins: 3 });
 
     fireEvent.submit(fillSearch({ value: '' }));
     await flushAnswers();
 
-    expect(location.search).toBe('');
-    expect(lastFetch()).toEqual({ filters: [], page: 1, pageSize: 10 });
+    expect(location.search).toBe(search);
+    expect(lastFetch()).toEqual({ filters, page: 1, pageSize: 10 });
   });
 
   it.each([
@@ -408,20 +436,22 @@ describe('PluginsPage', () => {
   });
 
   it.each([
-    ['a field of the menu', '/plugins?brand=Gx', 'Search in brand'],
+    ['a field of the menu', '/plugins?q=Gx&in=brand', 'Search in brand'],
+    ['the name, the field by default', '/plugins?q=Gx', 'Search in name'],
+    ['a field of a former URL', '/plugins?categories=Gx', 'Search in category'],
     // The label is no longer in the menu: the name stands in, since a name search finds labels too
-    ['the label, which the menu no longer offers', '/plugins?label=Gx', 'Search in name']
-  ])('shows the filter of the URL in the search form for %s', async (_case, url, triggerName) => {
+    ['the label of a former URL', '/plugins?label=Gx', 'Search in name']
+  ])('shows the search of the URL in the search form for %s', async (_case, url, triggerName) => {
     await renderPage({ url });
 
     expect(screen.getByRole('searchbox').value).toBe('Gx');
     expect(getFieldTrigger().getAttribute('aria-label')).toBe(triggerName);
   });
 
-  it('shows the filter of a new URL in the search form', async () => {
-    await renderPage({ url: '/plugins?brand=MDA', plugins: [PLUGIN] });
+  it('shows the search of a new URL in the search form', async () => {
+    await renderPage({ url: '/plugins?q=MDA&in=brand', plugins: [PLUGIN] });
 
-    await act(async () => { navigate('/plugins?categories=Delay'); });
+    await act(async () => { navigate('/plugins?q=Delay&in=category'); });
     await flushAnswers();
 
     expect(screen.getByRole('searchbox').value).toBe('Delay');
@@ -449,7 +479,7 @@ describe('PluginsPage', () => {
       });
       await flushAnswers();
 
-      expect(location.search).toBe('?name=MDA');
+      expect(location.search).toBe('?q=MDA');
       expect(fetchCount()).toBe(2);
       expect(lastFetch().filters).toEqual([['name', 'MDA'], ['label', 'MDA']]);
     });
@@ -462,7 +492,7 @@ describe('PluginsPage', () => {
       fireEvent.submit(input.form);
       await flushAnswers();
 
-      expect(location.search).toBe('?name=SPhaser');
+      expect(location.search).toBe('?q=SPhaser');
       expect(lastFetch().filters).toEqual([['name', 'SPhaser'], ['label', 'SPhaser']]);
       expect(getFieldTrigger().getAttribute('aria-label')).toBe('Search in name');
 
@@ -487,7 +517,7 @@ describe('PluginsPage', () => {
         vi.advanceTimersByTime(SEARCH_DEBOUNCE_WAIT_MS);
       });
 
-      expect(location.search).toBe('?name=Gx');
+      expect(location.search).toBe('?q=Gx');
       await flushAnswers();
       // A second entry for the same search would keep the search after one step back
       act(() => {
@@ -638,9 +668,11 @@ describe('PluginsPage', () => {
     const getRegion = () => screen.getByRole('status');
     const statusText = () => getRegion().textContent;
 
-    it('reads the waiting before the first answer', () => {
+    it('reads the waiting before the first answer', async () => {
       vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
       renderAt('/plugins');
+      // Lets the brands and the categories of the filters answer
+      await flushAnswers();
 
       expect(statusText()).toBe(LOADING_TEXT);
     });
@@ -779,6 +811,236 @@ describe('PluginsPage', () => {
 
       const heading = screen.getByRole('heading', { level: 1, name: HEADING_TEXT });
       expect(heading.getAttribute('tabindex')).toBe('-1');
+    });
+  });
+
+  describe('its filters', () => {
+    const getFiltersColumn = () => screen.getByRole('complementary', { name: 'Filters' });
+    const getChip = name => within(getFiltersColumn()).getByRole('button', { name });
+    const getBrandCheckbox = name => within(getFiltersColumn()).getByRole('checkbox', { name });
+
+    it('lists the categories and the brands of the API in a column beside the plugins', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      const chips = within(getFiltersColumn()).getAllByRole('button').map(chip => chip.textContent);
+      const brands = within(getFiltersColumn()).getAllByRole('checkbox')
+        .map(checkbox => checkbox.closest('label').textContent);
+      expect(chips).toEqual(['All', 'Delay', 'Reverb']);
+      expect(brands).toEqual(['A&B', 'MDA', 'TAP']);
+      expect(PedalboardService.getFacets).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the filters of the URL as picked', async () => {
+      await renderPage({ url: '/plugins?category=Delay&brand=MDA&brand=TAP' });
+
+      expect(getChip('Delay').getAttribute('aria-pressed')).toBe('true');
+      expect(getChip('All').getAttribute('aria-pressed')).toBe('false');
+      expect(getBrandCheckbox('MDA').checked).toBe(true);
+      expect(getBrandCheckbox('TAP').checked).toBe(true);
+      expect(getBrandCheckbox('A&B').checked).toBe(false);
+    });
+
+    it('shows the first page of a category, keeping the search, the brands and the sort', async () => {
+      await renderPage({ url: '/plugins?q=Gx&brand=MDA&sort=brand&page=3', countPlugins: 5 });
+
+      fireEvent.click(getChip('Delay'));
+      await flushAnswers();
+
+      expect(location.search).toBe('?q=Gx&category=Delay&brand=MDA&sort=brand');
+      expect(lastFetch()).toEqual({
+        filters: [['name', 'Gx'], ['label', 'Gx'], ['category', 'Delay'], ['brand', 'MDA'], ['orderby', 'brand']],
+        page: 1,
+        pageSize: 10
+      });
+    });
+
+    it('lists every category again from "All"', async () => {
+      await renderPage({ url: '/plugins?category=Delay&page=2', countPlugins: 3 });
+
+      fireEvent.click(getChip('All'));
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+      expect(lastFetch()).toEqual({ filters: [], page: 1, pageSize: 10 });
+    });
+
+    it('adds a brand ticked to the brands of the URL, on the first page', async () => {
+      await renderPage({ url: '/plugins?brand=MDA&page=2', countPlugins: 3 });
+
+      fireEvent.click(getBrandCheckbox('TAP'));
+      await flushAnswers();
+
+      expect(location.search).toBe('?brand=MDA&brand=TAP');
+      expect(lastFetch()).toEqual({ filters: [['brand', 'MDA'], ['brand', 'TAP']], page: 1, pageSize: 10 });
+    });
+
+    it('drops a brand unticked', async () => {
+      await renderPage({ url: '/plugins?brand=MDA&brand=TAP' });
+
+      fireEvent.click(getBrandCheckbox('MDA'));
+      await flushAnswers();
+
+      expect(location.search).toBe('?brand=TAP');
+    });
+
+    it('keeps the brand of a URL that the API no longer lists, so that it can be unticked', async () => {
+      await renderPage({ url: '/plugins?brand=Gone' });
+
+      fireEvent.click(getBrandCheckbox('Gone'));
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+    });
+
+    it('says so when the filters fail to load, the plugins still showing', async () => {
+      PedalboardService.getFacets.mockRejectedValue(new TypeError('offline'));
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await flushAnswers();
+
+      expect(within(getFiltersColumn()).getByText('Could not load the filters, try again later.'))
+        .toBeDefined();
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+    });
+  });
+
+  describe('its sort', () => {
+    const getSortTrigger = () => screen.getByRole('button', { name: /^Sort by/ });
+
+    // Picks a sort in its menu, such as 'Brand'
+    const pickSort = (name) => {
+      fireEvent.click(getSortTrigger());
+      fireEvent.click(screen.getByRole('option', { name: new RegExp(`^${name}`) }));
+    };
+
+    it('fetches the plugins in the sort of the URL, shown in its menu', async () => {
+      await renderPage({ url: '/plugins?sort=label-desc' });
+
+      expect(getSortTrigger().textContent).toBe('Name, Z to A');
+      expect(lastFetch()).toEqual({ filters: [['orderby', 'label-desc']], page: 1, pageSize: 10 });
+    });
+
+    it('shows the first page of the sort picked, keeping the search and the filters', async () => {
+      await renderPage({ url: '/plugins?q=Gx&brand=MDA&page=2', countPlugins: 3 });
+
+      pickSort('Category');
+      await flushAnswers();
+
+      expect(location.search).toBe('?q=Gx&brand=MDA&sort=category');
+      expect(lastFetch().filters).toEqual([['name', 'Gx'], ['label', 'Gx'], ['brand', 'MDA'], ['orderby', 'category']]);
+      expect(lastFetch().page).toBe(1);
+    });
+
+    it('leaves the sort by name, the sort by default, out of the URL', async () => {
+      await renderPage({ url: '/plugins?sort=brand' });
+
+      pickSort('Name, A to Z');
+      await flushAnswers();
+
+      expect(location.search).toBe('');
+      expect(lastFetch().filters).toEqual([]);
+    });
+
+    it('fetches nothing when the sort shown is picked again', async () => {
+      await renderPage({ url: '/plugins?sort=brand' });
+
+      pickSort('Brand');
+      await flushAnswers();
+
+      expect(location.search).toBe('?sort=brand');
+      expect(fetchCount()).toBe(1);
+    });
+  });
+
+  describe('its count line', () => {
+    const countText = () => document.querySelector('.catalogue-count').textContent;
+
+    it.each([
+      ['the plugins of the library with the page', '/plugins', 3, '25 plugins in the library, page 1 of 3'],
+      ['the results of a search', '/plugins?q=Gx', 1, '25 results'],
+      ['the results of a filter on its page', '/plugins?brand=MDA&page=2', 3, '25 results, page 2 of 3']
+    ])('reads %s', async (_case, url, countPlugins, expected) => {
+      await renderPage({
+        url, countPlugins, plugins: [PLUGIN], totalCount: 25
+      });
+
+      expect(countText()).toBe(expected);
+    });
+
+    it('is empty while the plugins load', async () => {
+      vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
+      renderAt('/plugins');
+      // Lets the brands and the categories of the filters answer
+      await flushAnswers();
+
+      expect(countText()).toBe('');
+    });
+
+    it('is empty when the plugins fail to load', async () => {
+      await renderPage({ url: '/plugins', status: SERVER_ERROR_STATUS });
+
+      expect(countText()).toBe('');
+    });
+  });
+
+  describe('on a phone', () => {
+    const getSheetButton = () => screen.getByRole('button', { name: /^Filters/ });
+    const getSheet = () => document.querySelector('dialog.filters-sheet');
+
+    // The narrow layout matches, as on a phone
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', vi.fn(() => ({
+        matches: true,
+        addEventListener: () => {},
+        removeEventListener: () => {}
+      })));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('moves the filters from their column to a sheet, behind a button', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      expect(screen.queryByRole('complementary', { name: 'Filters' })).toBeNull();
+      expect(getSheetButton().getAttribute('aria-haspopup')).toBe('dialog');
+      expect(getSheet().hasAttribute('open')).toBe(false);
+    });
+
+    it('tells how many filters are on, in the name of the button', async () => {
+      await renderPage({ url: '/plugins?q=Gx&category=Delay&brand=MDA&brand=TAP' });
+
+      expect(getSheetButton().getAttribute('aria-label')).toBe('Filters (3 on)');
+    });
+
+    it('shows the filters in the sheet, under its title', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      fireEvent.click(getSheetButton());
+
+      const sheet = screen.getByRole('dialog', { name: 'Filters' });
+      const headings = within(sheet).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+      expect(headings).toEqual(['Category', 'Brand']);
+      expect(within(sheet).getByRole('checkbox', { name: 'MDA' })).toBeDefined();
+    });
+
+    it('applies a filter at once, then shows its results from the foot of the sheet', async () => {
+      await renderPage({
+        url: '/plugins', countPlugins: 1, plugins: [PLUGIN], totalCount: 12
+      });
+      fireEvent.click(getSheetButton());
+      const sheet = screen.getByRole('dialog', { name: 'Filters' });
+
+      fireEvent.click(within(sheet).getByRole('checkbox', { name: 'MDA' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('?brand=MDA');
+      expect(getSheet().hasAttribute('open')).toBe(true);
+
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Show 12 results' }));
+
+      expect(getSheet().hasAttribute('open')).toBe(false);
+      expect(document.activeElement).toBe(getSheetButton());
     });
   });
 });

@@ -156,7 +156,7 @@ it('encodes the categories of the filter links', () => {
 
   const hrefs = [...container.querySelectorAll('.plugin-category')]
     .map(link => link.getAttribute('href'));
-  expect(hrefs).toEqual(['/plugins?categories=A%26B', '/plugins?categories=C%2B%2B']);
+  expect(hrefs).toEqual(['/plugins?category=A%26B', '/plugins?category=C%2B%2B']);
 });
 
 it('shows the loader in place of the details while loading', () => {

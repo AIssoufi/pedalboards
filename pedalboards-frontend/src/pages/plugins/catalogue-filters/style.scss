@@ -1,0 +1,21 @@
+.catalogue-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+// Heading of a group, in small capitals as the titles of the menus
+.catalogue-filters-heading {
+  margin: 0 0 12px;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.catalogue-filters-error {
+  margin: -16px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}

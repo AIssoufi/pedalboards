@@ -66,7 +66,7 @@ it('loads the screenshots of the first row at once, the others once they near th
 
   const loadings = [...container.querySelectorAll('img')]
     .map(screenshot => screenshot.getAttribute('loading'));
-  expect(loadings).toEqual([null, null, null, null, null, 'lazy', 'lazy']);
+  expect(loadings).toEqual([null, null, null, null, 'lazy', 'lazy', 'lazy']);
 });
 
 it('shows placeholder cards, hidden from screen readers, in place of the cards while loading', () => {

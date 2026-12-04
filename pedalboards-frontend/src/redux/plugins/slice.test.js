@@ -49,7 +49,7 @@ describe('loadPlugins', () => {
       .mockResolvedValue(jsonResponse({ body: { data: [PLUGIN], count: 15, numberPages: 1 } }));
     const store = setupStore();
 
-    const request = store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+    const request = store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
     expect(selectPage({ store }).isLoading).toBe(true);
     await request;
 
@@ -61,15 +61,16 @@ describe('loadPlugins', () => {
     expect(fetchedUrl().search).not.toContain('filterby');
   });
 
-  it('filters the plugins on the fields of the filters', async () => {
+  it('loads the plugins of the search and the filters of the query', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ body: { data: [PLUGIN] } }));
     const store = setupStore();
 
     await store.dispatch(loadPlugins({
-      filters: new URLSearchParams('categories=Delay'), page: 1, pageSize: PAGE_SIZE
+      query: { search: { field: 'category', text: 'Delay' }, brands: ['MDA'], page: 1 }, pageSize: PAGE_SIZE
     }));
 
     expect(fetchedUrl().searchParams.get('filterby[categories]')).toBe('Delay');
+    expect(fetchedUrl().searchParams.get('brand')).toBe('MDA');
     expect(selectPage({ store }).plugins).toEqual([PLUGIN]);
   });
 
@@ -80,7 +81,7 @@ describe('loadPlugins', () => {
     vi.spyOn(window, 'fetch').mockImplementation(answer);
     const store = setupStore();
 
-    const action = await store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
+    const action = await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
     expect(action.type).toBe(loadPlugins.rejected.type);
     expect(selectPage({ store })).toMatchObject({ isLoading: false, hasFailed: true });
@@ -93,8 +94,8 @@ describe('loadPlugins', () => {
       .mockRejectedValueOnce(new TypeError('offline'));
     const store = setupStore();
 
-    await store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
-    await store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+    await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
+    await store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
 
     expect(selectPage({ store })).toMatchObject({
       plugins: [PLUGIN], pageCount: 1, hasFailed: true
@@ -104,9 +105,9 @@ describe('loadPlugins', () => {
   it('clears the failure when a new request starts', async () => {
     vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
     const store = setupStore();
-    await store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
+    await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
-    store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
+    store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
     expect(selectPage({ store })).toMatchObject({ isLoading: true, hasFailed: false });
     expect(store.getState().plugins.error).toBeNull();
@@ -115,8 +116,8 @@ describe('loadPlugins', () => {
   it('ignores the late answer of an earlier request', async () => {
     const answers = holdFetch();
     const store = setupStore();
-    const first = store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
-    const second = store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+    const first = store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
+    const second = store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
 
     answers[1]({ data: [PLUGIN], numberPages: 2 });
     await second;
@@ -130,7 +131,7 @@ describe('loadPlugins', () => {
     holdFetch();
     const store = setupStore();
 
-    const request = store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
+    const request = store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
     request.abort();
     await request;
 
@@ -140,8 +141,8 @@ describe('loadPlugins', () => {
   it('ignores the abort of an earlier request', async () => {
     const answers = holdFetch();
     const store = setupStore();
-    const first = store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
-    const second = store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+    const first = store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
+    const second = store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
 
     first.abort();
     await first;
@@ -156,7 +157,7 @@ describe('loadPlugins', () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ body: { data: 'none' } }));
     const store = setupStore();
 
-    await store.dispatch(loadPlugins({ page: 1, pageSize: PAGE_SIZE }));
+    await store.dispatch(loadPlugins({ query: { page: 1 }, pageSize: PAGE_SIZE }));
 
     expect(selectPage({ store })).toMatchObject({ plugins: [], pageCount: 0 });
   });
@@ -167,7 +168,7 @@ describe('loadPlugins', () => {
         () => Promise.resolve(jsonResponse({ body: { data: [PLUGIN], numberPages: 3 } }))
       );
       const store = setupStore();
-      await store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE, search }));
+      await store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search }));
       return store;
     };
 
@@ -175,7 +176,7 @@ describe('loadPlugins', () => {
       const store = await setupHeldList();
       holdFetch();
 
-      store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
+      store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
 
       expect(selectPage({ store, search: HELD_SEARCH })).toEqual({
         plugins: [PLUGIN], pageCount: 3, pluginCount: 1, isLoading: false, hasFailed: false
@@ -186,7 +187,7 @@ describe('loadPlugins', () => {
       const store = await setupHeldList({ search: '' });
       holdFetch();
 
-      store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE, search: '' }));
+      store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search: '' }));
 
       expect(selectPage({ store, search: '' }).isLoading).toBe(false);
     });
@@ -195,7 +196,7 @@ describe('loadPlugins', () => {
       const store = await setupHeldList();
       vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
 
-      await store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
+      await store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE, search: HELD_SEARCH }));
 
       expect(selectPage({ store, search: HELD_SEARCH })).toMatchObject({
         plugins: [PLUGIN], isLoading: false, hasFailed: false
@@ -207,7 +208,7 @@ describe('loadPlugins', () => {
       holdFetch();
 
       const request = store.dispatch(loadPlugins({
-        page: 2, pageSize: PAGE_SIZE, search: HELD_SEARCH
+        query: { page: 2 }, pageSize: PAGE_SIZE, search: HELD_SEARCH
       }));
       request.abort();
       await request;
@@ -221,11 +222,11 @@ describe('loadPlugins', () => {
       const store = await setupHeldList();
       holdFetch();
 
-      store.dispatch(loadPlugins({ page: 3, pageSize: PAGE_SIZE, search: OTHER_SEARCH }));
+      store.dispatch(loadPlugins({ query: { page: 3 }, pageSize: PAGE_SIZE, search: OTHER_SEARCH }));
       expect(selectPage({ store, search: OTHER_SEARCH }).isLoading).toBe(true);
 
       vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
-      await store.dispatch(loadPlugins({ page: 3, pageSize: PAGE_SIZE, search: OTHER_SEARCH }));
+      await store.dispatch(loadPlugins({ query: { page: 3 }, pageSize: PAGE_SIZE, search: OTHER_SEARCH }));
       expect(selectPage({ store, search: OTHER_SEARCH }).hasFailed).toBe(true);
     });
 
@@ -238,9 +239,9 @@ describe('loadPlugins', () => {
 
       vi.spyOn(window, 'fetch').mockResolvedValue(jsonResponse({ body: { data: [PLUGIN] } }));
       const store = setupStore();
-      await store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+      await store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
       holdFetch();
-      store.dispatch(loadPlugins({ page: 2, pageSize: PAGE_SIZE }));
+      store.dispatch(loadPlugins({ query: { page: 2 }, pageSize: PAGE_SIZE }));
 
       expect(selectPage({ store }).isLoading).toBe(true);
     });

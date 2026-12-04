@@ -32,14 +32,4 @@ const toPluginsPage = (answer) => {
   };
 };
 
-/**
- * Tells whether filters hold at least one field.
- *
- * @param {*} filters - Filters of the plugins page.
- * @returns {boolean} True for URLSearchParams with an entry.
- */
-const hasPluginFilters = filters => (
-  filters instanceof URLSearchParams && [...filters.keys()].length > 0
-);
-
-export { hasPluginFilters, toPluginsPage };
+export { toPluginsPage };
