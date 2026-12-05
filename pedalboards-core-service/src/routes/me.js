@@ -1,12 +1,35 @@
-// Routes of the signed-in member, under `/api/me` (decision 0017): who they are, and their display
-// name. Every one of them sits behind the session check, and the changes behind the origin check.
+// Routes of the signed-in member, under `/api/me` (decision 0017): who they are, their display
+// name, their pedalboards and their favourites. Every one of them sits behind the session check,
+// and the changes behind the origin check.
 import express, { Router } from 'express';
 
-import { MAX_ACCOUNT_BODY, MAX_DISPLAY_NAME_LENGTH, ME_ROUTE, MESSAGES } from '../constants.js';
+import {
+	BOARDS_ROUTE,
+	FAVOURITES_ROUTE,
+	MAX_ACCOUNT_BODY,
+	MAX_BOARD_BODY,
+	MAX_DISPLAY_NAME_LENGTH,
+	MAX_IMPORT_BODY,
+	ME_ROUTE,
+	MESSAGES
+} from '../constants.js';
 import { updateDisplayName } from '../db/accounts.js';
+import { createBoard, deleteBoard, importBoards, listBoards, updateBoard } from '../db/boards.js';
+import { addFavourite, importFavourites, listFavourites, removeFavourite } from '../db/favourites.js';
 import { InvalidInputError } from '../errors.js';
 import { createOriginCheck } from '../middlewares.js';
 import { createSessionCheck } from '../session.js';
+import {
+	isPluginId, readBoardChanges, readFavouriteIds, readImportedBoards, readNewBoard
+} from '../utils/board-input.js';
+
+/** Paths of the pedalboards and the favourites of the member */
+const BOARDS_PATH = `${ME_ROUTE}${BOARDS_ROUTE}`;
+const BOARD_PATH = `${BOARDS_PATH}/:boardId`;
+const BOARDS_IMPORT_PATH = `${BOARDS_PATH}/import`;
+const FAVOURITES_PATH = `${ME_ROUTE}${FAVOURITES_ROUTE}`;
+const FAVOURITE_PATH = `${FAVOURITES_PATH}/:pluginId`;
+const FAVOURITES_IMPORT_PATH = `${FAVOURITES_PATH}/import`;
 
 /** Control characters, which a display name may not hold */
 const CONTROL_CHARACTERS = /\p{Cc}/u;
@@ -30,9 +53,31 @@ export const readDisplayName = body => {
 };
 
 /**
+ * Reads the id of a plugin in the path of a favourite route.
+ *
+ * @param {unknown} value - Parameter of the path, decoded.
+ * @returns {string} The id.
+ * @throws {InvalidInputError} When it cannot be the id of a plugin.
+ */
+const readPluginIdParameter = value => {
+	if (!isPluginId(value)) {
+		throw new InvalidInputError('The id of a plugin must hold 1 to 100 characters');
+	}
+	return value;
+};
+
+/**
  * Builds the router of the signed-in member, under `/api/me`:
  * - `GET /me`: the member;
- * - `PATCH /me`: changes their display name, from a JSON body `{ name }`.
+ * - `PATCH /me`: changes their display name, from a JSON body `{ name }`;
+ * - `GET /me/boards`: their pedalboards, the last changed first;
+ * - `POST /me/boards`: saves a pedalboard, from `{ name, pedals, description?, isPublic? }`;
+ * - `PATCH /me/boards/:boardId`: changes any of these fields of one;
+ * - `DELETE /me/boards/:boardId`: deletes one, and its public page with it;
+ * - `POST /me/boards/import`: adds the pedalboards kept in the browser, `{ boards }`, each once;
+ * - `GET /me/favourites`: the ids of their favourite plugins, the oldest first;
+ * - `PUT` and `DELETE /me/favourites/:pluginId`: adds or removes one;
+ * - `POST /me/favourites/import`: adds the favourites kept in the browser, `{ ids }`, each once.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the accounts.
@@ -53,6 +98,64 @@ export const createMeRouter = ({ db, auth, origins }) => {
 		const name = readDisplayName(req.body);
 		await updateDisplayName({ db, userId: res.locals.member.id, name });
 		res.json({ msg: MESSAGES.memberUpdated, data: { ...res.locals.member, name } });
+	});
+
+	router.get(BOARDS_PATH, async (req, res) => {
+		const boards = await listBoards({ db, userId: res.locals.member.id });
+		res.json({ msg: MESSAGES.boardsFound, data: boards });
+	});
+
+	router.post(BOARDS_PATH, express.json({ limit: MAX_BOARD_BODY }), async (req, res) => {
+		const board = await createBoard({ db, userId: res.locals.member.id, board: readNewBoard(req.body) });
+		res.status(201).json({ msg: MESSAGES.boardCreated, data: board });
+	});
+
+	router.post(BOARDS_IMPORT_PATH, express.json({ limit: MAX_IMPORT_BODY }), async (req, res) => {
+		const userId = res.locals.member.id;
+		const added = await importBoards({ db, userId, boards: readImportedBoards(req.body) });
+		res.json({ msg: MESSAGES.boardsImported, data: { added, boards: await listBoards({ db, userId }) } });
+	});
+
+	router.patch(BOARD_PATH, express.json({ limit: MAX_BOARD_BODY }), async (req, res) => {
+		const changes = readBoardChanges(req.body);
+		const board = await updateBoard({ db, userId: res.locals.member.id, id: req.params.boardId, changes });
+		if (!board) {
+			res.status(404).json({ msg: MESSAGES.boardNotFound });
+			return;
+		}
+		res.json({ msg: MESSAGES.boardUpdated, data: board });
+	});
+
+	router.delete(BOARD_PATH, async (req, res) => {
+		const isDeleted = await deleteBoard({ db, userId: res.locals.member.id, id: req.params.boardId });
+		if (!isDeleted) {
+			res.status(404).json({ msg: MESSAGES.boardNotFound });
+			return;
+		}
+		res.json({ msg: MESSAGES.boardDeleted });
+	});
+
+	router.get(FAVOURITES_PATH, async (req, res) => {
+		const ids = await listFavourites({ db, userId: res.locals.member.id });
+		res.json({ msg: MESSAGES.favouritesFound, data: ids });
+	});
+
+	router.post(FAVOURITES_IMPORT_PATH, express.json({ limit: MAX_IMPORT_BODY }), async (req, res) => {
+		const userId = res.locals.member.id;
+		const added = await importFavourites({ db, userId, ids: readFavouriteIds(req.body) });
+		res.json({ msg: MESSAGES.favouritesImported, data: { added, ids: await listFavourites({ db, userId }) } });
+	});
+
+	router.put(FAVOURITE_PATH, async (req, res) => {
+		const userId = res.locals.member.id;
+		await addFavourite({ db, userId, pluginId: readPluginIdParameter(req.params.pluginId) });
+		res.json({ msg: MESSAGES.favouriteAdded, data: await listFavourites({ db, userId }) });
+	});
+
+	router.delete(FAVOURITE_PATH, async (req, res) => {
+		const userId = res.locals.member.id;
+		await removeFavourite({ db, userId, pluginId: readPluginIdParameter(req.params.pluginId) });
+		res.json({ msg: MESSAGES.favouriteRemoved, data: await listFavourites({ db, userId }) });
 	});
 
 	return router;

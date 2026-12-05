@@ -115,6 +115,14 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 | `/api/auth/*` | The sign-in of Better Auth, such as `POST /api/auth/sign-in/social`, `POST /api/auth/sign-in/magic-link`, `GET /api/auth/get-session` and `POST /api/auth/sign-out` |
 | `GET /api/me` | `{ msg, data: { id, email, name, image, role } }`: the signed-in member, or a `401` |
 | `PATCH /api/me` | Changes the display name, from a JSON body `{ name }` of 1 to 50 characters: `{ msg, data }` |
+| `GET /api/me/boards` | `{ msg, data }`: the pedalboards of the member, the last changed first, each `{ id, name, pedals, description, isPublic, slug, createdAt, updatedAt }` |
+| `POST /api/me/boards` | Saves a pedalboard from `{ name, pedals, description?, isPublic? }`, private by default: `201` and `{ msg, data }` |
+| `PATCH /api/me/boards/:boardId` | Changes any of `name`, `pedals`, `description` and `isPublic`: `{ msg, data }`, or a `404` for a pedalboard of another member |
+| `DELETE /api/me/boards/:boardId` | Deletes a pedalboard, and its public page with it: `{ msg }`, or a `404` |
+| `POST /api/me/boards/import` | Adds the pedalboards kept in the browser, `{ boards: [{ name, pedals }] }` (1 to 20), private, apart from those the account holds with the same name and chain: `{ msg, data: { added, boards } }` |
+| `GET /api/me/favourites` | `{ msg, data }`: the ids of the favourite plugins, the oldest first |
+| `PUT /api/me/favourites/:pluginId`, `DELETE /api/me/favourites/:pluginId` | Adds or removes a favourite: `{ msg, data }`, the ids once changed |
+| `POST /api/me/favourites/import` | Adds the favourites kept in the browser, `{ ids }`, each once: `{ msg, data: { added, ids } }` |
 
 - **Session**: a random id in the `__Secure-pb_session` cookie, `HttpOnly`, `Secure`,
   `SameSite=Lax`, on the domain `pedalboards.issoufi.fr` (`COOKIE_DOMAIN`), so that the admin
@@ -132,6 +140,11 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   suspended account.
 - **Origins**: the account routes answer `403` to a change from a page of another site, or with no
   `Origin` header. Like the admin routes, they send no CORS header.
+- **Pedalboards and favourites**: a pedalboard holds a name of 1 to 60 characters, a chain of up to
+  100 pedals `{ id, isOn }` with each plugin once, and a description of up to 500 characters. An
+  account holds 100 pedalboards and 100 favourites at most: past them, the API answers `409`. The
+  slug of the public page is random, 12 letters, and never changes; the id of a pedalboard of
+  another member answers `404`, as one that does not exist.
 - **Settings**: the secrets, which the owner sets with `wrangler secret put` and never go to the
   repository, are `BETTER_AUTH_SECRET` (32 characters or more), `GITHUB_CLIENT_ID` and
   `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY` and
@@ -157,6 +170,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   of the accounts: `users` (with the `role` and the `status`), `sessions`, `accounts` (the sign-in
   methods), `verifications`, `rate_limits`, and `sign_in_emails`, which keeps the SHA-256 of each
   address for one hour.
+- [`migrations/0005_create_boards_and_favourites.sql`](migrations/0005_create_boards_and_favourites.sql)
+  creates the `boards` table (the chain in JSON) and the `favourites` table, both deleted with
+  the account.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once.
 
