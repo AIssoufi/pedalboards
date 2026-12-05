@@ -238,12 +238,16 @@ holds no Cloudflare token, no email address and no secret.
      is `build`, rather than the `wrangler.jsonc` of the site at the repository root;
    - build command `pnpm install --frozen-lockfile && pnpm run build`: the lockfile sits at the
      repository root, above the root directory, so the build installs the workspace itself;
-   - build variables `NODE_VERSION` `26`, the version of `.nvmrc`, and `PNPM_VERSION`
-     `12.14.0`, the `packageManager` of the root `package.json`: both files sit above the root
-     directory too.
+   - no build variable: once Pages has found the Wrangler file, it ignores those of the dashboard
+     (its log prints `Build environment variables: (none found)`). It takes the Node.js version
+     from `pedalboards-cms/.nvmrc`, a link to the `.nvmrc` of the root. Without it, the first build
+     ran on Node.js 22.
 
-   Then add the custom domain `admin.pedalboards.issoufi.fr`. The Access application of step 2
-   already covers it, so its first visit shows the login of Access.
+   The first deploy serves the admin on `pedalboards-admin.pages.dev` and each preview on a
+   subdomain of it: add both to the Access application of step 2 right away, as two more public
+   hostnames, domain `pedalboards-admin.pages.dev`, subdomain empty then `*`. Then add the custom
+   domain `admin.pedalboards.issoufi.fr`, which the application already covers, so that its first
+   visit shows the login of Access.
 
 To check steps 1, 2 and 5, ask for an admin route and an admin page without signing in: Access
 answers each with a redirect to its login page, never with the API nor the admin.
@@ -251,6 +255,7 @@ answers each with a redirect to its login page, never with the API nor the admin
 ```bash
 curl -sI https://pedalboards.issoufi.fr/api/admin/plugins | head -3
 curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
+curl -sI https://pedalboards-admin.pages.dev/plugins | head -3
 ```
 
 Then sign in on https://admin.pedalboards.issoufi.fr: the side bar shows your email. Edit a
