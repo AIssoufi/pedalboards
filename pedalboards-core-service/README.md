@@ -19,8 +19,8 @@ deployed Worker serves the read routes only, on `pedalboards.issoufi.fr/api/*`
 
 - `page` and `pagesize` fall back to 1 and 10 unless they are integers of at least 1, and
   `pagesize` stops at 100.
-- The filters (`filterby[<field>]`) search `brand`, `categories`, `label` and `name` only, and
-  another field answers `400`. A plugin matches when one of the filtered fields holds its text,
+- The filters (`filterby[<field>]`) search `brand`, `categories`, `id`, `label` and `name` only,
+  and another field answers `400`. A plugin matches when one of the filtered fields holds its text,
   taken literally (`%` and `_` included), whatever the case of ASCII letters.
 - A searched text answers `400` when its LIKE pattern exceeds the 50 UTF-8 bytes that D1 takes:
   the text, a `%` on each side and a `\` before each `%`, `_` and `\`. So 48 ASCII letters is

@@ -128,7 +128,7 @@ The deployed API is read only and serves the plugins under `/api`:
 | --- | --- |
 | `GET /api/plugins?page=1&pagesize=10` | A page of plugins sorted by label, with `count`, `currentPage` and `numberPages` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
-| `GET /api/plugins?filterby[name]=gate&orderby=brand` | The same, searched on `name`, `label`, `brand` or `categories`, and sorted by brand |
+| `GET /api/plugins?filterby[name]=gate&orderby=brand` | The same, searched on `name`, `label`, `brand`, `categories` or `id`, and sorted by brand |
 | `GET /api/plugins/count` | The number of plugins |
 | `GET /api/plugin/:id` | One plugin: brand, author, categories, version, LV2 identifier, controls, pedal picture |
 | `GET /api/facets` | Each brand and each category, with its number of plugins |
