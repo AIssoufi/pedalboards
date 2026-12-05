@@ -1,0 +1,102 @@
+// Constants
+import { PLUGINS_PATHNAME } from '../../../constants/routes';
+import { MEMBER_ROLES } from '../../../redux/account/constants';
+import { HEART_PATH } from '../../heart-icon/constants';
+import { FAVOURITES_ONLY_VALUE, FAVOURITES_PARAM } from '../../../utils/catalogue-query/constants';
+
+/** Text of the link to the sign-in page, shown to a visitor who is signed out. */
+export const SIGN_IN_LABEL = 'Sign in';
+
+/** Start of the name of the menu button, which the name of the member ends. */
+export const MENU_BUTTON_LABEL_START = 'Account menu of';
+
+/** Name of the menu, for screen readers. */
+export const MENU_LABEL = 'Account';
+
+/** Id of the menu, which its button controls. */
+export const MENU_ID = 'account-menu';
+
+/** Text of the item that ends the session. */
+export const SIGN_OUT_LABEL = 'Sign out';
+
+/** Message shown in the menu when the session could not be ended. */
+export const SIGN_OUT_ERROR = 'Could not sign out. Check your connection and try again.';
+
+/** Name of each role, in the badge under the address of the member. */
+export const ROLE_LABELS = Object.freeze({
+  [MEMBER_ROLES.MEMBER]: 'Member',
+  [MEMBER_ROLES.AUTHOR]: 'Plugin author',
+  [MEMBER_ROLES.OWNER]: 'Owner'
+});
+
+/** Text of the avatar of a member whose name and address hold no letter to show. */
+export const FALLBACK_INITIALS = '?';
+
+/** Most letters that the avatar shows: the first of the first two words of the name. */
+export const MAX_INITIALS = 2;
+
+/** Side of the icons of the menu, in pixels. */
+export const MENU_ICON_SIZE = 16;
+
+/** Side of the chevron of the menu button, in pixels. */
+export const CHEVRON_SIZE = 14;
+
+/** Box of the icons of the menu, drawn in 24 by 24 as the other line icons of the design. */
+export const MENU_ICON_VIEW_BOX = '0 0 24 24';
+
+/** Chevron of the menu button, pointing down. */
+export const CHEVRON_PATH = 'm6 9 6 6 6-6';
+
+/** Plug of the Admin item, from the design. */
+export const ADMIN_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
+
+/** Door and arrow of the Sign out item, from the design. */
+export const SIGN_OUT_ICON_PATH = 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3';
+
+/** Catalogue listing the favourites only, which the Favourites item opens. */
+export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOURITES_ONLY_VALUE}`;
+
+/**
+ * Item of the menu: a page of the site (`to`) or of another site (`isExternal`, such as the
+ * admin), shown to the members of `roles`, or to everyone without it.
+ *
+ * @typedef {Object} AccountMenuItem
+ * @property {string} id - Key of the item.
+ * @property {string} label - Text of the item.
+ * @property {string} iconPath - Path of its icon, in MENU_ICON_VIEW_BOX.
+ * @property {string} [to] - Page of the site it opens.
+ * @property {boolean} [isExternal] - Whether it opens the admin, whose address the build gives.
+ * @property {string[]} [roles] - Roles that see it.
+ */
+
+/**
+ * Items of the menu, in their order, before Sign out. Each page of the accounts adds its item
+ * when it ships, so that no item leads to a missing page: My pedalboards (#294), Account
+ * settings (#296), My plugins (#297) and Review queue (#298).
+ *
+ * @type {ReadonlyArray<AccountMenuItem>}
+ */
+export const MENU_ITEMS = Object.freeze([
+  {
+    id: 'favourites', label: 'Favourites', iconPath: HEART_PATH, to: FAVOURITES_HREF
+  },
+  {
+    id: 'admin', label: 'Admin', iconPath: ADMIN_ICON_PATH, isExternal: true, roles: [MEMBER_ROLES.OWNER]
+  }
+]);
+
+/** Selector of the items of the menu, which the arrow keys move between. */
+export const MENU_ITEM_SELECTOR = '[role="menuitem"]';
+
+/** Keys that the menu and its button answer. */
+export const KEYS = Object.freeze({
+  ARROW_DOWN: 'ArrowDown',
+  ARROW_UP: 'ArrowUp',
+  HOME: 'Home',
+  END: 'End',
+  ESCAPE: 'Escape',
+  TAB: 'Tab'
+});
+
+/** Item that takes the focus when the menu opens. */
+export const FOCUS_TARGETS = Object.freeze({ FIRST: 'first', LAST: 'last' });

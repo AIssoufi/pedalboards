@@ -163,13 +163,15 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   build. The production frontend calls `/api` on its own origin, and the Pages preview
   deployments, on `*.pages.dev`, call it across origins, which the CORS headers of the Worker
   allow. The Preview variables of the Pages settings did not reach the build.
-- `.env.production` leaves `VITE_BACKEND` empty too, so the header hides its "Admin Panel"
-  link: no page of the site links to the admin. The admin and the admin routes of the API
-  answer the owner signed in with Cloudflare Access only ([Online admin](#online-admin)).
+- `.env.production` sets `VITE_BACKEND` to the admin, which only the account menu of the owner
+  links, once the API tells the site that the member signed in is the owner. The admin and the
+  admin routes of the API answer the owner signed in with Cloudflare Access only
+  ([Online admin](#online-admin)).
 - [`pedalboards-frontend/public/_headers`](../pedalboards-frontend/public/_headers) sets the
   headers that Pages sends with the site: `Strict-Transport-Security`, `X-Frame-Options`, a
   `Permissions-Policy`, a `Content-Security-Policy` that blocks what it does not allow and logs
-  each violation in the console, and a one-year `immutable` cache on `/assets/*`, whose file
+  each violation in the console, and allows the script and the frame of Cloudflare Turnstile on
+  the sign-in page, and a one-year `immutable` cache on `/assets/*`, whose file
   names hold a hash of their content. The Worker sends its own headers.
 - [`pedalboards-cms/public/_headers`](../pedalboards-cms/public/_headers) sets the same headers
   for the admin, with `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff` and
@@ -349,6 +351,7 @@ Apply steps 1 to 5 before the sign-in screen goes live
 4. **Turnstile.** In the Cloudflare dashboard, Turnstile, add a widget `Pedalboards sign-in`, on
    the hostname `pedalboards.issoufi.fr`, in the Invisible mode. Keep its secret key for step 5,
    and give the agent its site key: it is not a secret, the sign-in page of the site shows it.
+   `VITE_TURNSTILE_SITE_KEY` of `pedalboards-frontend/.env.production` holds it.
 5. **Secrets of the Worker.** From any folder of the repository, signed in with
    `pnpm --filter pedalboards-core-service exec wrangler login`, run each command below. Each
    asks for its value and shows nothing of it; the Worker takes it at once, without a deploy.

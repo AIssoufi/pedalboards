@@ -1,0 +1,203 @@
+// Height of the buttons of the header, the minimum target size of a phone with a margin
+$account-control-size: 40px;
+// Width of the Sign in link, which its place keeps while the session is read, so that the theme
+// button does not move when the link shows
+$account-area-min-width: 84px;
+$avatar-size: 30px;
+$menu-width: 260px;
+// Space between the button and the menu under it
+$menu-offset: 8px;
+// Above the content of the page and the compare tray, under the dialogs
+$menu-layer: 45;
+$item-min-height: 40px;
+$item-radius: 9px;
+$badge-radius: 6px;
+
+.account-area {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  min-width: $account-area-min-width;
+}
+
+// Shared look of the Sign in link and of the menu button: a secondary button of the header
+%account-control {
+  display: flex;
+  align-items: center;
+  height: $account-control-size;
+  box-sizing: border-box;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-control);
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition),
+    transform var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.account-sign-in {
+  @extend %account-control;
+  padding: 0 16px;
+  border-radius: var(--pb-radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.account-menu {
+  position: relative;
+  z-index: $menu-layer;
+}
+
+.account-menu-button {
+  @extend %account-control;
+  gap: 8px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--pb-radius-pill);
+  font: inherit;
+  cursor: pointer;
+
+  &.open {
+    border-color: var(--pb-accent);
+  }
+}
+
+// Initials of the member, amber for the owner
+.account-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  color: var(--pb-on-avatar);
+  background-color: var(--pb-avatar);
+  border-radius: 50%;
+  font-family: var(--pb-font-display);
+  font-size: 12px;
+  font-weight: 700;
+
+  &.owner {
+    color: var(--pb-on-accent);
+    background-color: var(--pb-accent);
+  }
+}
+
+// Muted lines, as the icons of the menus of the design
+.account-menu-icon,
+.account-menu-chevron {
+  flex: none;
+  fill: none;
+  stroke: var(--pb-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.account-menu-popup {
+  position: absolute;
+  top: calc(100% + #{$menu-offset});
+  right: 0;
+  width: $menu-width;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 6px;
+  background-color: var(--pb-menu);
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-field);
+  box-shadow: var(--pb-shadow-pop);
+}
+
+.account-menu-identity {
+  margin-bottom: 4px;
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--pb-line);
+}
+
+.account-menu-name {
+  margin: 0;
+  color: var(--pb-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account-menu-email {
+  margin: 2px 0 0;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.account-menu-role {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 7px;
+  color: var(--pb-accent-text);
+  background-color: var(--pb-accent-tint);
+  border-radius: $badge-radius;
+  font-family: var(--pb-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.account-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: $item-min-height;
+  box-sizing: border-box;
+  padding: 0 10px;
+  color: var(--pb-text);
+  background: transparent;
+  border: 0;
+  border-radius: $item-radius;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--pb-transition);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--pb-control);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.account-menu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background-color: var(--pb-line);
+}
+
+.account-menu-error {
+  margin: 6px 10px 4px;
+  color: var(--pb-error-text);
+  font-size: 13px;
+}

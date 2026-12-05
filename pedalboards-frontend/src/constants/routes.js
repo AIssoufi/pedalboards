@@ -28,5 +28,8 @@ export const TERMS_PATHNAME = '/terms';
 /** Path of the legal notice: who publishes the site and who hosts it. */
 export const LEGAL_NOTICE_PATHNAME = '/legal';
 
+/** Path of the page where a visitor signs in, or creates an account with the same buttons. */
+export const SIGN_IN_PATHNAME = '/signin';
+
 /** Route pattern matching any other path, which shows the missing page. */
 export const ANY_OTHER_ROUTE = '*';

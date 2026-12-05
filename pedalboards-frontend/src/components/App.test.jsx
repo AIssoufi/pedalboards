@@ -26,6 +26,10 @@ const LOAD_ERROR_TEXT = 'Could not load this plugin, try again later.';
 const NOT_FOUND_STATUS = 404;
 const SERVER_ERROR_STATUS = 500;
 
+// A visitor signed out, whose session the header does not fetch again: each test counts the
+// fetches of its page
+const SIGNED_OUT_STATE = { account: { status: 'signedOut', member: null } };
+
 // The API answers a plugin at /api/plugin/:id, and the lists at /api/plugins
 const isPluginUrl = url => String(url).includes('/api/plugin/');
 // The lists of plugins, apart from the brands and the categories of the filters at /api/facets
@@ -48,7 +52,7 @@ const renderAt = ({ url, plugin, list = EMPTY_PLUGIN_LIST }) => {
   window.history.pushState({}, '', url);
 
   render(
-    <Provider store={setupStore()}>
+    <Provider store={setupStore({ preloadedState: SIGNED_OUT_STATE })}>
       <App />
     </Provider>
   );
@@ -93,6 +97,13 @@ it('searches the search, the filters and the page of a deep link', async () => {
   expect(searchParams.get('filterby[categories]')).toBe('Gx');
   expect(searchParams.getAll('brand')).toEqual(['MDA']);
   expect(searchParams.get('page')).toBe('2');
+});
+
+it('opens the sign-in page, which goes back to the page of its next parameter', async () => {
+  renderAt({ url: '/signin?next=%2Fcompare' });
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Sign in' })).toBeDefined();
+  expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/signin?next=%2Fcompare');
 });
 
 it('redirects the root to the plugins', async () => {

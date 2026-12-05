@@ -1,0 +1,68 @@
+@use '../../../styles/controls';
+
+// Tile of the envelope, from the design
+$icon-tile-size: 72px;
+$icon-tile-radius: 20px;
+
+.link-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.link-sent-icon {
+  display: grid;
+  place-items: center;
+  width: $icon-tile-size;
+  height: $icon-tile-size;
+  background-color: var(--pb-accent-tint);
+  border-radius: $icon-tile-radius;
+
+  svg {
+    fill: none;
+    stroke: var(--pb-accent-icon);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.link-sent-text {
+  margin: 0;
+  color: var(--pb-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: var(--pb-text);
+    font-weight: 600;
+  }
+}
+
+.link-sent-resend {
+  @include controls.secondary-button;
+
+  background-color: transparent;
+
+  // Above the cursor of a card that waits, since the link went again
+  .link-sent &[aria-disabled='true'] {
+    color: var(--pb-subtle);
+    background-color: transparent;
+    border-color: var(--pb-line);
+    cursor: default;
+  }
+}
+
+.link-sent-change {
+  padding: 4px;
+  color: var(--pb-accent-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}

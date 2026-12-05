@@ -6,12 +6,6 @@ import {
 /** Page of the CMS where the admin panel starts: the list of the plugins. */
 export const ADMIN_PANEL_PATH = '/plugins';
 
-/** Name of the link to the admin panel of the CMS. */
-export const ADMIN_PANEL_LABEL = 'Admin Panel';
-
-/** Name of the link to the repository. */
-export const REPOSITORY_LABEL = 'View on GitHub';
-
 /** Name of the main navigation, which tells it apart from the pagination. */
 export const MAIN_NAV_LABEL = 'Main';
 
@@ -30,7 +24,7 @@ export const NAV_ITEMS = Object.freeze([
   { to: COMPARE_PATHNAME, label: 'Compare', sectionPaths: [COMPARE_PATHNAME] }
 ]);
 
-/** Id of the panel of the links, which the menu button shows and hides on small screens. */
+/** Id of the panel of the navigation, which the menu button shows and hides on small screens. */
 export const MENU_PANEL_ID = 'site-menu';
 
 /** Name of the menu button, whose state says whether the panel is open. */
@@ -42,7 +36,7 @@ export const HEADER_ICON_SIZE = 18;
 /** Box of the icons of the header, drawn in 24 by 24 as the theme button's. */
 export const HEADER_ICON_VIEW_BOX = '0 0 24 24';
 
-/** Mark of GitHub, from the design. */
+/** Mark of GitHub, from the design, which the footer and the sign-in page show. */
 export const GITHUB_MARK_PATH = 'M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7'
   + 'c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.6 2.4 1.1'
   + ' 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1'

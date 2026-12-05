@@ -4,6 +4,9 @@ import { visualizer } from 'rollup-plugin-visualizer';
 
 // Port of the development server, the one the README and the root `start` script give the frontend
 const DEV_SERVER_PORT = 3001;
+// Local API, `pnpm start:local` of the core service: the dev server sends it the requests of /api
+// that the site makes on its own origin, as it does with the sign-in routes in production
+const LOCAL_API_ORIGIN = 'http://localhost:8080';
 // Folder of the production build, the output folder that Cloudflare Pages publishes
 const BUILD_FOLDER = 'build';
 // Report of the size of each module in the bundle, written by `pnpm report:bundle` outside the
@@ -22,7 +25,8 @@ export default defineConfig({
   server: {
     port: DEV_SERVER_PORT,
     // Fails when the port is taken rather than moving to the next one, the port of the CMS
-    strictPort: true
+    strictPort: true,
+    proxy: { '/api': LOCAL_API_ORIGIN }
   },
   build: {
     outDir: BUILD_FOLDER,

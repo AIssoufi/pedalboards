@@ -5,6 +5,7 @@ import NotFound from './not-found';
 import Plugins from './plugins';
 import PedalboardDetails from './pedalboard-details';
 import Privacy from './privacy';
+import SignIn from './sign-in';
 import Terms from './terms';
 
 export {
@@ -15,5 +16,6 @@ export {
   Plugins,
   PedalboardDetails,
   Privacy,
+  SignIn,
   Terms
 };

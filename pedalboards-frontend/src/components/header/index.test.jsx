@@ -9,14 +9,15 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import setupStore from '../../redux/store';
 
 // Constants
-import { REPOSITORY_URL } from '../../constants/repository';
-import { ADMIN_PANEL_LABEL, ADMIN_PANEL_PATH, MENU_PANEL_ID } from './constants';
+import { ADMIN_PANEL_PATH, MENU_PANEL_ID } from './constants';
 
 const CMS_URL = 'http://localhost:3002';
 const CATALOGUE_LABEL = 'Catalogue';
 const COMPARE_LABEL = 'Compare';
 const BOARD_LABEL = 'My pedalboard';
 const MENU_LABEL = 'Menu';
+
+const SIGNED_OUT = { status: 'signedOut', member: null };
 
 /**
  * Renders the header in a router and a store, with the given CMS address. The header reads the
@@ -26,16 +27,22 @@ const MENU_LABEL = 'Menu';
  * @param {string} [params.cmsUrl] - Value of `VITE_BACKEND`. @default ''
  * @param {string} [params.url] - URL the router starts at. @default '/plugins'
  * @param {string[]} [params.boardIds] - Plugins of the board, which the badge counts. @default []
+ * @param {Object} [params.account] - Session of the visitor, signed out by default.
  * @returns {Promise<import('react-router').DataRouter>} The router, to change the page.
  */
-const renderHeader = async ({ cmsUrl = '', url = '/plugins', boardIds = [] } = {}) => {
+const renderHeader = async ({
+  cmsUrl = '', url = '/plugins', boardIds = [], account = SIGNED_OUT
+} = {}) => {
   vi.stubEnv('VITE_BACKEND', cmsUrl);
   vi.resetModules();
   const { default: Header } = await import('./index');
   const router = createMemoryRouter([{ path: '*', element: <Header /> }], { initialEntries: [url] });
 
   const store = setupStore({
-    preloadedState: { board: { name: 'Rig', pedals: boardIds.map(id => ({ id, isOn: true })) } }
+    preloadedState: {
+      account,
+      board: { name: 'Rig', pedals: boardIds.map(id => ({ id, isOn: true })) }
+    }
   });
 
   render(<Provider store={store}><RouterProvider router={router} /></Provider>);
@@ -112,28 +119,40 @@ describe('links', () => {
     expect(screen.getByRole('link', { name: CATALOGUE_LABEL }).getAttribute('aria-current')).toBe(current);
   });
 
-  it('links to the repository in place of the credit of the author', async () => {
-    await renderHeader();
-
-    const repositoryLink = screen.getByRole('link', { name: 'View on GitHub' });
-    expect(repositoryLink.getAttribute('href')).toBe(REPOSITORY_URL);
-    expect(repositoryLink.getAttribute('target')).toBeNull();
-    expect(screen.queryByText(/Made by/)).toBeNull();
-  });
-
-  it('links to the admin panel of the CMS, in a new tab, when the CMS has an address', async () => {
+  it('leaves the repository and the admin to the footer and to the menu of the owner', async () => {
     await renderHeader({ cmsUrl: CMS_URL });
 
-    const adminPanelLink = screen.getByRole('link', { name: ADMIN_PANEL_LABEL });
-    expect(adminPanelLink.getAttribute('href')).toBe(`${CMS_URL}${ADMIN_PANEL_PATH}`);
-    expect(adminPanelLink.getAttribute('target')).toBe('_blank');
-    expect(adminPanelLink.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.queryByRole('link', { name: /GitHub|Admin/ })).toBeNull();
+  });
+});
+
+describe('account', () => {
+  it('offers a visitor who is signed out to sign in, and come back to the page shown', async () => {
+    await renderHeader({ url: '/compare?ids=abgate' });
+
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href'))
+      .toBe('/signin?next=%2Fcompare%3Fids%3Dabgate');
   });
 
-  it('leaves the admin panel link out when the CMS has no address', async () => {
-    await renderHeader({ cmsUrl: '' });
+  it('opens the admin of the CMS from the menu of the owner', async () => {
+    await renderHeader({
+      cmsUrl: CMS_URL,
+      account: { status: 'signedIn', member: { name: 'Issoufi ADAM', email: 'contact@issoufi.fr', role: 'owner' } }
+    });
 
-    expect(screen.queryByText(ADMIN_PANEL_LABEL)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu of Issoufi ADAM' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(`${CMS_URL}${ADMIN_PANEL_PATH}`);
+  });
+
+  it('leaves the admin out of the menu of the owner when the CMS has no address', async () => {
+    await renderHeader({
+      account: { status: 'signedIn', member: { name: 'Issoufi ADAM', email: 'contact@issoufi.fr', role: 'owner' } }
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu of Issoufi ADAM' }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Admin' })).toBeNull();
   });
 });
 
@@ -146,14 +165,15 @@ describe('menu of small screens', () => {
     expect(isMenuOpen()).toBe(false);
   });
 
-  it('holds the navigation and the links, not the theme button, which stays in the bar', async () => {
+  it('holds the navigation, not the theme button nor the account, which stay in the bar', async () => {
     await renderHeader();
 
     const panel = getMenuPanel();
     expect(within(panel).getByRole('navigation', { name: 'Main' })).toBeDefined();
-    expect(within(panel).getByRole('link', { name: 'View on GitHub' })).toBeDefined();
     expect(within(panel).queryByRole('button', { name: /Switch to/ })).toBeNull();
+    expect(within(panel).queryByRole('link', { name: 'Sign in' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeDefined();
   });
 
   it('opens and closes with its button', async () => {
