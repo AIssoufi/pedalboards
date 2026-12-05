@@ -158,7 +158,7 @@ The [README of the API](pedalboards-core-service/README.md) lists every paramete
 
 ## Author
 
-**ADAM Issoufi**, full-stack JavaScript developer:
+**Issoufi ADAM**, full-stack JavaScript developer:
 [issoufi.fr](https://issoufi.fr) · [GitHub](https://github.com/AIssoufi)
 
 The pedal pictures and the plugin data come from [MOD Devices](https://moddevices.com) and the

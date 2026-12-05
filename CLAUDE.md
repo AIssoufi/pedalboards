@@ -62,7 +62,7 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
 ## Visible texts
 
 - No em dash in the UI or the README.
-- The owner's name is written `ADAM Issoufi`.
+- The owner's name is written `Issoufi ADAM`.
 - The UI of both apps is in English: their pages declare `lang="en"`, and no element carries
   its own `lang`.
 

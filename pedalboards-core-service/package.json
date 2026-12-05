@@ -28,7 +28,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "author": {
-    "name": "ADAM Issoufi",
+    "name": "Issoufi ADAM",
     "email": "issoufi.adam@etu.unice.fr",
     "url": "https://issoufi.fr/"
   },
