@@ -63,8 +63,11 @@ it('names the providers and the authority to complain to', () => {
   renderPage();
 
   const share = screen.getByRole('region', { name: 'Who else sees it' });
+  const addendum = within(share).getByRole('link', { name: 'Turnstile Privacy Addendum' });
 
   expect(within(share).getByText(/Resend sends the sign-in links/)).toBeDefined();
+  expect(addendum.getAttribute('href'))
+    .toBe('https://www.cloudflare.com/turnstile-privacy-policy/');
   expect(screen.getByRole('link', { name: 'cnil.fr' }).getAttribute('href')).toBe('https://www.cnil.fr/');
 });
 
