@@ -1,7 +1,7 @@
 // Utils
 import {
   readCount, readListQuery, readLoadedPage, readPageCount, readPageParameter, toFilterParams,
-  toCountText, toListSearchParams
+  toCountText, toListSearchParams, toListStatus
 } from './utils';
 
 describe('readCount', () => {
@@ -146,5 +146,35 @@ describe('toCountText', () => {
 
   it('counts no plugin without parameters', () => {
     expect(toCountText()).toBe('0 plugins');
+  });
+});
+
+describe('toListStatus', () => {
+  const LOADED = { hasLoaded: true, count: 50, query: '' };
+  const LOADING = 'Loading the plugins…';
+
+  it.each([
+    ['the first page loads', { isLoading: true, hasLoaded: false, rowCount: 0 }, LOADING],
+    ['a page loads after an error', { ...LOADED, isLoading: true, hasError: true, rowCount: 0 },
+      LOADING],
+    ['the next page loads beside the rows', { ...LOADED, isLoading: true, rowCount: 10 },
+      '50 plugins'],
+    ['a page loaded', { ...LOADED, rowCount: 10 }, '50 plugins'],
+    ['a search found nothing', { hasLoaded: true, count: 0, query: 'fuzz', rowCount: 0 },
+      '0 results'],
+    ['the first page failed', { ...LOADED, hasError: true, rowCount: 0 }, ''],
+    ['the next page failed beside the rows', { ...LOADED, hasError: true, rowCount: 10 },
+      '50 plugins'],
+    ['no answer came yet, and nothing loads', { hasLoaded: false, rowCount: 0 }, '']
+  ])('tells the status when %s', (_case, params, expected) => {
+    expect(toListStatus(params)).toBe(expected);
+  });
+
+  it.each([undefined, null, '10', -1, 2.5])('reads the row count %p as no rows', rowCount => {
+    expect(toListStatus({ isLoading: true, rowCount })).toBe(LOADING);
+  });
+
+  it('tells nothing without parameters', () => {
+    expect(toListStatus()).toBe('');
   });
 });

@@ -43,6 +43,19 @@ const findAutoFilter = ({ page }) => Promise.resolve({
   data: [AUTOFILTER], count: 1, currentPage: page, numberPages: 1
 });
 
+// The method and the path of the request of the list, as the request helper gives them
+const PLUGINS_LINE = { method: 'GET', path: '/api/plugins' };
+
+// A gateway that says the API is down
+const UNAVAILABLE = Object.assign(new Error('The request failed (503)'), {
+  status: 503, requestLine: PLUGINS_LINE
+});
+
+// A request that never reached the API
+const NO_ANSWER = Object.assign(new Error('The plugin service is not responding'), {
+  isNetworkError: true, requestLine: PLUGINS_LINE
+});
+
 const NO_PLUGIN_ANSWER = {
   data: [], count: 0, currentPage: 1, numberPages: 0
 };
@@ -196,15 +209,66 @@ describe('Plugins', () => {
   });
 
   it('tells an API that cannot be reached, with counts of 0 and no empty state', async () => {
-    const failure = new Error('The request failed (503)');
-    PedalboardService.getPlugins.mockRejectedValue(failure);
-    PedalboardService.countPlugins.mockRejectedValue(failure);
-    PedalboardService.getFacets.mockRejectedValue(failure);
+    PedalboardService.getPlugins.mockRejectedValue(UNAVAILABLE);
+    PedalboardService.countPlugins.mockRejectedValue(UNAVAILABLE);
+    PedalboardService.getFacets.mockRejectedValue(UNAVAILABLE);
     const { container } = await renderPluginsAt();
 
-    expect(screen.getByRole('alert').textContent).toBe('The request failed (503)');
+    const banner = screen.getByRole('alert');
+
+    expect(banner.textContent).toContain('The API is unreachable');
+    expect(banner.querySelector('code').textContent).toBe('GET /api/plugins failed, status 503');
     expect(readTiles(container)).toEqual(['0', '0', '0', 'Unreachable']);
+    expect(readCountText()).toBe('');
     expect(container.querySelector('.empty-list')).toBeNull();
+    expect(container.querySelector('.skeleton-row')).toBeNull();
+  });
+
+  it('tries again, then gives the focus to the search once the list loads', async () => {
+    PedalboardService.getPlugins.mockRejectedValueOnce(UNAVAILABLE);
+    PedalboardService.countPlugins.mockRejectedValueOnce(UNAVAILABLE);
+    const { container } = await renderPluginsAt();
+    const retryButton = screen.getByRole('button', { name: 'Try again' });
+    retryButton.focus();
+
+    fireEvent.click(retryButton);
+
+    expect(retryButton.textContent).toBe('Trying again…');
+    expect(document.activeElement).toBe(retryButton);
+    expect(container.querySelectorAll('.skeleton-row')).toHaveLength(5);
+    expect(readCountText()).toBe('Loading the plugins…');
+
+    await flushPromises();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(readRowTitles()).toEqual(['Gate', 'AutoFilter']);
+    expect(readTiles(container)).toEqual(['25', '2', '3', 'Connected']);
+    expect(document.activeElement).toBe(readSearchField());
+  });
+
+  it('keeps the banner and the focus on "Try again" while the API gives no answer', async () => {
+    PedalboardService.getPlugins.mockRejectedValue(NO_ANSWER);
+    await renderPluginsAt();
+    const retryButton = screen.getByRole('button', { name: 'Try again' });
+    retryButton.focus();
+
+    fireEvent.click(retryButton);
+    await flushPromises();
+
+    expect(screen.getByRole('alert').querySelector('code').textContent)
+      .toBe('GET /api/plugins failed, no answer');
+    expect(document.activeElement).toBe(retryButton);
+    expect(PedalboardService.getPlugins).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the message of an API that refuses the request, as before', async () => {
+    PedalboardService.getPlugins.mockRejectedValue(Object.assign(new Error('page too large'), {
+      status: 400, requestLine: PLUGINS_LINE
+    }));
+    await renderPluginsAt();
+
+    expect(screen.getByRole('alert').textContent).toBe('page too large');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('asks before it deletes a plugin, then loads the page and the counts again', async () => {
@@ -269,12 +333,13 @@ describe('Plugins', () => {
     expect(screen.queryByText('AutoFilter deleted')).toBeNull();
   });
 
-  it('waits for the first answer before it counts the list', async () => {
+  it('holds the place of the plugins until the first answer, and says it waits', async () => {
     PedalboardService.getPlugins.mockReturnValue(new Promise(() => {}));
     const router = createMemoryRouter(ROUTES, { initialEntries: ['/plugins'] });
     render(<RouterProvider router={router} />);
 
-    expect(readCountText()).toBe('');
+    expect(readCountText()).toBe('Loading the plugins…');
+    expect(document.querySelectorAll('.skeleton-row')).toHaveLength(5);
     expect(screen.getByRole('region', { name: 'Plugin list' }).getAttribute('aria-busy'))
       .toBe('true');
     expect(document.querySelector('.empty-list')).toBeNull();

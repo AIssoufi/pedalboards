@@ -60,8 +60,13 @@ an unsaved change, a pill says so, and leaving through a link or Back asks first
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
 Any other address leads to `/plugins`. Saved without a new picture, an edited plugin keeps its
-own, as it keeps the fields of its author that the form does not show. When a request fails, the
-page shows the message of the API, or why it could not reach it.
+own, as it keeps the fields of its author that the form does not show.
+
+While a page of the list without rows loads, grey rows hold the place of the plugins and the
+count says it loads. When the API gives no answer, or a gateway answers 502, 503 or 504, the
+list and the edit page show a red banner with the request that failed, such as
+`GET /api/plugins failed, status 503`, and "Try again"; once the try loads, the search or the
+name of the plugin takes the focus. Any other failed request shows the message of the API.
 
 ## Look
 

@@ -1,5 +1,6 @@
 import RequestError from './request-error';
 import AdminLayout from './admin-layout';
+import ApiUnreachable from './api-unreachable';
 import LineIcon from './line-icon';
 import ConfirmDialog from './confirm-dialog';
 import DeletePluginDialog from './delete-plugin-dialog';
@@ -8,6 +9,7 @@ import Toast from './toast';
 
 export {
   AdminLayout,
+  ApiUnreachable,
   ConfirmDialog,
   DeletePluginDialog,
   LineIcon,

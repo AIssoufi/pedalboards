@@ -71,4 +71,24 @@ describe('PluginTable', () => {
 
     expect(screen.getAllByRole('row')).toHaveLength(1);
   });
+
+  it('holds the place of the plugins with skeleton rows while a page without rows loads', () => {
+    const { container } = renderTable({ plugins: [], isLoading: true });
+
+    expect(container.querySelectorAll('.skeleton-row')).toHaveLength(5);
+    expect(screen.getAllByRole('row')).toHaveLength(1);
+  });
+
+  it('keeps the rows of the page while the next one loads, without skeleton', () => {
+    const { container } = renderTable({ plugins: PLUGINS, isLoading: true });
+
+    expect(readRowHeaders()).toEqual(['Gate', 'AutoFilter']);
+    expect(container.querySelector('.skeleton-row')).toBeNull();
+  });
+
+  it.each([false, 'yes', undefined])('shows no skeleton when loading is %p', isLoading => {
+    const { container } = renderTable({ plugins: [], isLoading });
+
+    expect(container.querySelector('.skeleton-row')).toBeNull();
+  });
 });

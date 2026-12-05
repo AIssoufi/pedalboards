@@ -1,6 +1,12 @@
 // Constants
 import {
-  FIRST_PAGE, NO_LIST_QUERY, PAGE_PARAMETER, QUERY_PARAMETER, SEARCHED_FIELDS, UNKNOWN_PAGE_COUNT
+  FIRST_PAGE,
+  LOADING_TEXT,
+  NO_LIST_QUERY,
+  PAGE_PARAMETER,
+  QUERY_PARAMETER,
+  SEARCHED_FIELDS,
+  UNKNOWN_PAGE_COUNT
 } from './constants';
 
 /** Digits alone, the only page parameter that names a page */
@@ -158,4 +164,34 @@ export const toCountText = ({ count, query } = {}) => {
   const isOne = shownCount === 1;
 
   return `${shownCount.toLocaleString('en')} ${noun}${isOne ? '' : 's'}`;
+};
+
+/**
+ * Gives the status beside the search: the waiting while a page without rows loads, then the
+ * count of the list once an answer gave it. A failed first page shows no count, since the API
+ * gave none.
+ *
+ * @param {Object} [params]
+ * @param {boolean} [params.isLoading] - Whether a page loads.
+ * @param {boolean} [params.hasLoaded] - Whether a first answer came.
+ * @param {boolean} [params.hasError] - Whether the last request failed.
+ * @param {unknown} [params.rowCount] - Number of rows that the table shows.
+ * @param {unknown} [params.count] - Number of plugins of the list.
+ * @param {unknown} [params.query] - Searched text, trimmed.
+ * @returns {string} The status, such as "Loading the plugins…" or "50 plugins", or an empty text.
+ * @example
+ * toListStatus({ isLoading: true, rowCount: 0 }); // 'Loading the plugins…'
+ * toListStatus({ hasLoaded: true, rowCount: 10, count: 50, query: '' }); // '50 plugins'
+ */
+export const toListStatus = ({
+  isLoading, hasLoaded, hasError, rowCount, count, query
+} = {}) => {
+  const hasRows = Number.isInteger(rowCount) && rowCount > 0;
+  const waitsForRows = isLoading === true && !hasRows;
+  const failedWithoutRows = hasError === true && !hasRows;
+
+  if (waitsForRows) return LOADING_TEXT;
+  if (hasLoaded !== true || failedWithoutRows) return '';
+
+  return toCountText({ count, query });
 };

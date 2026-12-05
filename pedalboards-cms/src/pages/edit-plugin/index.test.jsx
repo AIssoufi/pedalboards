@@ -1,7 +1,7 @@
 // Dependencies
 import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 
 // Services
 import { PedalboardService } from '../../services';
@@ -92,6 +92,46 @@ describe('EditPlugin', () => {
     expect(readAlert()).toBe('plugin not found');
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByRole('form')).toBeNull();
+  });
+
+  it('tells an API that cannot be reached, then fills the form once a try loads it', async () => {
+    const badGateway = Object.assign(new Error('The request failed (502)'), {
+      status: 502, requestLine: { method: 'GET', path: '/api/plugin/gate' }
+    });
+    PedalboardService.getPlugin.mockRejectedValueOnce(badGateway);
+    renderEditPage('gate');
+    await flushPromises();
+
+    const banner = screen.getByRole('alert');
+
+    expect(banner.textContent).toContain('The plugin could not load and changes cannot be saved.');
+    expect(banner.querySelector('code').textContent)
+      .toBe('GET /api/plugin/gate failed, status 502');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('button', { name: 'Trying again…' })).toBeTruthy();
+
+    await flushPromises();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
+    expect(PedalboardService.getPlugin).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the banner when a try still gets no answer', async () => {
+    PedalboardService.getPlugin.mockRejectedValue(Object.assign(new Error('not responding'), {
+      isNetworkError: true, requestLine: { method: 'GET', path: '/api/plugin/gate' }
+    }));
+    renderEditPage('gate');
+    await flushPromises();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await flushPromises();
+
+    expect(screen.getByRole('alert').querySelector('code').textContent)
+      .toBe('GET /api/plugin/gate failed, no answer');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   it.each([

@@ -1,0 +1,52 @@
+// A red banner above the list: the sign, what failed and the button that tries again
+.api-unreachable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--pb-danger);
+  border-radius: var(--pb-radius-field);
+  background: var(--pb-danger-bg);
+
+  > .line-icon {
+    flex: none;
+    stroke: var(--pb-danger);
+  }
+}
+
+.api-unreachable-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.api-unreachable-title {
+  margin: 0;
+  color: var(--pb-text);
+  font-weight: 600;
+}
+
+.api-unreachable-description {
+  margin: 2px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}
+
+// The failed request, which may be long: it wraps rather than widening the page
+.api-unreachable-detail {
+  color: var(--pb-danger-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.api-unreachable-retry {
+  flex: none;
+  min-height: 40px;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
