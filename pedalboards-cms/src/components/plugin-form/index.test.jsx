@@ -46,7 +46,10 @@ const renderForm = ({ props, path = '/plugins/c-autofilter/edit' } = {}) => {
   ], { initialEntries: ['/plugins', path] });
   render(<RouterProvider router={router} useTransitions={false} />);
 
-  return { readPath: () => router.state.location.pathname };
+  return {
+    readPath: () => router.state.location.pathname,
+    readState: () => router.state.location.state
+  };
 };
 
 const readField = name => screen.getByRole('textbox', { name });
@@ -296,5 +299,70 @@ describe('PluginForm', () => {
 
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'On the site (new tab)' })).not.toBeNull();
+  });
+});
+
+describe('PluginForm delete', () => {
+  beforeEach(() => {
+    vi.spyOn(PedalboardService, 'deletePlugin').mockResolvedValue({ msg: 'plugin deleted' });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('deletes the plugin after asking, then opens the list with its toast', async () => {
+    const { readPath, readState } = renderForm();
+    typeInto({ name: 'Brand', value: 'C*' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this plugin' }));
+
+    expect(screen.getByRole('alertdialog', { name: 'Delete AutoFilter?' })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete plugin' }));
+    });
+    await flushPromises();
+
+    expect(PedalboardService.deletePlugin).toHaveBeenCalledExactlyOnceWith({ id: 'c-autofilter' });
+    expect(readPath()).toBe('/plugins');
+    expect(readState()).toEqual({ savedMessage: 'AutoFilter deleted' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('keeps the plugin, and gives the focus back to the delete button', () => {
+    const { readPath } = renderForm();
+    const deleteButton = screen.getByRole('button', { name: 'Delete this plugin' });
+    deleteButton.focus();
+
+    fireEvent.click(deleteButton);
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(document.activeElement).toBe(deleteButton);
+    expect(readPath()).toBe('/plugins/c-autofilter/edit');
+    expect(PedalboardService.deletePlugin).not.toHaveBeenCalled();
+  });
+
+  it('stays on the form with the message of a failed delete', async () => {
+    PedalboardService.deletePlugin.mockRejectedValue(new Error('plugin not found'));
+    const { readPath } = renderForm();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this plugin' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete plugin' }));
+    });
+    await flushPromises();
+
+    expect(within(screen.getByRole('alertdialog')).getByRole('alert').textContent)
+      .toBe('plugin not found');
+    expect(readPath()).toBe('/plugins/c-autofilter/edit');
+  });
+
+  it('offers no delete for a plugin that does not exist yet', () => {
+    renderForm({ path: '/plugins/new' });
+
+    expect(screen.queryByRole('button', { name: 'Delete this plugin' })).toBeNull();
   });
 });

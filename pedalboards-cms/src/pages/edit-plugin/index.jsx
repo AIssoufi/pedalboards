@@ -1,9 +1,12 @@
 // Dependencies
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 
 // Components
 import { PluginForm, RequestError } from '../../components';
+
+// Hooks
+import useSavedMessage from '../../hooks/useSavedMessage';
 
 // Services
 import { PedalboardService } from '../../services';
@@ -15,7 +18,8 @@ import { RequestHelper } from '../../helpers';
 import { LOADING_TEXT, NO_PLUGIN_MESSAGE, PAGE_TITLE } from './constants';
 
 // Utils
-import { readPlugin, readSavedMessage } from './utils';
+import { readSavedMessage } from '../../utils/saved-message';
+import { readPlugin } from './utils';
 
 // Style
 import './style.scss';
@@ -31,12 +35,10 @@ import './style.scss';
 const EditPlugin = () => {
   const { id } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const [plugin, setPlugin] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [shownId, setShownId] = useState(id);
-  const [savedMessage, setSavedMessage] = useState(() => readSavedMessage(location.state));
-  const carriesSavedMessage = readSavedMessage(location.state) !== '';
+  const [savedMessage, setSavedMessage] = useSavedMessage();
 
   // A new route id empties the page during the render, so that the plugin of the previous id
   // never shows for a frame
@@ -46,11 +48,6 @@ const EditPlugin = () => {
     setErrorMessage('');
     setSavedMessage(readSavedMessage(location.state));
   }
-
-  // The message is kept by the page: the entry of the history drops it
-  useEffect(() => {
-    if (carriesSavedMessage) navigate(location.pathname, { replace: true });
-  }, [carriesSavedMessage, location.pathname, navigate]);
 
   useEffect(() => {
     if (!id) return undefined;

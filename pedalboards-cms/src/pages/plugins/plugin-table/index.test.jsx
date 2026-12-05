@@ -45,13 +45,13 @@ describe('PluginTable', () => {
       .getAttribute('href')).toBe('https://site/plugin/abgate');
   });
 
-  it('gives the id of the plugin to delete', () => {
+  it('gives the plugin to delete', () => {
     const onDelete = vi.fn();
     renderTable({ plugins: PLUGINS, onDelete });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete AutoFilter' }));
 
-    expect(onDelete).toHaveBeenCalledExactlyOnceWith('c-autofilter');
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(PLUGINS[1]);
   });
 
   it('shows a row for a plugin without an id', () => {

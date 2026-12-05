@@ -91,10 +91,19 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Delete plugin' }).dataset.tone).toBe('danger');
   });
 
-  it('disables both buttons while the confirmed action runs', () => {
-    render(<ConfirmDialog {...LEAVE_PROPS} isBusy />);
+  it('ignores both buttons and Escape while the confirmed action runs, keeping the focus', () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    render(<ConfirmDialog {...LEAVE_PROPS} isBusy onCancel={onCancel} onConfirm={onConfirm} />);
+    const buttons = screen.getAllByRole('button');
 
-    expect(screen.getAllByRole('button').every(button => button.disabled)).toBe(true);
+    buttons.forEach(button => fireEvent.click(button));
+    fireEvent.keyDown(readDialog(), { key: 'Escape' });
+
+    expect(buttons.map(button => button.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    expect(buttons.some(button => button.disabled)).toBe(false);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('shows the given picture beside the question', () => {
@@ -123,5 +132,19 @@ describe('ConfirmDialog', () => {
     const { container } = render(<ConfirmDialog />);
 
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('ConfirmDialog with an error', () => {
+  it('tells why the confirmed action failed, at once', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} error="plugin not found" />);
+
+    expect(screen.getByRole('alert').textContent).toBe('plugin not found');
+  });
+
+  it.each(['', 404, undefined])('shows no error for %p', error => {
+    render(<ConfirmDialog {...LEAVE_PROPS} error={error} />);
+
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

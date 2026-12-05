@@ -46,6 +46,11 @@ searches as you type and keeps the search and the page in the address, such as
 `/plugins?q=reverb&page=2`, so that a reload, a link or Back shows the same list. Each row links to
 the form of the plugin and to its page on the site, and deletes it.
 
+A delete, from a row or from the form of the plugin, first asks in a dialog beside the
+picture of the pedal, with the focus on "Keep it"; Escape keeps the plugin and gives the
+focus back to the button that asked. Once the API deletes it, the list loads again and a
+toast says so. A failed delete keeps the dialog open with the message of the API.
+
 The form groups the identity, the description and the author, and the controls of the plugin,
 beside a preview of the pedal as the site shows it and the field of its picture, which takes a
 click or a dropped file. The name gives the id of a new plugin, shown as it is typed. A save

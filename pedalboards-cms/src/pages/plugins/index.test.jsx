@@ -73,7 +73,8 @@ const readTiles = container => Array.from(
 
 const readSearchField = () => screen.getByRole('searchbox', { name: 'Search the plugins' });
 
-const readCountText = () => screen.getByRole('status').textContent;
+// The count of the list, beside the live region of the toast
+const readCountText = () => document.querySelector('.plugin-list-count').textContent;
 
 const typeSearch = async text => {
   fireEvent.change(readSearchField(), { target: { value: text } });
@@ -206,17 +207,66 @@ describe('Plugins', () => {
     expect(container.querySelector('.empty-list')).toBeNull();
   });
 
-  it('deletes a plugin, then loads the page and the counts again', async () => {
+  it('asks before it deletes a plugin, then loads the page and the counts again', async () => {
     const { container } = await renderPluginsAt();
     PedalboardService.countPlugins.mockResolvedValue({ data: 24 });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Gate' }));
+
+    expect(screen.getByRole('alertdialog', { name: 'Delete Gate?' })).toBeTruthy();
+    expect(PedalboardService.deletePlugin).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete plugin' }));
+    });
     await flushPromises();
 
-    expect(PedalboardService.deletePlugin)
-      .toHaveBeenCalledExactlyOnceWith({ id: 'abgate', page: 1, pageSize: 10 });
+    expect(PedalboardService.deletePlugin).toHaveBeenCalledExactlyOnceWith({ id: 'abgate' });
     expect(PedalboardService.getPlugins).toHaveBeenCalledTimes(2);
     expect(readTiles(container)[0]).toBe('24');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByText('Gate deleted')).toBeTruthy();
+    expect(document.activeElement).toBe(readSearchField());
+  });
+
+  it('keeps the plugin, and gives the focus back to its delete button', async () => {
+    await renderPluginsAt();
+    const deleteButton = screen.getByRole('button', { name: 'Delete Gate' });
+    deleteButton.focus();
+
+    fireEvent.click(deleteButton);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
+
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(document.activeElement).toBe(deleteButton);
+    expect(PedalboardService.deletePlugin).not.toHaveBeenCalled();
+  });
+
+  it('keeps the dialog open with the message of a failed delete', async () => {
+    PedalboardService.deletePlugin.mockRejectedValue(new Error('plugin not found'));
+    await renderPluginsAt();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Gate' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete plugin' }));
+    });
+    await flushPromises();
+
+    expect(screen.getByRole('alertdialog').textContent).toContain('plugin not found');
+    expect(PedalboardService.getPlugins).toHaveBeenCalledOnce();
+  });
+
+  it('shows the toast of a delete made from the form, then dismisses it', async () => {
+    await renderPluginsAt({ pathname: '/plugins', state: { savedMessage: 'AutoFilter deleted' } });
+
+    expect(screen.getByText('AutoFilter deleted')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(screen.queryByText('AutoFilter deleted')).toBeNull();
   });
 
   it('waits for the first answer before it counts the list', async () => {

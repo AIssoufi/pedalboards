@@ -1,18 +1,3 @@
-// Constants
-import { SAVED_MESSAGE_KEY } from '../../components/plugin-form/constants';
-
-/**
- * Reads the message of a save that the navigation carried, such as the creation of the plugin.
- *
- * @param {unknown} state - State of the navigation.
- * @returns {string} The message, or an empty text without one.
- */
-export const readSavedMessage = state => {
-  const message = state?.[SAVED_MESSAGE_KEY];
-
-  return typeof message === 'string' ? message : '';
-};
-
 /**
  * Reads the plugin of an answer of the API.
  *

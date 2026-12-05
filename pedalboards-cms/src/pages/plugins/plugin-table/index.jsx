@@ -11,7 +11,7 @@ import './style.scss';
  * @typedef {object} PluginTableProps
  * @property {Object[]} [plugins=[]] - Plugins of the page, as the API gives them.
  * @property {string} [siteUrl=''] - Address of the site, which the view links open.
- * @property {(id: string) => void} [onDelete] - Called with the id of the plugin to delete.
+ * @property {(plugin: Object) => void} [onDelete] - Called with the plugin to delete.
  */
 
 /**
