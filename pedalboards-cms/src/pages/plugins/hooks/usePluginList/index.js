@@ -33,7 +33,8 @@ import { readListAnswer } from './utils';
  * @property {string} errorMessage - Message of the last failed request, empty after a success.
  * @property {number} version - Number of the changes made to the catalogue, which the counts
  *   of the page reload on.
- * @property {(id: string) => void} deletePlugin - Deletes a plugin, then reloads the page.
+ * @property {() => void} reload - Loads the page and the counts again, after a change of the
+ *   catalogue such as a delete.
  */
 
 /**
@@ -42,7 +43,7 @@ import { readListAnswer } from './utils';
  * answer once the page is left.
  *
  * @param {PluginListParams} [params]
- * @returns {PluginList} The page and the function that deletes a plugin.
+ * @returns {PluginList} The page and the function that loads it again.
  */
 const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) => {
   const [listPage, setListPage] = useState(EMPTY_LIST_PAGE);
@@ -89,14 +90,7 @@ const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) =
     };
   }, [query, page, version, requestKey]);
 
-  const deletePlugin = id => {
-    PedalboardService.deletePlugin({ id, page, pageSize: PAGE_SIZE })
-      .then(() => {
-        setVersion(currentVersion => currentVersion + 1);
-      }, error => {
-        setErrorMessage(RequestHelper.readErrorMessage(error));
-      });
-  };
+  const reload = () => setVersion(currentVersion => currentVersion + 1);
 
   return {
     ...listPage,
@@ -104,7 +98,7 @@ const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) =
     hasLoaded: answeredKey !== null,
     errorMessage,
     version,
-    deletePlugin
+    reload
   };
 };
 

@@ -95,13 +95,13 @@ describe('PluginRow', () => {
     expect(viewLink.getAttribute('title')).toBe('View on the site');
   });
 
-  it('gives the id of the plugin to the delete callback', () => {
+  it('gives the plugin to the delete callback', () => {
     const onDelete = vi.fn();
     renderRow({ plugin: PLATE_REVERB, onDelete });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Versatile plate reverb' }));
 
-    expect(onDelete).toHaveBeenCalledExactlyOnceWith('c-plate-versatile-plate-reverb');
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(PLATE_REVERB);
   });
 
   it.each([undefined, 'delete'])('ignores a click on delete with the callback %p', onDelete => {

@@ -55,7 +55,6 @@ describe('usePluginList', () => {
     vi.spyOn(console, 'error');
     vi.spyOn(PedalboardService, 'getPlugins').mockImplementation(getPluginsOnThreePages);
     vi.spyOn(PedalboardService, 'findPlugins').mockImplementation(findPluginsOnOnePage);
-    vi.spyOn(PedalboardService, 'deletePlugin').mockResolvedValue({});
   });
 
   afterEach(() => {
@@ -183,31 +182,15 @@ describe('usePluginList', () => {
     expect(hook.result.current.errorMessage).toBe('');
   });
 
-  it('deletes a plugin, then loads the page again on a new version', async () => {
+  it('loads the page again on a new version, after a change of the catalogue', async () => {
     const hook = renderPluginList({ page: 2 });
     await flushPromises();
 
-    act(() => hook.result.current.deletePlugin('gate'));
+    act(() => hook.result.current.reload());
     await flushPromises();
 
-    expect(PedalboardService.deletePlugin)
-      .toHaveBeenCalledExactlyOnceWith({ id: 'gate', page: 2, pageSize: 10 });
-    expect(PedalboardService.getPlugins).toHaveBeenCalledTimes(2);
+    expect(PedalboardService.getPlugins.mock.calls.map(([params]) => params.page)).toEqual([2, 2]);
     expect(hook.result.current.version).toBe(1);
-  });
-
-  it('shows the message of a failed delete, and keeps the page', async () => {
-    PedalboardService.deletePlugin.mockRejectedValue(new Error('plugin not found'));
-    const hook = renderPluginList({});
-    await flushPromises();
-
-    act(() => hook.result.current.deletePlugin('gate'));
-    await flushPromises();
-
-    expect(hook.result.current).toMatchObject({
-      plugins: [GATE], errorMessage: 'plugin not found', version: 0
-    });
-    expect(PedalboardService.getPlugins).toHaveBeenCalledOnce();
   });
 
   it.each([

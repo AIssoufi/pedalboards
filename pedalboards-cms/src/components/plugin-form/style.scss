@@ -50,3 +50,26 @@
     max-width: none;
   }
 }
+
+// Under the picture of an edited plugin: a red outline, since the action cannot be undone
+.plugin-form-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--pb-danger);
+  border-radius: var(--pb-radius-control);
+  background: transparent;
+  color: var(--pb-danger-text);
+  font-weight: 600;
+
+  .line-icon {
+    stroke: var(--pb-danger);
+  }
+
+  &:hover {
+    background: var(--pb-danger-bg);
+  }
+}

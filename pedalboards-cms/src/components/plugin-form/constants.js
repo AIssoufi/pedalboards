@@ -81,5 +81,5 @@ export const LEAVE_DIALOG = Object.freeze({
 /** Link of the toast after a save */
 export const TOAST_ACTION_TEXT = 'Back to the list';
 
-/** Key of the navigation state that carries the message of a save to the next page */
-export const SAVED_MESSAGE_KEY = 'savedMessage';
+/** Text of the button of an edited plugin that asks before deleting it */
+export const DELETE_PLUGIN_TEXT = 'Delete this plugin';

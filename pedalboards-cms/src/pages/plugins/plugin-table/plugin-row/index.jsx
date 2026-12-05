@@ -24,7 +24,8 @@ import { toPluginCategories } from 'pedalboards-frontend/src/utils/plugin-catego
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 import { toEditPluginPath } from '../../../../utils/admin-paths';
 import { buildSitePluginUrl } from '../../../../utils/site-plugin-url';
-import { pickPictureUrl, toPluginActionLabel } from './utils';
+import { pickPictureUrl } from '../../../../utils/plugin-picture-url';
+import { toPluginActionLabel } from './utils';
 
 // Style
 import './style.scss';
@@ -33,8 +34,8 @@ import './style.scss';
  * @typedef {object} PluginRowProps
  * @property {Object} [plugin] - Plugin of the row, as the API gives it.
  * @property {string} [siteUrl=''] - Address of the site, which the view link opens.
- * @property {(id: string) => void} [onDelete] - Called with the id of the plugin by its delete
- *   button.
+ * @property {(plugin: Object) => void} [onDelete] - Called with the plugin by its delete button,
+ *   which asks before deleting it.
  */
 
 /**
@@ -54,7 +55,7 @@ const PluginRow = ({ plugin, siteUrl = '', onDelete }) => {
   const hasId = isNonBlankText(id);
 
   const handleDelete = () => {
-    if (typeof onDelete === 'function') onDelete(id);
+    if (typeof onDelete === 'function') onDelete(plugin);
   };
 
   return (

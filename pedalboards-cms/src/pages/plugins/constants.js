@@ -56,3 +56,6 @@ export const EMPTY_LIST_PAGE = Object.freeze({
 
 /** Accessible name of the card that holds the search, the table and the pagination */
 export const LIST_LABEL = 'Plugin list';
+
+/** Search input of the list, which takes the focus once a deleted row leaves */
+export const SEARCH_INPUT_SELECTOR = 'input[type="search"]';

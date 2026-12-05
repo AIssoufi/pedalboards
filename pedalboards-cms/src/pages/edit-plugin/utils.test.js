@@ -1,18 +1,5 @@
 // Utils
-import { readPlugin, readSavedMessage } from './utils';
-
-describe('readSavedMessage', () => {
-  it('reads the message that the navigation carried', () => {
-    expect(readSavedMessage({ savedMessage: 'Gate created' })).toBe('Gate created');
-  });
-
-  it.each([null, undefined, 'Gate created', {}, { savedMessage: 42 }])(
-    'reads no message from %p',
-    state => {
-      expect(readSavedMessage(state)).toBe('');
-    }
-  );
-});
+import { readPlugin } from './utils';
 
 describe('readPlugin', () => {
   it('reads the plugin of the answer', () => {

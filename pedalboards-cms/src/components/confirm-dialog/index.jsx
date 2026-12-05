@@ -4,6 +4,9 @@ import { useEffect, useId, useRef } from 'react';
 // Constants
 import { CONFIRM_TONES } from './constants';
 
+// Utils
+import { isNonEmptyText } from '../../utils/text';
+
 // Style
 import './style.scss';
 
@@ -16,8 +19,9 @@ import './style.scss';
  * @property {string} [confirmText='Confirm'] - Text of the button that goes on.
  * @property {string} [tone='default'] - One of CONFIRM_TONES: danger draws the confirm button in
  *   red, for an action that cannot be undone.
- * @property {boolean} [isBusy=false] - Whether the confirmed action runs, which disables both
- *   buttons.
+ * @property {boolean} [isBusy=false] - Whether the confirmed action runs: both buttons, and Escape,
+ *   do nothing until it ends, and keep the focus where it is.
+ * @property {string} [error=''] - Why the confirmed action failed, read at once by screen readers.
  * @property {import('react').ReactNode} [media] - Picture beside the question, such as the pedal.
  * @property {() => void} [onCancel] - Called by the cancel button and by Escape.
  * @property {() => void} [onConfirm] - Called by the confirm button.
@@ -40,7 +44,7 @@ const callIfFunction = callback => {
  * @returns {import('react').ReactElement} The dialog.
  */
 const OpenDialog = ({
-  title, description, cancelText, confirmText, tone, isBusy, media, onCancel, onConfirm
+  title, description, cancelText, confirmText, tone, isBusy, error, media, onCancel, onConfirm
 }) => {
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
@@ -60,17 +64,22 @@ const OpenDialog = ({
     };
   }, []);
 
+  // The buttons answer only while the confirmed action does not run
+  const answer = callback => {
+    if (isBusy !== true) callIfFunction(callback);
+  };
+
   // Escape asks to cancel: the dialog stays open until its owner closes it
   const handleKeyDown = event => {
     if (event.key !== 'Escape') return;
 
     event.preventDefault();
-    callIfFunction(onCancel);
+    answer(onCancel);
   };
 
   const handleCancelEvent = event => {
     event.preventDefault();
-    callIfFunction(onCancel);
+    answer(onCancel);
   };
 
   return (
@@ -88,6 +97,7 @@ const OpenDialog = ({
         <div>
           <h2 id={titleId} className="confirm-dialog-title">{title}</h2>
           <p id={descriptionId} className="confirm-dialog-description">{description}</p>
+          {isNonEmptyText(error) && <p className="confirm-dialog-error" role="alert">{error}</p>}
         </div>
       </div>
       <div className="confirm-dialog-actions">
@@ -95,8 +105,8 @@ const OpenDialog = ({
           ref={cancelRef}
           type="button"
           className="btn confirm-dialog-cancel"
-          disabled={isBusy}
-          onClick={() => callIfFunction(onCancel)}
+          aria-disabled={isBusy === true}
+          onClick={() => answer(onCancel)}
         >
           {cancelText}
         </button>
@@ -104,8 +114,8 @@ const OpenDialog = ({
           type="button"
           className="btn confirm-dialog-confirm"
           data-tone={tone}
-          disabled={isBusy}
-          onClick={() => callIfFunction(onConfirm)}
+          aria-disabled={isBusy === true}
+          onClick={() => answer(onConfirm)}
         >
           {confirmText}
         </button>
@@ -129,6 +139,7 @@ const ConfirmDialog = ({
   confirmText = 'Confirm',
   tone = CONFIRM_TONES.DEFAULT,
   isBusy = false,
+  error = '',
   media = null,
   onCancel,
   onConfirm
@@ -143,6 +154,7 @@ const ConfirmDialog = ({
       confirmText={confirmText}
       tone={tone}
       isBusy={isBusy}
+      error={error}
       media={media}
       onCancel={onCancel}
       onConfirm={onConfirm}
