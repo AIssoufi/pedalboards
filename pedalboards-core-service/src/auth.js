@@ -1,0 +1,185 @@
+// Sign-in of the members (decision 0017): Better Auth on D1, with GitHub, Google and a one-time
+// link by email, and no password. A method is offered only when its settings are all given, and
+// without the secret of Better Auth there is no sign-in at all: the routes answer 503.
+import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
+import { captcha, magicLink } from 'better-auth/plugins';
+
+import {
+	ACCOUNT_STATUSES, AUTH_COOKIE_PREFIX, AUTH_IP_LIMIT, AUTH_PATH, CLIENT_IP_HEADER, MESSAGES,
+	MIN_AUTH_SECRET_LENGTH, ROLES, SESSION_COOKIE_NAME, SESSION_LIFETIME_SECONDS, SESSION_RENEWAL_SECONDS,
+	SIGN_IN_LINK_IP_LIMIT, SIGN_IN_LINK_LIFETIME_SECONDS, SIGN_IN_LINK_PATH
+} from './constants.js';
+import { findAccountStatus } from './db/accounts.js';
+import { recordSignInEmail } from './db/sign-in-emails.js';
+
+/**
+ * @typedef {object} OAuthClient
+ * @property {string} [clientId] - Id of the OAuth application.
+ * @property {string} [clientSecret] - Its secret.
+ */
+
+/**
+ * @callback SendSignInLink
+ * @param {{ email: string, url: string }} link - Address that asked for the link, and the link.
+ * @returns {Promise<void>} Settles once the email is sent.
+ */
+
+/**
+ * @typedef {object} AuthSettings
+ * @property {string} [secret] - Secret that signs the cookies and encrypts the OAuth tokens.
+ * @property {string} siteOrigin - Origin of the site, which serves `/api/auth`.
+ * @property {string} [adminOrigin] - Origin of the admin, which the session cookie also reaches.
+ * @property {string} [cookieDomain] - Domain of the cookies, such as `pedalboards.issoufi.fr`, so
+ *   that the admin host receives them too; the host of the site alone when empty.
+ * @property {OAuthClient} [github] - OAuth application of GitHub.
+ * @property {OAuthClient} [google] - OAuth client of Google.
+ * @property {SendSignInLink} [sendSignInLink] - Sends a sign-in link; without it, no link by email.
+ * @property {string} [turnstileSecret] - Secret of the Turnstile widget of the email form; the form
+ *   asks for no check without it.
+ */
+
+/**
+ * Tells whether a value is a text other than spaces.
+ *
+ * @param {unknown} value - Value to check.
+ * @returns {boolean} Whether it is such a text.
+ */
+const isFilledText = value => typeof value === 'string' && value.trim() !== '';
+
+/**
+ * Tells whether the settings allow any sign-in: the secret of Better Auth is long enough.
+ *
+ * @param {Partial<AuthSettings>} [settings] - Settings of the sign-in.
+ * @returns {boolean} Whether the sign-in can run.
+ */
+export const isAuthConfigured = ({ secret } = {}) => isFilledText(secret) && secret.length >= MIN_AUTH_SECRET_LENGTH;
+
+/**
+ * Tells whether an OAuth client has both its id and its secret.
+ *
+ * @param {OAuthClient} [client] - OAuth client.
+ * @returns {boolean} Whether it can sign members in.
+ */
+export const isOAuthClientConfigured = ({ clientId, clientSecret } = {}) => (
+	isFilledText(clientId) && isFilledText(clientSecret)
+);
+
+/**
+ * Gives the OAuth providers whose settings are complete.
+ *
+ * @param {Pick<AuthSettings, 'github' | 'google'>} settings - Settings of the sign-in.
+ * @returns {object} The social providers of Better Auth, empty when none is set.
+ */
+export const toSocialProviders = ({ github, google }) => ({
+	...(isOAuthClientConfigured(github) && { github: { clientId: github.clientId, clientSecret: github.clientSecret } }),
+	...(isOAuthClientConfigured(google) && {
+		google: { clientId: google.clientId, clientSecret: google.clientSecret, prompt: 'select_account' }
+	})
+});
+
+/**
+ * Gives the plugins of Better Auth: the sign-in link when a sender is given, limited by address,
+ * and the Turnstile check of its form when a secret is given.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {AuthSettings} params.settings - Settings of the sign-in.
+ * @returns {Array<object>} The plugins.
+ */
+const toPlugins = ({ db, settings: { sendSignInLink, turnstileSecret } }) => {
+	if (!sendSignInLink) {
+		return [];
+	}
+	const signInLink = magicLink({
+		expiresIn: SIGN_IN_LINK_LIFETIME_SECONDS,
+		storeToken: 'hashed',
+		sendMagicLink: async ({ email, url }) => {
+			const isAllowed = await recordSignInEmail({ db, email });
+			if (!isAllowed) {
+				throw new APIError('TOO_MANY_REQUESTS', { message: MESSAGES.tooManySignInEmails });
+			}
+			await sendSignInLink({ email, url });
+		}
+	});
+	if (!isFilledText(turnstileSecret)) {
+		return [signInLink];
+	}
+	return [
+		signInLink,
+		captcha({ provider: 'cloudflare-turnstile', secretKey: turnstileSecret, endpoints: [SIGN_IN_LINK_PATH] })
+	];
+};
+
+/**
+ * Refuses a new session to a suspended member, whatever the way they sign in.
+ *
+ * @param {D1Database} db - Database of the accounts.
+ * @returns {(session: { userId: string }) => Promise<void>} The hook, which throws a 403 for a suspended member.
+ */
+const createSuspensionCheck = db => async ({ userId }) => {
+	const status = await findAccountStatus({ db, userId });
+	if (status === ACCOUNT_STATUSES.suspended) {
+		throw new APIError('FORBIDDEN', { message: MESSAGES.accountSuspended });
+	}
+};
+
+/**
+ * Builds Better Auth on the accounts of D1, or nothing when its secret is missing.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {AuthSettings} params.settings - Settings of the sign-in.
+ * @returns {ReturnType<typeof betterAuth> | null} The auth, or null when the sign-in cannot run.
+ */
+export const createAuth = ({ db, settings }) => {
+	if (!isAuthConfigured(settings)) {
+		return null;
+	}
+	const { secret, siteOrigin, adminOrigin, cookieDomain } = settings;
+	const checkSuspension = createSuspensionCheck(db);
+
+	return betterAuth({
+		appName: 'Pedalboards',
+		secret,
+		baseURL: siteOrigin,
+		basePath: AUTH_PATH,
+		trustedOrigins: [siteOrigin, adminOrigin].filter(isFilledText),
+		database: db,
+		telemetry: { enabled: false },
+		emailAndPassword: { enabled: false },
+		socialProviders: toSocialProviders(settings),
+		plugins: toPlugins({ db, settings }),
+		user: {
+			modelName: 'users',
+			additionalFields: {
+				role: { type: 'string', required: true, defaultValue: ROLES.member, input: false },
+				status: { type: 'string', required: true, defaultValue: ACCOUNT_STATUSES.active, input: false }
+			}
+		},
+		session: {
+			modelName: 'sessions',
+			expiresIn: SESSION_LIFETIME_SECONDS,
+			updateAge: SESSION_RENEWAL_SECONDS
+		},
+		// The OAuth tokens are kept encrypted, and an address joins an existing account only when the
+		// provider has verified it
+		account: { modelName: 'accounts', encryptOAuthTokens: true, accountLinking: { enabled: true } },
+		verification: { modelName: 'verifications' },
+		rateLimit: {
+			enabled: true,
+			storage: 'database',
+			modelName: 'rate_limits',
+			...AUTH_IP_LIMIT,
+			customRules: { [SIGN_IN_LINK_PATH]: SIGN_IN_LINK_IP_LIMIT }
+		},
+		databaseHooks: { session: { create: { before: checkSuspension } } },
+		advanced: {
+			cookiePrefix: AUTH_COOKIE_PREFIX,
+			cookies: { session_token: { name: SESSION_COOKIE_NAME } },
+			useSecureCookies: siteOrigin.startsWith('https:'),
+			...(isFilledText(cookieDomain) && { crossSubDomainCookies: { enabled: true, domain: cookieDomain } }),
+			ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] }
+		}
+	});
+};

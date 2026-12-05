@@ -173,6 +173,78 @@ export const ADMIN_ROUTE = '/admin';
 /** Path of the admin routes, which send no CORS header */
 export const ADMIN_PATH = `/api${ADMIN_ROUTE}`;
 
+/** Route, under /api, of the sign-in, which Better Auth serves (decision 0017) */
+export const AUTH_ROUTE = '/auth';
+
+/** Path of the sign-in routes, the base path of Better Auth */
+export const AUTH_PATH = `/api${AUTH_ROUTE}`;
+
+/** Route, under /api, of the signed-in member */
+export const ME_ROUTE = '/me';
+
+/**
+ * Paths of the routes that send no CORS header: the admin, the sign-in and the account, which the
+ * site and the admin call on their own origin, with the session cookie (decisions 0014 and 0017)
+ */
+export const PRIVATE_PATHS = [ADMIN_PATH, AUTH_PATH, `/api${ME_ROUTE}`];
+
+/** Methods that change nothing, which the origin check of the account routes lets through */
+export const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/** Roles of the members (decision 0017): any account, a plugin author, the owner of the site */
+export const ROLES = Object.freeze({ member: 'member', author: 'author', owner: 'owner' });
+
+/** Statuses of an account: a suspended member cannot sign in */
+export const ACCOUNT_STATUSES = Object.freeze({ active: 'active', suspended: 'suspended' });
+
+/** Name of the session cookie, which the privacy page lists; `__Secure-` prefixes it over HTTPS */
+export const SESSION_COOKIE_NAME = 'pb_session';
+
+/** Prefix of the other cookies of Better Auth, such as the state of an OAuth sign-in */
+export const AUTH_COOKIE_PREFIX = 'pb';
+
+/** Lifetime of a session: 30 days, renewed while the member comes back */
+export const SESSION_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
+
+/** Age after which a request renews the session: once a day at most */
+export const SESSION_RENEWAL_SECONDS = 24 * 60 * 60;
+
+/** Lifetime of a sign-in link: it works once, for 15 minutes */
+export const SIGN_IN_LINK_LIFETIME_SECONDS = 15 * 60;
+
+/** Path, under the base path of Better Auth, that sends a sign-in link */
+export const SIGN_IN_LINK_PATH = '/sign-in/magic-link';
+
+/** Sign-in links that one IP address may ask for: 10 an hour */
+export const SIGN_IN_LINK_IP_LIMIT = Object.freeze({ window: 60 * 60, max: 10 });
+
+/** Requests that one IP address may send to any other sign-in route: 60 a minute */
+export const AUTH_IP_LIMIT = Object.freeze({ window: 60, max: 60 });
+
+/** Sign-in emails that one address may receive: 1 a minute and 5 an hour */
+export const SIGN_IN_EMAIL_LIMITS = Object.freeze([
+	{ windowMs: 60 * 1000, max: 1 },
+	{ windowMs: 60 * 60 * 1000, max: 5 }
+]);
+
+/** Longest window of SIGN_IN_EMAIL_LIMITS: older sends are deleted */
+export const SIGN_IN_EMAIL_RETENTION_MS = 60 * 60 * 1000;
+
+/** Header in which Cloudflare gives the IP address of the visitor, replacing any value they send */
+export const CLIENT_IP_HEADER = 'cf-connecting-ip';
+
+/** Shortest secret of Better Auth: without one, the sign-in routes answer 503 */
+export const MIN_AUTH_SECRET_LENGTH = 32;
+
+/** Longest display name of a member, in characters */
+export const MAX_DISPLAY_NAME_LENGTH = 50;
+
+/** Largest JSON body of the account routes */
+export const MAX_ACCOUNT_BODY = '1kb';
+
+/** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
+export const RESEND_API_URL = 'https://api.resend.com/emails';
+
 /** Header in which Cloudflare Access gives each request the signed token of the owner */
 export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
 
@@ -199,6 +271,14 @@ export const MESSAGES = {
 	imageNotFound: 'image not found',
 	ownerFound: 'signed-in owner',
 	signInRequired: 'sign in to change the catalogue',
+	memberFound: 'signed-in member',
+	memberUpdated: 'account updated',
+	signInToContinue: 'sign in to continue',
+	roleRequired: 'your account cannot do this',
+	accountSuspended: 'this account is suspended',
+	accountsNotSetUp: 'accounts are not set up yet',
+	otherSiteRefused: 'requests from other sites are refused',
+	tooManySignInEmails: 'too many sign-in emails for this address, try again later',
 	invalidInput: 'invalid parameters',
 	databaseError: 'database connection error',
 	routeNotFound: 'unknown route',

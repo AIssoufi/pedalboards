@@ -1,11 +1,12 @@
 # pedalboards-core-service
 
 The REST API of the plugins: Express 5 running in a Cloudflare Worker, on a D1 database and an R2
-bucket of pictures. The deployed Worker serves the read routes to everyone, and the admin routes
-to the owner signed in with Cloudflare Access, on `pedalboards.issoufi.fr/api/*` and
-`admin.pedalboards.issoufi.fr/api/*` (decision records
-[0005](../docs/decisions/0005-cloudflare-pages-and-d1-worker.md) and
-[0014](../docs/decisions/0014-put-the-admin-online.md)).
+bucket of pictures. The deployed Worker serves the read routes to everyone, the sign-in and the
+account of the members, and the admin routes to the owner signed in with Cloudflare Access, on
+`pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*` (decision records
+[0005](../docs/decisions/0005-cloudflare-pages-and-d1-worker.md),
+[0014](../docs/decisions/0014-put-the-admin-online.md) and
+[0017](../docs/decisions/0017-member-accounts-and-plugin-authors.md)).
 
 ## Read routes
 
@@ -103,6 +104,41 @@ pnpm start:local
 - Its D1 and its R2 bucket live in `.wrangler`, apart from those of `pnpm start`. The admin routes
   of `pnpm start`, the deployed entry, answer `401`, since its Access variables are empty.
 
+## Accounts of the members
+
+Members sign in with GitHub, Google or a one-time link by email, with no password
+([decision record](../docs/decisions/0017-member-accounts-and-plugin-authors.md)). Better Auth
+serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
+
+| Route | Answer |
+| --- | --- |
+| `/api/auth/*` | The sign-in of Better Auth, such as `POST /api/auth/sign-in/social`, `POST /api/auth/sign-in/magic-link`, `GET /api/auth/get-session` and `POST /api/auth/sign-out` |
+| `GET /api/me` | `{ msg, data: { id, email, name, image, role } }`: the signed-in member, or a `401` |
+| `PATCH /api/me` | Changes the display name, from a JSON body `{ name }` of 1 to 50 characters: `{ msg, data }` |
+
+- **Session**: a random id in the `__Secure-pb_session` cookie, `HttpOnly`, `Secure`,
+  `SameSite=Lax`, on the domain `pedalboards.issoufi.fr` (`COOKIE_DOMAIN`), so that the admin
+  host receives it too. It lasts 30 days, renewed once a day while the member comes back, and
+  signing out deletes it in D1.
+- **Sign-in link**: it works once, for 15 minutes, and D1 keeps only its hash. Resend sends it
+  from `EMAIL_FROM`. One address receives 1 link a minute and 5 an hour, and one IP address asks
+  for 10 an hour; the other sign-in routes take 60 requests a minute from one IP address. A
+  Turnstile check guards the form: the deployed Worker sends no link without it.
+- **Linked methods**: GitHub, Google and the link lead to one account when they give the same
+  address, and only when the provider has verified it.
+- **Roles**: `member` for any account, `author` and `owner` given on the server only. A route
+  checks its role with `createRoleCheck` after `createSessionCheck`
+  ([`src/session.js`](src/session.js)): `401` without a session, `403` for another role or a
+  suspended account.
+- **Origins**: the account routes answer `403` to a change from a page of another site, or with no
+  `Origin` header. Like the admin routes, they send no CORS header.
+- **Settings**: the secrets, which the owner sets with `wrangler secret put` and never go to the
+  repository, are `BETTER_AUTH_SECRET` (32 characters or more), `GITHUB_CLIENT_ID` and
+  `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY` and
+  `TURNSTILE_SECRET_KEY`. Without the first, `/api/auth/*` answers `503` and `/api/me` `401`;
+  without a pair, its provider is not offered.
+- `pnpm check:bundle` also fails when the bundle lacks the session and origin checks.
+
 ## Data
 
 - [`migrations/0001_create_plugins.sql`](migrations/0001_create_plugins.sql) creates the `plugins`
@@ -112,6 +148,10 @@ pnpm start:local
   ids made from the plugin names (`MDA Overdrive` becomes `mda-overdrive`).
 - [`migrations/0003_index_plugins_by_label.sql`](migrations/0003_index_plugins_by_label.sql)
   replaces the index of the name with the index of the label, which the list pages sort on.
+- [`migrations/0004_create_accounts.sql`](migrations/0004_create_accounts.sql) creates the tables
+  of the accounts: `users` (with the `role` and the `status`), `sessions`, `accounts` (the sign-in
+  methods), `verifications`, `rate_limits`, and `sign_in_emails`, which keeps the SHA-256 of each
+  address for one hour.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once.
 
@@ -126,7 +166,7 @@ pnpm start:local
 | `pnpm test` | Runs the tests with Vitest in the Workers runtime, against a local D1 filled by the migrations |
 | `pnpm lint` | Lints the service with ESLint, tabs included, and fails on any warning |
 | `pnpm build` | Bundles the Worker into `dist`, as the deployment does, without publishing it |
-| `pnpm check:bundle` | Fails when the bundle lacks the token check of Access, or holds code of the local API |
+| `pnpm check:bundle` | Fails when the bundle lacks the token check of Access or the checks of the account routes, or holds code of the local API |
 | `pnpm run deploy` | Applies the migrations to the remote D1, then deploys the Worker (Workers Builds runs it) |
 
 `pnpm deploy`, without `run`, is a built-in command of pnpm, not this script.
