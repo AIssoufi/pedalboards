@@ -4,6 +4,11 @@ import react from '@vitejs/plugin-react';
 
 // Port of the development server, the one the README and the root `start` script give the admin
 const DEV_SERVER_PORT = 3002;
+// The local API (`pnpm start:core-service:local`). The development server passes it the /api/*
+// requests, so that the admin calls the API on its own origin, as it does once deployed: the
+// admin routes send no CORS header (decision 0014)
+const LOCAL_API_ORIGIN = 'http://localhost:8080';
+const API_PATH = '/api';
 // Folder of the production build, the output folder that Cloudflare Pages publishes
 const BUILD_FOLDER = 'build';
 // Folder of the files that the site serves as they are, some of which the admin shares
@@ -66,7 +71,8 @@ export default defineConfig({
   server: {
     port: DEV_SERVER_PORT,
     // Fails when the port is taken rather than moving to the next one, the port of another app
-    strictPort: true
+    strictPort: true,
+    proxy: { [API_PATH]: LOCAL_API_ORIGIN }
   },
   build: {
     outDir: BUILD_FOLDER,

@@ -1,0 +1,91 @@
+// Routes of the admin, on D1 with the images in R2: who the owner is, and the create, update and
+// delete of a plugin. Every one of them sits behind the identity check that the entry gives: the
+// token of Cloudflare Access in the deployed Worker, a fixed identity in the local entry.
+import { Router } from 'express';
+
+import { ADMIN_ROUTE, MESSAGES } from '../constants.js';
+import { deletePlugin, insertPlugin, updatePlugin } from '../db/plugin-writes.js';
+import { findPluginById } from '../db/plugins.js';
+import { ConflictError, InvalidInputError } from '../errors.js';
+import { savePluginImage, setPluginImageAside, toImageUrl } from '../storage/images.js';
+import { parseMultipartForm } from '../utils/multipart.js';
+import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plugin-form.js';
+
+/**
+ * Builds the router of the admin routes, under `/api/admin`:
+ * - `GET /me`: the identity of the signed-in owner;
+ * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file;
+ * - `PUT /plugins/:id`: changes the fields that the form gives, and the image when it has one;
+ * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window.
+ *
+ * The identity check runs first, on every path under `/admin`, the unknown ones included, so a
+ * request without the identity learns nothing of the routes.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins.
+ * @param {R2Bucket} params.images - Bucket of the plugin images.
+ * @param {import('express').RequestHandler} params.checkAccess - Identity check, which answers 401 or sets `res.locals.identity`.
+ * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
+ * @returns {import('express').Router} The router, to mount on `/api`.
+ */
+export const createAdminRouter = ({ db, images, checkAccess, publicOrigin }) => {
+	const router = Router();
+	const toUploadedImageUrl = id => toImageUrl({ origin: publicOrigin, id, version: Date.now() });
+
+	router.use(ADMIN_ROUTE, checkAccess);
+
+	router.get(`${ADMIN_ROUTE}/me`, (req, res) => {
+		res.json({ msg: MESSAGES.ownerFound, data: res.locals.identity });
+	});
+
+	router.post(`${ADMIN_ROUTE}/plugins`, parseMultipartForm, async (req, res) => {
+		const plugin = readPluginForm(req.body);
+		const image = readPluginImage(req.files.image);
+		const screenshotUrl = image ? toUploadedImageUrl(plugin.id) : undefined;
+		const isCreated = await insertPlugin({ db, plugin: { ...plugin, screenshotUrl } });
+		if (!isCreated) {
+			throw new ConflictError(`The id ${plugin.id} is taken`);
+		}
+		if (image) {
+			await savePluginImage({ images, id: plugin.id, image });
+		}
+		res.status(201).json({ msg: MESSAGES.pluginCreated, data: await findPluginById({ db, id: plugin.id }) });
+	});
+
+	router.put(`${ADMIN_ROUTE}/plugins/:id`, parseMultipartForm, async (req, res) => {
+		const { id } = req.params;
+		const image = readPluginImage(req.files.image);
+		const changes = readPluginChanges(req.body);
+		if (image) {
+			changes.screenshotUrl = toUploadedImageUrl(id);
+		}
+		const hasChanges = Object.keys(changes).length > 0;
+		if (!hasChanges) {
+			throw new InvalidInputError('Nothing to update');
+		}
+		const isUpdated = await updatePlugin({ db, id, changes });
+		if (!isUpdated) {
+			res.status(404).json({ msg: MESSAGES.pluginNotFound });
+			return;
+		}
+		if (image) {
+			await savePluginImage({ images, id, image });
+		}
+		res.json({ msg: MESSAGES.pluginUpdated, data: await findPluginById({ db, id }) });
+	});
+
+	// The image of the deleted plugin moves aside rather than leaving: restoring the database
+	// within 7 days brings the plugin back with its image (decision 0014)
+	router.delete(`${ADMIN_ROUTE}/plugins/:id`, async (req, res) => {
+		const { id } = req.params;
+		const deletedCount = await deletePlugin({ db, id });
+		if (deletedCount === 0) {
+			res.status(404).json({ msg: MESSAGES.pluginNotFound });
+			return;
+		}
+		await setPluginImageAside({ images, id });
+		res.json({ msg: MESSAGES.pluginDeleted });
+	});
+
+	return router;
+};

@@ -1,20 +1,36 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import {
+	signTestToken, TEST_AUDIENCE, TEST_EMAIL, TEST_TEAM_DOMAIN, testKeys, toAccessHeader, toRefusedTokenCases
+} from '../../test/access-tokens.js';
 import { callServer } from '../../test/call-server.js';
+import { createAccessCheck } from '../access.js';
 import { createApp } from '../app.js';
-import { MAX_PLUGIN_IMAGE_BYTES, MESSAGES, WRITE_CORS_METHODS } from '../constants.js';
+import { MAX_PLUGIN_IMAGE_BYTES, MESSAGES } from '../constants.js';
 import { insertPlugin } from '../db/plugin-writes.js';
 import { countPlugins, findPluginById } from '../db/plugins.js';
-import { findPluginImage, savePluginImage, toImageKey } from '../storage/images.js';
-import { createWriteRouter } from './write.js';
+import { findPluginImage, savePluginImage, toDeletedImageKey, toImageKey } from '../storage/images.js';
+import { createAdminRouter } from './admin.js';
 
 const { DB: db, IMAGES: images } = env;
 
 // Port of the test server, apart from those of the other test files
-const WRITE_SERVER_PORT = 9003;
+const ADMIN_SERVER_PORT = 9003;
 
-createApp(createWriteRouter({ db, images })).listen(WRITE_SERVER_PORT);
+// Origin of the picture addresses: the public site, whatever host the request called
+const PUBLIC_ORIGIN = 'https://pedalboards.issoufi.fr';
+
+createApp(createAdminRouter({
+	db,
+	images,
+	checkAccess: createAccessCheck({ teamDomain: TEST_TEAM_DOMAIN, audience: TEST_AUDIENCE, keys: testKeys }),
+	publicOrigin: PUBLIC_ORIGIN
+})).listen(ADMIN_SERVER_PORT);
+
+// Header of a valid token, and those that the routes refuse, signed once for the whole file
+const SIGNED_IN = toAccessHeader(await signTestToken());
+const REFUSED_TOKEN_CASES = await toRefusedTokenCases();
 
 // Plugin that each test starts with. The tests share the local D1 and R2, so each one cleans up
 const FIXTURE = {
@@ -30,7 +46,7 @@ const FIXTURE = {
 // The id that the create form below gives
 const NEW_ID = 'new-gate';
 
-// The fields of the create form of the CMS, which sends every value as text
+// The fields of the create form of the admin, which sends every value as text
 const FORM_FIELDS = {
 	name: 'New Gate',
 	label: 'Gate',
@@ -46,11 +62,7 @@ const FORM_FIELDS = {
 const PNG_BYTES = new Uint8Array([137, 80, 78, 71]);
 const PNG = new File([PNG_BYTES], 'gate.png', { type: 'image/png' });
 
-// Page, and its size, that the delete test asks for
-const PAGE = 2;
-const PAGE_SIZE = 4;
-
-const toImageUrlPattern = id => new RegExp(`^http://pedalboards\\.issoufi\\.fr/api/images/${id}\\?v=\\d+$`);
+const toImageUrlPattern = id => new RegExp(`^https://pedalboards\\.issoufi\\.fr/api/images/${id}\\?v=\\d+$`);
 
 /**
  * Builds a form from text fields and files.
@@ -65,17 +77,18 @@ const toForm = entries => {
 };
 
 /**
- * Calls the test server and reads its JSON answer.
+ * Calls the test server, signed in unless the headers say otherwise, and reads its JSON answer.
  *
  * @param {Object} params
  * @param {string} params.method - HTTP method.
  * @param {string} params.path - Path and query under /api.
  * @param {FormData} [params.form] - Form to send.
- * @returns {Promise<{ status: number, body: any }>} The status and the parsed JSON body.
+ * @param {Record<string, string>} [params.headers] - Headers, the token of the owner by default.
+ * @returns {Promise<{ status: number, headers: Headers, body: any }>} The status, the headers and the parsed JSON body.
  */
-const callApi = async params => {
-	const response = await callServer({ port: WRITE_SERVER_PORT, ...params });
-	return { status: response.status, body: await response.json() };
+const callApi = async ({ headers = SIGNED_IN, ...params }) => {
+	const response = await callServer({ port: ADMIN_SERVER_PORT, headers, ...params });
+	return { status: response.status, headers: response.headers, body: await response.json() };
 };
 
 beforeEach(async () => {
@@ -84,12 +97,61 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	await db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(FIXTURE.id, NEW_ID).run();
-	await images.delete([toImageKey(FIXTURE.id), toImageKey(NEW_ID)]);
+	await images.delete([
+		toImageKey(FIXTURE.id), toImageKey(NEW_ID), toDeletedImageKey(FIXTURE.id), toDeletedImageKey(NEW_ID)
+	]);
 });
 
-describe('POST /api/plugin', () => {
-	it('creates a plugin with its image', async () => {
-		const { status, body } = await callApi({ method: 'POST', path: '/plugin', form: toForm({ ...FORM_FIELDS, image: PNG }) });
+describe('the identity check', () => {
+	// Each admin route, with what it would change
+	const ROUTES = [
+		['GET /admin/me', { method: 'GET', path: '/admin/me' }],
+		['POST /admin/plugins', { method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG }) }],
+		['PUT /admin/plugins/:id', { method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ label: 'Changed' }) }],
+		['DELETE /admin/plugins/:id', { method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` }],
+		['an unknown admin route', { method: 'GET', path: '/admin/unknown' }]
+	];
+	const CASES = ROUTES.flatMap(([route, request]) => REFUSED_TOKEN_CASES.map(([token, headers]) => [route, token, request, headers]));
+
+	it.each(CASES)('refuses %s with %s, and changes nothing', async (route, token, request, headers) => {
+		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
+
+		const { status, body } = await callApi({ ...request, headers });
+
+		expect(status).toBe(401);
+		expect(body).toEqual({ msg: MESSAGES.signInRequired });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(fixturePlugin);
+		expect(await findPluginById({ db, id: NEW_ID })).toBeNull();
+		expect(await findPluginImage({ images, id: NEW_ID })).toBeNull();
+	});
+
+	it('checks the path whatever its case', async () => {
+		const { status } = await callApi({ method: 'DELETE', path: `/ADMIN/plugins/${FIXTURE.id}`, headers: {} });
+
+		expect(status).toBe(401);
+		expect(await findPluginById({ db, id: FIXTURE.id })).not.toBeNull();
+	});
+
+	it('answers an unknown admin route of the owner with 404', async () => {
+		const { status, body } = await callApi({ method: 'GET', path: '/admin/unknown' });
+
+		expect(status).toBe(404);
+		expect(body).toEqual({ msg: MESSAGES.routeNotFound });
+	});
+});
+
+describe('GET /api/admin/me', () => {
+	it('gives the email of the signed-in owner', async () => {
+		const { status, body } = await callApi({ method: 'GET', path: '/admin/me' });
+
+		expect(status).toBe(200);
+		expect(body).toEqual({ msg: MESSAGES.ownerFound, data: { email: TEST_EMAIL } });
+	});
+});
+
+describe('POST /api/admin/plugins', () => {
+	it('creates a plugin with its image, at an address of the public site', async () => {
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG }) });
 
 		expect(status).toBe(201);
 		expect(body.msg).toBe(MESSAGES.pluginCreated);
@@ -113,7 +175,7 @@ describe('POST /api/plugin', () => {
 		['no image', {}],
 		['an empty file input', { image: new File([], '', { type: 'application/octet-stream' }) }]
 	])('creates a plugin without a screenshot from a form with %s', async (title, files) => {
-		const { status, body } = await callApi({ method: 'POST', path: '/plugin', form: toForm({ ...FORM_FIELDS, ...files }) });
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, ...files }) });
 
 		expect(status).toBe(201);
 		expect(body.data.screenshotUrl).toBe('');
@@ -125,7 +187,7 @@ describe('POST /api/plugin', () => {
 
 		const { status, body } = await callApi({
 			method: 'POST',
-			path: '/plugin',
+			path: '/admin/plugins',
 			form: toForm({ ...FORM_FIELDS, name: 'FIXTURE fuzz!', image: PNG })
 		});
 
@@ -148,7 +210,7 @@ describe('POST /api/plugin', () => {
 		const definedFields = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
 		const countBefore = await countPlugins({ db, filters: {} });
 
-		const { status, body } = await callApi({ method: 'POST', path: '/plugin', form: toForm(definedFields) });
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm(definedFields) });
 
 		expect(status).toBe(400);
 		expect(body).toEqual({ msg: MESSAGES.invalidInput });
@@ -157,11 +219,12 @@ describe('POST /api/plugin', () => {
 
 	it('answers 400 to a request without a form', async () => {
 		const response = await callServer({
-			port: WRITE_SERVER_PORT,
+			port: ADMIN_SERVER_PORT,
 			method: 'POST',
-			path: '/plugin',
+			path: '/admin/plugins',
 			body: JSON.stringify({ name: 'New Gate' }),
-			contentType: 'application/json'
+			contentType: 'application/json',
+			headers: SIGNED_IN
 		});
 
 		expect(response.status).toBe(400);
@@ -169,13 +232,13 @@ describe('POST /api/plugin', () => {
 	});
 });
 
-describe('PUT /api/plugin/:id', () => {
+describe('PUT /api/admin/plugins/:id', () => {
 	it('changes the given fields and keeps the others', async () => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 
 		const { status, body } = await callApi({
 			method: 'PUT',
-			path: `/plugin/${FIXTURE.id}`,
+			path: `/admin/plugins/${FIXTURE.id}`,
 			form: toForm({ label: 'Big Fuzz', categories: 'Distortion,Fuzz', pedalboardCount: '7' })
 		});
 
@@ -190,7 +253,7 @@ describe('PUT /api/plugin/:id', () => {
 	it('replaces the image and its address', async () => {
 		await savePluginImage({ images, id: FIXTURE.id, image: new File(['old'], 'old.gif', { type: 'image/gif' }) });
 
-		const { status, body } = await callApi({ method: 'PUT', path: `/plugin/${FIXTURE.id}`, form: toForm({ image: PNG }) });
+		const { status, body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG }) });
 
 		expect(status).toBe(200);
 		expect(body.data.screenshotUrl).toMatch(toImageUrlPattern(FIXTURE.id));
@@ -202,7 +265,7 @@ describe('PUT /api/plugin/:id', () => {
 	it('keeps the image when the form has an empty file input', async () => {
 		const { body } = await callApi({
 			method: 'PUT',
-			path: `/plugin/${FIXTURE.id}`,
+			path: `/admin/plugins/${FIXTURE.id}`,
 			form: toForm({ label: 'Big Fuzz', image: new File([], '', { type: 'application/octet-stream' }) })
 		});
 
@@ -211,7 +274,7 @@ describe('PUT /api/plugin/:id', () => {
 	});
 
 	it('answers 404 to an unknown plugin and stores no image', async () => {
-		const { status, body } = await callApi({ method: 'PUT', path: `/plugin/${NEW_ID}`, form: toForm({ label: 'Gate', image: PNG }) });
+		const { status, body } = await callApi({ method: 'PUT', path: `/admin/plugins/${NEW_ID}`, form: toForm({ label: 'Gate', image: PNG }) });
 
 		expect(status).toBe(404);
 		expect(body).toEqual({ msg: MESSAGES.pluginNotFound });
@@ -228,7 +291,7 @@ describe('PUT /api/plugin/:id', () => {
 	])('answers 400 to a form with %s, and changes nothing', async (title, fields) => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 
-		const { status, body } = await callApi({ method: 'PUT', path: `/plugin/${FIXTURE.id}`, form: toForm(fields) });
+		const { status, body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm(fields) });
 
 		expect(status).toBe(400);
 		expect(body).toEqual({ msg: MESSAGES.invalidInput });
@@ -236,45 +299,46 @@ describe('PUT /api/plugin/:id', () => {
 	});
 });
 
-describe('DELETE /api/plugin/:id', () => {
-	it('deletes a plugin and its image, and gives the page that follows', async () => {
+describe('DELETE /api/admin/plugins/:id', () => {
+	it('deletes a plugin, and sets its image aside for the restore window', async () => {
 		await savePluginImage({ images, id: FIXTURE.id, image: PNG });
 
-		const { status, body } = await callApi({ method: 'DELETE', path: `/plugin/${FIXTURE.id}?page=${PAGE}&pagesize=${PAGE_SIZE}&filterby[brand]=mda` });
+		const { status, body } = await callApi({ method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` });
 
 		expect(status).toBe(200);
-		expect(body).toMatchObject({ msg: MESSAGES.pluginDeleted, deletedCount: 1, currentPage: PAGE });
-		expect(body.numberPages).toBe(Math.ceil(body.count / PAGE_SIZE));
-		expect(body.data.length).toBeLessThanOrEqual(PAGE_SIZE);
-		expect(body.data.every(plugin => /mda/i.test(plugin.brand))).toBe(true);
+		expect(body).toEqual({ msg: MESSAGES.pluginDeleted });
 		expect(await findPluginById({ db, id: FIXTURE.id })).toBeNull();
 		expect(await findPluginImage({ images, id: FIXTURE.id })).toBeNull();
+		const setAside = await images.get(toDeletedImageKey(FIXTURE.id));
+		expect(new Uint8Array(await setAside.arrayBuffer())).toEqual(PNG_BYTES);
 	});
 
-	it('counts 0 deleted plugins for an unknown id, and still gives the page', async () => {
-		const countBefore = await countPlugins({ db, filters: {} });
-
-		const { status, body } = await callApi({ method: 'DELETE', path: '/plugin/unknown' });
+	it('deletes a plugin without an image', async () => {
+		const { status } = await callApi({ method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` });
 
 		expect(status).toBe(200);
-		expect(body).toMatchObject({ deletedCount: 0, count: countBefore, currentPage: 1 });
+		expect(await images.head(toDeletedImageKey(FIXTURE.id))).toBeNull();
 	});
 
-	it('answers 400 to an unknown filter, and deletes nothing', async () => {
-		const { status, body } = await callApi({ method: 'DELETE', path: `/plugin/${FIXTURE.id}?filterby[secret]=x` });
+	it('answers 404 to an unknown plugin', async () => {
+		const countBefore = await countPlugins({ db, filters: {} });
 
-		expect(status).toBe(400);
-		expect(body).toEqual({ msg: MESSAGES.invalidInput });
-		expect(await findPluginById({ db, id: FIXTURE.id })).not.toBeNull();
+		const { status, body } = await callApi({ method: 'DELETE', path: '/admin/plugins/unknown' });
+
+		expect(status).toBe(404);
+		expect(body).toEqual({ msg: MESSAGES.pluginNotFound });
+		expect(await countPlugins({ db, filters: {} })).toBe(countBefore);
 	});
 });
 
 describe('CORS', () => {
-	it('answers the preflight request of the CMS with the write methods', async () => {
-		const response = await callServer({ port: WRITE_SERVER_PORT, method: 'OPTIONS', path: `/plugin/${FIXTURE.id}` });
+	it.each([
+		['GET', '/admin/me'],
+		['OPTIONS', `/admin/plugins/${FIXTURE.id}`]
+	])('sends no CORS header to %s %s', async (method, path) => {
+		const response = await callServer({ port: ADMIN_SERVER_PORT, method, path, headers: SIGNED_IN });
 
-		expect(response.status).toBe(204);
-		expect(response.headers.get('Access-Control-Allow-Methods')).toBe(WRITE_CORS_METHODS);
-		expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+		expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+		expect(response.headers.get('Access-Control-Allow-Methods')).toBeNull();
 	});
 });

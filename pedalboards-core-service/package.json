@@ -34,7 +34,8 @@
   },
   "license": "ISC",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.10",

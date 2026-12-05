@@ -7,7 +7,9 @@ import { capSearchText } from '../utils/search-text';
 import { isUsablePluginId } from './utils';
 
 // Constants
-import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MISSING_PLUGIN_ID_MESSAGE } from './constants';
+import {
+  ADMIN_PLUGINS_PATH, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MISSING_PLUGIN_ID_MESSAGE
+} from './constants';
 
 class PedalboardService {
   constructor() {
@@ -23,6 +25,15 @@ class PedalboardService {
    */
   buildPluginUrl(id) {
     return `${this.url}/api/plugin/${encodeURIComponent(id)}`;
+  }
+
+  /**
+   * Builds the address of a plugin among the admin routes, which change it, its id encoded.
+   * @param {string} id id of the plugin
+   * @returns {string} the address of the plugin, under /api/admin/plugins
+   */
+  buildAdminPluginUrl(id) {
+    return `${this.url}${ADMIN_PLUGINS_PATH}/${encodeURIComponent(id)}`;
   }
 
   /**
@@ -111,7 +122,7 @@ class PedalboardService {
 
     if (!isUsablePluginId(id)) throw new Error(MISSING_PLUGIN_ID_MESSAGE);
 
-    const url = this.buildPluginUrl(id);
+    const url = this.buildAdminPluginUrl(id);
 
     return RequestHelper.put({ url, body: formData });
   }
@@ -122,7 +133,7 @@ class PedalboardService {
    * @returns {Promise<Object>} the answer of the service, with the plugin in `data`
    */
   async createPlugin(data) {
-    const url = `${this.url}/api/plugin`;
+    const url = `${this.url}${ADMIN_PLUGINS_PATH}`;
 
     return RequestHelper.post({ url, body: data });
   }
@@ -132,21 +143,14 @@ class PedalboardService {
    * @param {Object|null} [params]
    * @param {string} [params.id] id of the plugin. Without it, or with `.` or `..`, nothing is sent
    * and the promise rejects
-   * @param {number} [params.page=1] page of plugins that the service answers with, from 1
-   * @param {number} [params.pageSize=10] number of plugins in that page
    * @returns {Promise<Object>} the answer of the service
    */
   async deletePlugin(params) {
-    const { id, page = DEFAULT_PAGE, pageSize = DEFAULT_PAGE_SIZE } = params || {};
+    const { id } = params || {};
 
     if (!isUsablePluginId(id)) throw new Error(MISSING_PLUGIN_ID_MESSAGE);
 
-    const url = new URL(this.buildPluginUrl(id));
-
-    url.searchParams.append('page', page);
-    url.searchParams.append('pagesize', pageSize);
-
-    return RequestHelper.remove(url);
+    return RequestHelper.remove(this.buildAdminPluginUrl(id));
   }
 }
 

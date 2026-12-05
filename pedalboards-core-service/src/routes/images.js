@@ -1,4 +1,4 @@
-// Serves the plugin images that the CMS uploads. Only the local entry (src/local.js) mounts it.
+// Serves the plugin images that the admin uploads, a public read route of both entries.
 import { Buffer } from 'node:buffer';
 
 import { Router } from 'express';

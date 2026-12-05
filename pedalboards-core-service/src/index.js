@@ -1,12 +1,16 @@
-// Entry of the deployed Worker. It mounts the read router only, so no write route ships in its
-// bundle (`pnpm check:bundle` checks it).
+// Entry of the deployed Worker: the admin routes behind Cloudflare Access, the read routes and the
+// images. The settings of Access and the public origin come from the variables of wrangler.jsonc.
 import { httpServerHandler } from 'cloudflare:node';
 import { env } from 'cloudflare:workers';
 
-import { createApp } from './app.js';
 import { WORKER_SERVER_PORT } from './constants.js';
-import { createReadRouter } from './routes/read.js';
+import { createWorkerApp } from './worker-app.js';
 
-createApp(createReadRouter(env.DB)).listen(WORKER_SERVER_PORT);
+createWorkerApp({
+	db: env.DB,
+	images: env.IMAGES,
+	access: { teamDomain: env.ACCESS_TEAM_DOMAIN, audience: env.ACCESS_AUDIENCE },
+	publicOrigin: env.PUBLIC_ORIGIN
+}).listen(WORKER_SERVER_PORT);
 
 export default httpServerHandler({ port: WORKER_SERVER_PORT });
