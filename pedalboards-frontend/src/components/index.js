@@ -10,6 +10,7 @@ import Pagination from './pagination';
 import Plugin from './plugin';
 import PluginGrid from './plugin-grid';
 import Search from './search';
+import SiteFooter from './site-footer';
 
 export {
   CompareTray,
@@ -21,5 +22,6 @@ export {
   Pagination,
   Plugin,
   PluginGrid,
-  Search
+  Search,
+  SiteFooter
 };

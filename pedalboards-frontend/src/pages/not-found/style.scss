@@ -4,9 +4,9 @@ $page-max-width: 1120px;
 $search-max-width: 520px;
 // Widest phone layout, under which the heading tightens
 $narrow-max-width: 599px;
-// Height of the header and of the bottom margin of the main area: the page centers itself in
-// the rest of the screen, as the design does
-$outside-height: 142px;
+// Height of the header, of the bottom margin of the main area and of the footer: the page
+// centers itself in the rest of the screen, as the design does
+$outside-height: 211px;
 
 .not-found-page {
   display: flex;

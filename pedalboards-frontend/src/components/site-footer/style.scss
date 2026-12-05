@@ -1,0 +1,62 @@
+// Widest content of the design, as the header and the main area, and the width below which the
+// margins of a phone apply
+$footer-max-width: 1360px;
+$footer-narrow-max-width: 599px;
+
+.site-footer {
+  border-top: 1px solid var(--pb-line);
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  box-sizing: border-box;
+  max-width: $footer-max-width;
+  margin: 0 auto;
+  padding: 24px 32px;
+  color: var(--pb-muted);
+  font-size: 14px;
+
+  @media (max-width: $footer-narrow-max-width) {
+    padding: 20px 16px;
+  }
+}
+
+.site-footer-credit {
+  margin: 0;
+}
+
+.site-footer-owner {
+  color: var(--pb-text-2);
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-left: auto;
+
+  @media (max-width: $footer-narrow-max-width) {
+    margin-left: 0;
+  }
+}
+
+.site-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--pb-muted);
+  text-decoration: none;
+  transition: color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+  }
+}
+
+.site-footer-icon {
+  fill: currentColor;
+}

@@ -10,6 +10,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+// The header, the main area and the footer, in a column at least as tall as the screen
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 // Fields and buttons take the font of the page rather than that of the system
 button,
 input,
