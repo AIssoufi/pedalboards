@@ -1,0 +1,78 @@
+.preview-card {
+  overflow: hidden;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.preview-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--pb-line);
+}
+
+// The small titles of the side column
+.preview-card-title {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preview-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pb-muted);
+  font-size: 13px;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pb-text);
+    text-decoration: underline;
+  }
+}
+
+// The pedal stands on the stage of the site
+.preview-card-stage {
+  display: grid;
+  place-items: center;
+  height: 260px;
+  background-color: var(--pb-stage);
+}
+
+.preview-card-picture {
+  max-width: 70%;
+  max-height: 220px;
+  object-fit: contain;
+}
+
+.preview-card-pedal {
+  width: 120px;
+}
+
+.preview-card-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+}
+
+.preview-card-name {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.preview-card-details {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}

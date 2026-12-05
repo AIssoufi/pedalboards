@@ -1,0 +1,51 @@
+@use '../../../styles/layout' as *;
+
+// The bar stays at the bottom of the screen, across the page, its padding undone
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -40px -72px;
+  padding: 14px 40px;
+  background-color: var(--pb-surface-2);
+  border-top: 1px solid var(--pb-line);
+
+  @media (max-width: $top-bar-max-width) {
+    margin: 0 -16px -48px;
+    padding: 12px 16px;
+  }
+}
+
+.save-bar-status {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}
+
+.save-bar-actions {
+  display: flex;
+  gap: 8px;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+}
+
+.save-bar-cancel {
+  color: var(--pb-text);
+  text-decoration: none;
+}
+
+.save-bar-save[aria-disabled='true'] {
+  cursor: wait;
+  opacity: 0.7;
+}

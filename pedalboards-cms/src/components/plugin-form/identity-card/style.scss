@@ -1,0 +1,35 @@
+@use '../../../styles/layout' as *;
+
+// The name and the label, then the brand and the version, two by two on a wide screen
+.identity-card-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+
+  @media (max-width: $phone-max-width) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The id that the name gives, on an inset line
+.identity-card-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--pb-subtle);
+  background-color: var(--pb-surface-2);
+  border-radius: var(--pb-radius-control);
+  font-size: 13px;
+
+  code {
+    padding: 3px 8px;
+    color: var(--pb-text);
+    background-color: var(--pb-control);
+    border-radius: var(--pb-radius-tag);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}

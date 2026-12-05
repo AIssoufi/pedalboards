@@ -1,0 +1,70 @@
+// The toast, at the bottom right of the screen, above the bar of the form
+.toast-region {
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  z-index: 20;
+  max-width: calc(100% - 48px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  color: var(--pb-text);
+  background-color: var(--pb-control);
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-field);
+  box-shadow: var(--pb-shadow-pop);
+}
+
+// The tick, green in a round
+.toast-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--pb-ok);
+  background-color: var(--pb-ok-bg);
+  border-radius: var(--pb-radius-pill);
+}
+
+.toast-message {
+  overflow-wrap: anywhere;
+}
+
+.toast-action {
+  flex: none;
+  color: var(--pb-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.toast-dismiss {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--pb-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  transition: background-color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

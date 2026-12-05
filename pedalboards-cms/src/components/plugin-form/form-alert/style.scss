@@ -1,0 +1,38 @@
+.form-alert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background-color: var(--pb-danger-bg);
+  border: 1px solid var(--pb-danger);
+  border-radius: var(--pb-radius-field);
+
+  code {
+    color: var(--pb-danger-text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: var(--pb-accent-text);
+  }
+}
+
+.form-alert-icon {
+  flex: none;
+  color: var(--pb-danger);
+}
+
+.form-alert-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+
+.form-alert-text {
+  margin: 0;
+  font-size: 14px;
+
+  .form-alert-title + & {
+    color: var(--pb-muted);
+  }
+}

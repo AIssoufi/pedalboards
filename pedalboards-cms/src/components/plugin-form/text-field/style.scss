@@ -1,0 +1,39 @@
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.text-field-label {
+  color: var(--pb-text-2);
+  font-size: 14px;
+}
+
+.text-field-star {
+  color: var(--pb-accent-text);
+}
+
+.text-field-control {
+  width: 100%;
+
+  // Versions, URIs and addresses read as code
+  &[data-mono='true'] {
+    font-family: var(--pb-font-mono);
+    font-size: 13px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--pb-danger);
+  }
+}
+
+.text-field-note {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+
+  &[data-error='true'] {
+    color: var(--pb-danger-text);
+  }
+}

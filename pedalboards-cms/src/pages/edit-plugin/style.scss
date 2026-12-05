@@ -1,7 +1,20 @@
-// Stacks the request error above the plugin form, across the width of the form
+// The title, then the state of the loading or its error
 .edit-plugin {
   display: flex;
-  flex-flow: column nowrap;
-  max-width: 1100px;
+  flex-direction: column;
+  gap: 20px;
   width: 100%;
+  max-width: 1100px;
+
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+.edit-plugin-loading {
+  margin: 0;
+  color: var(--pb-muted);
 }

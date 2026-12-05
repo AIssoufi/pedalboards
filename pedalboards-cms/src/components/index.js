@@ -1,11 +1,15 @@
-import AddPlugin from './add-plugin';
 import RequestError from './request-error';
 import AdminLayout from './admin-layout';
 import LineIcon from './line-icon';
+import ConfirmDialog from './confirm-dialog';
+import PluginForm from './plugin-form';
+import Toast from './toast';
 
 export {
-  AddPlugin,
   AdminLayout,
+  ConfirmDialog,
   LineIcon,
-  RequestError
+  PluginForm,
+  RequestError,
+  Toast
 };

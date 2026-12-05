@@ -1,9 +1,10 @@
 # pedalboards-cms
 
 The admin app of the plugins: it creates, edits and deletes them, with their image. React 19 and
-React Router 8, built with Vite and tested with Vitest
-([decision record](../docs/decisions/0015-the-admin-on-vite-and-react-19.md)). It is not deployed
-yet: it runs against the local API, until it goes online behind Cloudflare Access
+the data router of React Router 8, built with Vite and tested with Vitest (decision records
+[0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
+[0016](../docs/decisions/0016-data-router-in-the-admin.md)). It is not deployed yet: it runs
+against the local API, until it goes online behind Cloudflare Access
 ([decision record](../docs/decisions/0014-put-the-admin-online.md)).
 
 ## Run it against the local API
@@ -37,17 +38,25 @@ becomes a bar at the top, whose Menu button shows the links.
 | Route | What it shows |
 | --- | --- |
 | `/plugins` | The counts of the catalogue and the state of the API, then the plugins, 10 a page |
-| `/plugins/new` | The form that creates a plugin, with a required image |
-| `/plugins/:id/edit` | The same form, filled with the plugin, with an optional image |
+| `/plugins/new` | The form that creates a plugin, with two sample controls and a required picture |
+| `/plugins/:id/edit` | The same form, filled with the plugin, with an optional picture |
 
 The search of the list finds a text in the title, the name, the brand or the id of the plugins. It
 searches as you type and keeps the search and the page in the address, such as
 `/plugins?q=reverb&page=2`, so that a reload, a link or Back shows the same list. Each row links to
 the form of the plugin and to its page on the site, and deletes it.
 
-Any other address leads to `/plugins`. Saved without a new image, an edited plugin keeps its own,
-as it keeps its author. When a request fails, the page shows the message of the API, or why it
-could not reach it.
+The form groups the identity, the description and the author, and the controls of the plugin,
+beside a preview of the pedal as the site shows it and the field of its picture, which takes a
+click or a dropped file. The name gives the id of a new plugin, shown as it is typed. A save
+shows the problems under their fields, sums them up above the form and focuses the first one; a
+name that gives the id of another plugin says so, with a link to its form. While a field holds
+an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
+does on a reload. A created plugin opens in its edit form; each save ends with a toast.
+
+Any other address leads to `/plugins`. Saved without a new picture, an edited plugin keeps its
+own, as it keeps the fields of its author that the form does not show. When a request fails, the
+page shows the message of the API, or why it could not reach it.
 
 ## Look
 

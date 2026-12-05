@@ -23,7 +23,8 @@ import { getPluginTitle } from 'pedalboards-frontend/src/utils/plugin-title';
 import { toPluginCategories } from 'pedalboards-frontend/src/utils/plugin-categories';
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 import { toEditPluginPath } from '../../../../utils/admin-paths';
-import { buildSitePluginUrl, pickPictureUrl, toPluginActionLabel } from './utils';
+import { buildSitePluginUrl } from '../../../../utils/site-plugin-url';
+import { pickPictureUrl, toPluginActionLabel } from './utils';
 
 // Style
 import './style.scss';

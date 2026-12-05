@@ -26,19 +26,7 @@ const flushPromises = () => act(() => new Promise(resolve => {
   setTimeout(resolve, 0);
 }));
 
-/**
- * Submits a form as the browser does, with an event that React handlers can cancel.
- *
- * @param {HTMLFormElement} form - Form to submit.
- */
-const submitForm = form => {
-  act(() => {
-    form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
-  });
-};
-
 export {
   flushPromises,
-  render,
-  submitForm
+  render
 };

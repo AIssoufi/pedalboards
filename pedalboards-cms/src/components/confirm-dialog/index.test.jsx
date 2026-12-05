@@ -1,0 +1,127 @@
+// Dependencies
+import { fireEvent, screen } from '@testing-library/react';
+
+// Utils
+import { render } from '../../test-utils';
+
+// Components
+import ConfirmDialog from '.';
+
+const LEAVE_PROPS = {
+  isOpen: true,
+  title: 'Leave without saving?',
+  description: 'Your changes to AutoFilter are lost.',
+  cancelText: 'Stay',
+  confirmText: 'Leave'
+};
+
+const readDialog = () => screen.getByRole('alertdialog');
+
+describe('ConfirmDialog', () => {
+  it('asks its question, named and described for screen readers', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} />);
+
+    expect(readDialog().hasAttribute('open')).toBe(true);
+    expect(screen.getByRole('alertdialog', { name: 'Leave without saving?' })).toBeTruthy();
+    expect(readDialog().getAttribute('aria-describedby'))
+      .toBe(screen.getByText('Your changes to AutoFilter are lost.').id);
+  });
+
+  it('starts with the focus on the button that keeps things as they are', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} />);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stay' }));
+  });
+
+  it('calls each callback with its button', () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    render(<ConfirmDialog {...LEAVE_PROPS} onCancel={onCancel} onConfirm={onConfirm} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it('cancels with Escape, and with the cancel event of the browser', () => {
+    const onCancel = vi.fn();
+    render(<ConfirmDialog {...LEAVE_PROPS} onCancel={onCancel} />);
+
+    fireEvent.keyDown(readDialog(), { key: 'Escape' });
+    fireEvent(readDialog(), new window.Event('cancel', { cancelable: true }));
+    fireEvent.keyDown(readDialog(), { key: 'Enter' });
+
+    expect(onCancel).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the focus back to the element that opened it once it closes', () => {
+    const view = render(
+      <>
+        <button type="button">Delete AutoFilter</button>
+        <ConfirmDialog {...LEAVE_PROPS} isOpen={false} />
+      </>
+    );
+    const opener = screen.getByRole('button', { name: 'Delete AutoFilter' });
+    opener.focus();
+
+    view.rerender(
+      <>
+        <button type="button">Delete AutoFilter</button>
+        <ConfirmDialog {...LEAVE_PROPS} />
+      </>
+    );
+
+    expect(document.activeElement).not.toBe(opener);
+
+    view.rerender(
+      <>
+        <button type="button">Delete AutoFilter</button>
+        <ConfirmDialog {...LEAVE_PROPS} isOpen={false} />
+      </>
+    );
+
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('draws the confirm button in red for an action that cannot be undone', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} confirmText="Delete plugin" tone="danger" />);
+
+    expect(screen.getByRole('button', { name: 'Delete plugin' }).dataset.tone).toBe('danger');
+  });
+
+  it('disables both buttons while the confirmed action runs', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} isBusy />);
+
+    expect(screen.getAllByRole('button').every(button => button.disabled)).toBe(true);
+  });
+
+  it('shows the given picture beside the question', () => {
+    render(<ConfirmDialog {...LEAVE_PROPS} media={<img src="pedal.png" alt="" />} />);
+
+    expect(document.querySelector('.confirm-dialog-media img')).not.toBeNull();
+  });
+
+  it.each([false, undefined, 'yes'])('renders nothing while isOpen is %p', isOpen => {
+    const { container } = render(<ConfirmDialog {...LEAVE_PROPS} isOpen={isOpen} />);
+
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('ignores the buttons and Escape without callbacks', () => {
+    render(<ConfirmDialog isOpen onCancel="cancel" />);
+
+    expect(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+      fireEvent.keyDown(readDialog(), { key: 'Escape' });
+    }).not.toThrow();
+  });
+
+  it('renders nothing without props', () => {
+    const { container } = render(<ConfirmDialog />);
+
+    expect(container.innerHTML).toBe('');
+  });
+});
