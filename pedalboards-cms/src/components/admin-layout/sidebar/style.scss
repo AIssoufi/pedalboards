@@ -1,0 +1,192 @@
+@use '../../../styles/layout' as *;
+
+// Width of the side bar, between the mockup's narrowest and widest
+$sidebar-min-width: 240px;
+$sidebar-max-width: 280px;
+
+// Side of the LED of the logo, and the reach of its glow
+$led-size: 10px;
+$led-glow-blur: 10px;
+$led-glow-spread: 2px;
+
+// Height of a link, the minimum target size of a phone, and of the sign-out link
+$link-height: 44px;
+$sign-out-height: 40px;
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  width: clamp($sidebar-min-width, 22vw, $sidebar-max-width);
+  min-height: 100vh;
+  padding: 22px 16px;
+  background-color: var(--pb-surface-2);
+  border-right: 1px solid var(--pb-line);
+
+  @media (max-width: $top-bar-max-width) {
+    gap: 0;
+    width: auto;
+    min-height: 0;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--pb-line);
+  }
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px;
+
+  @media (max-width: $top-bar-max-width) {
+    padding: 0;
+  }
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sidebar-brand-led {
+  flex: none;
+  width: $led-size;
+  height: $led-size;
+  background-color: var(--pb-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 $led-glow-blur $led-glow-spread var(--pb-accent-glow);
+}
+
+.sidebar-badge {
+  padding: 2px 7px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-tag);
+  font-family: var(--pb-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// Shown on a phone only, where it folds the links under it
+.sidebar-menu-button {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: $sign-out-height;
+  padding: 0 12px;
+  color: var(--pb-text-2);
+  background: transparent;
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+
+  @media (max-width: $top-bar-max-width) {
+    display: flex;
+  }
+}
+
+.sidebar-menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $top-bar-max-width) {
+    display: none;
+    padding-top: 16px;
+
+    &[data-open='true'] {
+      display: flex;
+    }
+  }
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: $link-height;
+  padding: 0 12px;
+  color: var(--pb-muted);
+  border-radius: var(--pb-radius-control);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--pb-transition),
+    color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+
+  // The page shown: NavLink marks it with aria-current
+  &[aria-current='page'] {
+    color: var(--pb-text);
+    background-color: var(--pb-control);
+    font-weight: 600;
+
+    .line-icon {
+      color: var(--pb-accent-icon);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.sidebar-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sidebar-sign-out {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: $sign-out-height;
+  color: var(--pb-text-2);
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-control);
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    background-color var(--pb-transition),
+    color var(--pb-transition);
+
+  &:hover {
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

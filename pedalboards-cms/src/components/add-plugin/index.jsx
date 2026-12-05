@@ -1,22 +1,19 @@
 // Dependencies
-import React, { Component } from 'react';
+import { Component } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { Tooltip } from 'react-tippy';
-import PropTypes from 'prop-types';
 
 // Style
-import 'react-tippy/dist/tippy.css';
 import './style.scss';
 
 // Components
-import RequestError from 'components/request-error';
+import RequestError from '../request-error';
 
 // Services
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../services';
 
 // Helpers
-import { RequestHelper } from 'helpers';
+import { RequestHelper } from '../../helpers';
 
 // Constants
 import { ADD_TITLE, EDIT_TITLE, IMAGE_FIELD } from './constants';
@@ -27,41 +24,35 @@ import {
 } from './utils';
 
 /**
+ * @typedef {object} ControlPort
+ * @property {string} [name] - Name of the control.
+ * @property {number} [default] - Value of the control when the plugin loads.
+ * @property {number} [min] - Lowest value of the control.
+ * @property {number} [max] - Highest value of the control.
+ */
+
+/**
+ * @typedef {object} AddPluginProps
+ * @property {boolean} [edit=false] - Edits the plugin instead of creating one.
+ * @property {string} [id] - Id of the edited plugin: an edit without it sends nothing.
+ * @property {string} [name=''] - Name of the plugin, its title in the list.
+ * @property {string} [brand=''] - Maker of the plugin.
+ * @property {string[]} [categories=[]] - Categories of the plugin, shown joined by commas.
+ * @property {ControlPort[]} [controlPorts] - Control ports of the plugin. Without them, a new
+ * plugin starts with two samples and an edited one with none.
+ * @property {string} [description=''] - Text that presents the plugin.
+ * @property {string} [label=''] - Short label of the plugin.
+ * @property {string} [uri=''] - URI that identifies the plugin.
+ * @property {string} [version=''] - Version of the plugin.
+ */
+
+/**
  * Form that creates a plugin, or edits the plugin it is given. Every prop is optional: without
  * them, it is an empty create form.
+ *
+ * @augments {Component<AddPluginProps>}
  */
 export default class AddPlugin extends Component {
-  static propTypes = {
-    /** Edits the plugin instead of creating one. @default false */
-    edit: PropTypes.bool,
-    /** Id of the edited plugin: an edit without it sends nothing */
-    id: PropTypes.string,
-    /** Name of the plugin, its title in the list. @default '' */
-    name: PropTypes.string,
-    /** Maker of the plugin. @default '' */
-    brand: PropTypes.string,
-    /** Categories of the plugin, shown joined by commas. @default [] */
-    categories: PropTypes.arrayOf(PropTypes.string),
-    /**
-     * Control ports of the plugin. Without them, a new plugin starts with two samples and an edited
-     * one with none.
-     */
-    controlPorts: PropTypes.arrayOf(PropTypes.shape({
-      default: PropTypes.number,
-      max: PropTypes.number,
-      min: PropTypes.number,
-      name: PropTypes.string
-    })),
-    /** Text that presents the plugin. @default '' */
-    description: PropTypes.string,
-    /** Short label of the plugin. @default '' */
-    label: PropTypes.string,
-    /** URI that identifies the plugin. @default '' */
-    uri: PropTypes.string,
-    /** Version of the plugin. @default '' */
-    version: PropTypes.string
-  };
-
   constructor(props) {
     super(props);
     this.state = {
@@ -240,11 +231,8 @@ export default class AddPlugin extends Component {
             </div>
             <RequestError message={errorMessage} />
             <div className="create-btn-container">
-              <Tooltip
-                title={edit ? 'Click to update the plugin' : 'Click to create the plugin'}
-                position="left"
-              >
-                <button
+              <button
+                  title={edit ? 'Click to update the plugin' : 'Click to create the plugin'}
                   type="submit"
                   className="btn bg-primary"
                 >
@@ -253,7 +241,6 @@ export default class AddPlugin extends Component {
                   {edit ? 'Update' : 'Create'}
 
                 </button>
-              </Tooltip>
             </div>
           </form>
           <div className="control-ports">
@@ -273,74 +260,54 @@ export default class AddPlugin extends Component {
                 <tbody>
                   <tr>
                     <td>
-                      <Tooltip
-                        title="Enter a name"
-                        position="bottom"
-                      >
-                        <input
+                      <input
+                  title="Enter a name"
                           type="text"
                           name="name"
                           placeholder="name"
                           aria-label="Control port name"
                           required
                         />
-                      </Tooltip>
                     </td>
                     <td>
-                      <Tooltip
-                        title="Enter a default value. Eg. 6.1"
-                        position="bottom"
-                      >
-                        <input
+                      <input
+                  title="Enter a default value. Eg. 6.1"
                           type="text"
                           name="default"
                           placeholder="default"
                           aria-label="Default value"
                           required
                         />
-                      </Tooltip>
                     </td>
                     <td>
-                      <Tooltip
-                        title="Enter a maximal value. Eg. 12.8"
-                        position="bottom"
-                      >
-                        <input
+                      <input
+                  title="Enter a maximal value. Eg. 12.8"
                           type="text"
                           name="max"
                           placeholder="max"
                           aria-label="Maximal value"
                           required
                         />
-                      </Tooltip>
                     </td>
                     <td>
-                      <Tooltip
-                        title="Enter a minimal value. Eg. 1.2"
-                        position="bottom"
-                      >
-                        <input
+                      <input
+                  title="Enter a minimal value. Eg. 1.2"
                           type="text"
                           name="min"
                           placeholder="min"
                           aria-label="Minimal value"
                           required
                         />
-                      </Tooltip>
                     </td>
                     <td>
-                      <Tooltip
-                        title="Click to add new control port"
-                        position="left"
-                      >
-                        <button
+                      <button
+                  title="Click to add new control port"
                           type="submit"
                           className="btn bg-secondary"
                           aria-label="Add the control port"
                         >
                           <FontAwesomeIcon icon={faPlus} />
                         </button>
-                      </Tooltip>
                     </td>
                   </tr>
                   {controlPorts.map((cp, index) => (
@@ -350,11 +317,8 @@ export default class AddPlugin extends Component {
                       <td>{cp.max}</td>
                       <td>{cp.min}</td>
                       <td>
-                        <Tooltip
-                          title={toRemovePortTooltip(cp.name)}
-                          position="left"
-                        >
-                          <button
+                        <button
+                  title={toRemovePortTooltip(cp.name)}
                             type="button"
                             className="btn bg-secondary"
                             aria-label={toRemovePortLabel(cp.name)}
@@ -363,7 +327,6 @@ export default class AddPlugin extends Component {
                             <FontAwesomeIcon icon={faTrash} />
 
                           </button>
-                        </Tooltip>
                       </td>
                     </tr>
                   ))}

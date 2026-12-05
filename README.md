@@ -64,7 +64,7 @@ browse them, tweak their controls and chain them into your own signal path.
 | --- | --- |
 | Frontend | React 19, Redux Toolkit 2, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
 | API | Express 5 in a Cloudflare Worker, on a Cloudflare D1 database, tested with Vitest 5 in the Workers runtime |
-| CMS | React 16 and Sass on Create React App 2, tested with Jest (not deployed) |
+| CMS | React 19, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library (not deployed yet) |
 | Hosting | Cloudflare Pages for the frontend, Cloudflare Workers for the API, one origin |
 | Tooling | Node.js 26, pnpm workspace, GitHub Actions, ESLint 9, commitlint and husky, Dependabot |
 
@@ -103,7 +103,7 @@ pnpm start
 | --- | --- |
 | Frontend | [localhost:3001](http://localhost:3001) |
 | API | [localhost:8080](http://localhost:8080) |
-| CMS | [localhost:3002](http://localhost:3002) (its dev server does not start on Node.js 26 yet, see [#45](https://github.com/AIssoufi/pedalboards/issues/45)) |
+| CMS | [localhost:3002](http://localhost:3002) |
 
 The API runs on a local D1 database that its migrations fill, with no Cloudflare account.
 `pnpm install` also turns on the git hooks that check the commit messages.

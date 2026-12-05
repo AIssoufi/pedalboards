@@ -1,11 +1,10 @@
 // Dependencies
-import React from 'react';
 
 // Services
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../services';
 
 // Utils
-import { flushPromises, render, submitForm } from 'utils/testing';
+import { flushPromises, render, submitForm } from '../../test-utils';
 
 // Components
 import AddPlugin from './index';
@@ -54,15 +53,15 @@ describe('AddPlugin', () => {
   let view;
 
   beforeEach(() => {
-    jest.spyOn(console, 'error');
-    jest.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({ data: GATE });
-    jest.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({ data: GATE });
+    vi.spyOn(console, 'error');
+    vi.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({ data: GATE });
+    vi.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({ data: GATE });
   });
 
   afterEach(() => {
     if (view) view.unmount();
     view = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('renders an empty create form without any props', () => {
@@ -126,9 +125,8 @@ describe('AddPlugin', () => {
     view = render(<AddPlugin edit {...GATE} controlPorts={[{ default: 0.5, max: 1, min: 0 }]} />);
 
     const removeButton = view.container.querySelector('.control-ports [aria-label^="Remove"]');
-    const tooltip = removeButton.parentElement;
-    // react-tippy moves the title of the element it wraps to data-original-title
-    expect(tooltip.getAttribute('data-original-title')).toBe('Click to remove this control port');
+
+    expect(removeButton.getAttribute('title')).toBe('Click to remove this control port');
   });
 
   it('leaves the categories empty when they are not a list', () => {

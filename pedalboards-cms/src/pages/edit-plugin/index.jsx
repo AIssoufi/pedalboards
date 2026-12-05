@@ -1,15 +1,15 @@
 // Dependencies
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
+import { useState, useEffect } from 'react';
+import { useParams } from 'react-router';
 
 // Components
-import { AddPlugin, RequestError } from 'components';
+import { AddPlugin, RequestError } from '../../components';
 
 // Services
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../services';
 
 // Helpers
-import { RequestHelper } from 'helpers';
+import { RequestHelper } from '../../helpers';
 
 // Constants
 import { NO_PLUGIN } from './constants';
@@ -21,16 +21,24 @@ import './style.scss';
  * Page that edits the plugin of the route id: it loads the plugin, then fills the plugin form
  * with it. A new route id empties the form and the error, then loads its plugin, and an answer
  * for a previous id is ignored.
+ *
+ * @returns {import('react').ReactElement} The page.
  */
-const EditPlugin = ({ match = {} }) => {
+const EditPlugin = () => {
   const [plugin, setPlugin] = useState(NO_PLUGIN);
   const [errorMessage, setErrorMessage] = useState('');
-  const { params: { id } = {} } = match;
+  const { id } = useParams();
+  const [shownId, setShownId] = useState(id);
 
-  useEffect(() => {
+  // A new route id empties the form and the error during the render, so that the plugin of the
+  // previous id never shows for a frame
+  if (shownId !== id) {
+    setShownId(id);
     setPlugin(NO_PLUGIN);
     setErrorMessage('');
+  }
 
+  useEffect(() => {
     if (!id) return undefined;
 
     // False once the route names another plugin or the page is left: the answer is then ignored
@@ -61,18 +69,6 @@ const EditPlugin = ({ match = {} }) => {
       <AddPlugin key={plugin._id} {...plugin} edit id={id} />
     </div>
   );
-};
-
-EditPlugin.propTypes = {
-  /**
-   * Match of the route, given by the router: its `params.id` names the plugin to edit.
-   * @default {}
-   */
-  match: PropTypes.shape({
-    params: PropTypes.shape({
-      id: PropTypes.string
-    })
-  })
 };
 
 export default EditPlugin;

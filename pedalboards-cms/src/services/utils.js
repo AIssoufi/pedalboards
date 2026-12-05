@@ -1,5 +1,5 @@
 // Utils
-import { isNonEmptyText } from 'utils/text';
+import { isNonEmptyText } from '../utils/text';
 
 // Constants
 import { DOT_SEGMENTS } from './constants';

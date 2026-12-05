@@ -26,8 +26,8 @@ site is deployed. The conventions that contributors and coding agents follow are
 - The three apps and `tools` form a pnpm workspace ([`pnpm-workspace.yaml`](../pnpm-workspace.yaml))
   with a single lockfile, `pnpm-lock.yaml`, that `pnpm install` installs from the root or from any
   app's folder.
-- `tools` is a package only to hold its ESLint, whose config lints that folder alone: at the root,
-  in `node_modules/eslint`, the preflight check of Create React App 2 would refuse it.
+- `tools` is a package so that it holds its own ESLint, whose config lints that folder alone, as
+  each app does.
 - Run a script of one app with `pnpm <script>` in its folder, or with
   `pnpm --filter <app> <script>` from the root (`pnpm --filter pedalboards-cms test`).
 - Each app declares every package it imports: unlike npm, pnpm does not put the dependencies of
@@ -42,42 +42,24 @@ site is deployed. The conventions that contributors and coding agents follow are
 | `pnpm test:commit-messages` | Runs the tests of the [commit message](#commit-messages) tools     |
 | `pnpm test:dev-server-check`| Runs the tests of the helpers of the dev server check              |
 | `pnpm build`                | Builds the frontend and the CMS                                    |
-| `pnpm lint`                 | Lints the frontend, the API and `tools`, failing on any warning    |
-| `pnpm check:dev-server`     | Checks that the dev server of the frontend starts and serves it    |
+| `pnpm lint`                 | Lints the frontend, the CMS, the API and `tools`, failing on any warning |
+| `pnpm check:dev-server`     | Checks that the dev servers of the frontend and the CMS start and serve them |
 
 - `pnpm start` keeps the other processes running when one of them stops (`--no-bail`), as
   `concurrently` did.
 - `pnpm-workspace.yaml` runs no install script of the dependencies (`allowBuilds`), since none is
-  needed, and stops pnpm from setting `NODE_PATH` (`extendNodePath: false`), which would hide the
-  `NODE_PATH=src/` of the CMS `.env` file from Create React App. `unrs-resolver`, the resolver of
-  `eslint-plugin-import-x`, is listed there too: its script only downloads a binary that its
-  platform package already installs.
-- Its `hoistPattern` keeps ESLint out of the hoisted `node_modules/.pnpm/node_modules`: the
-  preflight check of Create React App 2 in the CMS stops the build when it finds there an ESLint
-  other than its own, such as the ESLint 9 of the frontend.
-- Its `packageExtensions` declare the React peer dependencies that `react-tippy` 1, the tooltips
-  of the CMS, leaves out: without them, pnpm would give this package the hoisted React of another
-  app rather than the React of the CMS.
+  needed. `unrs-resolver`, the resolver of `eslint-plugin-import-x`, is listed there too: its
+  script only downloads a binary that its platform package already installs.
 
 ## Node.js version
 
 - The three apps install, test and build on the Node.js LTS that [`.nvmrc`](../.nvmrc) pins, and the
   `engines` field of every `package.json` requires it. A new LTS is adopted on purpose
   ([decision record](decisions/0011-node-26-lts.md)).
-- The frontend runs on Vite and Vitest
-  ([decision record](decisions/0006-vite-and-vitest.md)), so its development server starts
-  on this version, and the CI checks it.
-- The development server of the CMS does not start on this version yet: `webpack-dev-server` 3 of
-  Create React App 2 loads `http-deceiver`, which calls `process.binding('http_parser')`, removed
-  from Node.js. It works again when the CMS leaves Create React App
-  ([#45](https://github.com/AIssoufi/pedalboards/issues/45)).
-- The CMS compiles its styles with Dart Sass, installed under the `node-sass` name
-  (`"node-sass": "npm:sass@…"`): `sass-loader` 7 of Create React App 2 only loads a module called
-  `node-sass`, and `node-sass` itself has no build for this version. The frontend installs `sass`
-  under its own name, which Vite loads.
-- The `start` and `build` scripts of the CMS set `NODE_OPTIONS=--openssl-legacy-provider`:
-  webpack 4 hashes modules with MD4, which OpenSSL 3 disables. The alias and the flag go away when
-  the CMS leaves Create React App.
+- The frontend and the CMS run on Vite and Vitest
+  ([decision records](decisions/0006-vite-and-vitest.md) and
+  [0015](decisions/0015-the-admin-on-vite-and-react-19.md)), so their development servers start
+  on this version, and the CI checks them.
 
 ## Commit messages
 
@@ -120,7 +102,7 @@ store:
 | Job          | Steps                                                                           |
 |--------------|---------------------------------------------------------------------------------|
 | Frontend     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
-| CMS          | `pnpm install --frozen-lockfile`, `CI=true pnpm test`, `CI=true pnpm run build` |
+| CMS          | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service | `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
@@ -130,9 +112,9 @@ store:
   development-only code, such as the state checks of Redux Toolkit, when its stylesheets hold a
   `data:` URL, which the Content Security Policy refuses, or when its `_headers` file lacks a
   security or cache header: a report-only Content Security Policy does not count.
-- `CI=true` runs the Jest of the CMS once instead of in watch mode, and turns the lint warnings of
-  its build into errors. The frontend runs Vitest once (`vitest run`) and ignores it.
-- `pnpm run check:dev-server` starts the dev server of the frontend on a free port, checks that the
+- Both apps run Vitest once (`vitest run`); `CI=true` tells it that it runs in a CI, with no
+  interactive output.
+- `pnpm run check:dev-server` starts the dev server of the app on a free port, checks that the
   page answers with HTML and each of its scripts with JavaScript, then stops it.
 - To reproduce a failing job, run its steps in the app's folder.
 
@@ -152,11 +134,7 @@ Dependabot opens its pull requests each week ([config](../.github/dependabot.yml
 - one for `eslint` and the `@eslint/*` packages, majors included, since the engine and its
   recommended config move together;
 - one for the `@fortawesome/*` packages, majors included, since the core, the icons and the React
-  component share their version;
-- none for the Create React App 2 tooling of the CMS until
-  [#45](https://github.com/AIssoufi/pedalboards/issues/45), security updates included;
-- none for `sass` until #45 either: Dependabot leaves `pnpm-lock.yaml` behind for it, probably
-  because of the `node-sass` alias of the CMS, so the `sass` of the frontend is updated by hand.
+  component share their version.
 
 ## Deployment
 

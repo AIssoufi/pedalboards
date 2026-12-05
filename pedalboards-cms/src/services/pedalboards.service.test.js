@@ -2,7 +2,7 @@
 import PedalboardService from './pedalboards.service';
 
 // Constants
-import { MAX_SEARCH_TEXT_BYTES } from 'utils/search-text/constants';
+import { MAX_SEARCH_TEXT_BYTES } from '../utils/search-text/constants';
 
 // Address of the core service in `.env.test`
 const SERVICE_URL = 'http://localhost:8080';
@@ -20,25 +20,25 @@ const RESERVED_ID_URL = `${SERVICE_URL}/api/plugin/gate%2Fv2%3Fmode%3Dfast%23top
 
 // Address and options of the only request sent, the address as a text
 const readSentRequest = () => {
-  const [[url, options]] = global.fetch.mock.calls;
+  const [[url, options]] = globalThis.fetch.mock.calls;
 
   return { url: String(url), options };
 };
 
 // Addresses of every request sent, as texts
-const readSentUrls = () => global.fetch.mock.calls.map(([url]) => String(url));
+const readSentUrls = () => globalThis.fetch.mock.calls.map(([url]) => String(url));
 
 describe('PedalboardService', () => {
   beforeEach(() => {
-    global.fetch = jest.fn().mockResolvedValue({
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: () => Promise.resolve({ data: [] })
-    });
+    }));
   });
 
   afterEach(() => {
-    delete global.fetch;
+    vi.unstubAllGlobals();
   });
 
   describe('getPlugins', () => {
@@ -139,7 +139,7 @@ describe('PedalboardService', () => {
       const errors = await Promise.all(loads.map(load => load.catch(caught => caught)));
 
       expect(errors.map(error => error.message)).toEqual(loads.map(() => MISSING_ID_MESSAGE));
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
   });
 
@@ -175,7 +175,7 @@ describe('PedalboardService', () => {
       const errors = await Promise.all(updates.map(update => update.catch(caught => caught)));
 
       expect(errors.map(error => error.message)).toEqual(updates.map(() => MISSING_ID_MESSAGE));
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
   });
 
@@ -227,7 +227,7 @@ describe('PedalboardService', () => {
       const errors = await Promise.all(deletes.map(sent => sent.catch(caught => caught)));
 
       expect(errors.map(error => error.message)).toEqual(deletes.map(() => MISSING_ID_MESSAGE));
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
   });
 });

@@ -7,12 +7,12 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 
 - `pedalboards-frontend`: the store, Vite and React, with Redux Toolkit. Cloudflare Pages
   deploys it from `master` to https://pedalboards.issoufi.fr.
-- `pedalboards-cms`: the admin panel, Create React App 2 and Jest. It is not deployed.
+- `pedalboards-cms`: the admin panel, Vite and React, without Redux. It is not deployed yet: it
+  will be, behind Cloudflare Access ([decision 0014](docs/decisions/0014-put-the-admin-online.md)).
 - `pedalboards-core-service`: the API, Express 5 in a Cloudflare Worker on D1. The deployed
   Worker serves the read routes only; the write routes run locally (`start:local`).
 - `tools/`: the commitlint rule, the hook script and the dev server check, tested with
-  `node --test`. A workspace package only to hold its ESLint: never add ESLint to the root
-  `package.json`, since the preflight check of Create React App 2 refuses it.
+  `node --test`. A workspace package so that it holds its own ESLint, as each app does.
 - `docs/decisions/`: the decision records; `docs/evolution.md`: the measured steps of the stack.
 - `docs/ai-workflow/`: how the agents work here ([overview](docs/ai-workflow/overview.md)).
 
@@ -22,27 +22,21 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
 
 - In `pedalboards-frontend`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
-- In `pedalboards-cms`: `CI=true pnpm test`, `CI=true pnpm run build`.
+- In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
+  `pnpm run check:dev-server`.
 - In `pedalboards-core-service`: `pnpm test`, `pnpm run build`, `pnpm run check:bundle`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`.
 
-- `CI=true` makes the Jest of the CMS run once instead of in watch mode.
 - `check:bundle` reads the build: run it after `pnpm run build`.
-- From the root, `pnpm test` runs every test suite, `pnpm lint` lints the frontend, the core
-  service and `tools/` (the CI only lints the frontend so far) and `pnpm build` builds the
-  frontend and the CMS; the bundle checks run in their package.
-
-## Known gaps
-
-- The CMS has no lint, and its dev server does not start on Node.js 26, until it leaves
-  Create React App ([#45](https://github.com/AIssoufi/pedalboards/issues/45)).
+- From the root, `pnpm test` runs every test suite, `pnpm lint` lints the frontend, the CMS, the
+  core service and `tools/` (the CI lints the two apps) and `pnpm build` builds the frontend and
+  the CMS; the bundle checks run in their package.
 
 ## Code
 
 - Plain JavaScript (`.js`, `.jsx`, `.mjs`), no TypeScript. Document functions and types with
-  JSDoc. The frontend types its props with JSDoc typedefs and has no `prop-types`
-  ([decision 0009](docs/decisions/0009-redux-toolkit-and-hooks.md)); the CMS still declares
-  `propTypes`.
+  JSDoc. Both apps type their props with JSDoc typedefs and have no `prop-types`
+  ([decision 0009](docs/decisions/0009-redux-toolkit-and-hooks.md)).
 - In the frontend and the CMS, one kebab-case folder per component (the root `App.jsx` aside):
   `index.jsx`, `index.test.jsx` and its `style.scss`, with its own `constants.js`, `utils.js`
   (and `utils.test.js`) and `hooks/useName/index.js` beside them. Pages follow the same layout
@@ -54,9 +48,10 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   `// Components`, `// Hooks`, `// Services`, `// Constants`, `// Utils` and `// Style`.
 - A page of the frontend renders its `<title>` with `buildPageTitle` and its `h1` with
   `tabIndex={-1}`, which takes the focus after a change of route.
-- The stylesheets of the frontend read every color, font, radius and timing from the custom
-  properties of `src/styles/tokens.css` (`var(--pb-...)`), which hold the dark and the light
-  theme: no raw color in a component.
+- The stylesheets of the frontend and the CMS read every color, font, radius and timing from the
+  custom properties of `pedalboards-frontend/src/styles/tokens.css` (`var(--pb-...)`), which hold
+  the dark and the light theme, and the CMS also from its `src/styles/tokens-admin.css`: no raw
+  color in a component.
 - Constants of a source file at module level, never inside a component or a function.
 - A function of more than one argument takes one named-parameters object.
 - The core service indents with tabs, the other apps with two spaces.

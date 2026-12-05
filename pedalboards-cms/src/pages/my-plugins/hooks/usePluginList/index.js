@@ -1,11 +1,13 @@
 // Dependencies
-import { useState, useEffect, useRef } from 'react';
+import {
+  useEffect, useEffectEvent, useRef, useState
+} from 'react';
 
 // Service
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../../../services';
 
 // Helpers
-import { RequestHelper } from 'helpers';
+import { RequestHelper } from '../../../../helpers';
 
 // Constants
 import {
@@ -82,8 +84,11 @@ const usePluginList = ({ search = '' } = {}) => {
     });
   };
 
+  // Reads the last loadPlugins, with the state of the last render, without reloading on its change
+  const loadFirstPage = useEffectEvent(() => loadPlugins({ page: FIRST_PAGE }));
+
   useEffect(() => {
-    loadPlugins({ page: FIRST_PAGE });
+    loadFirstPage();
   }, [search]);
 
   useEffect(() => () => {

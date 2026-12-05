@@ -1,9 +1,9 @@
 // Helpers
-import { RequestHelper } from 'helpers';
+import { RequestHelper } from '../helpers';
 
 // Utils
-import { Env } from 'utils';
-import { capSearchText } from 'utils/search-text';
+import { Env } from '../utils';
+import { capSearchText } from '../utils/search-text';
 import { isUsablePluginId } from './utils';
 
 // Constants
@@ -11,7 +11,9 @@ import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MISSING_PLUGIN_ID_MESSAGE } from './co
 
 class PedalboardService {
   constructor() {
-    this.url = Env.get('core_service');
+    // Without an address, as in production, the admin calls the API on its own origin, where the
+    // Worker serves /api/* (decision 0014)
+    this.url = Env.get('core_service') || window.location.origin;
   }
 
   /**

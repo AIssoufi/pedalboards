@@ -1,9 +1,11 @@
-import AddPlugin from 'components/add-plugin';
-import Pagination from 'components/pagination';
-import RequestError from 'components/request-error';
+import AddPlugin from './add-plugin';
+import Pagination from './pagination';
+import RequestError from './request-error';
+import AdminLayout from './admin-layout';
 
 export {
   AddPlugin,
+  AdminLayout,
   Pagination,
-  RequestError,
+  RequestError
 };

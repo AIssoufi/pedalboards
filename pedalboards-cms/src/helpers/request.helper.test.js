@@ -23,16 +23,16 @@ const buildResponse = ({ status = 200, json = () => Promise.resolve({}) } = {}) 
 });
 
 const respondWith = ({ status, body }) => {
-  global.fetch.mockResolvedValue(buildResponse({ status, json: () => Promise.resolve(body) }));
+  globalThis.fetch.mockResolvedValue(buildResponse({ status, json: () => Promise.resolve(body) }));
 };
 
 describe('RequestHelper', () => {
   beforeEach(() => {
-    global.fetch = jest.fn();
+    vi.stubGlobal('fetch', vi.fn());
   });
 
   afterEach(() => {
-    delete global.fetch;
+    vi.unstubAllGlobals();
   });
 
   it('gives the body of a successful response', async () => {
@@ -45,7 +45,7 @@ describe('RequestHelper', () => {
   });
 
   it('gives an empty body when a successful response is not JSON', async () => {
-    global.fetch.mockResolvedValue(buildResponse({
+    globalThis.fetch.mockResolvedValue(buildResponse({
       status: 204,
       json: () => Promise.reject(new SyntaxError('Unexpected end of JSON input'))
     }));
@@ -70,7 +70,7 @@ describe('RequestHelper', () => {
   });
 
   it('rejects a non-2xx response without a message with its status', async () => {
-    global.fetch.mockResolvedValue(buildResponse({
+    globalThis.fetch.mockResolvedValue(buildResponse({
       status: 502,
       json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON'))
     }));
@@ -87,7 +87,7 @@ describe('RequestHelper', () => {
   });
 
   it('rejects a request that never reaches the service', async () => {
-    global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    globalThis.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
     const error = await get(URL).catch(caught => caught);
 
@@ -101,7 +101,7 @@ describe('RequestHelper', () => {
     respondWith({ status: 201, body: {} });
     await post({ url: URL, body });
 
-    expect(global.fetch).toHaveBeenCalledWith(URL, { method: 'POST', body });
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, { method: 'POST', body });
   });
 
   it('sends a put without any header', async () => {
@@ -110,21 +110,21 @@ describe('RequestHelper', () => {
     respondWith({ status: 200, body: {} });
     await put({ url: URL, body });
 
-    expect(global.fetch).toHaveBeenCalledWith(URL, { method: 'PUT', body });
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, { method: 'PUT', body });
   });
 
   it('sends a get without options', async () => {
     respondWith({ status: 200, body: {} });
     await get(URL);
 
-    expect(global.fetch).toHaveBeenCalledWith(URL, undefined);
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, undefined);
   });
 
   it('sends a delete', async () => {
     respondWith({ status: 200, body: {} });
     await remove(URL);
 
-    expect(global.fetch).toHaveBeenCalledWith(URL, { method: 'DELETE' });
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, { method: 'DELETE' });
   });
 
   it('sends a post or a put without a body', async () => {
@@ -132,7 +132,7 @@ describe('RequestHelper', () => {
     await post({ url: URL });
     await put({ url: URL });
 
-    expect(global.fetch.mock.calls).toEqual([
+    expect(globalThis.fetch.mock.calls).toEqual([
       [URL, { method: 'POST', body: undefined }],
       [URL, { method: 'PUT', body: undefined }]
     ]);
@@ -144,7 +144,7 @@ describe('RequestHelper', () => {
     respondWith({ status: 200, body: {} });
     await get(url);
 
-    expect(global.fetch).toHaveBeenCalledWith(url, undefined);
+    expect(globalThis.fetch).toHaveBeenCalledWith(url, undefined);
   });
 
   it('rejects a request without an address, and never sends it', async () => {
@@ -162,7 +162,7 @@ describe('RequestHelper', () => {
     const errors = await Promise.all(requests.map(sent => sent.catch(caught => caught)));
 
     expect(errors.map(error => error.message)).toEqual(requests.map(() => 'The request failed'));
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });
 

@@ -1,38 +1,134 @@
-@import 'styles/_globals.scss';
-
+// The colors, fonts and radii are the custom properties of the tokens of the site and of the admin,
+// for both themes
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  color: var(--pb-text);
+  background-color: var(--pb-bg);
+  font-family: var(--pb-font-body);
+  font-size: var(--pb-font-size-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+// Fields and buttons take the font of the page rather than that of the system
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2 {
+  font-family: var(--pb-font-display);
+  letter-spacing: -0.02em;
+}
+
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+  font-family: var(--pb-font-mono);
 }
 
+a {
+  color: var(--pb-accent-text);
+}
+
+// The keyboard focus only: a click draws no ring
+:focus-visible {
+  outline: 2px solid var(--pb-focus);
+  outline-offset: 2px;
+}
+
+// Fields of the forms, as tokens-admin.css describes them
+input:not([type='file']),
+textarea {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--pb-text);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font-size: 14px;
+  transition:
+    border-color var(--pb-transition),
+    box-shadow var(--pb-transition);
+
+  &::placeholder {
+    color: var(--pb-subtle);
+  }
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:focus {
+    border-color: var(--pb-accent);
+    outline: none;
+    box-shadow: var(--pb-field-focus);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+textarea {
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+// A button or a link drawn as a button: the ghost style, unless a color class below changes it
 .btn {
-  text-decoration: none;
-  padding: 10px 10px;
-  color: #000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--pb-text-2);
+  background: transparent;
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-control);
   cursor: pointer;
-  background-color: #FFF;
-  border: none;
-  border-radius: 10px;
-  font-size: .8rem;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
   &:hover {
-    background-color: #DDD;
+    color: var(--pb-text);
+    background-color: var(--pb-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
+// The main action of a page, in amber
 .bg-primary {
-  color: $bg-text-primary-color;
-  background-color: $bg-primary-color;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-color: var(--pb-accent);
+  font-weight: 600;
+
   &:hover {
-    background-color: darken($bg-primary-color, 10%);
+    color: var(--pb-on-accent);
+    background-color: var(--pb-accent-hover);
   }
+}
+
+// A secondary action, on the color of a control
+.bg-secondary {
+  color: var(--pb-text);
+  background-color: var(--pb-control);
+}
+
+// A plain action, such as Edit beside each plugin of the list
+.bg-white {
+  color: var(--pb-text-2);
 }

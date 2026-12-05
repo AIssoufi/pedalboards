@@ -3,8 +3,8 @@ import {
   BOARD_PATHNAME, COMPARE_PATHNAME, PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME
 } from '../../constants/routes';
 
-/** Page of the CMS where the admin panel starts. */
-export const ADMIN_PANEL_PATH = '/login';
+/** Page of the CMS where the admin panel starts: the list of the plugins. */
+export const ADMIN_PANEL_PATH = '/plugins';
 
 /** Name of the link to the admin panel of the CMS. */
 export const ADMIN_PANEL_LABEL = 'Admin Panel';

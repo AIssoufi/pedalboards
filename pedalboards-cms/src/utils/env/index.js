@@ -1,16 +1,18 @@
 /**
- * Get environement variable and remove all unnecessary
- * character like space, new line, etc
- * @param {string} envVarName environement variable
+ * Reads a `VITE_` variable of the environment files, without its line breaks.
+ *
+ * @param {string} envVarName - Name of the variable without its prefix, in any case.
+ * @returns {string|undefined} The value, or undefined when the variable is not set.
+ * @throws {TypeError} When the name is not a text.
+ * @example
+ * get('core_service'); // 'http://localhost:8080', from VITE_CORE_SERVICE
  */
-const get = (envVarName) => {
-  if (typeof (envVarName) !== 'string') throw new TypeError('envVarName must be a string.');
+const get = envVarName => {
+  if (typeof envVarName !== 'string') throw new TypeError('envVarName must be a string.');
 
-  const varName = envVarName.toUpperCase();
-  const varValue = process.env[`REACT_APP_${varName}`];
-  const trimedValue = varValue && varValue.replace(/(\r\n|\n|\r)/gm, '');
+  const value = import.meta.env[`VITE_${envVarName.toUpperCase()}`];
 
-  return trimedValue;
+  return value && value.replace(/(\r\n|\n|\r)/gm, '');
 };
 
 export {
