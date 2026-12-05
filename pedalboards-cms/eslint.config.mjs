@@ -9,8 +9,8 @@ import globals from 'globals';
 const APP_FILES = ['src/**/*.{js,jsx}'];
 // Test files, which Vitest runs with its globals (describe, it, expect, vi)
 const TEST_FILES = ['**/*.test.{js,jsx,mjs}'];
-// Configuration files, run by Node.js
-const NODE_FILES = ['*.config.mjs'];
+// The scripts and the configuration files, run by Node.js
+const NODE_FILES = ['scripts/**/*.mjs', '*.config.mjs'];
 
 // Presets that only apply to the React code of the app
 const REACT_PRESETS = [

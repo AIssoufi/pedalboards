@@ -1,0 +1,14 @@
+// Cloudflare Pages project of the admin, `pedalboards-admin`, on admin.pedalboards.issoufi.fr
+// behind Cloudflare Access (decision 0014). Its root directory is pedalboards-cms, so that Pages
+// reads this file rather than the one of the site at the repository root. Its build command
+// installs the workspace, whose lockfile is at the root, then builds the admin
+// (docs/development.md). The API is the Worker of pedalboards-core-service, which also answers
+// admin.pedalboards.issoufi.fr/api/*.
+{
+  "$schema": "../pedalboards-core-service/node_modules/wrangler/config-schema.json",
+  "name": "pedalboards-admin",
+  "compatibility_date": "2026-10-01",
+  // Without a 404.html, Pages serves index.html for unknown paths, so that every route of the
+  // admin, such as /plugins/<id>/edit, loads the app
+  "pages_build_output_dir": "build"
+}

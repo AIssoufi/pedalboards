@@ -64,8 +64,8 @@ browse them, tweak their controls and chain them into your own signal path.
 | --- | --- |
 | Frontend | React 19, Redux Toolkit 2, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
 | API | Express 5 in a Cloudflare Worker, on a Cloudflare D1 database, tested with Vitest 5 in the Workers runtime |
-| CMS | React 19, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library (not deployed yet) |
-| Hosting | Cloudflare Pages for the frontend, Cloudflare Workers for the API, one origin |
+| CMS | React 19, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
+| Hosting | Cloudflare Pages for the frontend and the admin, Cloudflare Workers for the API, Cloudflare Access in front of the admin |
 | Tooling | Node.js 26, pnpm workspace, GitHub Actions, ESLint 9, commitlint and husky, Dependabot |
 
 ## Architecture
@@ -77,14 +77,16 @@ flowchart LR
   worker --> d1[("D1 database<br/>plugins")]
   pages -. "pedal pictures" .-> mod["MOD Devices API"]
   worker --> r2[("R2 bucket<br/>pictures")]
-  cms["CMS<br/>local only"] -. "/api/admin/*" .-> local["Local API<br/>start:core-service:local"]
+  owner([Owner]) --> access{{"Cloudflare Access"}}
+  access --> admin["Admin<br/>React on Cloudflare Pages"]
+  admin -- "/api/*" --> worker
 ```
 
 | Folder | What it holds |
 | --- | --- |
 | [`pedalboards-frontend`](pedalboards-frontend) | The web app where visitors browse the plugins ([README](pedalboards-frontend/README.md)) |
 | [`pedalboards-core-service`](pedalboards-core-service) | The REST API of the plugins ([README](pedalboards-core-service/README.md)) |
-| [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, run locally |
+| [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, online behind Cloudflare Access ([README](pedalboards-cms/README.md)) |
 | [`tools`](tools) | The commit message checks and the dev server check |
 | [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions) and the [AI agent workflow](docs/ai-workflow/overview.md) |
 
