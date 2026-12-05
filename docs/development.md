@@ -191,8 +191,10 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   filters and the pages of the list share one address for search engines.
 - [`manifest.json`](../pedalboards-frontend/public/manifest.json) gives the installed app the
   page color of the dark theme, `#0C0C0E`, and 192 and 512 px icons: the amber LED of the logo
-  on that color. `pnpm generate:icons` in `pedalboards-frontend` writes them, and the tests of
-  the frontend fail while the committed PNG files differ from the drawing of `scripts/icons.mjs`.
+  on that color. The tab icon, `favicon.ico` at 16, 32 and 48 px, and the 180 px home screen
+  icon of iOS, `apple-touch-icon.png`, show the same drawing. `pnpm generate:icons` in
+  `pedalboards-frontend` writes them all, and the tests of the frontend fail while a committed
+  icon differs from the drawing of `scripts/icons.mjs`.
 - Pages answers an unknown path with `index.html`, so deep links such as `/plugin/<id>` load the
   app, which shows its missing page, marked `noindex`, for a path it has no route for and for a
   plugin id that the API answers with a 404. The exception is `/assets/`:
