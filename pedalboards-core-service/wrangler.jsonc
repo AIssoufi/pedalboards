@@ -42,6 +42,9 @@
 		// answers 503; without a pair, its provider is not offered
 	},
 	"observability": { "enabled": true },
+	// Every day at 03:00 UTC, the Worker deletes the ended sessions, the unused sign-in links and the
+	// rate limit records that no window counts any more (src/db/purge.js)
+	"triggers": { "crons": ["0 3 * * *"] },
 	// The port that the frontend and the CMS call in development (their .env.development files)
 	"dev": { "port": 8080 },
 	"env": {

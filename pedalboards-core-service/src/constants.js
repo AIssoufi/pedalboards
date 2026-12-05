@@ -230,6 +230,12 @@ export const SIGN_IN_EMAIL_LIMITS = Object.freeze([
 /** Longest window of SIGN_IN_EMAIL_LIMITS: older sends are deleted */
 export const SIGN_IN_EMAIL_RETENTION_MS = 60 * 60 * 1000;
 
+/**
+ * Longest window of the rate limits of Better Auth, in milliseconds: an older record of an IP
+ * address counts no more, and the daily purge deletes it
+ */
+export const RATE_LIMIT_RETENTION_MS = Math.max(SIGN_IN_LINK_IP_LIMIT.window, AUTH_IP_LIMIT.window) * 1000;
+
 /** Header in which Cloudflare gives the IP address of the visitor, replacing any value they send */
 export const CLIENT_IP_HEADER = 'cf-connecting-ip';
 

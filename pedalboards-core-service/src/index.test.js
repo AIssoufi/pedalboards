@@ -1,4 +1,4 @@
-import { exports } from 'cloudflare:workers';
+import { env, exports } from 'cloudflare:workers';
 import { describe, expect, it, vi } from 'vitest';
 
 import plugins from '../data/plugins.json';
@@ -485,5 +485,26 @@ describe('routes outside the API', () => {
 
 		expect(status).toBe(404);
 		expect(body).toEqual({ msg: MESSAGES.routeNotFound });
+	});
+});
+
+describe('the daily Cron Trigger', () => {
+	it('purges the expired sign-in data and keeps the rest', async () => {
+		const { DB: db } = env;
+		const now = Date.now();
+		const toIso = time => new Date(time).toISOString();
+		await db.batch([
+			db.prepare('DELETE FROM verifications'),
+			db.prepare(`INSERT INTO verifications (id, identifier, value, expiresAt, createdAt, updatedAt)
+				VALUES ('expired', 'hash-expired', '{}', ?1, ?1, ?1), ('usable', 'hash-usable', '{}', ?2, ?2, ?2)`)
+				.bind(toIso(now - 60 * 60 * 1000), toIso(now + 60 * 60 * 1000))
+		]);
+
+		// The loopback of the tests runs the handler, and answers nothing of its outcome
+		await exports.default.scheduled({ scheduledTime: new Date(now), cron: '0 3 * * *' });
+		const { results } = await db.prepare('SELECT id FROM verifications').all();
+		await db.prepare('DELETE FROM verifications').run();
+
+		expect(results).toEqual([{ id: 'usable' }]);
 	});
 });

@@ -119,6 +119,8 @@
 - Export: everything about the member in one JSON file, from the settings.
 - Deletion: the profile, the sign-in methods, the sessions, the boards and the favourites go; the
   approved plugins stay, credited to "a former member"; pending proposals are dropped.
+- Retention: a daily Cron Trigger of the Worker erases the ended sessions, the unused sign-in
+  links and the rate limit records, which hold IP addresses and email addresses (#304).
 - The privacy page names the processors (Cloudflare, the email provider, GitHub and Google) and
   the right to complain to the CNIL. A legal notice page says who publishes and who hosts the site.
 - The owner fills in the highlighted parts of the privacy page and of the terms before they go
