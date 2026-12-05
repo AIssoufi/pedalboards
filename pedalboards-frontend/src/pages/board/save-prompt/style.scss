@@ -1,0 +1,29 @@
+@use '../../../styles/controls';
+
+$action-height: 48px;
+
+.save-prompt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-prompt-sign-in {
+  @include controls.primary-button;
+
+  height: $action-height;
+}
+
+.save-prompt-keep {
+  @include controls.secondary-button;
+
+  height: $action-height;
+  font-weight: 500;
+  background-color: transparent;
+}
+
+.save-prompt-note {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}

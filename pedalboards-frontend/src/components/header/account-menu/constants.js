@@ -1,5 +1,5 @@
 // Constants
-import { PLUGINS_PATHNAME } from '../../../constants/routes';
+import { MY_BOARDS_PATHNAME, PLUGINS_PATHNAME } from '../../../constants/routes';
 import { MEMBER_ROLES } from '../../../redux/account/constants';
 import { HEART_PATH } from '../../heart-icon/constants';
 import { FAVOURITES_ONLY_VALUE, FAVOURITES_PARAM } from '../../../utils/catalogue-query/constants';
@@ -47,6 +47,9 @@ export const MENU_ICON_VIEW_BOX = '0 0 24 24';
 /** Chevron of the menu button, pointing down. */
 export const CHEVRON_PATH = 'm6 9 6 6 6-6';
 
+/** Pedalboard of the My pedalboards item, from the design: a board and three footswitches. */
+export const BOARDS_ICON_PATH = 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM7 11v2M12 11v2M17 11v2';
+
 /** Plug of the Admin item, from the design. */
 export const ADMIN_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
 
@@ -71,12 +74,15 @@ export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOUR
 
 /**
  * Items of the menu, in their order, before Sign out. Each page of the accounts adds its item
- * when it ships, so that no item leads to a missing page: My pedalboards (#294), Account
- * settings (#296), My plugins (#297) and Review queue (#298).
+ * when it ships, so that no item leads to a missing page: Account settings (#296), My plugins
+ * (#297) and Review queue (#298).
  *
  * @type {ReadonlyArray<AccountMenuItem>}
  */
 export const MENU_ITEMS = Object.freeze([
+  {
+    id: 'boards', label: 'My pedalboards', iconPath: BOARDS_ICON_PATH, to: MY_BOARDS_PATHNAME
+  },
   {
     id: 'favourites', label: 'Favourites', iconPath: HEART_PATH, to: FAVOURITES_HREF
   },

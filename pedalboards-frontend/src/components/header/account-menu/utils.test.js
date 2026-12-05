@@ -25,24 +25,24 @@ describe('getMenuItems', () => {
   it('gives the owner the admin, with its address', () => {
     const items = getMenuItems({ role: 'owner', adminUrl: ADMIN_URL });
 
-    expect(idsOf(items)).toEqual(['favourites', 'admin']);
-    expect(items[1].href).toBe(ADMIN_URL);
+    expect(idsOf(items)).toEqual(['boards', 'favourites', 'admin']);
+    expect(items.find(item => item.id === 'admin').href).toBe(ADMIN_URL);
   });
 
   it.each(['member', 'author', undefined, 'admin'])('gives the role %j the items of every member', (role) => {
-    expect(idsOf(getMenuItems({ role, adminUrl: ADMIN_URL }))).toEqual(['favourites']);
+    expect(idsOf(getMenuItems({ role, adminUrl: ADMIN_URL }))).toEqual(['boards', 'favourites']);
   });
 
   it.each([null, '', undefined])('leaves the admin out without its address (%j)', (adminUrl) => {
-    expect(idsOf(getMenuItems({ role: 'owner', adminUrl }))).toEqual(['favourites']);
+    expect(idsOf(getMenuItems({ role: 'owner', adminUrl }))).toEqual(['boards', 'favourites']);
   });
 
   it('gives the items of every member without parameters', () => {
-    expect(idsOf(getMenuItems())).toEqual(['favourites']);
+    expect(idsOf(getMenuItems())).toEqual(['boards', 'favourites']);
   });
 
-  it('opens the favourites in the catalogue', () => {
-    expect(getMenuItems()[0].to).toBe('/plugins?favourites=only');
+  it('opens My pedalboards, then the favourites in the catalogue', () => {
+    expect(getMenuItems().map(item => item.to)).toEqual(['/me/boards', '/plugins?favourites=only']);
   });
 });
 

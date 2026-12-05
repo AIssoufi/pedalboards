@@ -7,7 +7,7 @@ import { BOARD_SLICE_NAME, BOARD_STORAGE_KEY, MAX_BOARD_PEDAL_COUNT } from './co
 // Utils
 import { isPluginId } from '../../utils/plugin-id';
 import { readStoredValue } from '../../utils/stored-value';
-import { toBoardName, toBoardState } from './utils';
+import { toAccountId, toBoardName, toBoardState } from './utils';
 
 /**
  * Reads the pedalboard that the browser keeps: a new one, empty and with the default name, when
@@ -78,8 +78,19 @@ const boardSlice = createSlice({
       const pedal = state.pedals.find(({ id }) => id === action.payload);
       if (pedal) pedal.isOn = !pedal.isOn;
     },
-    /** Replaces the pedalboard with another, such as a shared one, without its invalid pedals. */
-    replaceBoard: (_state, action) => toBoardState(action.payload)
+    /**
+     * Replaces the pedalboard with another, without its invalid pedals: a shared one, which only
+     * the browser keeps, a pedalboard of the account with its `accountId`, or a new one without a
+     * payload.
+     */
+    replaceBoard: (_state, action) => toBoardState(action.payload),
+    /**
+     * Links the pedalboard to its copy in the account, once saved there, so that saving it again
+     * changes that copy. A value that is not an id unlinks it.
+     */
+    linkBoardToAccount: (state, action) => {
+      state.accountId = toAccountId(action.payload);
+    }
   }
 });
 
@@ -87,7 +98,7 @@ const boardSlice = createSlice({
  * Reads the pedalboard.
  *
  * @param {Object} rootState - State of the store.
- * @returns {import('./utils').BoardState} Its name and its chain.
+ * @returns {import('./utils').BoardState} Its name, its chain and the id of its account copy.
  */
 const selectBoard = rootState => rootState[BOARD_SLICE_NAME];
 
@@ -108,7 +119,13 @@ const selectBoardPedalIds = createSelector([rootState => selectBoard(rootState).
 const selectBoardPedalCount = rootState => selectBoard(rootState).pedals.length;
 
 export const {
-  moveBoardPedal, removeBoardPedal, renameBoard, replaceBoard, toggleBoardPedal, togglePedalBypass
+  linkBoardToAccount,
+  moveBoardPedal,
+  removeBoardPedal,
+  renameBoard,
+  replaceBoard,
+  toggleBoardPedal,
+  togglePedalBypass
 } = boardSlice.actions;
 export {
   readStoredBoard, selectBoard, selectBoardPedalCount, selectBoardPedalIds

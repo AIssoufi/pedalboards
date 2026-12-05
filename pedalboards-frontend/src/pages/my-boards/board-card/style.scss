@@ -1,0 +1,140 @@
+@use '../../../styles/controls';
+
+$pill-height: 30px;
+$dot-size: 6px;
+$action-height: 40px;
+
+.board-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+  transition: border-color var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-line-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.board-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--pb-line-soft);
+}
+
+.board-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.board-card-titles {
+  min-width: 0;
+}
+
+.board-card-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--pb-font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.board-card-meta {
+  margin: 3px 0 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}
+
+.board-card-visibility {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: $pill-height;
+  padding: 0 10px;
+  color: var(--pb-muted);
+  background-color: transparent;
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-pill);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--pb-transition),
+    border-color var(--pb-transition),
+    color var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.board-card-public {
+  color: var(--pb-accent-text);
+  background-color: var(--pb-accent-tint);
+  border-color: var(--pb-accent-tint-line);
+
+  &:hover {
+    border-color: var(--pb-accent);
+  }
+}
+
+.board-card-dot {
+  width: $dot-size;
+  height: $dot-size;
+  background-color: currentcolor;
+  border-radius: 50%;
+}
+
+.board-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.board-card-open {
+  @include controls.secondary-button;
+
+  flex: 1;
+  height: $action-height;
+  background-color: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.board-card-delete {
+  @include controls.icon-button;
+
+  color: var(--pb-error-text);
+  background-color: transparent;
+
+  &:hover {
+    color: var(--pb-error-text);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+}

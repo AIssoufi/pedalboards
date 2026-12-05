@@ -1,12 +1,23 @@
 // Dependencies
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 // Components
 import SaveToast from '.';
 
 // Constants
 import { SAVE_OUTCOMES } from '../constants';
-import { DISMISS_LABEL, SAVE_FAILED_TEXT, TOAST_DURATION } from './constants';
+import {
+  ACCOUNT_FAILED_TEXT, ACCOUNT_FULL_TEXT, DISMISS_LABEL, SAVE_FAILED_TEXT, SESSION_ENDED_TEXT, TOAST_DURATION
+} from './constants';
+
+/**
+ * Renders a toast inside a router, which its links need.
+ *
+ * @param {import('react').ReactElement} ui - The toast.
+ * @returns The result of render.
+ */
+const renderInRouter = ui => render(ui, { wrapper: MemoryRouter });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -18,7 +29,7 @@ afterEach(() => {
 
 describe('SaveToast', () => {
   it('keeps an empty status region in the page while there is no notice', () => {
-    render(<SaveToast />);
+    renderInRouter(<SaveToast />);
 
     expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button')).toBeNull();
@@ -27,21 +38,47 @@ describe('SaveToast', () => {
   it.each([
     [SAVE_OUTCOMES.SAVED, 'Funky wah rig saved in this browser'],
     [SAVE_OUTCOMES.COPIED, 'Funky wah rig is now your pedalboard'],
-    [SAVE_OUTCOMES.FAILED, SAVE_FAILED_TEXT]
+    [SAVE_OUTCOMES.FAILED, SAVE_FAILED_TEXT],
+    [SAVE_OUTCOMES.SAVED_TO_ACCOUNT, 'Funky wah rig saved to your account. My pedalboards'],
+    [SAVE_OUTCOMES.ACCOUNT_FULL, `${ACCOUNT_FULL_TEXT} My pedalboards`],
+    [SAVE_OUTCOMES.SESSION_ENDED, `${SESSION_ENDED_TEXT} Sign in`],
+    [SAVE_OUTCOMES.ACCOUNT_FAILED, ACCOUNT_FAILED_TEXT]
   ])('reports the outcome %s', (outcome, text) => {
-    render(<SaveToast notice={{ outcome, count: 1 }} boardName="Funky wah rig" />);
+    renderInRouter(<SaveToast notice={{ outcome, count: 1 }} boardName="Funky wah rig" />);
 
     expect(screen.getByRole('status').textContent).toBe(text);
   });
 
   it('names a nameless board by the default name, in bold', () => {
-    render(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} boardName="  " />);
+    renderInRouter(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} boardName="  " />);
 
     expect(screen.getByRole('status').querySelector('strong').textContent).toBe('My pedalboard');
   });
 
+  it.each([
+    [SAVE_OUTCOMES.SAVED_TO_ACCOUNT, 'My pedalboards', '/me/boards'],
+    [SAVE_OUTCOMES.ACCOUNT_FULL, 'My pedalboards', '/me/boards'],
+    [SAVE_OUTCOMES.SESSION_ENDED, 'Sign in', '/signin?next=%2Fboard']
+  ])('links the outcome %s to its page', (outcome, name, href) => {
+    renderInRouter(<SaveToast notice={{ outcome, count: 1 }} boardName="Rig" />);
+
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href);
+  });
+
+  it('shows nothing in the toast for an unknown outcome', () => {
+    renderInRouter(<SaveToast notice={{ outcome: 'unknown', count: 1 }} boardName="Rig" />);
+
+    expect(document.querySelector('.save-toast-text').textContent).toBe('');
+  });
+
+  it.each([SAVE_OUTCOMES.ACCOUNT_FULL, SAVE_OUTCOMES.SESSION_ENDED, SAVE_OUTCOMES.ACCOUNT_FAILED])('marks the failure %s', (outcome) => {
+    renderInRouter(<SaveToast notice={{ outcome, count: 1 }} />);
+
+    expect(document.querySelector('.save-toast-failed')).not.toBeNull();
+  });
+
   it('marks a failure', () => {
-    render(<SaveToast notice={{ outcome: SAVE_OUTCOMES.FAILED, count: 1 }} />);
+    renderInRouter(<SaveToast notice={{ outcome: SAVE_OUTCOMES.FAILED, count: 1 }} />);
 
     expect(document.querySelector('.save-toast-failed')).not.toBeNull();
     expect(document.querySelector('.save-toast-tick')).toBeNull();
@@ -49,7 +86,7 @@ describe('SaveToast', () => {
 
   it('hides with its button', () => {
     const onDismiss = vi.fn();
-    render(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} onDismiss={onDismiss} />);
+    renderInRouter(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} onDismiss={onDismiss} />);
 
     fireEvent.click(screen.getByRole('button', { name: DISMISS_LABEL }));
 
@@ -100,7 +137,7 @@ describe('SaveToast', () => {
   });
 
   it('hides without a handler', () => {
-    render(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} />);
+    renderInRouter(<SaveToast notice={{ outcome: SAVE_OUTCOMES.SAVED, count: 1 }} />);
 
     fireEvent.click(screen.getByRole('button', { name: DISMISS_LABEL }));
     vi.advanceTimersByTime(TOAST_DURATION);

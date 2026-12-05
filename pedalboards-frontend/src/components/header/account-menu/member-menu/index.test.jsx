@@ -44,7 +44,7 @@ it('names its button after the member and shows their initials, closed at first'
   expect(button.querySelector('.account-avatar').classList.contains('owner')).toBe(false);
 });
 
-it('shows the name, the address and the role, then Favourites and Sign out to a member', () => {
+it('shows the name, the address and the role, then My pedalboards, Favourites and Sign out to a member', () => {
   renderMenu({ member: LEA, adminUrl: ADMIN_URL });
 
   fireEvent.click(getButton('Léa Martin'));
@@ -52,7 +52,8 @@ it('shows the name, the address and the role, then Favourites and Sign out to a 
   expect(getButton('Léa Martin').getAttribute('aria-controls')).toBe('account-menu');
   expect(screen.getByText('lea@example.com')).toBeDefined();
   expect(screen.getByText('Member')).toBeDefined();
-  expect(getItemNames()).toEqual(['Favourites', 'Sign out']);
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Sign out']);
+  expect(screen.getByRole('menuitem', { name: 'My pedalboards' }).getAttribute('href')).toBe('/me/boards');
   expect(screen.getByRole('menuitem', { name: 'Favourites' }).getAttribute('href'))
     .toBe('/plugins?favourites=only');
   expect(screen.getByRole('separator')).toBeDefined();
@@ -65,7 +66,7 @@ it('gives the owner amber initials and the admin', () => {
 
   expect(getButton('Issoufi ADAM').querySelector('.account-avatar').classList.contains('owner')).toBe(true);
   expect(screen.getByText('Owner')).toBeDefined();
-  expect(getItemNames()).toEqual(['Favourites', 'Admin', 'Sign out']);
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Sign out']);
   expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(ADMIN_URL);
 });
 

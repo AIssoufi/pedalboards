@@ -31,5 +31,8 @@ export const LEGAL_NOTICE_PATHNAME = '/legal';
 /** Path of the page where a visitor signs in, or creates an account with the same buttons. */
 export const SIGN_IN_PATHNAME = '/signin';
 
+/** Path of the page that lists the pedalboards kept in the account of the member. */
+export const MY_BOARDS_PATHNAME = '/me/boards';
+
 /** Route pattern matching any other path, which shows the missing page. */
 export const ANY_OTHER_ROUTE = '*';

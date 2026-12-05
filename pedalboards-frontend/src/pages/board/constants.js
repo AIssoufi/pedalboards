@@ -7,15 +7,35 @@ export const SHARED_PAGE_NAME = 'Shared pedalboard';
 /** Dialogs that the actions of the page open. */
 export const BOARD_DIALOGS = Object.freeze({
   SHARE: 'share',
-  EXPORT: 'export'
+  EXPORT: 'export',
+  SAVE_PROMPT: 'savePrompt'
 });
 
-/** Outcomes of the main action, which the toast reports. */
+/**
+ * Outcomes of the main action, which the toast reports: kept in the browser, or refused by it,
+ * copied from a shared link, or saved to the account of the member, or not, because the account is
+ * full, the session ended or the API could not be reached.
+ */
 export const SAVE_OUTCOMES = Object.freeze({
   SAVED: 'saved',
   FAILED: 'failed',
-  COPIED: 'copied'
+  COPIED: 'copied',
+  SAVED_TO_ACCOUNT: 'savedToAccount',
+  ACCOUNT_FULL: 'accountFull',
+  SESSION_ENDED: 'sessionEnded',
+  ACCOUNT_FAILED: 'accountFailed'
 });
+
+/** Outcomes that the toast shows as a failure, without a tick. */
+export const FAILED_OUTCOMES = Object.freeze([
+  SAVE_OUTCOMES.FAILED,
+  SAVE_OUTCOMES.ACCOUNT_FULL,
+  SAVE_OUTCOMES.SESSION_ENDED,
+  SAVE_OUTCOMES.ACCOUNT_FAILED
+]);
+
+/** Outcomes that the save button echoes with "Saved". */
+export const SAVED_OUTCOMES = Object.freeze([SAVE_OUTCOMES.SAVED, SAVE_OUTCOMES.SAVED_TO_ACCOUNT]);
 
 /** Most plugins of the rack, as many as one page of the API gives: the whole catalogue today. */
 export const RACK_PAGE_SIZE = 100;

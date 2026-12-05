@@ -17,6 +17,7 @@ import { PedalboardService } from '../../services';
 import BoardPage from '.';
 
 // Constants
+import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { CHAIN_LABEL, PEDALS_LABEL } from './signal-chain/constants';
 import { NAME_LABEL } from './board-head/constants';
@@ -37,8 +38,25 @@ const BOARD = {
   ]
 };
 
+const MEMBER = {
+  id: 'member-1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+};
+const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
+
 // Lets the answers of the requests started so far reach the page
 const flushAnswers = () => act(async () => {});
+
+/**
+ * Builds the answer of a fetch with a JSON body.
+ *
+ * @param {Object} params
+ * @param {*} params.body - Body of the answer.
+ * @param {number} [params.status] - Its status, 200 by default.
+ * @returns {Object} The answer.
+ */
+const jsonAnswer = ({ body, status = 200 }) => ({
+  ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body)
+});
 
 describe('BoardPage', () => {
   let location;
@@ -56,11 +74,12 @@ describe('BoardPage', () => {
    * @param {Object} [params]
    * @param {string} [params.url] - URL the router starts at.
    * @param {Object | null} [params.board] - Board kept by the browser, none for a first visit.
+   * @param {Object} [params.account] - Session of the visitor, unknown by default.
    */
-  const renderPage = async ({ url = '/board', board = BOARD } = {}) => {
+  const renderPage = async ({ url = '/board', board = BOARD, account } = {}) => {
     if (board) window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
     render(
-      <Provider store={setupStore()}>
+      <Provider store={setupStore({ preloadedState: account ? { account } : undefined })}>
         <MemoryRouter initialEntries={[url]}>
           <LocationSpy />
           <Routes>
@@ -209,14 +228,31 @@ describe('BoardPage', () => {
       expect(within(getChain()).getByText(EMPTY_OWN_TEXT)).toBeDefined();
     });
 
-    it('saves the board, which the button and a toast tell', async () => {
+    it('offers a signed-out visitor to sign in or to keep the board in this browser', async () => {
       await renderPage();
 
       fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
 
+      const dialog = screen.getByRole('dialog', { name: 'Keep this board everywhere' });
+      expect(within(dialog).getByRole('link', { name: 'Sign in to save it' }).getAttribute('href'))
+        .toBe('/signin?next=%2Fme%2Fboards');
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.querySelector('.save-toast')).toBeNull();
+    });
+
+    it('keeps the board in this browser, which the button and a toast tell', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Keep it in this browser' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined();
       expect(document.querySelector('.save-toast-text').textContent).toBe('Funky wah rig saved in this browser');
-      expect(storedBoard()).toEqual(BOARD);
+      expect(storedBoard()).toEqual({ ...BOARD, accountId: null });
     });
 
     it('says when the browser refuses to save', async () => {
@@ -226,9 +262,41 @@ describe('BoardPage', () => {
       });
 
       fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Keep it in this browser' }));
 
       expect(document.querySelector('.save-toast-failed')).not.toBeNull();
       expect(screen.getByRole('button', { name: 'Save board' })).toBeDefined();
+    });
+
+    it('saves the board of a signed-in member to their account, then links it', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue(jsonAnswer({
+        body: { data: { ...BOARD, id: 'board-1', isPublic: false, slug: 'k7mq2x9pa4re' } }, status: 201
+      }));
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+
+      expect(screen.getByRole('button', { name: 'Saving…' })).toBeDefined();
+      await flushAnswers();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined();
+      expect(document.querySelector('.save-toast-text').textContent).toBe('Funky wah rig saved to your account. My pedalboards');
+      expect(screen.getByRole('link', { name: 'My pedalboards' }).getAttribute('href')).toBe('/me/boards');
+      expect(window.fetch).toHaveBeenCalledWith('/api/me/boards', expect.objectContaining({ method: 'POST' }));
+      expect(storedBoard().accountId).toBe('board-1');
+    });
+
+    it('says when the account of the member is full', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue(jsonAnswer({ body: { msg: 'full' }, status: 409 }));
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+      await flushAnswers();
+
+      expect(document.querySelector('.save-toast-failed .save-toast-text').textContent)
+        .toBe('Your account holds 100 pedalboards: delete one to save this one. My pedalboards');
+      expect(screen.getByRole('button', { name: 'Save board' })).toBeDefined();
+      expect(storedBoard()).toEqual(BOARD);
     });
 
     it('opens the share dialog with the link of the chain', async () => {
@@ -323,7 +391,8 @@ describe('BoardPage', () => {
       expect(location.search).toBe('');
       expect(storedBoard()).toEqual({
         name: 'Shared rig',
-        pedals: [{ id: 'rkr-distortion', isOn: false }, { id: 'abgate', isOn: true }]
+        pedals: [{ id: 'rkr-distortion', isOn: false }, { id: 'abgate', isOn: true }],
+        accountId: null
       });
       expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Shared rig');
       expect(document.querySelector('.save-toast-text').textContent).toBe('Shared rig is now your pedalboard');

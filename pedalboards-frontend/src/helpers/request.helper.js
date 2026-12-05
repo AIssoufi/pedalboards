@@ -54,6 +54,33 @@ const JSON_CONTENT_TYPE = 'application/json';
 const get = url => request({ url });
 
 /**
+ * Sends a request that changes something, with a JSON body or none, and reads the JSON answer.
+ *
+ * @param {Object} params
+ * @param {string|URL} params.url - URL of the request.
+ * @param {string} params.method - Method, such as `PATCH`, `PUT` or `DELETE`.
+ * @param {*} [params.body] - Value sent as the JSON body; no body when missing.
+ * @param {Record<string, string>} [params.headers] - Other headers.
+ * @returns {Promise<*>} The parsed body of a 2xx answer, or a rejection with a RequestError, as
+ *   `request` gives.
+ * @example
+ * send({ url: '/api/me/boards/42', method: 'PATCH', body: { isPublic: true } });
+ */
+const send = ({
+  url, method, body, headers = {}
+}) => {
+  const hasBody = body !== undefined;
+  return request({
+    url,
+    init: {
+      method,
+      headers: hasBody ? { 'Content-Type': JSON_CONTENT_TYPE, ...headers } : headers,
+      body: hasBody ? JSON.stringify(body) : undefined
+    }
+  });
+};
+
+/**
  * Sends a value as JSON with POST, and reads the JSON answer.
  *
  * @param {Object} params
@@ -65,17 +92,13 @@ const get = url => request({ url });
  * @example
  * post({ url: '/api/auth/sign-out' }); // sends {} and resolves { success: true }
  */
-const post = ({ url, body = {}, headers = {} }) => request({
-  url,
-  init: {
-    method: 'POST',
-    headers: { 'Content-Type': JSON_CONTENT_TYPE, ...headers },
-    body: JSON.stringify(body)
-  }
+const post = ({ url, body = {}, headers = {} }) => send({
+  url, method: 'POST', body, headers
 });
 
 export {
   RequestError,
   get,
-  post
+  post,
+  send
 };

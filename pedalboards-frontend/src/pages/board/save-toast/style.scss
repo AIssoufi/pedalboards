@@ -42,6 +42,13 @@ $toast-layer: 20;
   font-weight: 600;
 }
 
+.save-toast-link {
+  color: var(--pb-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .save-toast-dismiss {
   display: grid;
   flex: none;

@@ -1,6 +1,7 @@
 import Board from './board';
 import Compare from './compare';
 import LegalNotice from './legal-notice';
+import MyBoards from './my-boards';
 import NotFound from './not-found';
 import Plugins from './plugins';
 import PedalboardDetails from './pedalboard-details';
@@ -12,6 +13,7 @@ export {
   Board,
   Compare,
   LegalNotice,
+  MyBoards,
   NotFound,
   Plugins,
   PedalboardDetails,

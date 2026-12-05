@@ -7,7 +7,7 @@ import BoardHead from '.';
 // Constants
 import { MAX_BOARD_NAME_LENGTH } from '../../../redux/board/constants';
 import {
-  COPY_TO_MINE_TEXT, EXPORT_TEXT, NAME_LABEL, SAVE_TEXT, SAVED_TEXT, SHARE_TEXT, SHARED_EYEBROW, SHARED_NOTICE
+  COPY_TO_MINE_TEXT, EXPORT_TEXT, NAME_LABEL, SAVE_TEXT, SAVED_TEXT, SAVING_TEXT, SHARE_TEXT, SHARED_EYEBROW, SHARED_NOTICE
 } from './constants';
 
 const SUMMARY = '4 pedals in the chain, 1 bypassed';
@@ -61,6 +61,22 @@ describe('BoardHead', () => {
     renderHead({ isSaved: true });
 
     expect(screen.getByRole('button', { name: SAVED_TEXT })).toBeDefined();
+  });
+
+  it('tells a running save, and does nothing until it ends', () => {
+    const { onSave } = renderHead({ isSaving: true, isSaved: true });
+
+    const button = screen.getByRole('button', { name: SAVING_TEXT });
+    fireEvent.click(button);
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('leaves the save button enabled otherwise', () => {
+    renderHead();
+
+    expect(screen.getByRole('button', { name: SAVE_TEXT }).hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('shows a shared board as text, with the button that copies it', () => {

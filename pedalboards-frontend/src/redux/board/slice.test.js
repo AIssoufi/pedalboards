@@ -1,6 +1,7 @@
 // Redux
 import setupStore from '../store';
 import {
+  linkBoardToAccount,
   moveBoardPedal,
   readStoredBoard,
   removeBoardPedal,
@@ -13,7 +14,7 @@ import {
   togglePedalBypass
 } from './slice';
 
-const NEW_BOARD = { name: 'My pedalboard', pedals: [] };
+const NEW_BOARD = { name: 'My pedalboard', pedals: [], accountId: null };
 
 /** Creates a store whose board holds some plugins, on, in their order. */
 const storeWith = (ids = []) => setupStore({
@@ -34,7 +35,13 @@ describe('readStoredBoard', () => {
       pedals: [{ id: 'abgate', isOn: false }, { id: '' }, { id: 'abgate', isOn: true }]
     }));
 
-    expect(readStoredBoard()).toEqual({ name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: false }] });
+    expect(readStoredBoard()).toEqual({ name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: false }], accountId: null });
+  });
+
+  it('reads the id of the account copy of the stored pedalboard', () => {
+    window.localStorage.setItem('pb-board', JSON.stringify({ name: 'Rig', pedals: [], accountId: 'board-1' }));
+
+    expect(readStoredBoard().accountId).toBe('board-1');
   });
 
   it.each([['not JSON', '{name'], ['a list', '["abgate"]'], ['a text', '"Rig"']])('starts a new pedalboard from a stored value that is %s', (_case, value) => {
@@ -190,7 +197,15 @@ describe('replaceBoard', () => {
 
     store.dispatch(replaceBoard({ name: 'Shared rig', pedals: [{ id: 'rkr-distortion', isOn: false }, 'x'] }));
 
-    expect(selectBoard(store.getState())).toEqual({ name: 'Shared rig', pedals: [{ id: 'rkr-distortion', isOn: false }] });
+    expect(selectBoard(store.getState())).toEqual({ name: 'Shared rig', pedals: [{ id: 'rkr-distortion', isOn: false }], accountId: null });
+  });
+
+  it('keeps the id of a pedalboard of the account that it opens', () => {
+    const store = storeWith(['abgate']);
+
+    store.dispatch(replaceBoard({ name: 'Rig', pedals: [], accountId: 'board-1' }));
+
+    expect(selectBoard(store.getState()).accountId).toBe('board-1');
   });
 
   it('starts a new pedalboard from a value that is not one', () => {
@@ -199,6 +214,25 @@ describe('replaceBoard', () => {
     store.dispatch(replaceBoard(null));
 
     expect(selectBoard(store.getState())).toEqual(NEW_BOARD);
+  });
+});
+
+describe('linkBoardToAccount', () => {
+  it('links the pedalboard to its account copy, keeping its name and chain', () => {
+    const store = storeWith(['abgate']);
+
+    store.dispatch(linkBoardToAccount('board-1'));
+
+    expect(selectBoard(store.getState())).toEqual({ name: 'Rig', pedals: [{ id: 'abgate', isOn: true }], accountId: 'board-1' });
+  });
+
+  it.each([[null], [''], [42], ['x'.repeat(101)]])('unlinks it for %j', (value) => {
+    const store = storeWith(['abgate']);
+    store.dispatch(linkBoardToAccount('board-1'));
+
+    store.dispatch(linkBoardToAccount(value));
+
+    expect(selectBoard(store.getState()).accountId).toBeNull();
   });
 });
 
@@ -221,9 +255,10 @@ describe('the persistence', () => {
     firstVisit.dispatch(toggleBoardPedal('abgate'));
     firstVisit.dispatch(togglePedalBypass('abgate'));
 
-    expect(JSON.parse(window.localStorage.getItem('pb-board')))
-      .toEqual({ name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: false }] });
-    expect(selectBoard(setupStore().getState()))
-      .toEqual({ name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: false }] });
+    firstVisit.dispatch(linkBoardToAccount('board-1'));
+
+    const keptBoard = { name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: false }], accountId: 'board-1' };
+    expect(JSON.parse(window.localStorage.getItem('pb-board'))).toEqual(keptBoard);
+    expect(selectBoard(setupStore().getState())).toEqual(keptBoard);
   });
 });

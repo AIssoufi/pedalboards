@@ -1,17 +1,16 @@
 // Dependencies
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
 
 // Constants
-import { SAVE_OUTCOMES } from '../constants';
+import { FAILED_OUTCOMES } from '../constants';
 import {
-  COPIED_TEXT,
   DISMISS_ICON_PATH,
   DISMISS_ICON_SIZE,
   DISMISS_LABEL,
-  SAVE_FAILED_TEXT,
-  SAVED_TEXT,
   TICK_ICON_PATH,
   TICK_ICON_SIZE,
+  TOAST_CONTENTS,
   TOAST_DURATION,
   TOAST_ICON_VIEW_BOX
 } from './constants';
@@ -47,24 +46,32 @@ import './style.scss';
  * @param {Object} params
  * @param {string} params.outcome - One of SAVE_OUTCOMES.
  * @param {string} params.boardName - Name of the board.
- * @returns {import('react').ReactNode} The text, with the name in bold.
+ * @returns {import('react').ReactNode} The text, with the name in bold, and its link; nothing for
+ *   an unknown outcome.
  */
 const renderText = ({ outcome, boardName }) => {
-  if (outcome === SAVE_OUTCOMES.FAILED) return SAVE_FAILED_TEXT;
+  const content = TOAST_CONTENTS[outcome];
+  if (!content) return null;
 
-  const ending = outcome === SAVE_OUTCOMES.COPIED ? COPIED_TEXT : SAVED_TEXT;
   return (
     <>
-      <strong>{toShownBoardName(boardName)}</strong>
-      {` ${ending}`}
+      {content.hasName && <strong>{toShownBoardName(boardName)}</strong>}
+      {content.hasName ? ` ${content.text}` : content.text}
+      {content.link && (
+        <>
+          {' '}
+          <Link className="save-toast-link" to={content.link.to}>{content.link.text}</Link>
+        </>
+      )}
     </>
   );
 };
 
 /**
- * Toast at the foot of the builder that reports a save, a failed one, or a shared board that became
- * the visitor's own. Its status region stays in the page, so that screen readers read each notice,
- * and the toast hides after a few seconds or with its button.
+ * Toast at the foot of the builder that reports a save, in the browser or in the account, a
+ * failed one, or a shared board that became the visitor's own. A save in the account links to My
+ * pedalboards. Its status region stays in the page, so that screen readers read each notice, and
+ * the toast hides after a few seconds or with its button. It renders inside a router.
  *
  * @param {SaveToastProps} props
  */
@@ -85,7 +92,7 @@ const SaveToast = ({ notice = null, boardName = '', onDismiss }) => {
     return () => clearTimeout(timer);
   }, [count]);
 
-  const isFailure = notice?.outcome === SAVE_OUTCOMES.FAILED;
+  const isFailure = FAILED_OUTCOMES.includes(notice?.outcome);
 
   return (
     <div className="save-toast-region" role="status">

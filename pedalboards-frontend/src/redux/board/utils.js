@@ -1,5 +1,7 @@
 // Constants
-import { DEFAULT_BOARD_NAME, MAX_BOARD_NAME_LENGTH, MAX_BOARD_PEDAL_COUNT } from './constants';
+import {
+  DEFAULT_BOARD_NAME, MAX_ACCOUNT_ID_LENGTH, MAX_BOARD_NAME_LENGTH, MAX_BOARD_PEDAL_COUNT
+} from './constants';
 
 // Utils
 import { isPluginId } from '../../utils/plugin-id';
@@ -14,12 +16,15 @@ import { isNonBlankText } from '../../utils/text';
  */
 
 /**
- * State of the pedalboard: its name, as its field holds it, and its chain, from the guitar to the
- * amp. There are no accounts, so the browser keeps it between visits.
+ * State of the pedalboard that the visitor builds: its name, as its field holds it, its chain,
+ * from the guitar to the amp, and the pedalboard of the account that it was saved to or opened
+ * from. The browser keeps it between visits.
  *
  * @typedef {Object} BoardState
  * @property {string} name - Name of the pedalboard, which may be blank while it is edited.
  * @property {BoardPedal[]} pedals - Pedals of the chain, in their order, each plugin once.
+ * @property {string | null} accountId - Id of its copy in the account of the member, which saving
+ *   it again changes; null for a board that only the browser keeps.
  */
 
 /**
@@ -66,21 +71,38 @@ export const toBoardPedals = (value) => {
 export const toBoardName = value => (typeof value === 'string' ? value.slice(0, MAX_BOARD_NAME_LENGTH) : null);
 
 /**
- * Reads a pedalboard as the browser or a shared link gives it, which may be anything: a missing or
- * invalid name takes the default one, and invalid pedals are left out.
+ * Keeps the id of a pedalboard of the account, as the browser keeps it.
  *
- * @param {unknown} value - Pedalboard to read, `{ name, pedals }`.
+ * @param {unknown} value - Id stored or given.
+ * @returns {string | null} The id, or null when it is not a text of 1 to MAX_ACCOUNT_ID_LENGTH
+ *   characters.
+ * @example
+ * toAccountId('5f0c2b8e-4a1d-4c3e-9b7a-2d6f8e1c0a4b'); // the same id
+ * toAccountId(''); // null
+ */
+export const toAccountId = (value) => {
+  const isId = isNonBlankText(value) && value.length <= MAX_ACCOUNT_ID_LENGTH;
+  return isId ? value : null;
+};
+
+/**
+ * Reads a pedalboard as the browser, a shared link or the account gives it, which may be
+ * anything: a missing or invalid name takes the default one, invalid pedals are left out, and a
+ * board without the id of an account board is one that only the browser keeps.
+ *
+ * @param {unknown} value - Pedalboard to read, `{ name, pedals, accountId? }`.
  * @returns {BoardState} A valid pedalboard.
  * @example
  * toBoardState({ name: 'Rig', pedals: [{ id: 'abgate', isOn: false }] });
- * // { name: 'Rig', pedals: [{ id: 'abgate', isOn: false }] }
- * toBoardState(null); // { name: 'My pedalboard', pedals: [] }
+ * // { name: 'Rig', pedals: [{ id: 'abgate', isOn: false }], accountId: null }
+ * toBoardState(null); // { name: 'My pedalboard', pedals: [], accountId: null }
  */
 export const toBoardState = (value) => {
   const isObject = typeof value === 'object' && value !== null;
   return {
     name: (isObject ? toBoardName(value.name) : null) ?? DEFAULT_BOARD_NAME,
-    pedals: isObject ? toBoardPedals(value.pedals) : []
+    pedals: isObject ? toBoardPedals(value.pedals) : [],
+    accountId: isObject ? toAccountId(value.accountId) : null
   };
 };
 

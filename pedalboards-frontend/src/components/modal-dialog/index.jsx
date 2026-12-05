@@ -25,6 +25,8 @@ import './style.scss';
  * @property {() => void} [onClose] - Called by the close button and on Escape, for the parent to
  *   stop rendering the dialog.
  * @property {string} [className=''] - Class of the dialog, such as one that widens it.
+ * @property {boolean} [isAlert=false] - Whether the dialog asks to confirm an action, such as a
+ *   deletion: an `alertdialog` without a close button, whose buttons answer it, Escape cancelling.
  * @property {import('react').ReactNode} [children] - Content under the title. Its element marked
  *   with `data-autofocus` takes the focus when the dialog opens, else the close button does.
  */
@@ -32,12 +34,12 @@ import './style.scss';
 /**
  * Modal dialog, open while it is rendered: a title, a description, a close button and its content,
  * above a dimmed page that the keyboard cannot reach. Escape closes it too, and the focus goes back
- * to the element that had it.
+ * to the element that had it. An alert dialog has no close button: its own buttons answer it.
  *
  * @param {ModalDialogProps} props
  */
 const ModalDialog = ({
-  title = '', description = '', onClose, className = '', children
+  title = '', description = '', onClose, className = '', isAlert = false, children
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -49,6 +51,7 @@ const ModalDialog = ({
     <dialog
       ref={dialogRef}
       className={dialogClassName}
+      role={isAlert ? 'alertdialog' : undefined}
       aria-labelledby={titleId}
       aria-describedby={hasDescription ? descriptionId : undefined}
     >
@@ -57,24 +60,26 @@ const ModalDialog = ({
           <h2 id={titleId} className="modal-dialog-title">{title}</h2>
           {hasDescription && <p id={descriptionId} className="modal-dialog-description">{description}</p>}
         </div>
-        <button
-          type="button"
-          className="modal-dialog-close"
-          aria-label={CLOSE_LABEL}
-          onClick={() => {
-            if (typeof onClose === 'function') onClose();
-          }}
-        >
-          <svg
-            width={CLOSE_ICON_SIZE}
-            height={CLOSE_ICON_SIZE}
-            viewBox={CLOSE_ICON_VIEW_BOX}
-            aria-hidden="true"
-            focusable="false"
+        {!isAlert && (
+          <button
+            type="button"
+            className="modal-dialog-close"
+            aria-label={CLOSE_LABEL}
+            onClick={() => {
+              if (typeof onClose === 'function') onClose();
+            }}
           >
-            <path d={CLOSE_ICON_PATH} />
-          </svg>
-        </button>
+            <svg
+              width={CLOSE_ICON_SIZE}
+              height={CLOSE_ICON_SIZE}
+              viewBox={CLOSE_ICON_VIEW_BOX}
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d={CLOSE_ICON_PATH} />
+            </svg>
+          </button>
+        )}
       </div>
       {children}
     </dialog>

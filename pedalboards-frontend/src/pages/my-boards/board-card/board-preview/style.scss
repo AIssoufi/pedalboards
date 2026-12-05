@@ -1,0 +1,53 @@
+// Size of a pedal of a card, from the design
+$pedal-width: 46px;
+$pedal-height: 74px;
+$cable-width: 14px;
+$cable-height: 2px;
+$preview-height: 150px;
+$bypassed-opacity: 0.45;
+
+.board-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $preview-height;
+  padding: 0 16px;
+  background: var(--pb-stage);
+}
+
+.board-preview-pedal {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: $pedal-width;
+  height: $pedal-height;
+}
+
+.board-preview-bypassed {
+  opacity: $bypassed-opacity;
+}
+
+.board-preview-picture {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.board-preview-ghost {
+  width: $pedal-width;
+}
+
+.board-preview-cable {
+  flex: none;
+  width: $cable-width;
+  height: $cable-height;
+  background-color: var(--pb-accent);
+}
+
+.board-preview-more {
+  margin-left: 10px;
+  color: var(--pb-muted);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+}
