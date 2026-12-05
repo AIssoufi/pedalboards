@@ -38,3 +38,9 @@ export const LOCAL_ONLY_MARKERS = ['createLocalApp', 'useLocalIdentity', 'owner 
  * ships the admin routes (decision 0014)
  */
 export const ACCESS_CHECK_MARKERS = ['createAccessCheck', 'Cf-Access-Jwt-Assertion', '/cdn-cgi/access/certs'];
+
+/**
+ * Code of the session and origin checks of the account routes, which the deployed Worker must hold,
+ * since it ships the sign-in of the members (decision 0017)
+ */
+export const ACCOUNT_CHECK_MARKERS = ['createSessionCheck', 'createOriginCheck', 'requests from other sites are refused'];

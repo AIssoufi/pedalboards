@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
 import { MESSAGES } from './constants.js';
 import { ConflictError } from './errors.js';
-import { isAdminPath } from './middlewares.js';
+import { isPrivatePath } from './middlewares.js';
 import { createReadRouter } from './routes/read.js';
 
 // Ports of the test servers, apart from the one of the Worker entry
@@ -91,12 +91,18 @@ describe('createApp', () => {
 	});
 });
 
-describe('isAdminPath', () => {
-	it.each(['/api/admin', '/api/admin/', '/api/admin/me', '/api/Admin/plugins/gate'])('keeps %s', path => {
-		expect(isAdminPath(path)).toBe(true);
+describe('isPrivatePath', () => {
+	it.each([
+		'/api/admin', '/api/admin/', '/api/admin/me', '/api/Admin/plugins/gate',
+		'/api/auth', '/api/auth/sign-in/social', '/api/AUTH/session', '/api/me', '/api/me/boards'
+	])('keeps %s', path => {
+		expect(isPrivatePath(path)).toBe(true);
 	});
 
-	it.each(['/api/plugins', '/api/administrator', '/admin', '/api/plugin/admin'])('leaves out %s', path => {
-		expect(isAdminPath(path)).toBe(false);
+	it.each([
+		'/api/plugins', '/api/administrator', '/admin', '/api/plugin/admin', '/api/authors', '/api/meta',
+		'/auth/sign-in', '/me', ''
+	])('leaves out %s', path => {
+		expect(isPrivatePath(path)).toBe(false);
 	});
 });

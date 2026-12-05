@@ -27,8 +27,19 @@
 		// one of them is empty, every admin route answers 401
 		"ACCESS_TEAM_DOMAIN": "bold-morning-5e7b.cloudflareaccess.com",
 		"ACCESS_AUDIENCE": "6bd9c3a8ff1acd4ef50c6aacb6b51f3243785c4e5ae3f720741b89d3dda7b2ca",
-		// Origin of the picture addresses, which the site shows: never the admin host, which Access closes
-		"PUBLIC_ORIGIN": "https://pedalboards.issoufi.fr"
+		// Origin of the picture addresses, which the site shows: never the admin host, which Access closes.
+		// Also the origin of the sign-in of the members (decision 0017)
+		"PUBLIC_ORIGIN": "https://pedalboards.issoufi.fr",
+		// The admin, whose pages may change an account, and the domain of the session cookie, which the
+		// site and the admin share
+		"ADMIN_ORIGIN": "https://admin.pedalboards.issoufi.fr",
+		"COOKIE_DOMAIN": "pedalboards.issoufi.fr",
+		// Sender of the sign-in links, on the domain that the owner verifies at Resend
+		"EMAIL_FROM": "Pedalboards <no-reply@pedalboards.issoufi.fr>"
+		// The secrets, which the owner sets with `wrangler secret put` and never go to this file:
+		// BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_ID,
+		// GOOGLE_CLIENT_SECRET, RESEND_API_KEY and TURNSTILE_SECRET_KEY. Without the first, the sign-in
+		// answers 503; without a pair, its provider is not offered
 	},
 	"observability": { "enabled": true },
 	// The port that the frontend and the CMS call in development (their .env.development files)

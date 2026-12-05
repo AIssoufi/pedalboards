@@ -447,6 +447,24 @@ describe('the admin routes', () => {
 	});
 });
 
+describe('the accounts, before the owner sets their secrets', () => {
+	it('answers 503 to the sign-in, without a CORS header', async () => {
+		const { status, headers, body } = await callApi({ path: '/auth/get-session' });
+
+		expect(status).toBe(503);
+		expect(body).toEqual({ msg: MESSAGES.accountsNotSetUp });
+		expect(headers.get('Access-Control-Allow-Origin')).toBeNull();
+	});
+
+	it('answers 401 to the account routes, without a CORS header', async () => {
+		const { status, headers, body } = await callApi({ path: '/me' });
+
+		expect(status).toBe(401);
+		expect(body).toEqual({ msg: MESSAGES.signInToContinue });
+		expect(headers.get('Access-Control-Allow-Origin')).toBeNull();
+	});
+});
+
 describe('GET /api/images/:id', () => {
 	it('answers 404 to a plugin without an uploaded image', async () => {
 		const { status, body } = await callApi({ path: '/images/abgate' });

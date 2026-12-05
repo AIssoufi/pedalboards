@@ -1,27 +1,56 @@
-import { ADMIN_PATH, CORS_HEADERS, MESSAGES } from './constants.js';
+import { CORS_HEADERS, MESSAGES, PRIVATE_PATHS, SAFE_METHODS } from './constants.js';
 import { ConflictError, DatabaseError, InvalidInputError } from './errors.js';
 
 /**
- * Tells whether a path is one of the admin routes, whatever its case, as Express routes it.
+ * Tells whether a path is a base path or one of the paths under it.
+ *
+ * @param {Object} params
+ * @param {string} params.path - Path to check, such as `/api/me/boards`.
+ * @param {string} params.base - Base path, such as `/api/me`.
+ * @returns {boolean} Whether the path is the base or under it, `/api/meta` being neither.
+ */
+const isSameOrUnderPath = ({ path, base }) => path === base || path.startsWith(`${base}/`);
+
+/**
+ * Tells whether a path is one of the private routes, the admin, the sign-in or the account,
+ * whatever its case, as Express routes it.
  *
  * @param {string} path - Path of the request, such as `/api/admin/me`.
- * @returns {boolean} Whether the path is `/api/admin` or under it.
+ * @returns {boolean} Whether the path is one of PRIVATE_PATHS or under one.
  */
-export const isAdminPath = path => {
+export const isPrivatePath = path => {
 	const lowerCasePath = path.toLowerCase();
-	return lowerCasePath === ADMIN_PATH || lowerCasePath.startsWith(`${ADMIN_PATH}/`);
+	return PRIVATE_PATHS.some(base => isSameOrUnderPath({ path: lowerCasePath, base }));
 };
 
 /**
- * Adds the CORS headers to the responses of the read routes. The admin routes send none: the
- * admin calls them on its own origin, and a browser refuses them to the scripts of any other
- * origin (decision 0014).
+ * Adds the CORS headers to the responses of the read routes. The private routes send none: the
+ * site and the admin call them on their own origin, and a browser refuses them to the scripts of
+ * any other origin (decisions 0014 and 0017).
  *
  * @type {import('express').RequestHandler}
  */
 export const setCorsHeaders = (req, res, next) => {
-	if (!isAdminPath(req.path)) {
+	if (!isPrivatePath(req.path)) {
 		res.set(CORS_HEADERS);
+	}
+	next();
+};
+
+/**
+ * Builds the middleware that refuses, with a 403, a request that changes data and comes from
+ * another site: its `Origin` header must be one of the given origins. Browsers send it on every
+ * such request, so a form or a script of another site cannot act with the session cookie.
+ *
+ * @param {string[]} origins - Origins allowed, such as `https://pedalboards.issoufi.fr`.
+ * @returns {import('express').RequestHandler} The middleware.
+ */
+export const createOriginCheck = origins => (req, res, next) => {
+	const isSafeMethod = SAFE_METHODS.includes(req.method);
+	const isAllowedOrigin = origins.includes(req.get('Origin'));
+	if (!isSafeMethod && !isAllowedOrigin) {
+		res.status(403).json({ msg: MESSAGES.otherSiteRefused });
+		return;
 	}
 	next();
 };
