@@ -14,6 +14,7 @@ import setupStore from '../../redux/store';
 
 // Constants
 import { COMPARE_STORAGE_KEY } from '../../redux/compare/constants';
+import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { FAVOURITES_STORAGE_KEY } from '../../redux/favourites/constants';
 
 // Services
@@ -1016,6 +1017,19 @@ describe('PluginsPage', () => {
 
       expect(heart.getAttribute('aria-pressed')).toBe('false');
       expect(readStoredFavourites()).toEqual([]);
+    });
+
+    it('puts a plugin on the pedalboard from its card, then takes it out', async () => {
+      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add to board, Echo', pressed: false }));
+
+      expect(screen.getByRole('button', { name: 'On your board, Echo', pressed: true })).toBeDefined();
+      expect(JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY)).pedals).toEqual([{ id: PLUGIN._id, isOn: true }]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'On your board, Echo' }));
+
+      expect(JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY)).pedals).toEqual([]);
     });
 
     it('does not fetch the list again when a favourite changes while every plugin shows', async () => {

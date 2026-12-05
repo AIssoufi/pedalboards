@@ -14,7 +14,7 @@ import './style.scss';
 
 // Plugins of a grid given none, so that it shows its empty state
 const NO_PLUGINS = [];
-// Ids of a grid given none, so that no heart is filled and no checkbox ticked
+// Ids of a grid given none: no heart filled, no checkbox ticked, no pedal on the board
 const NO_IDS = [];
 
 /**
@@ -35,6 +35,10 @@ const NO_IDS = [];
  * @property {(item: { id: string, label: string }) => void} [onCompareToggle] - Called with the id
  *   and the title of a plugin whose "Compare" checkbox changes. The cards show no checkbox without
  *   it.
+ * @property {Array<string>} [boardIds=[]] - Ids of the pedals of the board, whose buttons read
+ *   "On your board".
+ * @property {(id: string) => void} [onBoardToggle] - Called with the id of a plugin whose "Add to
+ *   board" button is clicked. The cards show no button without it.
  */
 
 /**
@@ -53,7 +57,9 @@ const PluginGrid = ({
   favouriteIds = NO_IDS,
   onFavouriteToggle,
   comparedIds = NO_IDS,
-  onCompareToggle
+  onCompareToggle,
+  boardIds = NO_IDS,
+  onBoardToggle
 }) => {
   if (isLoading) {
     const placeholderKeys = Array.from({ length: toPlaceholderCount(placeholderCount) }, (_, index) => index);
@@ -70,6 +76,7 @@ const PluginGrid = ({
 
   const isFavourite = id => isInIdList({ ids: favouriteIds, id });
   const isCompared = id => isInIdList({ ids: comparedIds, id });
+  const isOnBoard = id => isInIdList({ ids: boardIds, id });
 
   return (
     <ul className="plugin-grid">
@@ -82,6 +89,8 @@ const PluginGrid = ({
             onFavouriteToggle={onFavouriteToggle}
             isCompared={isCompared(plugin._id)}
             onCompareToggle={onCompareToggle}
+            isOnBoard={isOnBoard(plugin._id)}
+            onBoardToggle={onBoardToggle}
           />
         </li>
       ))}

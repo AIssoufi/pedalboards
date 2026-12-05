@@ -33,6 +33,9 @@ export const SEARCH_TEXT_FIELD = 'text';
 /** Link back to the catalogue. */
 export const BACK_TEXT = 'Back to the catalogue';
 
+/** Text of the link to the pedalboard builder. */
+export const BOARD_TEXT = 'Open my pedalboard';
+
 /** Plate, name and knobs of the pedal of the drawing. */
 export const PEDAL_LABEL = '404';
 export const PEDAL_NAME = 'Not found';

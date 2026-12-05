@@ -17,6 +17,9 @@ import PedalboardDetails from './index';
 // Test utils
 import { jsonResponse } from '../../test-utils/fetch';
 
+// Constants
+import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
+
 const LOADER_TEXT = 'Loading...';
 const EMPTY_STATE_TEXT = 'No data available';
 const ERROR_TEXT = 'Could not load this plugin, try again later.';
@@ -472,5 +475,18 @@ describe('the actions and the plugins that pair well', () => {
     expect(compare.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(favourite);
     expect(favourite.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('puts the plugin on the pedalboard, as its first action', async () => {
+    mockApi();
+    renderAt('/plugin/c-autofilter');
+    const button = await screen.findByRole('button', { name: 'Add to my pedalboard', pressed: false });
+
+    expect(button.parentElement.firstElementChild).toBe(button);
+
+    fireEvent.click(button);
+
+    expect(screen.getByRole('button', { name: 'On your board', pressed: true })).toBe(button);
+    expect(JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY)).pedals).toEqual([{ id: 'c-autofilter', isOn: true }]);
   });
 });

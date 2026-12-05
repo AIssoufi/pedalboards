@@ -11,6 +11,7 @@ import CompareTable from './compare-table';
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 
 // Redux
+import { selectBoardPedalIds, toggleBoardPedal } from '../../redux/board/slice';
 import { removeCompared, selectComparedIds } from '../../redux/compare/slice';
 
 // Constants
@@ -61,6 +62,7 @@ const ComparePage = () => {
   // Id and index of the column just removed, whose neighbour takes the focus once it is gone
   const removedColumnRef = useRef(null);
   const selectionIds = useSelector(selectComparedIds);
+  const boardIds = useSelector(selectBoardPedalIds);
   const hasLinkIds = searchParams.has(COMPARE_IDS_PARAM);
   const ids = hasLinkIds ? parseCompareIds(searchParams.get(COMPARE_IDS_PARAM)) : toCompareIds(selectionIds);
   const { plugins, isLoading, hasFailed } = usePluginsOfIds(ids);
@@ -91,7 +93,16 @@ const ComparePage = () => {
 
   const renderContent = () => {
     if (hasFailed) return <p className="compare-page-message" role="alert">{LOAD_ERROR_TEXT}</p>;
-    if (hasPlugins) return <CompareTable plugins={plugins} onRemove={handleRemove} />;
+    if (hasPlugins) {
+      return (
+        <CompareTable
+          plugins={plugins}
+          onRemove={handleRemove}
+          boardIds={boardIds}
+          onBoardToggle={id => dispatch(toggleBoardPedal(id))}
+        />
+      );
+    }
     // The status region reads the waiting, while a box holds the place of the table
     if (isLoading) return <div className="compare-page-placeholder" aria-hidden="true" />;
     return <CompareEmpty />;

@@ -113,3 +113,30 @@ it.each([
   expect(screen.getAllByRole('columnheader')).toHaveLength(1);
   expect(screen.queryAllByRole('cell')).toHaveLength(0);
 });
+
+describe('action row', () => {
+  it('ends with a board button per plugin, named after it', () => {
+    const onBoardToggle = vi.fn();
+    renderTable({ plugins: [ABGATE, DISTORTION], boardIds: ['abgate'], onBoardToggle });
+
+    const rowNames = screen.getAllByRole('rowheader').map(header => header.textContent);
+    expect(rowNames.at(-1)).toBe('Action');
+    expect(screen.getByRole('button', { name: 'On your board, abGate', pressed: true })).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add to board, Distortion', pressed: false }));
+
+    expect(onBoardToggle).toHaveBeenCalledWith('rkr-distortion');
+  });
+
+  it('has no action row without a handler', () => {
+    renderTable({ plugins: [ABGATE, DISTORTION], onBoardToggle: 'toggle' });
+
+    expect(screen.queryByRole('rowheader', { name: 'Action' })).toBeNull();
+  });
+
+  it('reads board ids that are not a list as an empty board', () => {
+    renderTable({ plugins: [ABGATE], boardIds: 'abgate', onBoardToggle: vi.fn() });
+
+    expect(screen.getByRole('button', { name: 'Add to board, abGate', pressed: false })).toBeDefined();
+  });
+});

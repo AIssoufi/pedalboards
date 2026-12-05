@@ -39,3 +39,6 @@ export const MIN_HIGHLIGHT_COUNT = 2;
 
 /** Custom property of the table that holds its number of plugins, which sets its least width. */
 export const COLUMNS_PROPERTY = '--compare-columns';
+
+/** Name of the last row, whose buttons put each plugin on the pedalboard. */
+export const ACTION_ROW_LABEL = 'Action';

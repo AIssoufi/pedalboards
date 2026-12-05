@@ -107,6 +107,11 @@ $table-radius: 20px;
   overflow-wrap: anywhere;
 }
 
+// The board button fills its column
+.compare-table-action .board-button {
+  width: 100%;
+}
+
 .compare-table-controls {
   font-family: var(--pb-font-mono);
   font-size: 18px;

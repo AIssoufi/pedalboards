@@ -130,6 +130,12 @@ $card-hover-lift: -2px;
   padding-top: 4px;
 }
 
+// "Add to board" takes the width that the "Compare" checkbox leaves
+.plugin-card-board {
+  flex: 1;
+  min-width: 0;
+}
+
 .plugin-card-tags {
   display: flex;
   flex-wrap: wrap;
