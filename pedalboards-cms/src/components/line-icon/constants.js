@@ -29,5 +29,7 @@ export const LINE_ICONS = Object.freeze({
   /** A cross: close or remove */
   close: 'M6 6l12 12M18 6L6 18',
   /** A triangle with a mark: a warning */
-  warning: 'M12 3 2 20h20L12 3zM12 10v4M12 17v.01'
+  warning: 'M12 3 2 20h20L12 3zM12 10v4M12 17v.01',
+  /** A head and shoulders: a person without initials */
+  person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0'
 });

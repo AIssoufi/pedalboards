@@ -1,6 +1,9 @@
 // Dependencies
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
+// Services
+import { PedalboardService } from '../../services';
+
 // Utils
 import { render } from '../../test-utils';
 
@@ -13,6 +16,15 @@ const ROUTES = [{
 }];
 
 describe('AdminLayout', () => {
+  beforeEach(() => {
+    // The card of the owner keeps checking: this test does not wait for it
+    vi.spyOn(PedalboardService, 'getSignedInOwner').mockImplementation(() => new Promise(() => {}));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('shows the side bar, then the page of the route in the main area', () => {
     const router = createMemoryRouter(ROUTES, { initialEntries: ['/plugins'] });
     const { container } = render(<RouterProvider router={router} />);

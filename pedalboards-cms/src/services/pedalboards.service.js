@@ -8,7 +8,11 @@ import { isUsablePluginId } from './utils';
 
 // Constants
 import {
-  ADMIN_PLUGINS_PATH, DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MISSING_PLUGIN_ID_MESSAGE
+  ADMIN_PLUGINS_PATH,
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_SIZE,
+  MISSING_PLUGIN_ID_MESSAGE,
+  SIGNED_IN_OWNER_PATH
 } from './constants';
 
 class PedalboardService {
@@ -125,6 +129,15 @@ class PedalboardService {
     const url = this.buildAdminPluginUrl(id);
 
     return RequestHelper.put({ url, body: formData });
+  }
+
+  /**
+   * Loads the identity of the signed-in owner, which the API reads from the token of Cloudflare
+   * Access.
+   * @returns {Promise<Object>} the answer of the service, with `{ email }` in `data`
+   */
+  async getSignedInOwner() {
+    return RequestHelper.get(`${this.url}${SIGNED_IN_OWNER_PATH}`);
   }
 
   /**
