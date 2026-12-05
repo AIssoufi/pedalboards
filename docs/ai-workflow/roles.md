@@ -4,7 +4,7 @@ Three kinds of actors work on this repository. Each one decides a different kind
 
 ## The owner
 
-The human owner of the repository, ADAM Issoufi, decides:
+The human owner of the repository, Issoufi ADAM, decides:
 
 - what a visitor sees or reads: a change of layout, of copy or of language;
 - rewrites and new features;
