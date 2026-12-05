@@ -1,0 +1,51 @@
+// Narrowest table that keeps each column readable: below it, the frame scrolls sideways
+$table-min-width: 720px;
+
+.storage-table-frame {
+  overflow-x: auto;
+  margin: 8px 0 12px;
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-field);
+  background: var(--pb-surface);
+}
+
+.storage-table {
+  width: 100%;
+  min-width: $table-min-width;
+  border-collapse: collapse;
+  color: var(--pb-text-2);
+  font-size: 14px;
+
+  thead th {
+    padding: 10px 14px;
+    color: var(--pb-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  tbody th,
+  td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--pb-line-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+}
+
+.storage-table-names {
+  font-weight: 400;
+
+  code {
+    color: var(--pb-text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.storage-table-needed {
+  color: var(--pb-accent-text);
+  font-weight: 600;
+}

@@ -1,0 +1,88 @@
+// Dependencies
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+
+// Components
+import Privacy from '.';
+
+// The UI writes no em dash
+const EM_DASH = String.fromCharCode(0x2014);
+// A part of the drafts left for the owner to fill in, such as "[contact address]"
+const PLACEHOLDER_PATTERN = /\[[^\]]*\]/;
+
+/** Renders the page inside a router. */
+const renderPage = () => render(
+  <MemoryRouter>
+    <Privacy />
+  </MemoryRouter>
+);
+
+it('titles the tab and the page, whose heading takes the focus of a new route', () => {
+  renderPage();
+
+  const heading = screen.getByRole('heading', { level: 1, name: 'Privacy and cookies' });
+
+  expect(document.title).toBe('Privacy and cookies - Pedalboards');
+  expect(heading.getAttribute('tabindex')).toBe('-1');
+});
+
+it('dates the last change, for the reader and the machine', () => {
+  renderPage();
+
+  const date = screen.getByText('5 December 2026');
+
+  expect(date.tagName).toBe('TIME');
+  expect(date.getAttribute('datetime')).toBe('2026-12-05');
+});
+
+it('lists its seven sections, each linked from the list of the page', () => {
+  renderPage();
+
+  const contents = screen.getByRole('navigation', { name: 'On this page' });
+  const titles = [
+    'Who we are', 'What we keep', 'Why', 'Who else sees it', 'Cookies and storage', 'How long',
+    'Your rights'
+  ];
+
+  expect(within(contents).getAllByRole('link').map(link => link.textContent)).toEqual(titles);
+  titles.forEach(title => expect(screen.getByRole('region', { name: title })).toBeDefined());
+});
+
+it('names the owner and gives the published contact address', () => {
+  renderPage();
+
+  const contactLinks = screen.getAllByRole('link', { name: 'contact@issoufi.fr' });
+
+  expect(screen.getByText(/a personal project run by Issoufi ADAM/)).toBeDefined();
+  expect(contactLinks.map(link => link.getAttribute('href'))).toEqual([
+    'mailto:contact@issoufi.fr', 'mailto:contact@issoufi.fr'
+  ]);
+});
+
+it('names the providers and the authority to complain to', () => {
+  renderPage();
+
+  const share = screen.getByRole('region', { name: 'Who else sees it' });
+
+  expect(within(share).getByText(/Resend sends the sign-in links/)).toBeDefined();
+  expect(screen.getByRole('link', { name: 'cnil.fr' }).getAttribute('href')).toBe('https://www.cnil.fr/');
+});
+
+it('gives each duration, and asks no consent for audience measurement', () => {
+  renderPage();
+
+  const keep = screen.getByRole('region', { name: 'How long' });
+
+  expect(within(keep).getByText(/30 days after your last visit/)).toBeDefined();
+  expect(within(keep).getByText(/stay in the catalogue, credited to a former member/)).toBeDefined();
+  expect(within(keep).getByText(/Technical logs are kept 7 days/)).toBeDefined();
+  expect(screen.getByRole('table')).toBeDefined();
+  expect(screen.queryByText(/cookie settings|only if you agree/i)).toBeNull();
+});
+
+it('leaves no placeholder of the drafts and writes no em dash', () => {
+  const { container } = renderPage();
+
+  expect(container.textContent).not.toMatch(PLACEHOLDER_PATTERN);
+  expect(container.textContent).not.toContain(EM_DASH);
+});

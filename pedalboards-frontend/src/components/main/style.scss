@@ -2,7 +2,11 @@
 $main-max-width: 1360px;
 $main-narrow-max-width: 599px;
 
+// The main area fills the height that the header and the footer leave, which keeps the footer at
+// the bottom of a short page
 .main-container {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: $main-max-width;
   box-sizing: border-box;
   margin: 0 auto;

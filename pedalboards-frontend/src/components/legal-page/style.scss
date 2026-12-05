@@ -1,0 +1,132 @@
+// Widest list of the sections, and widest text: a line of about 90 characters
+$contents-max-width: 260px;
+$article-max-width: 760px;
+// Width below which the title tightens
+$narrow-max-width: 599px;
+// Room above a section that a link of the list scrolls to
+$section-scroll-margin: 24px;
+
+.legal-page {
+  padding-top: 36px;
+
+  @media (max-width: $narrow-max-width) {
+    padding-top: 24px;
+  }
+}
+
+.legal-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-size: 48px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+
+    @media (max-width: $narrow-max-width) {
+      font-size: 34px;
+    }
+  }
+}
+
+.legal-page-eyebrow {
+  margin: 0;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legal-page-lede {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.legal-page-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px;
+
+  @media (max-width: $narrow-max-width) {
+    gap: 16px;
+  }
+}
+
+.legal-page-contents {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 2px;
+  max-width: $contents-max-width;
+
+  @media (max-width: $narrow-max-width) {
+    position: static;
+    max-width: none;
+  }
+}
+
+.legal-page-contents-title {
+  margin: 0 0 8px;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legal-page-contents-link {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--pb-radius-control);
+  color: var(--pb-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color var(--pb-transition), color var(--pb-transition);
+
+  &:hover {
+    background: var(--pb-hover);
+    color: var(--pb-text);
+  }
+}
+
+.legal-page-article {
+  flex: 999 1 560px;
+  min-width: 0;
+  max-width: $article-max-width;
+}
+
+.legal-page-section {
+  padding: 26px 0;
+  border-top: 1px solid var(--pb-line);
+  scroll-margin-top: $section-scroll-margin;
+
+  h2 {
+    margin: 0 0 10px;
+    color: var(--pb-text);
+    font-family: var(--pb-font-display);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: var(--pb-text-3);
+    line-height: 1.7;
+  }
+
+  a {
+    color: var(--pb-accent-text);
+  }
+}
