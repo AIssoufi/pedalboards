@@ -1,9 +1,8 @@
-@import 'styles/_globals.scss';
+@use '../../styles/layout' as *;
 
 .my-plugin-container {
   display: flex;
   flex-flow: column nowrap;
-  background-color: $bg-text-primary-color;
   max-width: 1100px;
   width: 100%;
   height: 100%;
@@ -23,8 +22,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 10px;
-      background-color: #DDD;
+      padding: 12px 16px;
+      background-color: var(--pb-surface);
+      border: 1px solid var(--pb-line);
+      border-radius: var(--pb-radius-control);
       margin-bottom: 10px;
       &:last-of-type {
         margin-bottom: 0;
@@ -33,8 +34,8 @@
       .title {
         margin: 0;
         font-size: 1rem;
-        font-family: sans-serif;
-        font-weight: normal;
+        font-family: var(--pb-font-display);
+        font-weight: 600;
       }
 
       .controls {

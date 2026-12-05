@@ -1,9 +1,8 @@
 // Dependencies
-import React from 'react';
-import { act } from 'react-dom/test-utils';
+import { act } from 'react';
 
 // Utils
-import { render } from 'utils/testing';
+import { render } from '../../test-utils';
 
 // Components
 import Pagination from './index';
@@ -23,13 +22,13 @@ describe('Pagination', () => {
   let view;
 
   beforeEach(() => {
-    jest.spyOn(console, 'error');
+    vi.spyOn(console, 'error');
   });
 
   afterEach(() => {
     if (view) view.unmount();
     view = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('marks the shown page as the current one, and only that page', () => {
@@ -77,7 +76,7 @@ describe('Pagination', () => {
   });
 
   it('asks for the next page', () => {
-    const onCurrentPageChange = jest.fn();
+    const onCurrentPageChange = vi.fn();
     view = render(
       <Pagination currentPage={2} elementCount={3} onCurrentPageChange={onCurrentPageChange} />
     );

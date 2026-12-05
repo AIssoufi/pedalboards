@@ -1,0 +1,25 @@
+@use '../../styles/layout' as *;
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+
+  @media (max-width: $top-bar-max-width) {
+    flex-direction: column;
+  }
+}
+
+// The page of the route, beside the side bar; its padding follows the mockup
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 36px 40px 72px;
+
+  @media (max-width: $top-bar-max-width) {
+    padding: 24px 16px 48px;
+  }
+}

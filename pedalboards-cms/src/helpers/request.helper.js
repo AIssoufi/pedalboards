@@ -1,5 +1,5 @@
 // Utils
-import { isNonEmptyText } from 'utils/text';
+import { isNonEmptyText } from '../utils/text';
 
 // Constants
 import { NETWORK_ERROR_MESSAGE, RESPONSE_ERROR_MESSAGE } from './constants';

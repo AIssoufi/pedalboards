@@ -1,14 +1,19 @@
 // Dependencies
-import React from 'react';
+import { act } from 'react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 
 // Services
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../services';
 
 // Utils
-import { flushPromises, render, submitForm } from 'utils/testing';
+import { flushPromises, render, submitForm } from '../../test-utils';
 
 // Components
 import EditPlugin from './index';
+
+// Constants
+import { EDIT_PLUGIN_ROUTE, PLUGINS_PATH } from '../../utils/admin-paths/constants';
+import { toEditPluginPath } from '../../utils/admin-paths';
 
 const GATE = {
   _id: 'gate',
@@ -24,7 +29,25 @@ const GATE = {
 
 const REVERB = { _id: 'reverb', name: 'Reverb' };
 
-const ROUTE_MATCH = { params: { id: 'gate' } };
+// Routes of the page: the edit route, and any other address, where the page has no route id
+const ROUTES = [
+  { path: EDIT_PLUGIN_ROUTE, element: <EditPlugin /> },
+  { path: '*', element: <EditPlugin /> }
+];
+
+/**
+ * Renders the page at an address, and gives a function that moves it to the plugin of another id,
+ * as a click on a link of the side bar would, without unmounting the page.
+ */
+const renderAtPath = initialPath => {
+  const router = createMemoryRouter(ROUTES, { initialEntries: [initialPath] });
+  const view = render(<RouterProvider router={router} />);
+  const goToPlugin = id => act(() => router.navigate(toEditPluginPath(id)));
+
+  return { ...view, goToPlugin };
+};
+
+const renderEditPage = id => renderAtPath(toEditPluginPath(id));
 
 const readField = ({ container, name }) => container.querySelector(`[name="${name}"]`);
 
@@ -32,18 +55,18 @@ describe('EditPlugin', () => {
   let view;
 
   beforeEach(() => {
-    jest.spyOn(PedalboardService, 'getPlugin').mockResolvedValue({ data: GATE });
-    jest.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({ data: GATE });
+    vi.spyOn(PedalboardService, 'getPlugin').mockResolvedValue({ data: GATE });
+    vi.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({ data: GATE });
   });
 
   afterEach(() => {
     if (view) view.unmount();
     view = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('fills the edit form with the plugin of the route', async () => {
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const { container } = view;
@@ -55,7 +78,7 @@ describe('EditPlugin', () => {
   });
 
   it('saves the plugin under the id of the route', async () => {
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
     submitForm(view.container.querySelector('form'));
     await flushPromises();
@@ -68,7 +91,7 @@ describe('EditPlugin', () => {
 
   it('leaves empty the fields that the plugin does not have', async () => {
     PedalboardService.getPlugin.mockResolvedValue({ data: { _id: 'gate', name: 'Gate' } });
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const { container } = view;
@@ -80,7 +103,7 @@ describe('EditPlugin', () => {
 
   it('shows an empty edit form when the response has no plugin', async () => {
     PedalboardService.getPlugin.mockResolvedValue({});
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     expect(readField({ container: view.container, name: 'name' }).value).toBe('');
@@ -88,7 +111,7 @@ describe('EditPlugin', () => {
 
   it('shows an empty edit form for an empty response body', async () => {
     PedalboardService.getPlugin.mockResolvedValue(null);
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const { container } = view;
@@ -104,7 +127,7 @@ describe('EditPlugin', () => {
     ['a list', [GATE]]
   ])('shows an empty edit form for a plugin that is %s', async (label, data) => {
     PedalboardService.getPlugin.mockResolvedValue({ data });
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const nameField = readField({ container: view.container, name: 'name' });
@@ -114,7 +137,7 @@ describe('EditPlugin', () => {
 
   it('stacks the error banner above the form, in one container', async () => {
     PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const [banner, form] = view.container.querySelector('.edit-plugin').children;
@@ -125,7 +148,7 @@ describe('EditPlugin', () => {
 
   it('shows the message of a plugin that cannot be loaded', async () => {
     PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
 
     const { container } = view;
@@ -135,10 +158,10 @@ describe('EditPlugin', () => {
   });
 
   it('fills the form with the plugin of a new route id', async () => {
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
     PedalboardService.getPlugin.mockResolvedValue({ data: REVERB });
-    view.rerender(<EditPlugin match={{ params: { id: 'reverb' } }} />);
+    await view.goToPlugin('reverb');
     await flushPromises();
 
     expect(PedalboardService.getPlugin.mock.calls).toEqual([['gate'], ['reverb']]);
@@ -146,10 +169,10 @@ describe('EditPlugin', () => {
   });
 
   it('shows no previous plugin when the plugin of a new route id fails', async () => {
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
     PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    view.rerender(<EditPlugin match={{ params: { id: 'reverb' } }} />);
+    await view.goToPlugin('reverb');
     await flushPromises();
 
     const { container } = view;
@@ -160,10 +183,10 @@ describe('EditPlugin', () => {
 
   it('clears the message of a failed plugin while a new route id loads', async () => {
     PedalboardService.getPlugin.mockRejectedValueOnce(new Error('plugin not found'));
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     await flushPromises();
     PedalboardService.getPlugin.mockReturnValueOnce(new Promise(() => {}));
-    view.rerender(<EditPlugin match={{ params: { id: 'reverb' } }} />);
+    await view.goToPlugin('reverb');
 
     expect(view.container.querySelector('[role="alert"]')).toBeNull();
   });
@@ -174,8 +197,8 @@ describe('EditPlugin', () => {
       answerPreviousPlugin = resolve;
     }));
     PedalboardService.getPlugin.mockResolvedValue({ data: REVERB });
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
-    view.rerender(<EditPlugin match={{ params: { id: 'reverb' } }} />);
+    view = renderEditPage('gate');
+    await view.goToPlugin('reverb');
     await flushPromises();
     answerPreviousPlugin({ data: GATE });
     await flushPromises();
@@ -185,11 +208,11 @@ describe('EditPlugin', () => {
 
   it('updates nothing when the plugin answers after the page is left', async () => {
     let answerPlugin;
-    jest.spyOn(console, 'error');
+    vi.spyOn(console, 'error');
     PedalboardService.getPlugin.mockReturnValueOnce(new Promise((resolve) => {
       answerPlugin = resolve;
     }));
-    view = render(<EditPlugin match={ROUTE_MATCH} />);
+    view = renderEditPage('gate');
     view.unmount();
     view = undefined;
     answerPlugin({ data: GATE });
@@ -199,7 +222,7 @@ describe('EditPlugin', () => {
   });
 
   it('requests nothing without a route id', async () => {
-    view = render(<EditPlugin />);
+    view = renderAtPath(PLUGINS_PATH);
     await flushPromises();
 
     expect(PedalboardService.getPlugin).not.toHaveBeenCalled();

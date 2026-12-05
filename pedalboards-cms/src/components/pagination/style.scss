@@ -1,4 +1,4 @@
-@import 'styles/_globals.scss';
+@use '../../styles/layout' as *;
 
 .navigation {
   display: flex;
@@ -7,20 +7,24 @@
     margin: 40px 20px;
     button {
       margin: 0 3px;
-      color: $bg-text-primary-color;
-      background-color: $bg-primary-color;
-      border: 1px solid $bg-primary-color;
-      border-radius: 5px;
-      &:hover{
-        color: $bg-primary-color;
-        background-color: $bg-text-primary-color;
+      min-width: 36px;
+      min-height: 36px;
+      color: var(--pb-text-2);
+      background-color: transparent;
+      border: 1px solid var(--pb-line-control);
+      border-radius: var(--pb-radius-control);
+      font-family: var(--pb-font-mono);
+      &:hover {
+        color: var(--pb-text);
+        background-color: var(--pb-hover);
         cursor: pointer;
       }
     }
     .current-page {
-      // color: $bg-primary-color;
-      font-weight: bold;
-      font-size: 1.5em;
+      color: var(--pb-on-accent);
+      background-color: var(--pb-accent);
+      border-color: var(--pb-accent);
+      font-weight: 600;
     }
   }
   .previous-page, .next-page {
@@ -32,8 +36,8 @@
     font: inherit;
     background: none;
     border: none;
-    &:hover{
-      color: $bg-primary-color;
+    &:hover {
+      color: var(--pb-accent-text);
       cursor: pointer;
     }
     span {

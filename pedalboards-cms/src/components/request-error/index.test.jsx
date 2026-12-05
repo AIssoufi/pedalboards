@@ -1,8 +1,7 @@
 // Dependencies
-import React from 'react';
 
 // Utils
-import { render } from 'utils/testing';
+import { render } from '../../test-utils';
 
 // Components
 import RequestError from './index';
@@ -13,7 +12,7 @@ describe('RequestError', () => {
   afterEach(() => {
     if (view) view.unmount();
     view = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('shows the message as an alert', () => {
@@ -38,7 +37,7 @@ describe('RequestError', () => {
   });
 
   it('renders nothing for a message that is not a text', () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     view = render(<RequestError message={404} />);
 
     expect(view.container.innerHTML).toBe('');

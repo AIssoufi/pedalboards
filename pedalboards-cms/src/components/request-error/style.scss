@@ -1,7 +1,9 @@
-@import 'styles/_globals.scss';
-
 // Message of a request that failed, above the list or in a form
 .request-error {
   margin: 0 0 10px;
-  color: $error-text-color;
+  padding: 12px 14px;
+  color: var(--pb-danger-text);
+  background-color: var(--pb-danger-bg);
+  border: 1px solid var(--pb-danger);
+  border-radius: var(--pb-radius-control);
 }

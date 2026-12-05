@@ -1,13 +1,12 @@
 // Dependencies
-import React from 'react';
-import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 
 // Components
-import { Pagination, RequestError } from 'components';
+import { Pagination, RequestError } from '../../components';
 
 // Utils
-import { Env } from 'utils';
+import { Env } from '../../utils';
+import { toEditPluginPath } from '../../utils/admin-paths';
 import { toPluginActionLabel } from './utils';
 
 // Hooks
@@ -17,6 +16,7 @@ import usePluginList from './hooks/usePluginList';
 import {
   ADD_PLUGIN_TEXT, DELETE_ACTION, EDIT_ACTION, EMPTY_STATE_TEXT, PAGE_TITLE, VIEW_ACTION
 } from './constants';
+import { NEW_PLUGIN_PATH } from '../../utils/admin-paths/constants';
 
 // Style
 import './style.scss';
@@ -25,10 +25,12 @@ import './style.scss';
  * Page that lists the plugins, `PAGE_SIZE` per page, with links to edit them and a button to delete
  * them. The search of the address filters the list, and a new search reloads it from the first
  * page.
+ *
+ * @returns {import('react').ReactElement} The page.
  */
-const MyPlugins = ({ location = {} }) => {
+const MyPlugins = () => {
   const homePageUrl = Env.get('frontend');
-  const { search = '' } = location;
+  const { search } = useLocation();
   const {
     plugins, currentPage, pageCount, errorMessage, goToPage, deletePlugin
   } = usePluginList({ search });
@@ -39,7 +41,7 @@ const MyPlugins = ({ location = {} }) => {
       <header>
         <h1>{PAGE_TITLE}</h1>
         <Link
-          to="/plugin/add"
+          to={NEW_PLUGIN_PATH}
           className="btn bg-primary"
         >
           {ADD_PLUGIN_TEXT}
@@ -65,7 +67,7 @@ const MyPlugins = ({ location = {} }) => {
 
                 </a>
                 <Link
-                  to={`plugin/edit/${_id}`}
+                  to={toEditPluginPath(_id)}
                   className="btn bg-white"
                   aria-label={toPluginActionLabel({ action: EDIT_ACTION, pluginName: name })}
                 >
@@ -93,16 +95,6 @@ const MyPlugins = ({ location = {} }) => {
       </footer>
     </section>
   );
-};
-
-MyPlugins.propTypes = {
-  /**
-   * Address of the page, given by the router: its `search` filters the plugins, as `?name=gate`.
-   * @default {}
-   */
-  location: PropTypes.shape({
-    search: PropTypes.string
-  })
 };
 
 export default MyPlugins;

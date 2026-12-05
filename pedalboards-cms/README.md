@@ -1,7 +1,10 @@
 # pedalboards-cms
 
-The admin app of the plugins: it creates, edits and deletes them, with their image. React 16 on
-Create React App 2. It is not deployed: it runs against the local API only.
+The admin app of the plugins: it creates, edits and deletes them, with their image. React 19 and
+React Router 8, built with Vite and tested with Vitest
+([decision record](../docs/decisions/0015-the-admin-on-vite-and-react-19.md)). It is not deployed
+yet: it runs against the local API, until it goes online behind Cloudflare Access
+([decision record](../docs/decisions/0014-put-the-admin-online.md)).
 
 ## Run it against the local API
 
@@ -13,33 +16,49 @@ Create React App 2. It is not deployed: it runs against the local API only.
    ```
 
 2. Start the CMS on [localhost:3002](http://localhost:3002), which calls the API on
-   `REACT_APP_CORE_SERVICE` ([`.env.development`](.env.development): `http://localhost:8080`):
+   `VITE_CORE_SERVICE` ([`.env.development`](.env.development): `http://localhost:8080`):
 
    ```bash
    pnpm start:cms
    ```
 
-- The development server of the CMS does not start on the Node.js version of
-  [`.nvmrc`](../.nvmrc) yet. It works again when the CMS leaves Create React App
-  ([#45](https://github.com/AIssoufi/pedalboards/issues/45)).
+- Its production build ([`.env.production`](.env.production)) leaves `VITE_CORE_SERVICE` empty,
+  so the CMS calls the API on its own origin, and links to the site at `VITE_FRONTEND`,
+  `https://pedalboards.issoufi.fr`.
 - The [README of the API](../pedalboards-core-service/README.md#write-routes-local-only) describes
   the routes and the form fields that the CMS sends.
 
 ## Pages
 
+Every page shows the side bar: the links to the plugins, to the form that adds one and to the site,
+the Sign out link of Cloudflare Access and the theme button of the site. On a phone, the side bar
+becomes a bar at the top, whose Menu button shows the links.
+
 | Route | What it shows |
 | --- | --- |
 | `/plugins` | The plugins, page by page. `?name=gate` lists those whose name holds `gate` |
-| `/plugin/add` | The form that creates a plugin, with a required image |
-| `/plugin/edit/:id` | The same form, filled with the plugin, with an optional image |
+| `/plugins/new` | The form that creates a plugin, with a required image |
+| `/plugins/:id/edit` | The same form, filled with the plugin, with an optional image |
 
-Saved without a new image, an edited plugin keeps its own, as it keeps its author. When a request
-fails, the page shows the message of the API, or why it could not reach it.
+Any other address leads to `/plugins`. Saved without a new image, an edited plugin keeps its own,
+as it keeps its author. When a request fails, the page shows the message of the API, or why it
+could not reach it.
+
+## Look
+
+The CMS shares the design of the site: its fonts, the tokens of
+[`tokens.css`](../pedalboards-frontend/src/styles/tokens.css), its theme button and its favicon,
+with the dark and the light theme that the site keeps in `localStorage`. It adds the colors of
+the delete actions, the errors and the confirmations in
+[`src/styles/tokens-admin.css`](src/styles/tokens-admin.css).
 
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
-| `pnpm start` | Serves the CMS on port 3002 |
-| `pnpm test` | Runs the tests with Jest, in watch mode unless `CI=true` |
+| `pnpm start` or `pnpm dev` | Serves the CMS on port 3002 |
+| `pnpm test` | Runs the tests with Vitest, once |
+| `pnpm lint` | Lints the CMS with ESLint, failing on any warning |
 | `pnpm build` | Builds the CMS into `build` |
+| `pnpm preview` | Serves the build, to check it before a deploy |
+| `pnpm check:dev-server` | Checks that the dev server starts and serves the page and its scripts |

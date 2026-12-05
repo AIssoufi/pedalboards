@@ -19,16 +19,14 @@ jobs:
   react-app:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    # The Jest 23 of the CMS can hang instead of failing when a test crashes its worker
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         include:
           # dev-server-check: the app's dev script runs Vite, which the dev server check starts
           # bundle-check: the app has a check:bundle script, run on its build
-          # lint: the app has a lint script. Create React App 2 refuses the ESLint 9 that a lint of the
-          # CMS would need, so the CMS gets its own once it moves to Vite
+          # lint: the app has a lint script
           - name: Frontend
             directory: pedalboards-frontend
             dev-server-check: true
@@ -36,6 +34,8 @@ jobs:
             lint: true
           - name: CMS
             directory: pedalboards-cms
+            dev-server-check: true
+            lint: true
     defaults:
       run:
         working-directory: ${{ matrix.directory }}
@@ -54,8 +54,7 @@ jobs:
       - name: Lint
         if: matrix.lint
         run: pnpm run lint
-      # CI=true runs the Jest of the CMS once instead of in watch mode, and makes its build fail on
-      # lint warnings. The frontend runs Vitest once and ignores it
+      # CI=true tells Vitest that it runs in a CI: no watch mode and no interactive output
       - name: Test
         run: CI=true pnpm test
       - name: Build

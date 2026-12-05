@@ -1,12 +1,11 @@
 // Dependencies
-import React from 'react';
-import { act } from 'react-dom/test-utils';
+import { act } from 'react';
 
 // Services
-import { PedalboardService } from 'services';
+import { PedalboardService } from '../../../../services';
 
 // Utils
-import { flushPromises, render } from 'utils/testing';
+import { flushPromises, render } from '../../../../test-utils';
 
 // Constants
 import { PAGE_SIZE } from '../../constants';
@@ -47,24 +46,27 @@ describe('usePluginList', () => {
   let hook;
 
   beforeEach(() => {
-    jest.spyOn(console, 'error');
-    jest.spyOn(PedalboardService, 'getPlugins').mockImplementation(getPluginsOnThreePages);
-    jest.spyOn(PedalboardService, 'findPlugins').mockImplementation(findPluginsOnOnePage);
-    jest.spyOn(PedalboardService, 'deletePlugin').mockResolvedValue({});
+    vi.spyOn(console, 'error');
+    vi.spyOn(PedalboardService, 'getPlugins').mockImplementation(getPluginsOnThreePages);
+    vi.spyOn(PedalboardService, 'findPlugins').mockImplementation(findPluginsOnOnePage);
+    vi.spyOn(PedalboardService, 'deletePlugin').mockResolvedValue({});
   });
 
   afterEach(() => {
     if (hook) hook.unmount();
     hook = undefined;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
-  it('starts with no plugin, on the first page of no page', () => {
+  it('starts with no plugin, on the first page of no page', async () => {
     hook = renderPluginList();
 
     expect(hook.result.current).toMatchObject({
       plugins: [], currentPage: 1, pageCount: 0, errorMessage: ''
     });
+
+    // The first page answers inside act, before the hook is unmounted
+    await flushPromises();
   });
 
   it('loads the first page of every plugin without any params', async () => {

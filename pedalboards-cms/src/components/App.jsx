@@ -1,41 +1,35 @@
 // Dependencies
-import React, { Component } from 'react';
 import {
- BrowserRouter as Router, Route, Switch, Redirect 
-} from 'react-router-dom';
-
-// Style
-import './App.scss';
+  BrowserRouter, Navigate, Route, Routes
+} from 'react-router';
 
 // Components
-import {
-  EditPlugin,
-  Header,
-  MyPlugins,
-} from 'pages';
+import { EditPlugin, MyPlugins } from '../pages';
+import { AddPlugin, AdminLayout } from '.';
 
+// Constants
 import {
-  AddPlugin,
-} from 'components';
+  EDIT_PLUGIN_ROUTE, NEW_PLUGIN_PATH, PLUGINS_PATH
+} from '../utils/admin-paths/constants';
 
-class App extends Component {
-  render() {
-    return (
-      <Router>
-        <div className="app-wrapper">
-          <Header />
-          <main className="main-container">
-            <Switch>
-              <Route exact path="/plugins" component={MyPlugins} />
-              <Route exact path="/plugin/add" component={AddPlugin} />
-              <Route exact path="/plugin/edit/:id" component={EditPlugin} />
-              <Redirect to="/plugins" />
-            </Switch>
-          </main>
-        </div>
-      </Router>
-    );
-  }
-}
+/**
+ * Root component of the admin: the router and the frame of the side bar around the page of the
+ * route. `/plugins` lists the plugins, `/plugins/new` adds one, `/plugins/:id/edit` edits one,
+ * and any other path redirects to the list.
+ *
+ * @returns {import('react').ReactElement} The admin.
+ */
+const App = () => (
+  <BrowserRouter>
+    <Routes>
+      <Route element={<AdminLayout />}>
+        <Route path={PLUGINS_PATH} element={<MyPlugins />} />
+        <Route path={NEW_PLUGIN_PATH} element={<AddPlugin />} />
+        <Route path={EDIT_PLUGIN_ROUTE} element={<EditPlugin />} />
+        <Route path="*" element={<Navigate to={PLUGINS_PATH} replace />} />
+      </Route>
+    </Routes>
+  </BrowserRouter>
+);
 
 export default App;

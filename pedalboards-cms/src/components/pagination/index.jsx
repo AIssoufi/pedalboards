@@ -1,6 +1,4 @@
 // Dependencies
-import React from 'react';
-import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 
@@ -16,8 +14,20 @@ import { getLeftPageNumbers, getRightPageNumbers } from './utils';
 import './style.scss';
 
 /**
+ * @typedef {object} PaginationProps
+ * @property {number} [currentPage=1] - Page shown as current, from 1.
+ * @property {number} [elementCount=0] - Number of pages of the list: the pagination renders
+ * nothing without one.
+ * @property {(page: number) => void} [onCurrentPageChange] - Called with the number of the page
+ * that a click asks for; by default a handler that changes nothing.
+ */
+
+/**
  * Buttons to the previous page, the next page and the pages around the current one, which marks
  * the current page for screen readers. Renders nothing while the list has no page.
+ *
+ * @param {PaginationProps} props - The pages and the handler of a click.
+ * @returns {import('react').ReactElement|null} The pagination, or nothing.
  */
 const Pagination = ({
   elementCount = 0, currentPage = FIRST_PAGE, onCurrentPageChange = IGNORE_PAGE_CHANGE
@@ -63,24 +73,6 @@ const Pagination = ({
       </button>
     </div>
   );
-};
-
-Pagination.propTypes = {
-  /**
-   * Page shown as current, from 1.
-   * @default 1
-   */
-  currentPage: PropTypes.number,
-  /**
-   * Number of pages of the list: the pagination renders nothing without one.
-   * @default 0
-   */
-  elementCount: PropTypes.number,
-  /**
-   * Called with the number of the page that a click asks for.
-   * @default a handler that changes nothing
-   */
-  onCurrentPageChange: PropTypes.func
 };
 
 export default Pagination;
