@@ -76,7 +76,8 @@ flowchart LR
   pages -- "/api/*" --> worker["API<br/>Express in a Cloudflare Worker"]
   worker --> d1[("D1 database<br/>plugins")]
   pages -. "pedal pictures" .-> mod["MOD Devices API"]
-  cms["CMS<br/>local only"] -. "write routes" .-> local["Local API<br/>start:core-service:local"]
+  worker --> r2[("R2 bucket<br/>pictures")]
+  cms["CMS<br/>local only"] -. "/api/admin/*" .-> local["Local API<br/>start:core-service:local"]
 ```
 
 | Folder | What it holds |
@@ -112,7 +113,7 @@ The API runs on a local D1 database that its migrations fill, with no Cloudflare
 | --- | --- |
 | `pnpm start` | Starts the API, the frontend and the CMS |
 | `pnpm start:frontend` | Starts the frontend only (also `start:core-service`, `start:cms`) |
-| `pnpm start:core-service:local` | Starts the API with the write routes of the CMS |
+| `pnpm start:core-service:local` | Starts the local API of the CMS, whose admin routes need no sign-in |
 | `pnpm test` | Runs every test suite once |
 | `pnpm lint` | Lints the frontend, the API and the tools |
 | `pnpm build` | Builds the frontend and the CMS |
@@ -122,7 +123,8 @@ commit checks, the CI and the deployment in detail.
 
 ## API
 
-The deployed API is read only and serves the plugins under `/api`:
+The deployed API serves the plugins under `/api`. Its admin routes, under `/api/admin`, answer
+the owner only, signed in with Cloudflare Access:
 
 | Route | Answer |
 | --- | --- |

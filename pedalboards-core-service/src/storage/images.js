@@ -1,6 +1,6 @@
-// Images of the plugins, in the R2 bucket of the local entry (src/local.js), which wrangler
-// simulates on disk. The deployed Worker has no bucket and never imports this file.
-import { PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE } from '../constants.js';
+// Images of the plugins, in the R2 bucket `pedalboards-images` of the deployed Worker, and in the
+// one that wrangler simulates on disk for the local entry (src/local.js).
+import { DELETED_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE } from '../constants.js';
 
 /**
  * Gives the key of the image of a plugin in the bucket: one image per plugin.
@@ -9,6 +9,15 @@ import { PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE } from '../constants.js';
  * @returns {string} The key, such as `plugins/mda-overdrive`.
  */
 export const toImageKey = id => `${PLUGIN_IMAGE_KEY_PREFIX}${id}`;
+
+/**
+ * Gives the key of the image of a deleted plugin, which the lifecycle rule of the bucket removes
+ * after 7 days.
+ *
+ * @param {string} id - Id of the plugin.
+ * @returns {string} The key, such as `deleted/mda-overdrive`.
+ */
+export const toDeletedImageKey = id => `${DELETED_IMAGE_KEY_PREFIX}${id}`;
 
 /**
  * Gives the address that serves the image of a plugin. Its version changes with each upload, so a
@@ -54,3 +63,22 @@ export const findPluginImage = ({ images, id }) => images.get(toImageKey(id));
  * @returns {Promise<void>}
  */
 export const deletePluginImage = ({ images, id }) => images.delete(toImageKey(id));
+
+/**
+ * Sets the image of a deleted plugin aside, under `deleted/`, with its type, so that a restore of
+ * the database within 7 days finds it again: R2 cannot rename a key, so the image is copied, then
+ * deleted. A plugin without an image sets nothing aside.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.id - Id of the deleted plugin.
+ * @returns {Promise<void>}
+ */
+export const setPluginImageAside = async ({ images, id }) => {
+	const image = await findPluginImage({ images, id });
+	if (!image) {
+		return;
+	}
+	await images.put(toDeletedImageKey(id), await image.arrayBuffer(), { httpMetadata: image.httpMetadata });
+	await deletePluginImage({ images, id });
+};

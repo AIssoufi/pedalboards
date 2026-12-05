@@ -13,7 +13,11 @@ const MISSING_PLUGIN_ID_MESSAGE = 'The plugin has no id';
  */
 const DOT_SEGMENTS = ['.', '..'];
 
+/** Path of the admin routes of the plugins, which Cloudflare Access closes to visitors */
+const ADMIN_PLUGINS_PATH = '/api/admin/plugins';
+
 export {
+  ADMIN_PLUGINS_PATH,
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
   DOT_SEGMENTS,

@@ -1,13 +1,28 @@
-import { CORS_HEADERS, MESSAGES } from './constants.js';
+import { ADMIN_PATH, CORS_HEADERS, MESSAGES } from './constants.js';
 import { ConflictError, DatabaseError, InvalidInputError } from './errors.js';
 
 /**
- * Adds the CORS headers to every response.
+ * Tells whether a path is one of the admin routes, whatever its case, as Express routes it.
+ *
+ * @param {string} path - Path of the request, such as `/api/admin/me`.
+ * @returns {boolean} Whether the path is `/api/admin` or under it.
+ */
+export const isAdminPath = path => {
+	const lowerCasePath = path.toLowerCase();
+	return lowerCasePath === ADMIN_PATH || lowerCasePath.startsWith(`${ADMIN_PATH}/`);
+};
+
+/**
+ * Adds the CORS headers to the responses of the read routes. The admin routes send none: the
+ * admin calls them on its own origin, and a browser refuses them to the scripts of any other
+ * origin (decision 0014).
  *
  * @type {import('express').RequestHandler}
  */
 export const setCorsHeaders = (req, res, next) => {
-	res.set(CORS_HEADERS);
+	if (!isAdminPath(req.path)) {
+		res.set(CORS_HEADERS);
+	}
 	next();
 };
 

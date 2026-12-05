@@ -10,11 +10,14 @@ site is deployed. The conventions that contributors and coding agents follow are
 - The API is a Cloudflare Worker: Express 5 on a D1 database. `pnpm start:core-service` applies
   the migrations to a local D1, kept in `pedalboards-core-service/.wrangler`, then serves the
   Worker with `wrangler dev` on port 8080, with no Cloudflare account.
-- It serves the read routes only: `GET /api/plugins`, `GET /api/plugins/count`,
-  `GET /api/plugin/:id` and `GET /api/facets`.
-- `pnpm start:core-service:local` serves a local API instead, with the write routes of the CMS
-  beside them, on a local D1 and an R2 bucket that wrangler simulates. The deployed Worker never
-  ships them. The [README](../pedalboards-core-service/README.md) of the API describes both.
+- It serves the read routes to everyone (`GET /api/plugins`, `GET /api/plugins/count`,
+  `GET /api/plugin/:id`, `GET /api/facets` and `GET /api/images/:id`), and the admin routes,
+  under `/api/admin`, to the owner signed in with Cloudflare Access only. Locally, their Access
+  variables are empty, so they answer `401`.
+- `pnpm start:core-service:local` serves a local API instead, whose admin routes take a fixed
+  identity, on a local D1 and an R2 bucket that wrangler simulates. The development server of
+  the CMS passes its `/api` requests to it, since the admin routes send no CORS header. The
+  [README](../pedalboards-core-service/README.md) of the API describes both.
 - The migrations, in `pedalboards-core-service/migrations`, create the `plugins` table and fill it
   with the records of `data/plugins.json`. After a change to that file, run
   `pnpm db:seed:generate` in `pedalboards-core-service` to write the seed migration again, and
@@ -37,7 +40,7 @@ site is deployed. The conventions that contributors and coding agents follow are
 |-----------------------------|--------------------------------------------------------------------|
 | `pnpm start`                | Starts the API (port 8080), the frontend (3001) and the CMS (3002) |
 | `pnpm start:<app>`          | Starts one of them: `core-service`, `frontend` or `cms`            |
-| `pnpm start:core-service:local` | Starts the API with the write routes of the CMS, on port 8080 |
+| `pnpm start:core-service:local` | Starts the local API of the CMS, signed in as a fixed identity, on port 8080 |
 | `pnpm test`                 | Runs the tests below, then those of the three apps, once           |
 | `pnpm test:commit-messages` | Runs the tests of the [commit message](#commit-messages) tools     |
 | `pnpm test:dev-server-check`| Runs the tests of the helpers of the dev server check              |
@@ -107,7 +110,8 @@ store:
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
   migrations fill. `pnpm run build` bundles the Worker into `dist` without publishing it, and
-  `pnpm run check:bundle` fails when that bundle holds a write route or a multipart parser.
+  `pnpm run check:bundle` fails when that bundle lacks the token check of Cloudflare Access, or
+  holds the code of the local API, whose fixed identity opens the admin routes.
 - The `pnpm run check:bundle` of the frontend fails when the scripts of its build hold
   development-only code, such as the state checks of Redux Toolkit, when its stylesheets hold a
   `data:` URL, which the Content Security Policy refuses, or when its `_headers` file lacks a
@@ -144,7 +148,7 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
 | Part | Host | Built from | Configuration |
 | --- | --- | --- | --- |
 | Frontend | Pages project `pedalboards` | the repository root, `pnpm --filter pedalboards-frontend build` | [`wrangler.jsonc`](../wrangler.jsonc) |
-| API | Worker `pedalboards-api` on `pedalboards.issoufi.fr/api/*`, D1 database `pedalboards` | `pedalboards-core-service`, `pnpm run deploy` | [`pedalboards-core-service/wrangler.jsonc`](../pedalboards-core-service/wrangler.jsonc) |
+| API | Worker `pedalboards-api` on `pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*`, D1 database `pedalboards`, R2 bucket `pedalboards-images` | `pedalboards-core-service`, `pnpm run deploy` | [`pedalboards-core-service/wrangler.jsonc`](../pedalboards-core-service/wrangler.jsonc) |
 | CMS | not deployed | none | none |
 
 - Cloudflare builds and deploys both on each push to `master`, through its GitHub connection:
@@ -156,8 +160,9 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   deployments, on `*.pages.dev`, call it across origins, which the CORS headers of the Worker
   allow. The Preview variables of the Pages settings did not reach the build.
 - `.env.production` leaves `VITE_BACKEND` empty too, so the header hides its "Admin Panel"
-  link. The CMS and the write routes of the API stay in the repository, and run locally only
-  (`pnpm start:core-service:local`).
+  link. The CMS is not deployed yet
+  ([#269](https://github.com/AIssoufi/pedalboards/issues/269)), and the admin routes of the API
+  answer the owner signed in with Cloudflare Access only ([Online admin](#online-admin)).
 - [`pedalboards-frontend/public/_headers`](../pedalboards-frontend/public/_headers) sets the
   headers that Pages sends with the site: `Strict-Transport-Security`, `X-Frame-Options`, a
   `Permissions-Policy`, a `Content-Security-Policy` that blocks what it does not allow and logs
@@ -209,8 +214,10 @@ holds no Cloudflare token, no email address and no secret.
    ```
 
 4. **Values for the Worker.** Give the agent the team domain and the audience tag. They are not
-   secrets: the Worker reads them from `pedalboards-core-service/wrangler.jsonc`
-   ([#262](https://github.com/AIssoufi/pedalboards/issues/262)).
+   secrets: they go to `ACCESS_TEAM_DOMAIN` and `ACCESS_AUDIENCE`, among the `vars` of
+   `pedalboards-core-service/wrangler.jsonc`. While one of them is empty, every admin route
+   answers `401`. Step 3 comes before the first deploy with the bucket binding: Workers Builds
+   fails to deploy a Worker bound to a bucket that does not exist.
 5. **Pages project of the admin**, once the admin builds with Vite
    ([#263](https://github.com/AIssoufi/pedalboards/issues/263)): in Workers & Pages, create a
    Pages project `pedalboards-admin` from the GitHub repository, production branch `master`, then

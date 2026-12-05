@@ -27,15 +27,14 @@ export const PLUGIN_COLUMNS = [
 /** Bundle of the Worker, written by `pnpm build` */
 export const WORKER_BUNDLE_URL = new URL('../dist/index.js', import.meta.url);
 
-/** Code that only the write routes use: none of it may ship in the deployed Worker */
-export const WRITE_ONLY_MARKERS = [
-	'createLocalApp',
-	'createWriteRouter',
-	'createImageRouter',
-	'parseMultipartForm',
-	'multer',
-	'busboy',
-	'INSERT INTO plugins',
-	'UPDATE plugins',
-	'DELETE FROM plugins'
-];
+/**
+ * Code of the local entry, whose fixed identity opens the admin routes without Access: none of it
+ * may ship in the deployed Worker
+ */
+export const LOCAL_ONLY_MARKERS = ['createLocalApp', 'useLocalIdentity', 'owner of the local API'];
+
+/**
+ * Code of the identity check of Cloudflare Access, which the deployed Worker must hold, since it
+ * ships the admin routes (decision 0014)
+ */
+export const ACCESS_CHECK_MARKERS = ['createAccessCheck', 'Cf-Access-Jwt-Assertion', '/cdn-cgi/access/certs'];

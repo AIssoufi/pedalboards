@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { deletePluginImage, findPluginImage, savePluginImage, toImageKey, toImageUrl } from './images.js';
+import {
+	deletePluginImage, findPluginImage, savePluginImage, setPluginImageAside, toDeletedImageKey, toImageKey, toImageUrl
+} from './images.js';
 
 const { IMAGES: images } = env;
 
@@ -12,12 +14,48 @@ const PNG = new File([PNG_BYTES], 'screenshot.png', { type: 'image/png' });
 const JPEG = new File([JPEG_BYTES], 'screenshot.jpg', { type: 'image/jpeg' });
 
 afterEach(async () => {
-	await images.delete(toImageKey(ID));
+	await images.delete([toImageKey(ID), toDeletedImageKey(ID)]);
 });
 
 describe('toImageKey', () => {
 	it('prefixes the id of the plugin', () => {
 		expect(toImageKey('mda-overdrive')).toBe('plugins/mda-overdrive');
+	});
+});
+
+describe('toDeletedImageKey', () => {
+	it('puts the id of the plugin under deleted/', () => {
+		expect(toDeletedImageKey('mda-overdrive')).toBe('deleted/mda-overdrive');
+	});
+});
+
+describe('setPluginImageAside', () => {
+	it('moves the image under deleted/, with its type', async () => {
+		await savePluginImage({ images, id: ID, image: PNG });
+
+		await setPluginImageAside({ images, id: ID });
+
+		const setAside = await images.get(toDeletedImageKey(ID));
+		expect(await findPluginImage({ images, id: ID })).toBeNull();
+		expect(setAside.httpMetadata.contentType).toBe('image/png');
+		expect(new Uint8Array(await setAside.arrayBuffer())).toEqual(PNG_BYTES);
+	});
+
+	it('replaces an image set aside earlier for the same id', async () => {
+		await savePluginImage({ images, id: ID, image: PNG });
+		await setPluginImageAside({ images, id: ID });
+		await savePluginImage({ images, id: ID, image: JPEG });
+
+		await setPluginImageAside({ images, id: ID });
+
+		const setAside = await images.get(toDeletedImageKey(ID));
+		expect(setAside.httpMetadata.contentType).toBe('image/jpeg');
+	});
+
+	it('sets nothing aside for a plugin without an image', async () => {
+		await setPluginImageAside({ images, id: ID });
+
+		expect(await images.head(toDeletedImageKey(ID))).toBeNull();
 	});
 });
 

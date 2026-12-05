@@ -9,15 +9,16 @@ against the local API, until it goes online behind Cloudflare Access
 
 ## Run it against the local API
 
-1. From the root, start the API with the write routes, on a local D1 and an R2 bucket that
-   wrangler simulates, with no Cloudflare account:
+1. From the root, start the local API, whose admin routes need no sign-in, on a local D1 and an
+   R2 bucket that wrangler simulates, with no Cloudflare account:
 
    ```bash
    pnpm start:core-service:local
    ```
 
-2. Start the CMS on [localhost:3002](http://localhost:3002), which calls the API on
-   `VITE_CORE_SERVICE` ([`.env.development`](.env.development): `http://localhost:8080`):
+2. Start the CMS on [localhost:3002](http://localhost:3002). Its development server passes the
+   `/api` requests to the local API ([`vite.config.mjs`](vite.config.mjs)), so that the CMS calls
+   the API on its own origin, as once deployed: the admin routes send no CORS header.
 
    ```bash
    pnpm start:cms
@@ -26,8 +27,8 @@ against the local API, until it goes online behind Cloudflare Access
 - Its production build ([`.env.production`](.env.production)) leaves `VITE_CORE_SERVICE` empty,
   so the CMS calls the API on its own origin, and links to the site at `VITE_FRONTEND`,
   `https://pedalboards.issoufi.fr`.
-- The [README of the API](../pedalboards-core-service/README.md#write-routes-local-only) describes
-  the routes and the form fields that the CMS sends.
+- The [README of the API](../pedalboards-core-service/README.md#admin-routes) describes the
+  routes under `/api/admin` and the form fields that the CMS sends.
 
 ## Pages
 

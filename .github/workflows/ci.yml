@@ -96,6 +96,6 @@ jobs:
       # Bundles the Worker as Workers Builds deploys it, without publishing it
       - name: Build
         run: pnpm run build
-      # Checks that the bundle holds no write route nor multipart parser
+      # Checks that the bundle holds the token check of Access and no code of the local API
       - name: Check the bundle
         run: pnpm run check:bundle

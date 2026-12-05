@@ -18,6 +18,9 @@ const RESERVED_ID = 'gate/v2?mode=fast#top';
 // Address of the plugin of that id, the id encoded
 const RESERVED_ID_URL = `${SERVICE_URL}/api/plugin/gate%2Fv2%3Fmode%3Dfast%23top`;
 
+// Address of the plugin of that id among the admin routes
+const RESERVED_ID_ADMIN_URL = `${SERVICE_URL}/api/admin/plugins/gate%2Fv2%3Fmode%3Dfast%23top`;
+
 // Address and options of the only request sent, the address as a text
 const readSentRequest = () => {
   const [[url, options]] = globalThis.fetch.mock.calls;
@@ -163,13 +166,13 @@ describe('PedalboardService', () => {
   });
 
   describe('updatePlugin', () => {
-    it('puts the form to the address of the plugin', async () => {
+    it('puts the form to the admin address of the plugin', async () => {
       const formData = new FormData();
 
       await PedalboardService.updatePlugin({ id: 'gate', formData });
 
       expect(readSentRequest()).toEqual({
-        url: `${SERVICE_URL}/api/plugin/gate`,
+        url: `${SERVICE_URL}/api/admin/plugins/gate`,
         options: { method: 'PUT', body: formData }
       });
     });
@@ -177,7 +180,7 @@ describe('PedalboardService', () => {
     it('encodes the id in the address of the plugin', async () => {
       await PedalboardService.updatePlugin({ id: RESERVED_ID, formData: new FormData() });
 
-      expect(readSentRequest().url).toBe(RESERVED_ID_URL);
+      expect(readSentRequest().url).toBe(RESERVED_ID_ADMIN_URL);
     });
 
     it('rejects a missing, non-text or dot-segment id, and sends nothing', async () => {
@@ -199,38 +202,32 @@ describe('PedalboardService', () => {
   });
 
   describe('createPlugin', () => {
-    it('posts the form to the plugins', async () => {
+    it('posts the form to the admin plugins', async () => {
       const formData = new FormData();
 
       await PedalboardService.createPlugin(formData);
 
       expect(readSentRequest()).toEqual({
-        url: `${SERVICE_URL}/api/plugin`,
+        url: `${SERVICE_URL}/api/admin/plugins`,
         options: { method: 'POST', body: formData }
       });
     });
   });
 
   describe('deletePlugin', () => {
-    it('deletes the plugin and asks for the page of the given size', async () => {
-      await PedalboardService.deletePlugin({ id: 'gate', page: 2, pageSize: 5 });
+    it('deletes the plugin at its admin address', async () => {
+      await PedalboardService.deletePlugin({ id: 'gate', page: 2 });
 
       expect(readSentRequest()).toEqual({
-        url: `${SERVICE_URL}/api/plugin/gate?page=2&pagesize=5`,
+        url: `${SERVICE_URL}/api/admin/plugins/gate`,
         options: { method: 'DELETE' }
       });
     });
 
-    it('asks for the first page of 10 plugins without a page', async () => {
-      await PedalboardService.deletePlugin({ id: 'gate' });
+    it('encodes the id in the admin address of the plugin', async () => {
+      await PedalboardService.deletePlugin({ id: RESERVED_ID });
 
-      expect(readSentRequest().url).toBe(`${SERVICE_URL}/api/plugin/gate?page=1&pagesize=10`);
-    });
-
-    it('encodes the id in the address of the plugin and keeps the page in the query', async () => {
-      await PedalboardService.deletePlugin({ id: RESERVED_ID, page: 2, pageSize: 5 });
-
-      expect(readSentRequest().url).toBe(`${RESERVED_ID_URL}?page=2&pagesize=5`);
+      expect(readSentRequest().url).toBe(RESERVED_ID_ADMIN_URL);
     });
 
     it('rejects a missing, non-text or dot-segment id, and sends nothing', async () => {

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
 import { MESSAGES } from './constants.js';
 import { ConflictError } from './errors.js';
+import { isAdminPath } from './middlewares.js';
 import { createReadRouter } from './routes/read.js';
 
 // Ports of the test servers, apart from the one of the Worker entry
@@ -22,6 +23,9 @@ const failingRouter = Router()
 	})
 	.get('/conflict', () => {
 		throw new ConflictError('Plugin id taken');
+	})
+	.get(['/ping', '/admin/ping'], (req, res) => {
+		res.json({});
 	});
 
 createApp(createReadRouter(brokenDb)).listen(BROKEN_DATABASE_PORT);
@@ -33,11 +37,11 @@ createApp(failingRouter).listen(FAILING_ROUTE_PORT);
  * @param {Object} params
  * @param {number} params.port - Port of the server.
  * @param {string} params.path - Path under /api.
- * @returns {Promise<{ status: number, text: string }>} The status and the raw body.
+ * @returns {Promise<{ status: number, headers: Headers, text: string }>} The status, the headers and the raw body.
  */
 const callServer = async ({ port, path }) => {
 	const response = await httpServerHandler({ port }).fetch(new Request(`https://pedalboards.issoufi.fr/api${path}`));
-	return { status: response.status, text: await response.text() };
+	return { status: response.status, headers: response.headers, text: await response.text() };
 };
 
 describe('createApp', () => {
@@ -70,5 +74,29 @@ describe('createApp', () => {
 		expect(status).toBe(409);
 		expect(JSON.parse(text)).toEqual({ msg: MESSAGES.pluginExists });
 		expect(logError).not.toHaveBeenCalled();
+	});
+
+	it('lets the scripts of any origin read the read routes', async () => {
+		const { headers } = await callServer({ port: FAILING_ROUTE_PORT, path: '/ping' });
+
+		expect(headers.get('Access-Control-Allow-Origin')).toBe('*');
+		expect(headers.get('Access-Control-Allow-Methods')).toBe('GET');
+	});
+
+	it.each(['/admin/ping', '/ADMIN/ping', '/admin'])('sends no CORS header on the admin path %s', async path => {
+		const { headers } = await callServer({ port: FAILING_ROUTE_PORT, path });
+
+		expect(headers.get('Access-Control-Allow-Origin')).toBeNull();
+		expect(headers.get('Access-Control-Allow-Methods')).toBeNull();
+	});
+});
+
+describe('isAdminPath', () => {
+	it.each(['/api/admin', '/api/admin/', '/api/admin/me', '/api/Admin/plugins/gate'])('keeps %s', path => {
+		expect(isAdminPath(path)).toBe(true);
+	});
+
+	it.each(['/api/plugins', '/api/administrator', '/admin', '/api/plugin/admin'])('leaves out %s', path => {
+		expect(isAdminPath(path)).toBe(false);
 	});
 });

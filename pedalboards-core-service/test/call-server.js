@@ -35,12 +35,13 @@ const encodeBody = async ({ form, body, contentType }) => {
  * @param {FormData} [params.form] - Form to send as multipart/form-data.
  * @param {string} [params.body] - Raw body to send in place of a form.
  * @param {string} [params.contentType] - Type of the raw body.
+ * @param {Record<string, string>} [params.headers] - Other headers, such as the token of Cloudflare Access.
  * @returns {Promise<Response>} The response of the server.
  */
-export const callServer = async ({ port, path, method = 'GET', form, body, contentType }) => {
+export const callServer = async ({ port, path, method = 'GET', form, body, contentType, headers = {} }) => {
 	const { bytes, contentType: bodyType } = await encodeBody({ form, body, contentType });
 	const url = new URL(`${API_URL}${path}`);
-	const init = { method, headers: { Host: url.host } };
+	const init = { method, headers: { ...headers, Host: url.host } };
 	if (bytes) {
 		init.body = bytes;
 		init.headers['Content-Type'] = bodyType;

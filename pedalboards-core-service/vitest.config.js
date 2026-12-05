@@ -8,9 +8,7 @@ export default defineConfig({
 		cloudflareTest(async () => ({
 			wrangler: { configPath: './wrangler.jsonc' },
 			miniflare: {
-				bindings: { TEST_MIGRATIONS: await readD1Migrations('./migrations') },
-				// The bucket of the plugin images, which only the local entry has in wrangler.jsonc
-				r2Buckets: ['IMAGES']
+				bindings: { TEST_MIGRATIONS: await readD1Migrations('./migrations') }
 			}
 		}))
 	],

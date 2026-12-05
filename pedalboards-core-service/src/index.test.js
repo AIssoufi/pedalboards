@@ -1,11 +1,12 @@
 import { exports } from 'cloudflare:workers';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import plugins from '../data/plugins.json';
 import {
 	MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MAX_PLUGIN_IDS, MESSAGES
 } from './constants.js';
 import { toPluginId } from './utils/plugin-id.js';
+import { signTestToken, toAccessHeader } from '../test/access-tokens.js';
 
 const API_URL = 'https://pedalboards.issoufi.fr/api';
 
@@ -15,10 +16,11 @@ const API_URL = 'https://pedalboards.issoufi.fr/api';
  * @param {Object} params
  * @param {string} params.path - Path and query under /api, such as `/plugins?page=2`.
  * @param {string} [params.method] - Method of the request, `GET` by default.
+ * @param {Record<string, string>} [params.headers] - Headers of the request.
  * @returns {Promise<{ status: number, headers: Headers, body: any }>} The status, the headers and the parsed JSON body.
  */
-const callApi = async ({ path, method }) => {
-	const response = await exports.default.fetch(`${API_URL}${path}`, { method });
+const callApi = async ({ path, method, headers }) => {
+	const response = await exports.default.fetch(`${API_URL}${path}`, { method, headers });
 	return { status: response.status, headers: response.headers, body: await response.json() };
 };
 
@@ -406,13 +408,61 @@ describe('GET /api/plugin/:id', () => {
 	});
 });
 
-describe('routes outside the read API', () => {
+describe('the admin routes', () => {
+	// Every admin route, the unknown ones included
+	const ADMIN_ROUTES = [
+		['GET', '/admin/me'],
+		['POST', '/admin/plugins'],
+		['PUT', '/admin/plugins/abgate'],
+		['DELETE', '/admin/plugins/abgate'],
+		['GET', '/admin/unknown']
+	];
+
+	it.each(ADMIN_ROUTES)('answer %s %s with 401 and no CORS header without a token', async (method, path) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const { status, headers, body } = await callApi({ path, method });
+
+		expect(status).toBe(401);
+		expect(body).toEqual({ msg: MESSAGES.signInRequired });
+		expect(headers.get('Access-Control-Allow-Origin')).toBeNull();
+	});
+
+	it.each(ADMIN_ROUTES)('answer %s %s with 401 to a token that Access did not sign', async (method, path) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const headers = toAccessHeader(await signTestToken());
+
+		const { status } = await callApi({ path, method, headers });
+
+		expect(status).toBe(401);
+	});
+
+	it('keeps the plugin that a refused delete names', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await callApi({ path: '/admin/plugins/abgate', method: 'DELETE' });
+		const { status } = await callApi({ path: '/plugin/abgate' });
+
+		expect(status).toBe(200);
+	});
+});
+
+describe('GET /api/images/:id', () => {
+	it('answers 404 to a plugin without an uploaded image', async () => {
+		const { status, body } = await callApi({ path: '/images/abgate' });
+
+		expect(status).toBe(404);
+		expect(body).toEqual({ msg: MESSAGES.imageNotFound });
+	});
+});
+
+describe('routes outside the API', () => {
 	it.each([
 		['POST', '/plugin'],
 		['PUT', '/plugin/abgate'],
 		['DELETE', '/plugin/abgate'],
 		['GET', '/unknown']
-	])('answers %s %s with a JSON 404, since the Worker serves the read routes only', async (method, path) => {
+	])('answers %s %s with a JSON 404, since the writes live under /api/admin', async (method, path) => {
 		const { status, body } = await callApi({ path, method });
 
 		expect(status).toBe(404);

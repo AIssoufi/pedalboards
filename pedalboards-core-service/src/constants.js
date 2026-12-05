@@ -133,10 +133,16 @@ export const PLUGIN_WRITABLE_COLUMNS = [
 /** Columns that hold JSON text */
 export const PLUGIN_JSON_COLUMNS = ['author', 'categories', 'controlPorts'];
 
-/** Prefix of the keys of the plugin images in the R2 bucket of the local entry */
+/** Prefix of the keys of the plugin images in the R2 bucket */
 export const PLUGIN_IMAGE_KEY_PREFIX = 'plugins/';
 
-/** Route, under /api, that serves the plugin images in the local entry */
+/**
+ * Prefix of the keys of the images of deleted plugins: a lifecycle rule of the bucket removes them
+ * after 7 days, the window in which D1 Time Travel restores the plugins (decision 0014)
+ */
+export const DELETED_IMAGE_KEY_PREFIX = 'deleted/';
+
+/** Route, under /api, that serves the plugin images */
 export const PLUGIN_IMAGE_ROUTE = '/images';
 
 /** Types of the images that the CMS may upload. SVG is left out: it can run scripts */
@@ -151,15 +157,30 @@ export const MAX_FORM_BYTES = 6 * 1024 * 1024;
 /** Lowest and highest HTTP statuses of a client error, which body-parser gives a bad body */
 export const CLIENT_ERROR_STATUS = { min: 400, max: 499 };
 
-/** Headers that let the CMS and the preview deployments of the frontend call the API */
+/**
+ * Headers that let the preview deployments of the frontend call the read routes. The admin routes
+ * send none: the admin calls them on its own origin (decision 0014)
+ */
 export const CORS_HEADERS = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Methods': 'GET',
 	'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization'
 };
 
-/** Methods that the CMS may send to the local entry, which serves the write routes */
-export const WRITE_CORS_METHODS = 'GET, POST, PUT, DELETE, OPTIONS';
+/** Route, under /api, of the admin: Cloudflare Access closes it to visitors (decision 0014) */
+export const ADMIN_ROUTE = '/admin';
+
+/** Path of the admin routes, which send no CORS header */
+export const ADMIN_PATH = `/api${ADMIN_ROUTE}`;
+
+/** Header in which Cloudflare Access gives each request the signed token of the owner */
+export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
+
+/** Algorithms of the tokens of Cloudflare Access: any other one is refused */
+export const ACCESS_TOKEN_ALGORITHMS = ['RS256'];
+
+/** Path, on the team domain of Cloudflare Access, of the public keys that sign its tokens */
+export const ACCESS_CERTS_PATH = '/cdn-cgi/access/certs';
 
 /**
  * Messages of the API responses, in English. The CMS shows the message of an error response as it
@@ -176,6 +197,8 @@ export const MESSAGES = {
 	pluginDeleted: 'plugin deleted',
 	pluginExists: 'a plugin with this name already exists',
 	imageNotFound: 'image not found',
+	ownerFound: 'signed-in owner',
+	signInRequired: 'sign in to change the catalogue',
 	invalidInput: 'invalid parameters',
 	databaseError: 'database connection error',
 	routeNotFound: 'unknown route',
