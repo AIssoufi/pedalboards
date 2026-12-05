@@ -33,6 +33,7 @@ export const FILTER_PARAMETER_PATTERN = /^filterby\[(.*)\]$/;
 export const PLUGIN_FILTER_CONDITIONS = {
 	brand: "brand LIKE ? ESCAPE '\\'",
 	categories: "EXISTS (SELECT 1 FROM json_each(plugins.categories) WHERE value LIKE ? ESCAPE '\\')",
+	id: "id LIKE ? ESCAPE '\\'",
 	label: "label LIKE ? ESCAPE '\\'",
 	name: "name LIKE ? ESCAPE '\\'"
 };

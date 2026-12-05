@@ -1,0 +1,22 @@
+// The field, its magnifying glass inside its frame, as wide as 420 pixels
+.search-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  max-width: 420px;
+  color: var(--pb-subtle);
+
+  .line-icon {
+    position: absolute;
+    left: 12px;
+    pointer-events: none;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding-left: 38px;
+  }
+}

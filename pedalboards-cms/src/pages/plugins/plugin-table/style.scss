@@ -1,0 +1,50 @@
+// The table scrolls sideways below 760 pixels, its width in the design
+.plugin-table-scroll {
+  overflow-x: auto;
+}
+
+.plugin-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  thead th {
+    height: 40px;
+    padding: 0 8px;
+    color: var(--pb-subtle);
+    border-bottom: 1px solid var(--pb-line);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+      text-align: right;
+    }
+  }
+}
+
+// Widths of the columns: the pedal and the actions fixed, the name, the brand and the categories
+// sharing the rest
+.plugin-table-pedal {
+  width: 72px;
+}
+
+.plugin-table-name {
+  width: 30%;
+}
+
+.plugin-table-brand {
+  width: 15%;
+}
+
+.plugin-table-actions {
+  width: 196px;
+}

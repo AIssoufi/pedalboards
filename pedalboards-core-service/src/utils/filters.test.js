@@ -72,13 +72,16 @@ describe('parseFilters', () => {
 		const query = {
 			'filterby[brand]': 'mda',
 			'filterby[categories]': 'Delay',
+			'filterby[id]': 'gx-echo',
 			'filterby[label]': 'Echo',
 			'filterby[name]': 'Gx',
 			page: '2',
 			filterby: 'name'
 		};
 
-		expect(parseFilters(query)).toEqual({ brand: 'mda', categories: 'Delay', label: 'Echo', name: 'Gx' });
+		expect(parseFilters(query)).toEqual({
+			brand: 'mda', categories: 'Delay', id: 'gx-echo', label: 'Echo', name: 'Gx'
+		});
 	});
 
 	it('leaves out the empty texts', () => {

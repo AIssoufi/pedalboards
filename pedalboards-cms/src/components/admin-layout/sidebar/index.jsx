@@ -2,7 +2,7 @@
 import { NavLink } from 'react-router';
 
 // Components
-import LineIcon from './line-icon';
+import LineIcon from '../../line-icon';
 import ThemeButton from 'pedalboards-frontend/src/components/theme-button';
 
 // Hooks
@@ -12,16 +12,14 @@ import useMenu from './hooks/useMenu';
 import {
   ADMIN_BADGE,
   BRAND_NAME,
-  EXTERNAL_ICON_PATH,
   MENU_BUTTON_TEXT,
-  MENU_ICON_PATH,
   MENU_ID,
   NAV_LINKS,
   NAVIGATION_LABEL,
-  SIGN_OUT_ICON_PATH,
   SIGN_OUT_TEXT,
   VIEW_SITE_TEXT
 } from './constants';
+import { LINE_ICONS } from '../../line-icon/constants';
 import { PLUGINS_PATH, SIGN_OUT_PATH } from '../../../utils/admin-paths/constants';
 
 // Utils
@@ -56,7 +54,7 @@ const Sidebar = () => {
           aria-controls={MENU_ID}
           onClick={toggle}
         >
-          <LineIcon path={MENU_ICON_PATH} />
+          <LineIcon path={LINE_ICONS.menu} />
           {MENU_BUTTON_TEXT}
         </button>
       </div>
@@ -69,13 +67,13 @@ const Sidebar = () => {
             </NavLink>
           ))}
           <a href={siteUrl} className="sidebar-link">
-            <LineIcon path={EXTERNAL_ICON_PATH} />
+            <LineIcon path={LINE_ICONS.external} />
             {VIEW_SITE_TEXT}
           </a>
         </nav>
         <div className="sidebar-actions">
           <a href={SIGN_OUT_PATH} className="sidebar-sign-out">
-            <LineIcon path={SIGN_OUT_ICON_PATH} />
+            <LineIcon path={LINE_ICONS.signOut} />
             {SIGN_OUT_TEXT}
           </a>
           <ThemeButton />

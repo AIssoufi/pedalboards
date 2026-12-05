@@ -1,0 +1,125 @@
+// A row of the table, which lights up under the pointer
+.plugin-row {
+  border-bottom: 1px solid var(--pb-line-soft);
+  transition: background-color var(--pb-transition);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background-color: var(--pb-raised);
+  }
+
+  > th,
+  > td {
+    padding: 10px 8px;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The picture, or the drawn pedal, in the 34 by 54 pixels of the pedal of the design, so that
+// every row keeps one height whatever the shape of the picture
+.plugin-row-pedal {
+  width: 34px;
+
+  img {
+    display: block;
+    width: 34px;
+    height: 54px;
+    object-fit: contain;
+  }
+}
+
+// The title and the id of the plugin, which heads the row
+.plugin-row-name {
+  font-weight: inherit;
+  text-align: left;
+}
+
+.plugin-row-title {
+  color: var(--pb-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pb-accent-text);
+  }
+}
+
+.plugin-row-id {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--pb-subtle);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plugin-row-brand {
+  color: var(--pb-text-2);
+  font-size: 14px;
+}
+
+// The categories, as tags
+.plugin-row-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 3px 8px;
+    color: var(--pb-text-2);
+    background-color: var(--pb-control);
+    border-radius: var(--pb-radius-tag);
+    font-size: 12px;
+  }
+}
+
+// Edit, view on the site and delete, at the end of the row
+.plugin-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.plugin-row-action {
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+}
+
+// An action that shows an icon alone, in a square
+.plugin-row-icon-action {
+  width: 36px;
+  padding: 0;
+}
+
+.plugin-row-delete {
+  color: var(--pb-danger);
+
+  &:hover {
+    color: var(--pb-danger);
+  }
+}

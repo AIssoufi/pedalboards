@@ -36,9 +36,14 @@ becomes a bar at the top, whose Menu button shows the links.
 
 | Route | What it shows |
 | --- | --- |
-| `/plugins` | The plugins, page by page. `?name=gate` lists those whose name holds `gate` |
+| `/plugins` | The counts of the catalogue and the state of the API, then the plugins, 10 a page |
 | `/plugins/new` | The form that creates a plugin, with a required image |
 | `/plugins/:id/edit` | The same form, filled with the plugin, with an optional image |
+
+The search of the list finds a text in the title, the name, the brand or the id of the plugins. It
+searches as you type and keeps the search and the page in the address, such as
+`/plugins?q=reverb&page=2`, so that a reload, a link or Back shows the same list. Each row links to
+the form of the plugin and to its page on the site, and deletes it.
 
 Any other address leads to `/plugins`. Saved without a new image, an edited plugin keeps its own,
 as it keeps its author. When a request fails, the page shows the message of the API, or why it

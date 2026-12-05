@@ -1,0 +1,56 @@
+// As many tiles on a line as fit, each at least 150 pixels wide: four on a computer, two by two on
+// a phone
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.stat-tile {
+  padding: 18px 20px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  dt {
+    color: var(--pb-subtle);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 6px 0 0;
+  }
+}
+
+.stat-tile-count {
+  font-family: var(--pb-font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+// The state of the API, with its LED: grey while checked, green when it answers, red when not
+.stat-tile-api {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  color: var(--pb-subtle);
+  font-weight: 600;
+
+  &[data-status='connected'] {
+    color: var(--pb-ok);
+  }
+
+  &[data-status='unreachable'] {
+    color: var(--pb-danger);
+  }
+}
+
+.stat-tile-led {
+  width: 8px;
+  height: 8px;
+  background-color: currentColor;
+  border-radius: var(--pb-radius-pill);
+}

@@ -1,0 +1,25 @@
+/** Side of the icon, in pixels, unless its caller sets another */
+export const ICON_SIZE = 18;
+
+/** View box of the icon, drawn on a 24-pixel grid */
+export const ICON_VIEW_BOX = '0 0 24 24';
+
+/** Lines of each icon of the admin, drawn as in its design, on the 24-pixel grid */
+export const LINE_ICONS = Object.freeze({
+  /** A list: the plugins */
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  /** A plus: add a plugin */
+  plus: 'M12 5v14M5 12h14',
+  /** An arrow out of a box: a link that leaves the admin */
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  /** An arrow out of a door: sign out */
+  signOut: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3',
+  /** Three bars: the menu of a phone */
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  /** A magnifying glass: search */
+  search: 'M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0zm2 9-3.5-3.5',
+  /** A pencil: edit */
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
+  /** A bin: delete */
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'
+});

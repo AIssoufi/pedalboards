@@ -64,6 +64,23 @@ describe('GET /api/plugins', () => {
 		expect(byHiddenWord.data.map(plugin => plugin.label)).toEqual(expect.arrayContaining(['SPhaser Stereo', 'SPhaser Sum']));
 	});
 
+	it('finds a plugin by a part of its id that its name, label and brand lack, as the admin searches', async () => {
+		const search = ({ fields, text }) => callApi({
+			path: `/plugins?pagesize=100&${fields.map(field => `filterby[${field}]=${text}`).join('&')}`
+		});
+		const shownFields = ['name', 'label', 'brand'];
+		const [{ body: withoutId }, { body: withId }] = await Promise.all([
+			search({ fields: shownFields, text: 'c-plate' }),
+			search({ fields: [...shownFields, 'id'], text: 'c-plate' })
+		]);
+
+		expect(withoutId.count).toBe(0);
+		expect(withId.data.map(plugin => plugin._id)).toEqual([
+			'c-plate-versatile-plate-reverb',
+			'c-platex2-stereo-in-out-versatile-plate-reverb'
+		]);
+	});
+
 	it('falls back to the default page and caps the page size', async () => {
 		const { status, body } = await callApi({ path: '/plugins?page=abc&pagesize=1000' });
 

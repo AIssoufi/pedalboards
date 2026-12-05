@@ -1,7 +1,7 @@
 import EditPlugin from './edit-plugin';
-import MyPlugins from './my-plugins';
+import Plugins from './plugins';
 
 export {
   EditPlugin,
-  MyPlugins
+  Plugins
 };

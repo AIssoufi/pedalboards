@@ -1,0 +1,41 @@
+// The state, centered in the card below the head of the table
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+// The amber badge, in capitals
+.empty-list-badge {
+  margin: 0;
+  padding: 4px 12px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-pill);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.empty-list-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.empty-list-description {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.empty-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
