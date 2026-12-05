@@ -53,7 +53,7 @@ describe('App', () => {
   it('edits the plugin of the address at /plugins/:id/edit', async () => {
     view = await renderAt('/plugins/gate/edit');
 
-    expect(readTitle(view)).toBe('Edit the plugin');
+    expect(readTitle(view)).toBe('Edit Gate');
     expect(PedalboardService.getPlugin).toHaveBeenCalledWith('gate');
   });
 

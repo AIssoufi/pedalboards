@@ -1,0 +1,105 @@
+// The table scrolls on its own on a narrow screen, never the page: the hidden header of the
+// remove buttons, placed in absolute, stays in it
+.controls-card-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.controls-card-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+
+  th {
+    padding: 0 6px 8px;
+    color: var(--pb-subtle);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 4px 6px;
+    vertical-align: middle;
+  }
+
+  // The name takes the room left; the values keep a narrow column each
+  th:nth-child(1) {
+    width: 28px;
+  }
+
+  th:nth-child(3),
+  th:nth-child(4),
+  th:nth-child(5) {
+    width: 84px;
+  }
+
+  th:last-child {
+    width: 40px;
+  }
+
+  input {
+    width: 100%;
+    min-height: 38px;
+    box-sizing: border-box;
+
+    &[data-mono='true'] {
+      font-family: var(--pb-font-mono);
+      font-size: 13px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--pb-danger);
+    }
+  }
+}
+
+.control-row-number {
+  color: var(--pb-subtle);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+}
+
+// A red bin, as the delete button of the list
+.control-row-remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--pb-danger);
+
+  &:hover {
+    color: var(--pb-danger);
+    border-color: var(--pb-danger);
+  }
+}
+
+.control-row-problem td {
+  padding-top: 0;
+  color: var(--pb-danger-text);
+  font-size: 13px;
+}
+
+.controls-card-empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--pb-muted);
+  border: 1px dashed var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  text-align: center;
+}
+
+.controls-card-add {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--pb-text);
+  border-style: dashed;
+  border-color: var(--pb-line-heavy);
+}

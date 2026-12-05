@@ -1,0 +1,178 @@
+// Dependencies
+import { act } from 'react';
+
+// Services
+import { PedalboardService } from '../../../../services';
+
+// Utils
+import { flushPromises, render } from '../../../../test-utils';
+import { toFormValues } from '../../utils';
+
+// Hooks
+import usePluginSave from './index';
+
+const AUTOFILTER = {
+  _id: 'c-autofilter',
+  name: 'AutoFilter',
+  brand: 'CAPS',
+  author: { name: 'MOD Team', homepage: 'x' }
+};
+
+const OVERDRIVE_VALUES = { ...toFormValues({ isNew: true }), name: 'MDA Overdrive', brand: 'MDA' };
+
+// Renders the hook in a component and keeps its last result in `result.current`
+const renderPluginSave = params => {
+  const result = {};
+  const Probe = props => {
+    result.current = usePluginSave(props);
+
+    return null;
+  };
+  render(<Probe {...params} />);
+
+  return result;
+};
+
+// Fields of the form sent by the only request of a method of the service
+const readSentFields = formData => Object.fromEntries(formData.entries());
+
+describe('usePluginSave', () => {
+  beforeEach(() => {
+    vi.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({
+      data: { _id: 'mda-overdrive', name: 'MDA Overdrive' }
+    });
+    vi.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({
+      data: { ...AUTOFILTER, brand: 'C*' }
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('creates a new plugin, then gives the plugin saved', async () => {
+    const onSaved = vi.fn();
+    const result = renderPluginSave({ isNew: true, onSaved });
+
+    act(() => result.current.save(OVERDRIVE_VALUES));
+
+    expect(result.current.isSaving).toBe(true);
+
+    await flushPromises();
+
+    const [[formData]] = PedalboardService.createPlugin.mock.calls;
+
+    expect(readSentFields(formData)).toMatchObject({ name: 'MDA Overdrive', brand: 'MDA' });
+    expect(onSaved)
+      .toHaveBeenCalledExactlyOnceWith({ _id: 'mda-overdrive', name: 'MDA Overdrive' });
+    expect(result.current).toMatchObject({ isSaving: false, conflictId: '', errorMessage: '' });
+  });
+
+  it('changes the edited plugin, and keeps the other fields of its author', async () => {
+    const onSaved = vi.fn();
+    const result = renderPluginSave({ plugin: AUTOFILTER, onSaved });
+
+    act(() => result.current.save({ ...toFormValues({ plugin: AUTOFILTER }), brand: 'C*' }));
+    await flushPromises();
+
+    const [[{ id, formData }]] = PedalboardService.updatePlugin.mock.calls;
+
+    expect(id).toBe('c-autofilter');
+    expect(JSON.parse(formData.get('author'))).toEqual({
+      name: 'MOD Team', homepage: 'x', avatarUrl: ''
+    });
+    expect(onSaved).toHaveBeenCalledExactlyOnceWith({ ...AUTOFILTER, brand: 'C*' });
+  });
+
+  it('tells the id of an existing plugin that the name of a new one gives', async () => {
+    PedalboardService.createPlugin.mockRejectedValue(Object.assign(
+      new Error('a plugin with this name already exists'),
+      { status: 409 }
+    ));
+    const onSaved = vi.fn();
+    const result = renderPluginSave({ isNew: true, onSaved });
+
+    act(() => result.current.save(OVERDRIVE_VALUES));
+    await flushPromises();
+
+    expect(result.current).toMatchObject({
+      isSaving: false, conflictId: 'mda-overdrive', errorMessage: ''
+    });
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('shows the message of a failed save, and clears it on the next one', async () => {
+    PedalboardService.updatePlugin.mockRejectedValueOnce(Object.assign(
+      new Error('plugin not found'),
+      { status: 404 }
+    ));
+    const result = renderPluginSave({ plugin: AUTOFILTER });
+
+    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    await flushPromises();
+
+    expect(result.current).toMatchObject({
+      isSaving: false, errorMessage: 'plugin not found', conflictId: ''
+    });
+
+    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+
+    expect(result.current.errorMessage).toBe('');
+
+    // Lets the second save answer within the test
+    await flushPromises();
+  });
+
+  it('reads a 409 of an edit as an error, not as a taken id', async () => {
+    PedalboardService.updatePlugin.mockRejectedValue(
+      Object.assign(new Error('taken'), { status: 409 })
+    );
+    const result = renderPluginSave({ plugin: AUTOFILTER });
+
+    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    await flushPromises();
+
+    expect(result.current).toMatchObject({ errorMessage: 'taken', conflictId: '' });
+  });
+
+  it.each([
+    ['no plugin', { msg: 'plugin created' }],
+    ['a plugin without an id', { data: { name: 'MDA Overdrive' } }],
+    ['nothing', undefined]
+  ])('tells an answer that gives %s back', async (label, answer) => {
+    PedalboardService.createPlugin.mockResolvedValue(answer);
+    const onSaved = vi.fn();
+    const result = renderPluginSave({ isNew: true, onSaved });
+
+    act(() => result.current.save(OVERDRIVE_VALUES));
+    await flushPromises();
+
+    expect(result.current.errorMessage).toBe('The plugin service gave no plugin back');
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('saves without a callback', async () => {
+    const result = renderPluginSave({ isNew: true, onSaved: 'saved' });
+
+    act(() => result.current.save(OVERDRIVE_VALUES));
+    await flushPromises();
+
+    expect(result.current.isSaving).toBe(false);
+  });
+
+  it('edits nothing without params, and shows why', async () => {
+    const result = {};
+    const Probe = () => {
+      result.current = usePluginSave();
+
+      return null;
+    };
+    PedalboardService.updatePlugin.mockRestore();
+    render(<Probe />);
+
+    act(() => result.current.save(OVERDRIVE_VALUES));
+    await flushPromises();
+
+    expect(result.current.errorMessage).toBe('The plugin has no id');
+  });
+});

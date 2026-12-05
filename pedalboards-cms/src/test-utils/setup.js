@@ -17,3 +17,14 @@ globalThis.fetch = unansweredFetch;
 afterEach(() => {
   window.localStorage.clear();
 });
+
+// jsdom has no modal dialog: opening one only sets its `open` attribute, and closing it removes
+// the attribute, as a browser does, without the focus trap and the backdrop that tests never see
+if (typeof window.HTMLDialogElement.prototype.showModal !== 'function') {
+  window.HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  window.HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute('open');
+  };
+}

@@ -1,0 +1,581 @@
+// Utils
+import {
+  addCategories,
+  buildPluginFormData,
+  countProblems,
+  toControlPorts,
+  toFirstProblemId,
+  toFormValues,
+  toLeaveDescription,
+  toPictureError,
+  toPluginId,
+  toPortError,
+  toPortFieldId,
+  toPortProblemField,
+  toPortRows,
+  toProblemSummary,
+  toPreviewDetails,
+  toSavedMessage,
+  toShownErrors,
+  toSaveStatus,
+  toShownName,
+  validatePluginForm
+} from './utils';
+
+const AUTOFILTER = {
+  _id: 'c-autofilter',
+  name: 'AutoFilter',
+  label: 'AutoFilter',
+  brand: 'CAPS',
+  version: '1:9.24-9',
+  uri: 'http://moddevices.com/plugins/caps/AutoFilter',
+  categories: ['Filter'],
+  description: 'A versatile selection of filters.',
+  author: { name: 'MOD Team', avatarUrl: '', homepage: 'https://moddevices.com' },
+  controlPorts: [
+    {
+      name: 'Mode', default: 0, min: 0, max: 1, symbol: 'mode'
+    },
+    {
+      name: 'Frequency', default: 2500, min: 20, max: 3400
+    }
+  ]
+};
+
+const VALID_PORT = {
+  name: 'Drive', default: '0.4', min: '0', max: '1'
+};
+
+// A picture of the given type and size, as a file input gives it
+const makePicture = ({ type = 'image/png', size = 1024 } = {}) => (
+  new File([new Uint8Array(size)], 'pedal.png', { type })
+);
+
+describe('toPluginId', () => {
+  it.each([
+    ['MDA Overdrive', 'mda-overdrive'],
+    ['  C* AutoFilter  ', 'c-autofilter'],
+    ['Élan Vital', 'elan-vital'],
+    ['TAP -- Reverberator', 'tap-reverberator']
+  ])('turns %p into %p, as the API does', (name, id) => {
+    expect(toPluginId(name)).toBe(id);
+  });
+
+  it.each(['', '  ', '***', undefined, null, 42])('gives no id for %p', name => {
+    expect(toPluginId(name)).toBe('');
+  });
+});
+
+describe('toPortRows', () => {
+  it('keeps the values as texts, gives each row a key and keeps the other fields', () => {
+    expect(toPortRows({ controlPorts: AUTOFILTER.controlPorts, firstKey: 3 })).toEqual([
+      {
+        key: 3, name: 'Mode', default: '0', min: '0', max: '1', extra: { symbol: 'mode' }
+      },
+      {
+        key: 4, name: 'Frequency', default: '2500', min: '20', max: '3400', extra: {}
+      }
+    ]);
+  });
+
+  it('keeps texts, and empties values that are neither texts nor finite numbers', () => {
+    const [row] = toPortRows({
+      controlPorts: [{
+        name: 42, default: '0.5', min: NaN, max: null
+      }]
+    });
+
+    expect(row).toMatchObject({
+      name: '', default: '0.5', min: '', max: ''
+    });
+  });
+
+  it.each([undefined, null, 'ports', [null, 'port', ['Drive']]])('gives no row for %p', ports => {
+    expect(toPortRows({ controlPorts: ports })).toEqual([]);
+  });
+
+  it('gives no row without parameters', () => {
+    expect(toPortRows()).toEqual([]);
+  });
+});
+
+describe('toFormValues', () => {
+  it('fills the form with the plugin to edit', () => {
+    expect(toFormValues({ plugin: AUTOFILTER })).toMatchObject({
+      name: 'AutoFilter',
+      label: 'AutoFilter',
+      brand: 'CAPS',
+      version: '1:9.24-9',
+      uri: 'http://moddevices.com/plugins/caps/AutoFilter',
+      categories: ['Filter'],
+      description: 'A versatile selection of filters.',
+      authorName: 'MOD Team',
+      authorAvatarUrl: '',
+      picture: null
+    });
+    expect(toFormValues({ plugin: AUTOFILTER }).controlPorts.map(port => port.name))
+      .toEqual(['Mode', 'Frequency']);
+  });
+
+  it('starts a new plugin with empty fields and the two sample controls', () => {
+    const values = toFormValues({ isNew: true });
+
+    expect(values).toMatchObject({
+      name: '', brand: '', categories: [], authorName: '', picture: null
+    });
+    expect(values.controlPorts).toMatchObject([
+      {
+        name: 'Blend 1', default: '0.25', min: '0', max: '1'
+      },
+      {
+        name: 'Blend 2', default: '0.25', min: '0', max: '1'
+      }
+    ]);
+  });
+
+  it('reads fields of the wrong type as empty, and leaves out blank categories', () => {
+    const values = toFormValues({
+      plugin: {
+        name: 42, author: 'MOD', categories: ['Filter', ' ', 7], controlPorts: 'none'
+      }
+    });
+
+    expect(values).toMatchObject({
+      name: '', authorName: '', categories: ['Filter'], controlPorts: []
+    });
+  });
+
+  it.each([undefined, null, 'plugin'])('gives an empty form for the plugin %p', plugin => {
+    expect(toFormValues({ plugin }).name).toBe('');
+  });
+});
+
+describe('addCategories', () => {
+  it('adds a typed category at the end', () => {
+    expect(addCategories({ categories: ['Filter'], text: ' Delay ' })).toEqual(['Filter', 'Delay']);
+  });
+
+  it('adds each category of a text separated by commas, once, whatever its case', () => {
+    expect(addCategories({ categories: ['Filter'], text: 'Delay, filter,,delay, Reverb' }))
+      .toEqual(['Filter', 'Delay', 'Reverb']);
+  });
+
+  it.each(['', '  ', ',', undefined, 42])('keeps the list for the text %p', text => {
+    expect(addCategories({ categories: ['Filter'], text })).toEqual(['Filter']);
+  });
+
+  it('starts a list for categories that are not one', () => {
+    expect(addCategories({ categories: 'Filter', text: 'Delay' })).toEqual(['Delay']);
+  });
+
+  it('gives an empty list without parameters', () => {
+    expect(addCategories()).toEqual([]);
+  });
+});
+
+describe('toPortError', () => {
+  it('accepts a named control whose default lies between its min and its max', () => {
+    expect(toPortError(VALID_PORT)).toBe('');
+  });
+
+  it.each([['0'], ['1']])('accepts a default equal to a bound, %p', defaultValue => {
+    expect(toPortError({ ...VALID_PORT, default: defaultValue })).toBe('');
+  });
+
+  it.each(['', '   ', undefined])('asks for a name for %p', name => {
+    expect(toPortError({ ...VALID_PORT, name })).toBe('Give this control a name.');
+  });
+
+  it.each([
+    ['an empty default', { default: '' }],
+    ['a default of spaces', { default: ' ' }],
+    ['a min in words', { min: 'zero' }],
+    ['a max that is not finite', { max: 'Infinity' }],
+    ['a missing max', { max: undefined }]
+  ])('asks for numbers for %s', (label, change) => {
+    expect(toPortError({ ...VALID_PORT, ...change })).toBe('Default, min and max must be numbers.');
+  });
+
+  it('refuses a min above the max', () => {
+    expect(toPortError({ ...VALID_PORT, min: '2', max: '1' }))
+      .toBe('Min must not be greater than max.');
+  });
+
+  it.each([['-0.1'], ['1.5']])('refuses the default %p out of its range', defaultValue => {
+    expect(toPortError({ ...VALID_PORT, default: defaultValue }))
+      .toBe('The default must lie between 0 and 1.');
+  });
+
+  it('checks the name first without parameters', () => {
+    expect(toPortError()).toBe('Give this control a name.');
+  });
+});
+
+describe('toPictureError', () => {
+  it.each(['image/png', 'image/jpeg', 'image/gif', 'image/webp'])('accepts a %s picture', type => {
+    expect(toPictureError({ picture: makePicture({ type }), isNew: true })).toBe('');
+  });
+
+  it('accepts a picture of 5 MiB exactly', () => {
+    expect(toPictureError({ picture: makePicture({ size: 5 * 1024 * 1024 }) })).toBe('');
+  });
+
+  it.each([
+    ['an SVG picture', { type: 'image/svg+xml' }],
+    ['a picture over 5 MiB', { size: 5 * 1024 * 1024 + 1 }],
+    ['a text file', { type: 'text/plain' }]
+  ])('refuses %s', (label, file) => {
+    expect(toPictureError({ picture: makePicture(file) }))
+      .toBe('Use a PNG, JPEG, GIF or WebP picture of 5 MiB at most.');
+  });
+
+  it.each([null, undefined, 'pedal.png'])('asks a new plugin for a picture, for %p', picture => {
+    expect(toPictureError({ picture, isNew: true }))
+      .toBe('Add the pedal picture to create the plugin.');
+  });
+
+  it('keeps the current picture of an edited plugin without a new one', () => {
+    expect(toPictureError({ picture: null, isNew: false })).toBe('');
+  });
+
+  it('accepts no picture without parameters', () => {
+    expect(toPictureError()).toBe('');
+  });
+});
+
+describe('validatePluginForm', () => {
+  const validValues = { ...toFormValues({ plugin: AUTOFILTER }), picture: makePicture() };
+
+  it('finds no problem in a valid form', () => {
+    expect(validatePluginForm({ values: validValues, isNew: true })).toEqual({
+      name: '', brand: '', picture: '', controlPorts: ['', '']
+    });
+  });
+
+  it.each(['', '  '])('asks for a name for %p', name => {
+    expect(validatePluginForm({ values: { ...validValues, name } }).name)
+      .toBe('The name is required: it gives the id of the plugin.');
+  });
+
+  it('asks for a letter or a digit in a name that gives no id', () => {
+    expect(validatePluginForm({ values: { ...validValues, name: '***' } }).name)
+      .toBe('Use a letter or a digit in the name: it gives the id of the plugin.');
+  });
+
+  it.each(['', '   '])('asks for a brand for %p', brand => {
+    expect(validatePluginForm({ values: { ...validValues, brand } }).brand)
+      .toBe('The brand is required.');
+  });
+
+  it('asks for a picture to create a plugin, not to edit one', () => {
+    const values = { ...validValues, picture: null };
+
+    expect(validatePluginForm({ values, isNew: true }).picture)
+      .toBe('Add the pedal picture to create the plugin.');
+    expect(validatePluginForm({ values, isNew: false }).picture).toBe('');
+  });
+
+  it('checks each control, in its order', () => {
+    const values = { ...validValues, controlPorts: [VALID_PORT, { ...VALID_PORT, name: '' }] };
+
+    expect(validatePluginForm({ values }).controlPorts).toEqual(['', 'Give this control a name.']);
+  });
+
+  it('checks an empty form without parameters', () => {
+    expect(validatePluginForm()).toEqual({
+      name: 'The name is required: it gives the id of the plugin.',
+      brand: 'The brand is required.',
+      picture: '',
+      controlPorts: []
+    });
+  });
+});
+
+describe('countProblems', () => {
+  it('counts the fields and the controls with a message', () => {
+    expect(countProblems({
+      name: '', brand: 'The brand is required.', picture: 'Add it.', controlPorts: ['', 'Name it.']
+    })).toBe(3);
+  });
+
+  it.each([undefined, null, {}, { controlPorts: 'none' }])('counts no problem for %p', errors => {
+    expect(countProblems(errors)).toBe(0);
+  });
+});
+
+describe('toControlPorts', () => {
+  it('saves the values as numbers, the name trimmed, with the other fields of the port', () => {
+    const rows = toPortRows({ controlPorts: AUTOFILTER.controlPorts });
+    rows[0].name = ' Mode ';
+    rows[0].default = '0.5';
+
+    expect(toControlPorts(rows)).toEqual([
+      {
+        symbol: 'mode', name: 'Mode', default: 0.5, min: 0, max: 1
+      },
+      {
+        name: 'Frequency', default: 2500, min: 20, max: 3400
+      }
+    ]);
+  });
+
+  it.each([undefined, null, 'ports'])('saves no port for %p', rows => {
+    expect(toControlPorts(rows)).toEqual([]);
+  });
+});
+
+describe('buildPluginFormData', () => {
+  it('sends each field trimmed, the categories joined, the author and the controls as JSON', () => {
+    const values = {
+      ...toFormValues({ plugin: AUTOFILTER }),
+      name: ' AutoFilter ',
+      categories: ['Filter', 'Delay'],
+      authorName: ' MOD Team '
+    };
+    const formData = buildPluginFormData({ values, author: AUTOFILTER.author });
+
+    expect(Object.fromEntries(formData.entries())).toEqual({
+      name: 'AutoFilter',
+      label: 'AutoFilter',
+      brand: 'CAPS',
+      version: '1:9.24-9',
+      uri: 'http://moddevices.com/plugins/caps/AutoFilter',
+      description: 'A versatile selection of filters.',
+      categories: 'Filter, Delay',
+      author: JSON.stringify({
+        name: 'MOD Team', avatarUrl: '', homepage: 'https://moddevices.com'
+      }),
+      controlPorts: JSON.stringify([
+        {
+          symbol: 'mode', name: 'Mode', default: 0, min: 0, max: 1
+        },
+        {
+          name: 'Frequency', default: 2500, min: 20, max: 3400
+        }
+      ])
+    });
+  });
+
+  it('sends the chosen picture', () => {
+    const picture = makePicture();
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture } });
+
+    expect(formData.get('image')).toBe(picture);
+  });
+
+  it('sends no picture when none was chosen', () => {
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture: null } });
+
+    expect(formData.has('image')).toBe(false);
+  });
+
+  it('sends empty fields and lists without parameters', () => {
+    const fields = Object.fromEntries(buildPluginFormData().entries());
+
+    expect(fields).toMatchObject({
+      name: '', categories: '', author: '{"name":"","avatarUrl":""}', controlPorts: '[]'
+    });
+  });
+
+  it.each([
+    ['categories that are not a list', { categories: 'Filter' }, 'categories', ''],
+    ['an author that is not an object', { authorName: 'MOD' }, 'author',
+      '{"name":"MOD","avatarUrl":""}']
+  ])('reads %s safely', (label, values, field, expected) => {
+    expect(buildPluginFormData({ values, author: 'MOD Team' }).get(field)).toBe(expected);
+  });
+});
+
+describe('toShownName', () => {
+  it.each([
+    [{ label: ' Overdrive ', name: 'MDA Overdrive' }, 'Overdrive'],
+    [{ label: ' ', name: 'MDA Overdrive' }, 'MDA Overdrive'],
+    [{ label: '', name: '' }, 'New plugin'],
+    [{ label: 42, name: null }, 'New plugin'],
+    [undefined, 'New plugin']
+  ])('shows %o as %p', (values, expected) => {
+    expect(toShownName(values)).toBe(expected);
+  });
+});
+
+describe('toPreviewDetails', () => {
+  it('gives the brand, the first category and the number of controls', () => {
+    const values = toFormValues({ plugin: { ...AUTOFILTER, categories: ['Filter', 'Delay'] } });
+
+    expect(toPreviewDetails(values))
+      .toBe('CAPS, Filter, 2 controls');
+  });
+
+  it('says one control in the singular', () => {
+    expect(toPreviewDetails({
+      brand: 'MDA', categories: ['Distortion'], controlPorts: [VALID_PORT]
+    }))
+      .toBe('MDA, Distortion, 1 control');
+  });
+
+  it('stands in for a missing brand and category', () => {
+    expect(toPreviewDetails({ brand: ' ', categories: [], controlPorts: [] }))
+      .toBe('No brand yet, No category, 0 controls');
+  });
+
+  it('reads values of the wrong type without parameters', () => {
+    expect(toPreviewDetails()).toBe('No brand yet, No category, 0 controls');
+    expect(toPreviewDetails({ categories: 'Filter', controlPorts: 'ports' }))
+      .toBe('No brand yet, No category, 0 controls');
+  });
+});
+
+describe('toSaveStatus', () => {
+  it.each([
+    ['a save under way', { isSaving: true, isDirty: true }, 'Saving…'],
+    ['problems after a try', { hasTried: true, problemCount: 3, isDirty: true },
+      '3 problems to fix'],
+    ['one problem after a try', { hasTried: true, problemCount: 1 }, '1 problem to fix'],
+    ['problems before a try', { hasTried: false, problemCount: 3, isDirty: true },
+      'You have unsaved changes.'],
+    ['a changed form', { isDirty: true }, 'You have unsaved changes.'],
+    ['an edited plugin up to date', { isNew: false }, 'Saved, everything is up to date.'],
+    ['a new plugin untouched', { isNew: true }, 'Fields with * are required.']
+  ])('tells %s', (label, params, expected) => {
+    expect(toSaveStatus(params)).toBe(expected);
+  });
+
+  it('tells an edited plugin up to date without parameters', () => {
+    expect(toSaveStatus()).toBe('Saved, everything is up to date.');
+  });
+});
+
+describe('toSavedMessage', () => {
+  it('tells a created plugin', () => {
+    expect(toSavedMessage({ name: 'MDA Overdrive', isNew: true })).toBe('MDA Overdrive created');
+  });
+
+  it('tells saved changes', () => {
+    expect(toSavedMessage({ name: 'AutoFilter' })).toBe('Changes to AutoFilter saved');
+  });
+
+  it.each(['', ' ', undefined, 7])('names a plugin without a name %p', name => {
+    expect(toSavedMessage({ name })).toBe('Changes to New plugin saved');
+  });
+});
+
+describe('toPortFieldId', () => {
+  it('names a field of a control by the key of its row', () => {
+    expect(toPortFieldId({ key: 3, field: 'default' })).toBe('port-3-default');
+  });
+
+  it('names the name field by default', () => {
+    expect(toPortFieldId({ key: 0 })).toBe('port-0-name');
+  });
+});
+
+describe('toPortProblemField', () => {
+  it.each([
+    ['a valid control', VALID_PORT, ''],
+    ['a control without a name', { ...VALID_PORT, name: ' ' }, 'name'],
+    ['a min that is not a number', { ...VALID_PORT, min: 'low' }, 'min'],
+    ['a max that is empty', { ...VALID_PORT, max: '' }, 'max'],
+    ['a min above the max', { ...VALID_PORT, min: '2' }, 'min'],
+    ['a default out of range', { ...VALID_PORT, default: '3' }, 'default']
+  ])('picks the field of %s', (label, port, field) => {
+    expect(toPortProblemField(port)).toBe(field);
+  });
+
+  it('picks the name without a control', () => {
+    expect(toPortProblemField()).toBe('name');
+  });
+});
+
+describe('toFirstProblemId', () => {
+  const ports = [
+    { ...VALID_PORT, key: 4 },
+    {
+      ...VALID_PORT, key: 7, default: '9'
+    }
+  ];
+  const noProblem = {
+    name: '', brand: '', picture: '', controlPorts: ['', '']
+  };
+
+  it.each([
+    ['the name first', { ...noProblem, name: 'x', brand: 'x' }, 'plugin-name'],
+    ['the brand before the controls', { ...noProblem, brand: 'x', controlPorts: ['', 'x'] },
+      'plugin-brand'],
+    ['the field of the first control with a problem',
+      { ...noProblem, controlPorts: ['', 'x'], picture: 'x' }, 'port-7-default'],
+    ['the picture last', { ...noProblem, picture: 'x' }, 'plugin-picture'],
+    ['nothing without a problem', noProblem, '']
+  ])('focuses %s', (label, errors, id) => {
+    expect(toFirstProblemId({ errors, values: { controlPorts: ports } })).toBe(id);
+  });
+
+  it('focuses nothing without parameters', () => {
+    expect(toFirstProblemId()).toBe('');
+  });
+});
+
+describe('toProblemSummary', () => {
+  it.each([
+    [1, '1 field needs a fix before saving.'],
+    [3, '3 fields need a fix before saving.']
+  ])('sums up %p problems', (count, expected) => {
+    expect(toProblemSummary(count)).toBe(expected);
+  });
+
+  it.each([0, -1, 1.5, '2', undefined])('says nothing for %p', count => {
+    expect(toProblemSummary(count)).toBe('');
+  });
+});
+
+describe('toShownErrors', () => {
+  const PICTURE = new File(['pdf'], 'pedal.pdf', { type: 'application/pdf' });
+  const errors = {
+    name: 'x', brand: 'y', picture: 'z', controlPorts: ['', 'w']
+  };
+
+  it('shows every problem once a save was tried', () => {
+    expect(toShownErrors({ errors, hasTried: true })).toEqual(errors);
+  });
+
+  it('shows only the problem of a chosen picture before', () => {
+    expect(toShownErrors({ errors, picture: PICTURE })).toEqual({
+      name: '', brand: '', picture: 'z', controlPorts: []
+    });
+  });
+
+  it('hides the missing picture before a save is tried', () => {
+    expect(toShownErrors({ errors }).picture).toBe('');
+  });
+
+  it('reads missing problems as none', () => {
+    expect(toShownErrors({ errors: { name: 42, controlPorts: 'x' }, hasTried: true })).toEqual({
+      name: '', brand: '', picture: '', controlPorts: []
+    });
+  });
+
+  it('shows nothing without parameters', () => {
+    expect(toShownErrors()).toEqual({
+      name: '', brand: '', picture: '', controlPorts: []
+    });
+  });
+});
+
+describe('toLeaveDescription', () => {
+  it('tells that the changes to an edited plugin are lost', () => {
+    expect(toLeaveDescription({ name: ' AutoFilter ' }))
+      .toBe('Your changes to AutoFilter are lost if you leave.');
+  });
+
+  it('tells that a new plugin is not created yet', () => {
+    expect(toLeaveDescription({ name: 'AutoFilter', isNew: true }))
+      .toBe('The plugin is not created yet: what you typed is lost if you leave.');
+  });
+
+  it.each([undefined, '  ', 42])('names a plugin without a name %p as a new plugin', name => {
+    expect(toLeaveDescription({ name })).toBe('Your changes to New plugin are lost if you leave.');
+  });
+
+  it('describes an edit without parameters', () => {
+    expect(toLeaveDescription()).toBe('Your changes to New plugin are lost if you leave.');
+  });
+});

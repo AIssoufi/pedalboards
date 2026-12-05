@@ -1,12 +1,13 @@
 // Dependencies
 import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { screen } from '@testing-library/react';
 
 // Services
 import { PedalboardService } from '../../services';
 
 // Utils
-import { flushPromises, render, submitForm } from '../../test-utils';
+import { flushPromises, render } from '../../test-utils';
 
 // Components
 import EditPlugin from './index';
@@ -19,15 +20,13 @@ const GATE = {
   _id: 'gate',
   name: 'Gate',
   label: 'Noise gate',
-  uri: 'https://example.com/gate',
-  version: '1.0.0',
   brand: 'MDA',
   categories: ['Dynamics'],
   description: 'Cuts the noise',
   controlPorts: []
 };
 
-const REVERB = { _id: 'reverb', name: 'Reverb' };
+const REVERB = { _id: 'reverb', name: 'Reverb', brand: 'TAP' };
 
 // Routes of the page: the edit route, and any other address, where the page has no route id
 const ROUTES = [
@@ -36,159 +35,99 @@ const ROUTES = [
 ];
 
 /**
- * Renders the page at an address, and gives a function that moves it to the plugin of another id,
- * as a click on a link of the side bar would, without unmounting the page.
+ * Renders the page at an entry of the history, and gives a function that moves it to the plugin
+ * of another id, as a click on a link would, without unmounting the page.
  */
-const renderAtPath = initialPath => {
-  const router = createMemoryRouter(ROUTES, { initialEntries: [initialPath] });
+const renderAtEntry = entry => {
+  const router = createMemoryRouter(ROUTES, { initialEntries: [entry] });
   const view = render(<RouterProvider router={router} />);
   const goToPlugin = id => act(() => router.navigate(toEditPluginPath(id)));
 
-  return { ...view, goToPlugin };
+  return { ...view, router, goToPlugin };
 };
 
-const renderEditPage = id => renderAtPath(toEditPluginPath(id));
+const renderEditPage = id => renderAtEntry(toEditPluginPath(id));
 
-const readField = ({ container, name }) => container.querySelector(`[name="${name}"]`);
+const readTitle = () => screen.getByRole('heading', { level: 1 }).textContent;
+const readAlert = () => screen.queryByRole('alert')?.textContent ?? null;
 
 describe('EditPlugin', () => {
-  let view;
-
   beforeEach(() => {
     vi.spyOn(PedalboardService, 'getPlugin').mockResolvedValue({ data: GATE });
-    vi.spyOn(PedalboardService, 'updatePlugin').mockResolvedValue({ data: GATE });
   });
 
   afterEach(() => {
-    if (view) view.unmount();
-    view = undefined;
     vi.restoreAllMocks();
   });
 
-  it('fills the edit form with the plugin of the route', async () => {
-    view = renderEditPage('gate');
-    await flushPromises();
+  it('tells that the plugin of the route loads, then fills the form with it', async () => {
+    renderEditPage('gate');
 
-    const { container } = view;
+    expect(readTitle()).toBe('Edit the plugin');
+    expect(screen.getByRole('status').textContent).toBe('Loading the plugin…');
+
+    await flushPromises();
 
     expect(PedalboardService.getPlugin).toHaveBeenCalledWith('gate');
-    expect(container.querySelector('h1').textContent).toBe('Edit the plugin');
-    expect(readField({ container, name: 'name' }).value).toBe('Gate');
-    expect(readField({ container, name: 'description' }).value).toBe('Cuts the noise');
+    expect(readTitle()).toBe('Edit Noise gate');
+    expect(screen.getByRole('textbox', { name: 'Description' }).value).toBe('Cuts the noise');
   });
 
-  it('saves the plugin under the id of the route', async () => {
-    view = renderEditPage('gate');
-    await flushPromises();
-    submitForm(view.container.querySelector('form'));
-    await flushPromises();
-
-    const [[{ id, formData }]] = PedalboardService.updatePlugin.mock.calls;
-
-    expect(id).toBe('gate');
-    expect(formData.get('label')).toBe('Noise gate');
-  });
-
-  it('leaves empty the fields that the plugin does not have', async () => {
-    PedalboardService.getPlugin.mockResolvedValue({ data: { _id: 'gate', name: 'Gate' } });
-    view = renderEditPage('gate');
+  it('shows the message of a save that the navigation carried once, then drops it', async () => {
+    const { router } = renderAtEntry({
+      pathname: '/plugins/gate/edit', state: { savedMessage: 'Noise gate created' }
+    });
     await flushPromises();
 
-    const { container } = view;
-
-    expect(readField({ container, name: 'name' }).value).toBe('Gate');
-    expect(readField({ container, name: 'label' }).value).toBe('');
-    expect(readField({ container, name: 'categories' }).value).toBe('');
-  });
-
-  it('shows an empty edit form when the response has no plugin', async () => {
-    PedalboardService.getPlugin.mockResolvedValue({});
-    view = renderEditPage('gate');
-    await flushPromises();
-
-    expect(readField({ container: view.container, name: 'name' }).value).toBe('');
-  });
-
-  it('shows an empty edit form for an empty response body', async () => {
-    PedalboardService.getPlugin.mockResolvedValue(null);
-    view = renderEditPage('gate');
-    await flushPromises();
-
-    const { container } = view;
-
-    expect(readField({ container, name: 'name' }).value).toBe('');
-    expect(container.querySelector('[role="alert"]')).toBeNull();
-  });
-
-  it.each([
-    ['null', null],
-    ['a text', 'Reverb'],
-    ['a number', 42],
-    ['a list', [GATE]]
-  ])('shows an empty edit form for a plugin that is %s', async (label, data) => {
-    PedalboardService.getPlugin.mockResolvedValue({ data });
-    view = renderEditPage('gate');
-    await flushPromises();
-
-    const nameField = readField({ container: view.container, name: 'name' });
-
-    expect(nameField.value).toBe('');
-  });
-
-  it('stacks the error banner above the form, in one container', async () => {
-    PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    view = renderEditPage('gate');
-    await flushPromises();
-
-    const [banner, form] = view.container.querySelector('.edit-plugin').children;
-
-    expect(banner.getAttribute('role')).toBe('alert');
-    expect(form.classList.contains('add-plugin')).toBe(true);
+    expect(screen.getByText('Noise gate created')).toBeTruthy();
+    expect(router.state.location.state).toBeNull();
+    expect(router.state.location.pathname).toBe('/plugins/gate/edit');
   });
 
   it('shows the message of a plugin that cannot be loaded', async () => {
     PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    view = renderEditPage('gate');
+    renderEditPage('gate');
     await flushPromises();
 
-    const { container } = view;
+    expect(readAlert()).toBe('plugin not found');
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('form')).toBeNull();
+  });
 
-    expect(container.querySelector('[role="alert"]').textContent).toBe('plugin not found');
-    expect(readField({ container, name: 'name' }).value).toBe('');
+  it.each([
+    ['an empty body', null],
+    ['no plugin', {}],
+    ['a plugin that is a text', { data: 'Reverb' }],
+    ['a list', { data: [GATE] }]
+  ])('tells an answer with %s', async (label, response) => {
+    PedalboardService.getPlugin.mockResolvedValue(response);
+    renderEditPage('gate');
+    await flushPromises();
+
+    expect(readAlert()).toBe('The plugin service gave no plugin back');
+    expect(document.querySelector('form')).toBeNull();
   });
 
   it('fills the form with the plugin of a new route id', async () => {
-    view = renderEditPage('gate');
+    const view = renderEditPage('gate');
     await flushPromises();
     PedalboardService.getPlugin.mockResolvedValue({ data: REVERB });
     await view.goToPlugin('reverb');
     await flushPromises();
 
     expect(PedalboardService.getPlugin.mock.calls).toEqual([['gate'], ['reverb']]);
-    expect(readField({ container: view.container, name: 'name' }).value).toBe('Reverb');
+    expect(readTitle()).toBe('Edit Reverb');
   });
 
-  it('shows no previous plugin when the plugin of a new route id fails', async () => {
-    view = renderEditPage('gate');
-    await flushPromises();
-    PedalboardService.getPlugin.mockRejectedValue(new Error('plugin not found'));
-    await view.goToPlugin('reverb');
-    await flushPromises();
-
-    const { container } = view;
-
-    expect(container.querySelector('[role="alert"]').textContent).toBe('plugin not found');
-    expect(readField({ container, name: 'name' }).value).toBe('');
-  });
-
-  it('clears the message of a failed plugin while a new route id loads', async () => {
+  it('shows no previous plugin while the plugin of a new route id loads', async () => {
     PedalboardService.getPlugin.mockRejectedValueOnce(new Error('plugin not found'));
-    view = renderEditPage('gate');
+    const view = renderEditPage('gate');
     await flushPromises();
     PedalboardService.getPlugin.mockReturnValueOnce(new Promise(() => {}));
     await view.goToPlugin('reverb');
 
-    expect(view.container.querySelector('[role="alert"]')).toBeNull();
+    expect(readAlert()).toBeNull();
+    expect(readTitle()).toBe('Edit the plugin');
   });
 
   it('keeps the plugin of the new route id when the previous one answers last', async () => {
@@ -197,13 +136,13 @@ describe('EditPlugin', () => {
       answerPreviousPlugin = resolve;
     }));
     PedalboardService.getPlugin.mockResolvedValue({ data: REVERB });
-    view = renderEditPage('gate');
+    const view = renderEditPage('gate');
     await view.goToPlugin('reverb');
     await flushPromises();
     answerPreviousPlugin({ data: GATE });
     await flushPromises();
 
-    expect(readField({ container: view.container, name: 'name' }).value).toBe('Reverb');
+    expect(readTitle()).toBe('Edit Reverb');
   });
 
   it('updates nothing when the plugin answers after the page is left', async () => {
@@ -212,9 +151,8 @@ describe('EditPlugin', () => {
     PedalboardService.getPlugin.mockReturnValueOnce(new Promise((resolve) => {
       answerPlugin = resolve;
     }));
-    view = renderEditPage('gate');
+    const view = renderEditPage('gate');
     view.unmount();
-    view = undefined;
     answerPlugin({ data: GATE });
     await flushPromises();
 
@@ -222,10 +160,10 @@ describe('EditPlugin', () => {
   });
 
   it('requests nothing without a route id', async () => {
-    view = renderAtPath(PLUGINS_PATH);
+    renderAtEntry(PLUGINS_PATH);
     await flushPromises();
 
     expect(PedalboardService.getPlugin).not.toHaveBeenCalled();
-    expect(view.container.querySelector('h1').textContent).toBe('Edit the plugin');
+    expect(readTitle()).toBe('Edit the plugin');
   });
 });

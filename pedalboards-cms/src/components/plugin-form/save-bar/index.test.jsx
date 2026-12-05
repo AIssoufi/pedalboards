@@ -1,0 +1,55 @@
+// Dependencies
+import { screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+
+// Utils
+import { render } from '../../../test-utils';
+
+// Components
+import SaveBar from '.';
+
+const renderBar = props => render(
+  <MemoryRouter>
+    <SaveBar {...props} />
+  </MemoryRouter>
+);
+
+describe('SaveBar', () => {
+  it('tells the state of the form, and leads back to the list', () => {
+    renderBar({ status: 'You have unsaved changes.' });
+
+    expect(screen.getByRole('status').textContent).toBe('You have unsaved changes.');
+    expect(screen.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe('/plugins');
+  });
+
+  it('saves the changes of an edited plugin', () => {
+    renderBar({});
+
+    const button = screen.getByRole('button', { name: 'Save changes' });
+
+    expect(button.getAttribute('type')).toBe('submit');
+    expect(button.getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('creates a new plugin', () => {
+    renderBar({ isNew: true });
+
+    expect(screen.getByRole('button', { name: 'Create plugin' })).toBeTruthy();
+  });
+
+  it('tells that a save is under way, without disabling the focused button', () => {
+    renderBar({ isSaving: true });
+
+    const button = screen.getByRole('button', { name: 'Save changes' });
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.disabled).toBe(false);
+  });
+
+  it.each(['yes', 1])('reads %p as false', value => {
+    renderBar({ isNew: value, isSaving: value });
+
+    expect(screen.getByRole('button', { name: 'Save changes' }).getAttribute('aria-disabled'))
+      .toBe('false');
+  });
+});

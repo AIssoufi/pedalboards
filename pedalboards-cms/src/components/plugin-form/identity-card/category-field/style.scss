@@ -1,0 +1,85 @@
+.category-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The chips and the input, in one frame drawn as a field
+.category-field-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  transition:
+    border-color var(--pb-transition),
+    box-shadow var(--pb-transition);
+
+  &:hover {
+    border-color: var(--pb-line-heavy);
+  }
+
+  &:focus-within {
+    border-color: var(--pb-accent);
+    box-shadow: var(--pb-field-focus);
+  }
+
+  // The input takes the rest of the line, without a frame of its own
+  input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: 30px;
+    padding: 0 6px;
+    background: transparent;
+    border: 0;
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.category-field-chips {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-field-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  color: var(--pb-text);
+  background-color: var(--pb-control);
+  border-radius: var(--pb-radius-tag);
+  font-size: 13px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--pb-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--pb-radius-tag);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pb-text);
+      background-color: var(--pb-hover);
+    }
+  }
+}

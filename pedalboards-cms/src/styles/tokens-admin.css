@@ -11,6 +11,7 @@
   --pb-danger: #FF6B5E;           /* delete buttons and icons, invalid field border */
   --pb-danger-text: #FF8A80;      /* error messages under a field */
   --pb-danger-bg: #1F1416;
+  --pb-on-danger: #FFFFFF;        /* text of a delete button */
   --pb-ok: #3DD68C;               /* "Connected" API status, check of the success toast */
   --pb-ok-bg: rgba(61, 214, 140, 0.12);
   --pb-field-focus: 0 0 0 3px rgba(255, 178, 36, 0.2);   /* ring of a focused field, border #FFB224 */
@@ -20,6 +21,7 @@
   --pb-danger: #D93A2B;
   --pb-danger-text: #B3261E;
   --pb-danger-bg: #FDECEA;
+  --pb-on-danger: #FFFFFF;
   --pb-ok: #1E8E57;
   --pb-ok-bg: rgba(30, 142, 87, 0.10);
   --pb-field-focus: 0 0 0 3px rgba(255, 178, 36, 0.2);

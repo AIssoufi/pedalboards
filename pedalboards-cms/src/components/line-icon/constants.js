@@ -21,5 +21,13 @@ export const LINE_ICONS = Object.freeze({
   /** A pencil: edit */
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
   /** A bin: delete */
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  /** An arrow out of a tray: upload a picture */
+  upload: 'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+  /** A tick: done */
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  /** A cross: close or remove */
+  close: 'M6 6l12 12M18 6L6 18',
+  /** A triangle with a mark: a warning */
+  warning: 'M12 3 2 20h20L12 3zM12 10v4M12 17v.01'
 });

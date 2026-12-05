@@ -1,0 +1,70 @@
+.form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-header-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--pb-subtle);
+  font-size: 14px;
+
+  a {
+    color: var(--pb-muted);
+
+    &:hover {
+      color: var(--pb-text);
+    }
+  }
+
+  [aria-current='page'] {
+    color: var(--pb-text);
+    overflow-wrap: anywhere;
+  }
+}
+
+// The title and what saving does, with the pill at the end of the line
+.form-header-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--pb-muted);
+  }
+}
+
+// An amber pill with a dot
+.form-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  color: var(--pb-accent-text);
+  background-color: var(--pb-accent-tint);
+  border-radius: var(--pb-radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+
+  &::before {
+    width: 7px;
+    height: 7px;
+    background-color: var(--pb-accent);
+    border-radius: var(--pb-radius-pill);
+    content: '';
+  }
+}
