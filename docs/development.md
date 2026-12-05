@@ -199,9 +199,14 @@ holds no Cloudflare token, no email address and no secret.
    - one policy, `Owner`: action Allow, include the Emails selector with your address only.
 
    Then copy the Application Audience (AUD) Tag of the application, from its overview.
-3. **Pictures bucket.** In R2, create the bucket `pedalboards-images`, location Automatic. In its
-   settings, add a lifecycle rule `Deleted pictures`: prefix `deleted/`, delete the objects 7 days
-   after their upload. With wrangler, from any folder of the repository, both steps are:
+3. **Pictures bucket.** R2 must first be enabled on the account, once: in Storage & databases,
+   R2 Object Storage, click Add R2 subscription to my account. Nothing is due while the usage
+   stays within the free monthly limits: 10 GB stored, 1 million writes and 10 million reads.
+   Until then, wrangler answers `Please enable R2 through the Cloudflare Dashboard. [code: 10042]`.
+
+   Then, in R2, create the bucket `pedalboards-images`, location Automatic. In its settings, add a
+   lifecycle rule `Deleted pictures`: prefix `deleted/`, delete the objects 7 days after their
+   upload. With wrangler, from any folder of the repository, both steps are:
 
    ```bash
    pnpm --filter pedalboards-core-service exec wrangler r2 bucket create pedalboards-images
