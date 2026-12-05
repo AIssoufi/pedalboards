@@ -137,6 +137,11 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY` and
   `TURNSTILE_SECRET_KEY`. Without the first, `/api/auth/*` answers `503` and `/api/me` `401`;
   without a pair, its provider is not offered.
+- **Daily purge**: every day at 03:00 UTC, a Cron Trigger of `wrangler.jsonc` runs
+  [`src/db/purge.js`](src/db/purge.js). It deletes the ended sessions (with their IP address and
+  browser), the expired sign-in links (with the address they went to) and the rate limit records
+  and sign-in emails older than an hour, which Better Auth would only delete when it reads them
+  again. The privacy page of the site promises that they go within a day.
 - `pnpm check:bundle` also fails when the bundle lacks the session and origin checks.
 
 ## Data
