@@ -248,6 +248,43 @@ export const MAX_DISPLAY_NAME_LENGTH = 50;
 /** Largest JSON body of the account routes */
 export const MAX_ACCOUNT_BODY = '1kb';
 
+/** Routes of the pedalboards and of the favourites of the member, under ME_ROUTE */
+export const BOARDS_ROUTE = '/boards';
+export const FAVOURITES_ROUTE = '/favourites';
+
+/** Longest name of a pedalboard, in characters, as the site limits it (decision 0017) */
+export const MAX_BOARD_NAME_LENGTH = 60;
+
+/** Longest description of a pedalboard, in characters */
+export const MAX_BOARD_DESCRIPTION_LENGTH = 500;
+
+/** Most pedals of a pedalboard: as many plugins as one list request of the site reads */
+export const MAX_BOARD_PEDALS = MAX_PLUGIN_IDS;
+
+/** Most pedalboards of a member, which keeps one account from filling the database */
+export const MAX_BOARDS_PER_MEMBER = 100;
+
+/** Most pedalboards of one import, more than the browser keeps */
+export const MAX_IMPORTED_BOARDS = 20;
+
+/** Most favourites of a member, as the site limits them */
+export const MAX_FAVOURITES = MAX_PLUGIN_IDS;
+
+/** Longest id of a plugin in a pedalboard or the favourites, as the site limits it */
+export const MAX_PLUGIN_ID_LENGTH = 100;
+
+/** Largest JSON body of a pedalboard: 100 pedals of the longest ids, with room to spare */
+export const MAX_BOARD_BODY = '32kb';
+
+/** Largest JSON body of an import: MAX_IMPORTED_BOARDS pedalboards, and the favourites */
+export const MAX_IMPORT_BODY = '512kb';
+
+/** Letters of a public slug: lower case, without those that read alike (l, 1, o, 0) */
+export const BOARD_SLUG_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+
+/** Length of a public slug: 12 of 32 letters give 60 random bits */
+export const BOARD_SLUG_LENGTH = 12;
+
 /** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
@@ -279,6 +316,18 @@ export const MESSAGES = {
 	signInRequired: 'sign in to change the catalogue',
 	memberFound: 'signed-in member',
 	memberUpdated: 'account updated',
+	boardsFound: 'pedalboards of the member',
+	boardFound: 'pedalboard',
+	boardCreated: 'pedalboard created',
+	boardUpdated: 'pedalboard updated',
+	boardDeleted: 'pedalboard deleted',
+	boardNotFound: 'pedalboard not found',
+	boardsImported: 'pedalboards imported',
+	favouritesFound: 'favourites of the member',
+	favouriteAdded: 'favourite added',
+	favouriteRemoved: 'favourite removed',
+	favouritesImported: 'favourites imported',
+	limitReached: 'this account holds as many as it can',
 	signInToContinue: 'sign in to continue',
 	roleRequired: 'your account cannot do this',
 	accountSuspended: 'this account is suspended',

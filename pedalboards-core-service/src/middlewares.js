@@ -1,5 +1,5 @@
 import { CORS_HEADERS, MESSAGES, PRIVATE_PATHS, SAFE_METHODS } from './constants.js';
-import { ConflictError, DatabaseError, InvalidInputError } from './errors.js';
+import { ConflictError, DatabaseError, InvalidInputError, LimitReachedError } from './errors.js';
 
 /**
  * Tells whether a path is a base path or one of the paths under it.
@@ -66,7 +66,8 @@ export const sendRouteNotFound = (req, res) => {
 
 /**
  * Answers a failed request with a short JSON message: 400 for an invalid parameter, 409 for a
- * plugin that already exists, 503 when the database fails, 500 otherwise. The unexpected errors
+ * plugin that already exists or an account that holds as many pedalboards or favourites as it may,
+ * 503 when the database fails, 500 otherwise. The unexpected errors
  * are only logged, so a response never shows a stack.
  *
  * @type {import('express').ErrorRequestHandler}
@@ -81,6 +82,10 @@ export const sendError = (error, req, res, next) => {
 	}
 	if (error instanceof ConflictError) {
 		res.status(409).json({ msg: MESSAGES.pluginExists });
+		return;
+	}
+	if (error instanceof LimitReachedError) {
+		res.status(409).json({ msg: MESSAGES.limitReached });
 		return;
 	}
 	console.error(`${req.method} ${req.originalUrl} failed:`, error);

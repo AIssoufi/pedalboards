@@ -12,3 +12,8 @@ export class DatabaseError extends Error {
 export class ConflictError extends Error {
 	name = 'ConflictError';
 }
+
+/** Raised when an account would hold more pedalboards or favourites than it may: the API answers 409 */
+export class LimitReachedError extends Error {
+	name = 'LimitReachedError';
+}
