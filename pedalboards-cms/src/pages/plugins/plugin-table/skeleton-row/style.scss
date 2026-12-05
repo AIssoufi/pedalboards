@@ -1,0 +1,106 @@
+// Sizes of the row of plugin-row/style.scss, so that the table keeps its height when the rows
+// arrive
+$pedal-width: 34px;
+$pedal-height: 54px;
+$title-width: 120px;
+$title-height: 16px;
+$id-width: 88px;
+$line-height: 12px;
+$brand-width: 64px;
+$tag-width: 56px;
+$tag-height: 22px;
+$actions-width: 150px;
+$actions-height: 34px;
+// One pass of the shimmer across a row, as on the cards of the site
+$shimmer-duration: 1.4s;
+
+@keyframes skeleton-row-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.skeleton-row {
+  border-bottom: 1px solid var(--pb-line-soft);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  > td {
+    padding: 10px 8px;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+  }
+}
+
+.skeleton-row-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  // The id stands under the title, as in a plugin row
+  &:has(> .id) {
+    flex-direction: column;
+  }
+}
+
+// The shapes shimmer from the line color to the control color
+.skeleton-row-shape {
+  display: block;
+  height: $line-height;
+  border-radius: var(--pb-radius-tag);
+  background: linear-gradient(
+    90deg,
+    var(--pb-line-soft) 25%,
+    var(--pb-control) 50%,
+    var(--pb-line-soft) 75%
+  );
+  background-size: 300% 100%;
+  animation: skeleton-row-shimmer $shimmer-duration ease-in-out infinite;
+
+  &.pedal {
+    width: $pedal-width;
+    height: $pedal-height;
+  }
+
+  &.title {
+    width: $title-width;
+    height: $title-height;
+  }
+
+  &.id {
+    width: $id-width;
+  }
+
+  &.brand {
+    width: $brand-width;
+  }
+
+  &.tag {
+    width: $tag-width;
+    height: $tag-height;
+  }
+
+  &.actions {
+    width: $actions-width;
+    height: $actions-height;
+    margin-left: auto;
+    border-radius: var(--pb-radius-control);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

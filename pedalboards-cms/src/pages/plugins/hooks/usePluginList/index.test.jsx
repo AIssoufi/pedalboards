@@ -65,7 +65,7 @@ describe('usePluginList', () => {
     const hook = renderPluginList({});
 
     expect(hook.result.current).toMatchObject({
-      plugins: [], isLoading: true, hasLoaded: false, errorMessage: ''
+      plugins: [], isLoading: true, hasLoaded: false, errorMessage: '', failure: null
     });
 
     await flushPromises();
@@ -179,7 +179,22 @@ describe('usePluginList', () => {
     hook.rerender({ page: 2 });
     await flushPromises();
 
-    expect(hook.result.current.errorMessage).toBe('');
+    expect(hook.result.current).toMatchObject({ errorMessage: '', failure: null });
+  });
+
+  it('tells that the API is unreachable, with the request that failed', async () => {
+    const unavailable = Object.assign(new Error('The request failed (503)'), {
+      status: 503, requestLine: { method: 'GET', path: '/api/plugins' }
+    });
+    PedalboardService.getPlugins.mockRejectedValueOnce(unavailable);
+    const hook = renderPluginList({});
+    await flushPromises();
+
+    expect(hook.result.current.failure).toEqual({
+      message: 'The request failed (503)',
+      isUnreachable: true,
+      detail: 'GET /api/plugins failed, status 503'
+    });
   });
 
   it('loads the page again on a new version, after a change of the catalogue', async () => {

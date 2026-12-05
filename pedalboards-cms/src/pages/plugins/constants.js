@@ -59,3 +59,6 @@ export const LIST_LABEL = 'Plugin list';
 
 /** Search input of the list, which takes the focus once a deleted row leaves */
 export const SEARCH_INPUT_SELECTOR = 'input[type="search"]';
+
+/** Status of the list while a page without rows loads, read by screen readers */
+export const LOADING_TEXT = 'Loading the plugins…';

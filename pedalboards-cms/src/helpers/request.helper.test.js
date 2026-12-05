@@ -4,6 +4,7 @@ import {
   post,
   put,
   readErrorMessage,
+  readRequestFailure,
   remove
 } from './request.helper';
 
@@ -61,6 +62,7 @@ describe('RequestHelper', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error.message).toBe('plugin not found');
     expect(error.status).toBe(404);
+    expect(error.requestLine).toEqual({ method: 'GET', path: '/api/plugin/gate' });
   });
 
   it('rejects the first status out of the 2xx range', async () => {
@@ -93,6 +95,10 @@ describe('RequestHelper', () => {
 
     expect(error.message).toBe('The plugin service is not responding');
     expect(error.status).toBeUndefined();
+    expect(error).toMatchObject({
+      isNetworkError: true,
+      requestLine: { method: 'GET', path: '/api/plugin/gate' }
+    });
   });
 
   it('lets the browser set the content type of a form', async () => {
@@ -179,5 +185,89 @@ describe('readErrorMessage', () => {
   it('gives a generic message without an error', () => {
     expect(readErrorMessage(undefined)).toBe('The request failed');
     expect(readErrorMessage(null)).toBe('The request failed');
+  });
+});
+
+describe('RequestHelper request lines', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('names the method and the path of a failed request, without its query', async () => {
+    respondWith({ status: 503, body: {} });
+
+    const error = await remove(`${URL}?page=1`).catch(caught => caught);
+
+    expect(error.requestLine).toEqual({ method: 'DELETE', path: '/api/plugin/gate' });
+  });
+
+  it('reads a relative address against the page', async () => {
+    globalThis.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const error = await post({ url: '/api/plugins' }).catch(caught => caught);
+
+    expect(error.requestLine).toEqual({ method: 'POST', path: '/api/plugins' });
+  });
+
+  it('keeps an address that it cannot read as it is', async () => {
+    globalThis.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const error = await get('http://[bad').catch(caught => caught);
+
+    expect(error.requestLine).toEqual({ method: 'GET', path: 'http://[bad' });
+  });
+});
+
+describe('readRequestFailure', () => {
+  const PLUGINS_LINE = { method: 'GET', path: '/api/plugins' };
+
+  it.each([502, 503, 504])('tells that the API is unreachable for the status %p', status => {
+    const error = Object.assign(new Error(`The request failed (${status})`), {
+      status, requestLine: PLUGINS_LINE
+    });
+
+    expect(readRequestFailure(error)).toEqual({
+      message: `The request failed (${status})`,
+      isUnreachable: true,
+      detail: `GET /api/plugins failed, status ${status}`
+    });
+  });
+
+  it('tells that the API is unreachable when it gave no answer', () => {
+    const error = Object.assign(new Error('The plugin service is not responding'), {
+      isNetworkError: true, requestLine: PLUGINS_LINE
+    });
+
+    expect(readRequestFailure(error)).toMatchObject({
+      isUnreachable: true, detail: 'GET /api/plugins failed, no answer'
+    });
+  });
+
+  it.each([400, 404, 409, 500])('keeps the message of the API for the status %p', status => {
+    const error = Object.assign(new Error('plugin not found'), {
+      status, requestLine: PLUGINS_LINE
+    });
+
+    expect(readRequestFailure(error)).toMatchObject({
+      message: 'plugin not found', isUnreachable: false
+    });
+  });
+
+  it.each([
+    ['without a request line', { status: 503 }],
+    ['without a status', { requestLine: PLUGINS_LINE }],
+    ['with a broken request line', { status: 503, requestLine: { method: 7, path: null } }]
+  ])('tells no failed request %s', (_case, fields) => {
+    expect(readRequestFailure(Object.assign(new Error('x'), fields)).detail).toBe('');
+  });
+
+  it.each([undefined, null, 'down', 42])('reads a failure from %p', error => {
+    expect(readRequestFailure(error)).toEqual({
+      message: 'The request failed', isUnreachable: false, detail: ''
+    });
   });
 });

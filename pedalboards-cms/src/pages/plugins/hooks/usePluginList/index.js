@@ -31,6 +31,8 @@ import { readListAnswer } from './utils';
  * @property {boolean} isLoading - Whether the page of the current search and page is loading.
  * @property {boolean} hasLoaded - Whether a first answer came, so that the count it gives can show.
  * @property {string} errorMessage - Message of the last failed request, empty after a success.
+ * @property {import('../../../../helpers/request.helper').RequestFailure|null} failure - What the
+ *   last failed request means, such as an unreachable API, or null after a success.
  * @property {number} version - Number of the changes made to the catalogue, which the counts
  *   of the page reload on.
  * @property {() => void} reload - Loads the page and the counts again, after a change of the
@@ -47,7 +49,7 @@ import { readListAnswer } from './utils';
  */
 const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) => {
   const [listPage, setListPage] = useState(EMPTY_LIST_PAGE);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [requestError, setRequestError] = useState(null);
   const [version, setVersion] = useState(0);
   // Key of the last request that answered: the list loads while it differs from the current one
   const [answeredKey, setAnsweredKey] = useState(null);
@@ -76,12 +78,12 @@ const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) =
       }
 
       setListPage(answer);
-      setErrorMessage('');
+      setRequestError(null);
       setAnsweredKey(requestKey);
     }, error => {
       if (!isCurrentRequest) return;
 
-      setErrorMessage(RequestHelper.readErrorMessage(error));
+      setRequestError(error);
       setAnsweredKey(requestKey);
     });
 
@@ -91,12 +93,14 @@ const usePluginList = ({ query = '', page = FIRST_PAGE, onPastLastPage } = {}) =
   }, [query, page, version, requestKey]);
 
   const reload = () => setVersion(currentVersion => currentVersion + 1);
+  const failure = requestError === null ? null : RequestHelper.readRequestFailure(requestError);
 
   return {
     ...listPage,
     isLoading: answeredKey !== requestKey,
     hasLoaded: answeredKey !== null,
-    errorMessage,
+    errorMessage: failure?.message ?? '',
+    failure,
     version,
     reload
   };
