@@ -5,7 +5,8 @@ import StorageTable from './storage-table';
 // Constants
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, OWNER_NAME } from '../../constants/owner';
 import {
-  CNIL_LABEL, CNIL_URL, LEDE_TEXT, PAGE_NAME, UPDATED_ON
+  CNIL_LABEL, CNIL_URL, LEDE_TEXT, PAGE_NAME, TURNSTILE_ADDENDUM_LABEL, TURNSTILE_ADDENDUM_URL,
+  UPDATED_ON
 } from './constants';
 
 // Sentence under the heading, with the date of the last change
@@ -74,6 +75,14 @@ const SECTIONS = [
           that a request for a sign-in link comes from a person; GitHub or Google confirm who you
           are when you sign in with them; Resend sends the sign-in links. Nobody buys or receives
           your data for advertising.
+        </p>
+        <p>
+          The check of Cloudflare, Turnstile, runs without showing anything: it reads signals of
+          your browser and of your device, under the
+          {' '}
+          <a href={TURNSTILE_ADDENDUM_URL}>{TURNSTILE_ADDENDUM_LABEL}</a>
+          {' '}
+          of Cloudflare.
         </p>
         <p>
           These companies are based in the United States, so your data may be processed there, under

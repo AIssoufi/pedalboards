@@ -12,3 +12,9 @@ export const CNIL_URL = 'https://www.cnil.fr/';
 
 /** Text of the link to the site of the authority. */
 export const CNIL_LABEL = 'cnil.fr';
+
+/** Terms of Cloudflare for the data of the visitors that its Turnstile check sees. */
+export const TURNSTILE_ADDENDUM_URL = 'https://www.cloudflare.com/turnstile-privacy-policy/';
+
+/** Text of the link to the Turnstile terms of Cloudflare. */
+export const TURNSTILE_ADDENDUM_LABEL = 'Turnstile Privacy Addendum';
