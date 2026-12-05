@@ -201,11 +201,11 @@ holds no Cloudflare token, no email address and no secret.
    Then copy the Application Audience (AUD) Tag of the application, from its overview.
 3. **Pictures bucket.** In R2, create the bucket `pedalboards-images`, location Automatic. In its
    settings, add a lifecycle rule `Deleted pictures`: prefix `deleted/`, delete the objects 7 days
-   after their upload. With wrangler, from `pedalboards-core-service`, both steps are:
+   after their upload. With wrangler, from any folder of the repository, both steps are:
 
    ```bash
-   pnpm exec wrangler r2 bucket create pedalboards-images
-   pnpm exec wrangler r2 bucket lifecycle add pedalboards-images deleted-pictures deleted/ --expire-days 7
+   pnpm --filter pedalboards-core-service exec wrangler r2 bucket create pedalboards-images
+   pnpm --filter pedalboards-core-service exec wrangler r2 bucket lifecycle add pedalboards-images deleted-pictures deleted/ --expire-days 7
    ```
 
 4. **Values for the Worker.** Give the agent the team domain and the audience tag. They are not
@@ -226,26 +226,51 @@ curl -sI https://pedalboards.issoufi.fr/api/admin/plugins | head -3
 
 ### Undo a change
 
-D1 Time Travel restores the whole database to any minute of the last 7 days on the free plan (30
-on Workers Paid), later changes included. Sign in with `pnpm exec wrangler login`, then, from
-`pedalboards-core-service`:
+D1 Time Travel restores the whole database of the site to any minute of the last 7 days on the
+free plan (30 on Workers Paid). The restore replaces it whole: every change made after that
+minute is lost too, so restore only to undo a mistake, never to try the steps.
 
-1. Note the time just before the mistake, in UTC, such as `2026-12-05T14:30:00Z`. The restore
-   prints the bookmark of the current state first: keep it, to come back to it.
-2. Restore the database:
+The commands run from any folder of the repository: `pnpm --filter pedalboards-core-service
+exec` runs the wrangler of the API, which the root does not install. Sign in first:
+
+```bash
+pnpm --filter pedalboards-core-service exec wrangler login
+```
+
+1. Note the bookmark of the current state, to come back to it. This command and the next one
+   only read, and change nothing:
 
    ```bash
-   pnpm exec wrangler d1 time-travel restore pedalboards --timestamp=2026-12-05T14:30:00Z
+   pnpm --filter pedalboards-core-service exec wrangler d1 time-travel info pedalboards
    ```
 
-3. Bring back the picture of each plugin deleted since then. The admin moves the picture of a
+2. Find the time just before the mistake, in UTC, written as `YYYY-MM-DDTHH:MM:SSZ`: `date -u`
+   gives the current one. Check that the database has a state at that time, in place of
+   `<time before the mistake>`:
+
+   ```bash
+   pnpm --filter pedalboards-core-service exec wrangler d1 time-travel info pedalboards --timestamp=<time before the mistake>
+   ```
+
+3. Restore the database to that time:
+
+   ```bash
+   pnpm --filter pedalboards-core-service exec wrangler d1 time-travel restore pedalboards --timestamp=<time before the mistake>
+   ```
+
+4. Bring back the picture of each plugin deleted since then. The admin moves the picture of a
    deleted plugin to `deleted/<id>` in the bucket, where it stays 7 days. Give the copy the type
    of the picture (`image/png`, `image/jpeg`, `image/gif` or `image/webp`), which the API serves
    it with:
 
    ```bash
-   pnpm exec wrangler r2 object get pedalboards-images/deleted/<id> --file picture --remote
-   pnpm exec wrangler r2 object put pedalboards-images/plugins/<id> --file picture --content-type image/png --remote
+   pnpm --filter pedalboards-core-service exec wrangler r2 object get pedalboards-images/deleted/<id> --file picture --remote
+   pnpm --filter pedalboards-core-service exec wrangler r2 object put pedalboards-images/plugins/<id> --file picture --content-type image/png --remote
    ```
 
-4. To cancel the restore, run step 2 again with `--bookmark=<the bookmark of step 1>`.
+   `--file picture` writes and reads the file `picture` in `pedalboards-core-service`.
+5. To cancel the restore, go back to the bookmark of step 1:
+
+   ```bash
+   pnpm --filter pedalboards-core-service exec wrangler d1 time-travel restore pedalboards --bookmark=<the bookmark of step 1>
+   ```
