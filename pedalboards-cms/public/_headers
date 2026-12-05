@@ -1,0 +1,26 @@
+# Headers that Cloudflare Pages adds to the files of the admin build, which Vite copies from
+# `public/`. The API is the Worker on /api/*, which sends its own headers. Syntax:
+# https://developers.cloudflare.com/pages/configuration/headers/
+#
+# Cloudflare Access stands in front of the whole host, so only the signed-in owner gets these
+# files. The Content Security Policy blocks what it does not allow, and the browser logs each
+# violation in the console. It allows:
+# - the API on the origin of the admin, with no cross-origin request;
+# - the pictures that the admin uploads, which the public site serves, and the screenshots of the
+#   MOD Devices API;
+# - the blob: address of the picture chosen in the form, which its preview shows before the
+#   upload.
+# React sets the style attributes through the DOM, which the policy allows.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+  Referrer-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://pedalboards.issoufi.fr https://api.moddevices.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Vite names each file of assets/ after a hash of its content, so a file never changes: the
+# browser keeps it for a year without asking the server again
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -105,7 +105,7 @@ store:
 | Job          | Steps                                                                           |
 |--------------|---------------------------------------------------------------------------------|
 | Frontend     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
-| CMS          | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
+| CMS          | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service | `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
@@ -116,6 +116,9 @@ store:
   development-only code, such as the state checks of Redux Toolkit, when its stylesheets hold a
   `data:` URL, which the Content Security Policy refuses, or when its `_headers` file lacks a
   security or cache header: a report-only Content Security Policy does not count.
+- The `pnpm run check:bundle` of the CMS, with the helpers of that check, fails when its
+  stylesheets hold a `data:` URL, or when its `_headers` file lacks a security or cache header,
+  `X-Robots-Tag` included.
 - Both apps run Vitest once (`vitest run`); `CI=true` tells it that it runs in a CI, with no
   interactive output.
 - `pnpm run check:dev-server` starts the dev server of the app on a free port, checks that the
@@ -149,10 +152,11 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
 | --- | --- | --- | --- |
 | Frontend | Pages project `pedalboards` | the repository root, `pnpm --filter pedalboards-frontend build` | [`wrangler.jsonc`](../wrangler.jsonc) |
 | API | Worker `pedalboards-api` on `pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*`, D1 database `pedalboards`, R2 bucket `pedalboards-images` | `pedalboards-core-service`, `pnpm run deploy` | [`pedalboards-core-service/wrangler.jsonc`](../pedalboards-core-service/wrangler.jsonc) |
-| CMS | not deployed | none | none |
+| Admin | Pages project `pedalboards-admin` on `admin.pedalboards.issoufi.fr`, behind Cloudflare Access | `pedalboards-cms`, `pnpm install --frozen-lockfile && pnpm run build` | [`pedalboards-cms/wrangler.jsonc`](../pedalboards-cms/wrangler.jsonc) |
 
-- Cloudflare builds and deploys both on each push to `master`, through its GitHub connection:
-  Pages for the frontend, Workers Builds for the API. Nothing in GitHub holds a Cloudflare token.
+- Cloudflare builds and deploys all three on each push to `master`, through its GitHub
+  connection: Pages for the frontend and the admin, Workers Builds for the API. Nothing in
+  GitHub holds a Cloudflare token.
 - `pnpm run deploy` applies the D1 migrations that the remote database lacks, then deploys the
   Worker.
 - `.env.production` sets `VITE_CORE_SERVICE` to `https://pedalboards.issoufi.fr` for every
@@ -160,14 +164,17 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   deployments, on `*.pages.dev`, call it across origins, which the CORS headers of the Worker
   allow. The Preview variables of the Pages settings did not reach the build.
 - `.env.production` leaves `VITE_BACKEND` empty too, so the header hides its "Admin Panel"
-  link. The CMS is not deployed yet
-  ([#269](https://github.com/AIssoufi/pedalboards/issues/269)), and the admin routes of the API
+  link: no page of the site links to the admin. The admin and the admin routes of the API
   answer the owner signed in with Cloudflare Access only ([Online admin](#online-admin)).
 - [`pedalboards-frontend/public/_headers`](../pedalboards-frontend/public/_headers) sets the
   headers that Pages sends with the site: `Strict-Transport-Security`, `X-Frame-Options`, a
   `Permissions-Policy`, a `Content-Security-Policy` that blocks what it does not allow and logs
   each violation in the console, and a one-year `immutable` cache on `/assets/*`, whose file
   names hold a hash of their content. The Worker sends its own headers.
+- [`pedalboards-cms/public/_headers`](../pedalboards-cms/public/_headers) sets the same headers
+  for the admin, with `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: same-origin`. Its policy also allows the pictures of the public site and
+  the `blob:` address of the picture chosen in the form, which its preview shows.
 - `robots.txt` names [`sitemap.xml`](../pedalboards-frontend/public/sitemap.xml), which lists
   `/plugins` and the page of each plugin. Each page renders one canonical link on
   https://pedalboards.issoufi.fr with no query string, on a preview deployment too, so the
@@ -223,18 +230,31 @@ holds no Cloudflare token, no email address and no secret.
    `pedalboards-core-service/wrangler.jsonc`. While one of them is empty, every admin route
    answers `401`. Step 3 comes before the first deploy with the bucket binding: Workers Builds
    fails to deploy a Worker bound to a bucket that does not exist.
-5. **Pages project of the admin**, once the admin builds with Vite
-   ([#263](https://github.com/AIssoufi/pedalboards/issues/263)): in Workers & Pages, create a
-   Pages project `pedalboards-admin` from the GitHub repository, production branch `master`, then
-   add the custom domain `admin.pedalboards.issoufi.fr`. Its build settings come with
-   [#269](https://github.com/AIssoufi/pedalboards/issues/269).
+5. **Pages project of the admin.** In Workers & Pages, create a Pages project from the GitHub
+   repository, with these build settings:
+   - project name `pedalboards-admin`, production branch `master`;
+   - framework preset None, root directory `pedalboards-cms`. Pages then reads
+     [`pedalboards-cms/wrangler.jsonc`](../pedalboards-cms/wrangler.jsonc), whose output folder
+     is `build`, rather than the `wrangler.jsonc` of the site at the repository root;
+   - build command `pnpm install --frozen-lockfile && pnpm run build`: the lockfile sits at the
+     repository root, above the root directory, so the build installs the workspace itself;
+   - build variables `NODE_VERSION` `26`, the version of `.nvmrc`, and `PNPM_VERSION`
+     `12.14.0`, the `packageManager` of the root `package.json`: both files sit above the root
+     directory too.
 
-To check steps 1 and 2, ask for an admin route without signing in: Access answers with a redirect
-to its login page, never with the API.
+   Then add the custom domain `admin.pedalboards.issoufi.fr`. The Access application of step 2
+   already covers it, so its first visit shows the login of Access.
+
+To check steps 1, 2 and 5, ask for an admin route and an admin page without signing in: Access
+answers each with a redirect to its login page, never with the API nor the admin.
 
 ```bash
 curl -sI https://pedalboards.issoufi.fr/api/admin/plugins | head -3
+curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
 ```
+
+Then sign in on https://admin.pedalboards.issoufi.fr: the side bar shows your email. Edit a
+plugin, save, and open its page on the site with the On the site link: it shows the change.
 
 ### Undo a change
 

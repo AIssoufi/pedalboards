@@ -26,6 +26,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "check:dev-server": "node ../tools/dev-server-check/check-dev-server.mjs"
   },
   "dependencies": {

@@ -3,9 +3,10 @@
 The admin app of the plugins: it creates, edits and deletes them, with their image. React 19 and
 the data router of React Router 8, built with Vite and tested with Vitest (decision records
 [0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
-[0016](../docs/decisions/0016-data-router-in-the-admin.md)). It is not deployed yet: it runs
-against the local API, until it goes online behind Cloudflare Access
-([decision record](../docs/decisions/0014-put-the-admin-online.md)).
+[0016](../docs/decisions/0016-data-router-in-the-admin.md)). Cloudflare Pages deploys it from
+`master` to https://admin.pedalboards.issoufi.fr, behind Cloudflare Access
+([decision record](../docs/decisions/0014-put-the-admin-online.md)). Locally, it runs against
+the local API.
 
 ## Run it against the local API
 
@@ -95,4 +96,5 @@ the delete actions, the errors and the confirmations in
 | `pnpm lint` | Lints the CMS with ESLint, failing on any warning |
 | `pnpm build` | Builds the CMS into `build` |
 | `pnpm preview` | Serves the build, to check it before a deploy |
+| `pnpm check:bundle` | Fails when a stylesheet of the build holds a `data:` URL, or `_headers` lacks a security or cache header |
 | `pnpm check:dev-server` | Checks that the dev server starts and serves the page and its scripts |

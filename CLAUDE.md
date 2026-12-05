@@ -7,8 +7,9 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 
 - `pedalboards-frontend`: the store, Vite and React, with Redux Toolkit. Cloudflare Pages
   deploys it from `master` to https://pedalboards.issoufi.fr.
-- `pedalboards-cms`: the admin panel, Vite and React, without Redux. It is not deployed yet: it
-  will be, behind Cloudflare Access ([decision 0014](docs/decisions/0014-put-the-admin-online.md)).
+- `pedalboards-cms`: the admin panel, Vite and React, without Redux. Cloudflare Pages deploys it
+  from `master` to https://admin.pedalboards.issoufi.fr, behind Cloudflare Access
+  ([decision 0014](docs/decisions/0014-put-the-admin-online.md)).
 - `pedalboards-core-service`: the API, Express 5 in a Cloudflare Worker on D1 and R2. The
   deployed Worker serves the read routes, and the admin routes behind Cloudflare Access;
   `start:local` serves them under a fixed local identity.
@@ -24,7 +25,7 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
 - In `pedalboards-frontend`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
 - In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
-  `pnpm run check:dev-server`.
+  `pnpm run check:bundle`, `pnpm run check:dev-server`.
 - In `pedalboards-core-service`: `pnpm test`, `pnpm run build`, `pnpm run check:bundle`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`.
 
