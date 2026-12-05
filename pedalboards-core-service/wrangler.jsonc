@@ -25,8 +25,8 @@
 	"vars": {
 		// The team and the application of Cloudflare Access, which are not secrets (decision 0014). While
 		// one of them is empty, every admin route answers 401
-		"ACCESS_TEAM_DOMAIN": "",
-		"ACCESS_AUDIENCE": "",
+		"ACCESS_TEAM_DOMAIN": "bold-morning-5e7b.cloudflareaccess.com",
+		"ACCESS_AUDIENCE": "6bd9c3a8ff1acd4ef50c6aacb6b51f3243785c4e5ae3f720741b89d3dda7b2ca",
 		// Origin of the picture addresses, which the site shows: never the admin host, which Access closes
 		"PUBLIC_ORIGIN": "https://pedalboards.issoufi.fr"
 	},
