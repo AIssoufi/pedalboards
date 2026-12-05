@@ -2,7 +2,11 @@
 import {
   act, fireEvent, render, screen, within
 } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+
+// Redux
+import setupStore from '../../redux/store';
 
 // Constants
 import { REPOSITORY_URL } from '../../constants/repository';
@@ -11,24 +15,30 @@ import { ADMIN_PANEL_LABEL, ADMIN_PANEL_PATH, MENU_PANEL_ID } from './constants'
 const CMS_URL = 'http://localhost:3002';
 const CATALOGUE_LABEL = 'Catalogue';
 const COMPARE_LABEL = 'Compare';
+const BOARD_LABEL = 'My pedalboard';
 const MENU_LABEL = 'Menu';
 
 /**
- * Renders the header in a router, with the given CMS address. The header reads the address when
- * its module loads, so its module loads again after the address changes.
+ * Renders the header in a router and a store, with the given CMS address. The header reads the
+ * address when its module loads, so its module loads again after the address changes.
  *
  * @param {Object} [params]
  * @param {string} [params.cmsUrl] - Value of `VITE_BACKEND`. @default ''
  * @param {string} [params.url] - URL the router starts at. @default '/plugins'
+ * @param {string[]} [params.boardIds] - Plugins of the board, which the badge counts. @default []
  * @returns {Promise<import('react-router').DataRouter>} The router, to change the page.
  */
-const renderHeader = async ({ cmsUrl = '', url = '/plugins' } = {}) => {
+const renderHeader = async ({ cmsUrl = '', url = '/plugins', boardIds = [] } = {}) => {
   vi.stubEnv('VITE_BACKEND', cmsUrl);
   vi.resetModules();
   const { default: Header } = await import('./index');
   const router = createMemoryRouter([{ path: '*', element: <Header /> }], { initialEntries: [url] });
 
-  render(<RouterProvider router={router} />);
+  const store = setupStore({
+    preloadedState: { board: { name: 'Rig', pedals: boardIds.map(id => ({ id, isOn: true })) } }
+  });
+
+  render(<Provider store={store}><RouterProvider router={router} /></Provider>);
   return router;
 };
 
@@ -48,11 +58,12 @@ describe('links', () => {
     expect(screen.getByRole('link', { name: 'Pedalboards' }).getAttribute('href')).toBe('/plugins');
   });
 
-  it('lists the catalogue, then the compare page, in the main navigation', async () => {
+  it('lists the catalogue, the pedalboard, then the compare page, in the main navigation', async () => {
     await renderHeader();
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link').map(link => link.textContent)).toEqual([CATALOGUE_LABEL, COMPARE_LABEL]);
+    expect(within(nav).getAllByRole('link').map(link => link.textContent)).toEqual([CATALOGUE_LABEL, BOARD_LABEL, COMPARE_LABEL]);
+    expect(within(nav).getByRole('link', { name: BOARD_LABEL }).getAttribute('href')).toBe('/board');
     expect(within(nav).getByRole('link', { name: CATALOGUE_LABEL }).getAttribute('href')).toBe('/plugins');
     expect(within(nav).getByRole('link', { name: COMPARE_LABEL }).getAttribute('href')).toBe('/compare');
   });
@@ -65,6 +76,30 @@ describe('links', () => {
     await renderHeader({ url });
 
     expect(screen.getByRole('link', { name: COMPARE_LABEL }).getAttribute('aria-current')).toBe(current);
+  });
+
+  it.each([
+    ['the pedalboard', '/board', 'page'],
+    ['a shared pedalboard', '/board?chain=abgate', 'page'],
+    ['the catalogue', '/plugins', null]
+  ])('marks the pedalboard as current on %s', async (description, url, current) => {
+    await renderHeader({ url });
+
+    expect(screen.getByRole('link', { name: BOARD_LABEL }).getAttribute('aria-current')).toBe(current);
+  });
+
+  it('counts the pedals of the board in a badge, which its name reads', async () => {
+    await renderHeader({ boardIds: ['abgate', 'c-autofilter', 'rkr-distortion'] });
+
+    const link = screen.getByRole('link', { name: `${BOARD_LABEL} (3 pedals)` });
+    expect(link.textContent).toBe(`${BOARD_LABEL}3`);
+    expect(link.querySelector('.nav-item-badge').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows no badge for an empty board', async () => {
+    await renderHeader();
+
+    expect(screen.getByRole('link', { name: BOARD_LABEL }).querySelector('.nav-item-badge')).toBeNull();
   });
 
   it.each([

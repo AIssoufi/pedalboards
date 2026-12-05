@@ -2,12 +2,12 @@
 import { PERSISTED_SLICES } from './constants';
 
 // Utils
-import { writeStoredList } from '../../utils/stored-list';
+import { writeStoredValue } from '../../utils/stored-value';
 
 /**
- * Creates the middleware that keeps the favourites and the compare selection in the browser:
- * after each action that changes one of their slices, it writes the list of that slice to
- * localStorage. A blocked or full storage keeps them for this page only.
+ * Creates the middleware that keeps the favourites, the compare selection and the board in the
+ * browser: after each action that changes one of their slices, it writes the value of that slice
+ * to localStorage. A blocked or full storage keeps them for this page only.
  *
  * @param {Object} [params]
  * @param {typeof PERSISTED_SLICES} [params.slices] - Slices to keep. @default PERSISTED_SLICES
@@ -22,8 +22,8 @@ const createPersistenceMiddleware = ({ slices = PERSISTED_SLICES, getStorage } =
 
   slices
     .filter(({ sliceName }) => currentState[sliceName] !== previousState[sliceName])
-    .forEach(({ sliceName, storageKey, toList }) => {
-      writeStoredList({ key: storageKey, items: toList(currentState[sliceName]), getStorage });
+    .forEach(({ sliceName, storageKey, toStoredValue }) => {
+      writeStoredValue({ key: storageKey, value: toStoredValue(currentState[sliceName]), getStorage });
     });
 
   return result;

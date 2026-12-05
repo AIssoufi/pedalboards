@@ -1,0 +1,48 @@
+@use '../../../styles/controls';
+
+$dialog-max-width: 600px;
+$code-max-height: 280px;
+$code-radius: 12px;
+
+.export-dialog {
+  max-width: $dialog-max-width;
+}
+
+.export-dialog-code {
+  max-height: $code-max-height;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  color: var(--pb-text-2);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line);
+  border-radius: $code-radius;
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.export-dialog-status {
+  margin: 0;
+  color: var(--pb-error-text);
+  font-size: 13px;
+}
+
+.export-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.export-dialog-cancel {
+  @include controls.secondary-button;
+
+  color: var(--pb-text-2);
+  background-color: transparent;
+}
+
+.export-dialog-download {
+  @include controls.primary-button;
+}

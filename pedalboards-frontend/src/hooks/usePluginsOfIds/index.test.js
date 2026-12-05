@@ -2,10 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 
 // Services
-import { PedalboardService } from '../../../../services';
+import { PedalboardService } from '../../services';
 
 // Hooks
-import useComparedPlugins from '.';
+import usePluginsOfIds from '.';
 
 const ABGATE = { _id: 'abgate', label: 'abGate' };
 const DISTORTION = { _id: 'rkr-distortion', label: 'Distortion' };
@@ -16,9 +16,9 @@ const flushAnswers = () => act(async () => {});
 /**
  * Renders the hook for some ids, which the test can change with `rerender({ ids })`.
  *
- * @param {Array<string>} ids - Ids of the columns.
+ * @param {Array<string>} ids - Ids of the plugins.
  */
-const renderIds = ids => renderHook(props => useComparedPlugins(props.ids), { initialProps: { ids } });
+const renderIds = ids => renderHook(props => usePluginsOfIds(props.ids), { initialProps: { ids } });
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -29,15 +29,15 @@ it('loads the plugins of the ids, in the order of the ids', async () => {
 
   const { result } = renderIds(['rkr-distortion', 'abgate']);
 
-  expect(result.current).toEqual({ plugins: [], isLoading: true, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [], isLoading: true, hasFailed: false, missingIds: [] });
 
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [DISTORTION, ABGATE], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [DISTORTION, ABGATE], isLoading: false, hasFailed: false, missingIds: [] });
   expect(PedalboardService.findPluginsByIds).toHaveBeenCalledWith(['rkr-distortion', 'abgate']);
 });
 
-it('shows no column for an id that the API does not know, and does not ask for it again', async () => {
+it('lists an id that the API does not know apart, and does not ask for it again', async () => {
   vi.spyOn(PedalboardService, 'findPluginsByIds').mockResolvedValue({ data: [ABGATE] });
   const { result, rerender } = renderIds(['abgate', 'nope']);
   await flushAnswers();
@@ -45,18 +45,18 @@ it('shows no column for an id that the API does not know, and does not ask for i
   rerender({ ids: ['nope', 'abgate'] });
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [ABGATE], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [ABGATE], isLoading: false, hasFailed: false, missingIds: ['nope'] });
   expect(PedalboardService.findPluginsByIds).toHaveBeenCalledTimes(1);
 });
 
-it('shows the other columns at once when one is removed, without a request', async () => {
+it('keeps the other plugins at once when an id is removed, without a request', async () => {
   vi.spyOn(PedalboardService, 'findPluginsByIds').mockResolvedValue({ data: [ABGATE, DISTORTION] });
   const { result, rerender } = renderIds(['abgate', 'rkr-distortion']);
   await flushAnswers();
 
   rerender({ ids: ['rkr-distortion'] });
 
-  expect(result.current).toEqual({ plugins: [DISTORTION], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [DISTORTION], isLoading: false, hasFailed: false, missingIds: [] });
   expect(PedalboardService.findPluginsByIds).toHaveBeenCalledTimes(1);
 });
 
@@ -69,7 +69,7 @@ it('asks only for the ids it has not asked for', async () => {
 
   rerender({ ids: ['abgate', 'rkr-distortion'] });
 
-  expect(result.current).toEqual({ plugins: [ABGATE], isLoading: true, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [ABGATE], isLoading: true, hasFailed: false, missingIds: [] });
 
   await flushAnswers();
 
@@ -83,7 +83,7 @@ it('tells when the request fails', async () => {
   const { result } = renderIds(['abgate']);
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: true });
+  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: true, missingIds: [] });
 });
 
 it('ignores the late answer for ids that changed meanwhile', async () => {
@@ -97,7 +97,7 @@ it('ignores the late answer for ids that changed meanwhile', async () => {
   await flushAnswers();
   await act(async () => answerFirst({ data: [ABGATE] }));
 
-  expect(result.current).toEqual({ plugins: [DISTORTION], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [DISTORTION], isLoading: false, hasFailed: false, missingIds: [] });
 });
 
 it('reads an answer without plugins as unknown ids', async () => {
@@ -106,7 +106,7 @@ it('reads an answer without plugins as unknown ids', async () => {
   const { result } = renderIds(['abgate']);
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: false, missingIds: ['abgate'] });
 });
 
 it('makes no request without ids', async () => {
@@ -115,6 +115,6 @@ it('makes no request without ids', async () => {
   const { result } = renderIds([]);
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: false });
+  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: false, missingIds: [] });
   expect(PedalboardService.findPluginsByIds).not.toHaveBeenCalled();
 });

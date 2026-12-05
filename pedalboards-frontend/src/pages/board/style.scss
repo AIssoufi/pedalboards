@@ -1,0 +1,31 @@
+@use '../../styles/controls';
+
+.board-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 36px 0 72px;
+}
+
+.board-page-panels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.board-page-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+
+  .signal-chain-message {
+    margin: 0;
+  }
+}
+
+.board-page-missing-button {
+  @include controls.secondary-button;
+}

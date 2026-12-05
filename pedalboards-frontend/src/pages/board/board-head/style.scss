@@ -1,0 +1,95 @@
+@use '../../../styles/controls';
+
+$names-basis: 420px;
+$name-max-width: 560px;
+$name-size: 44px;
+$name-size-narrow: 32px;
+$narrow-max-width: 599px;
+
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.board-head-names {
+  flex: 1 1 $names-basis;
+  min-width: 0;
+}
+
+.board-head-eyebrow {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.board-head-name {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: $name-size;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: $name-size-narrow;
+  }
+}
+
+.board-head-name-field {
+  width: 100%;
+  max-width: $name-max-width;
+  box-sizing: border-box;
+  padding: 0 0 6px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed var(--pb-line-control);
+  border-radius: 0;
+
+  &::placeholder {
+    color: var(--pb-subtle);
+  }
+
+  &:hover {
+    border-bottom-color: var(--pb-line-heavy);
+  }
+
+  // The dashed line turns amber, and the ring of the keyboard stays around it
+  &:focus {
+    border-bottom-color: var(--pb-accent);
+  }
+}
+
+.board-head-summary {
+  margin: 10px 0 0;
+  color: var(--pb-muted);
+}
+
+.board-head-notice {
+  margin: 6px 0 0;
+  color: var(--pb-subtle);
+  font-size: 14px;
+}
+
+.board-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.board-head-action {
+  @include controls.secondary-button;
+}
+
+.board-head-primary {
+  @include controls.primary-button;
+
+  padding: 0 20px;
+}

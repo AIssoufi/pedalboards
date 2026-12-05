@@ -1,0 +1,228 @@
+// Dependencies
+import {
+  useEffect, useMemo, useRef, useState
+} from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useSearchParams } from 'react-router';
+
+// Components
+import BoardHead from './board-head';
+import BoardRack from './board-rack';
+import ExportDialog from './export-dialog';
+import SaveToast from './save-toast';
+import SelectedPedal from './selected-pedal';
+import ShareDialog from './share-dialog';
+import SignalChain from './signal-chain';
+
+// Hooks
+import usePluginsOfIds from '../../hooks/usePluginsOfIds';
+
+// Redux
+import {
+  moveBoardPedal,
+  removeBoardPedal,
+  renameBoard,
+  replaceBoard,
+  selectBoard,
+  selectBoardPedalIds,
+  toggleBoardPedal,
+  togglePedalBypass
+} from '../../redux/board/slice';
+
+// Constants
+import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
+import { BOARD_PATHNAME } from '../../constants/routes';
+import { REMOVE_BUTTON_CLASS } from './signal-chain/chain-slot/constants';
+import {
+  BOARD_DIALOGS,
+  EMPTY_OWN_TEXT,
+  EMPTY_SHARED_TEXT,
+  LOAD_ERROR_TEXT,
+  LOADING_TEXT,
+  PAGE_NAME,
+  REMOVE_MISSING_TEXT,
+  SAVE_OUTCOMES,
+  SHARED_PAGE_NAME
+} from './constants';
+
+// Utils
+import { buildBoardLink, isBoardLink, parseBoardLink } from '../../utils/board-link';
+import { buildCanonicalUrl } from '../../utils/canonical-url';
+import { buildPageTitle } from '../../utils/page-title';
+import { pickFocusAfterRemoval } from '../../utils/removal-focus';
+import { writeStoredValue } from '../../utils/stored-value';
+import {
+  buildBoardExport, buildChainSummary, buildMissingNote, toBoardFileName, toChainSlots
+} from './utils';
+
+// Style
+import './style.scss';
+
+// Address of the page for search engines, the same whatever board a link shares
+const CANONICAL_URL = buildCanonicalUrl(BOARD_PATHNAME);
+
+/**
+ * Pedalboard builder: the visitor names a board and chains pedals from the rack, then moves,
+ * bypasses or removes them, and the browser keeps the board between visits, which the header
+ * counts. A pedal clicked in the chain shows in the side panel. The board exports as JSON and
+ * shares as a link, such as `/board?name=Rig&chain=abgate,rkr-distortion~off`, which shows that
+ * chain read only, without touching the visitor's own board, until the visitor copies it. A link
+ * edited by hand degrades without a crash: invalid pedals are dropped, and those that the API does
+ * not know are counted apart. It renders inside a router and inside the Redux store.
+ */
+const BoardPage = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const ownBoard = useSelector(selectBoard);
+  const ownIds = useSelector(selectBoardPedalIds);
+  const headingRef = useRef(null);
+  const chainRef = useRef(null);
+  // Id and index of the pedal just taken out, whose neighbour takes the focus once it is gone
+  const removedSlotRef = useRef(null);
+  const noticeCountRef = useRef(0);
+  const [selectedId, setSelectedId] = useState(null);
+  const [openDialog, setOpenDialog] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  const isShared = isBoardLink(searchParams);
+  const search = searchParams.toString();
+  const sharedBoard = useMemo(() => parseBoardLink(new URLSearchParams(search)), [search]);
+  const board = isShared ? sharedBoard : ownBoard;
+  const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(board.pedals.map(({ id }) => id));
+  const slots = toChainSlots({ pedals: board.pedals, plugins });
+  const knownPedals = board.pedals.filter(({ id }) => !missingIds.includes(id));
+  const selectedIndex = slots.findIndex(slot => slot.id === selectedId);
+  const pageName = isShared ? SHARED_PAGE_NAME : PAGE_NAME;
+
+  // Runs after each render: it waits for the one without the removed pedal, then finds the remove
+  // buttons left
+  useEffect(() => {
+    const removedSlot = removedSlotRef.current;
+    const isSlotGone = removedSlot !== null && !slots.some(slot => slot.id === removedSlot.id);
+    if (!isSlotGone) return;
+
+    removedSlotRef.current = null;
+    const buttons = chainRef.current?.querySelectorAll(`.${REMOVE_BUTTON_CLASS}`);
+    pickFocusAfterRemoval({ buttons, index: removedSlot.index, fallback: chainRef.current })?.focus();
+  });
+
+  const showNotice = (outcome) => {
+    noticeCountRef.current += 1;
+    setNotice({ outcome, count: noticeCountRef.current });
+  };
+
+  const handleRename = (name) => {
+    dispatch(renameBoard(name));
+    setNotice(null);
+  };
+
+  const handleSave = () => {
+    const isKept = writeStoredValue({ key: BOARD_STORAGE_KEY, value: ownBoard });
+    showNotice(isKept ? SAVE_OUTCOMES.SAVED : SAVE_OUTCOMES.FAILED);
+  };
+
+  // The shared board becomes the visitor's own, without the pedals that the API does not know
+  const handleCopy = () => {
+    dispatch(replaceBoard({ name: sharedBoard.name, pedals: knownPedals }));
+    navigate(BOARD_PATHNAME);
+    showNotice(SAVE_OUTCOMES.COPIED);
+    // The button is gone with the link: the heading, which now names the visitor's board, takes over
+    headingRef.current?.focus();
+  };
+
+  const handleRemove = (id) => {
+    removedSlotRef.current = { id, index: slots.findIndex(slot => slot.id === id) };
+    dispatch(removeBoardPedal(id));
+  };
+
+  const handleRackToggle = (id) => {
+    const isAdded = !ownIds.includes(id);
+    dispatch(toggleBoardPedal(id));
+    if (isAdded) setSelectedId(id);
+  };
+
+  const renderChainMessage = () => {
+    if (hasFailed) return <p className="signal-chain-message" role="alert">{LOAD_ERROR_TEXT}</p>;
+
+    const isEmpty = slots.length === 0;
+    const emptyText = isShared ? EMPTY_SHARED_TEXT : EMPTY_OWN_TEXT;
+    const hasMissing = missingIds.length > 0;
+    return (
+      <>
+        {isEmpty && (
+          <p className="signal-chain-message">
+            {isLoading ? LOADING_TEXT : emptyText}
+          </p>
+        )}
+        {hasMissing && (
+          <div className="board-page-missing">
+            <p className="signal-chain-message">{buildMissingNote({ count: missingIds.length, isShared })}</p>
+            {!isShared && (
+              <button
+                type="button"
+                className="board-page-missing-button"
+                onClick={() => missingIds.forEach(id => dispatch(removeBoardPedal(id)))}
+              >
+                {REMOVE_MISSING_TEXT}
+              </button>
+            )}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div className="board-page">
+      <title>{buildPageTitle(pageName)}</title>
+      <link rel="canonical" href={CANONICAL_URL} />
+      <h1 ref={headingRef} className="visually-hidden" tabIndex={-1}>{pageName}</h1>
+      <BoardHead
+        name={board.name}
+        summary={buildChainSummary(slots)}
+        isShared={isShared}
+        ownPedalCount={ownIds.length}
+        isSaved={notice?.outcome === SAVE_OUTCOMES.SAVED}
+        onRename={handleRename}
+        onExport={() => setOpenDialog(BOARD_DIALOGS.EXPORT)}
+        onShare={() => setOpenDialog(BOARD_DIALOGS.SHARE)}
+        onSave={handleSave}
+        onCopy={handleCopy}
+      />
+      <p className="visually-hidden" role="status">{isLoading ? LOADING_TEXT : ''}</p>
+      <SignalChain
+        ref={chainRef}
+        slots={slots}
+        selectedId={selectedId}
+        isReadOnly={isShared}
+        onSelect={setSelectedId}
+        onToggleBypass={id => dispatch(togglePedalBypass(id))}
+        onMove={move => dispatch(moveBoardPedal(move))}
+        onRemove={handleRemove}
+      >
+        {renderChainMessage()}
+      </SignalChain>
+      <div className="board-page-panels">
+        {!isShared && <BoardRack boardIds={ownIds} onToggle={handleRackToggle} />}
+        <SelectedPedal slot={slots[selectedIndex] ?? null} index={Math.max(selectedIndex, 0)} />
+      </div>
+      {openDialog === BOARD_DIALOGS.SHARE && (
+        <ShareDialog
+          link={buildBoardLink({ origin: window.location.origin, name: board.name, pedals: knownPedals })}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
+      {openDialog === BOARD_DIALOGS.EXPORT && (
+        <ExportDialog
+          json={buildBoardExport({ name: board.name, slots })}
+          fileName={toBoardFileName(board.name)}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
+      <SaveToast notice={notice} boardName={ownBoard.name} onDismiss={() => setNotice(null)} />
+    </div>
+  );
+};
+
+export default BoardPage;

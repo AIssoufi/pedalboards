@@ -8,7 +8,7 @@ import CompareEmpty from './compare-empty';
 import CompareTable from './compare-table';
 
 // Hooks
-import useComparedPlugins from './hooks/useComparedPlugins';
+import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 
 // Redux
 import { removeCompared, selectComparedIds } from '../../redux/compare/slice';
@@ -31,7 +31,8 @@ import {
 import { buildCanonicalUrl } from '../../utils/canonical-url';
 import { buildCompareSearch, parseCompareIds, toCompareIds } from '../../utils/compare-link';
 import { buildPageTitle } from '../../utils/page-title';
-import { buildCompareSubtitle, pickFocusAfterRemoval } from './utils';
+import { pickFocusAfterRemoval } from '../../utils/removal-focus';
+import { buildCompareSubtitle } from './utils';
 
 // Style
 import './style.scss';
@@ -62,7 +63,7 @@ const ComparePage = () => {
   const selectionIds = useSelector(selectComparedIds);
   const hasLinkIds = searchParams.has(COMPARE_IDS_PARAM);
   const ids = hasLinkIds ? parseCompareIds(searchParams.get(COMPARE_IDS_PARAM)) : toCompareIds(selectionIds);
-  const { plugins, isLoading, hasFailed } = useComparedPlugins(ids);
+  const { plugins, isLoading, hasFailed } = usePluginsOfIds(ids);
   const hasPlugins = plugins.length > 0;
 
   // Runs after each render, since the store and the URL drop the column in two renders: it waits
