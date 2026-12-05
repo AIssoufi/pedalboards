@@ -41,6 +41,25 @@ describe('PedalboardService', () => {
     vi.unstubAllGlobals();
   });
 
+  describe('countPlugins', () => {
+    it('counts every plugin of the catalogue', async () => {
+      await PedalboardService.countPlugins();
+
+      expect(readSentRequest()).toEqual({
+        url: `${SERVICE_URL}/api/plugins/count`,
+        options: undefined
+      });
+    });
+  });
+
+  describe('getFacets', () => {
+    it('loads the brands and the categories of the catalogue', async () => {
+      await PedalboardService.getFacets();
+
+      expect(readSentRequest()).toEqual({ url: `${SERVICE_URL}/api/facets`, options: undefined });
+    });
+  });
+
   describe('getPlugins', () => {
     it('loads the page of the given size', async () => {
       await PedalboardService.getPlugins({ page: 2, pageSize: 5 });

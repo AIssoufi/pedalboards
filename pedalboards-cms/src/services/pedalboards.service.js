@@ -26,6 +26,22 @@ class PedalboardService {
   }
 
   /**
+   * Counts every plugin of the catalogue.
+   * @returns {Promise<Object>} the answer of the service, with the number in `data`
+   */
+  async countPlugins() {
+    return RequestHelper.get(`${this.url}/api/plugins/count`);
+  }
+
+  /**
+   * Loads each brand and each category of the catalogue, with the number of plugins that have it.
+   * @returns {Promise<Object>} the answer of the service, with `brands` and `categories` in `data`
+   */
+  async getFacets() {
+    return RequestHelper.get(`${this.url}/api/facets`);
+  }
+
+  /**
    * Loads a page of every plugin.
    * @param {Object|null} [params]
    * @param {number} [params.page=1] number of the page, from 1

@@ -40,7 +40,7 @@ describe('App', () => {
   it('lists the plugins at /plugins, beside the side bar', async () => {
     view = await renderAt('/plugins');
 
-    expect(readTitle(view)).toBe('My plugins');
+    expect(readTitle(view)).toBe('Plugins');
     expect(view.container.querySelector('.admin-layout > .sidebar')).not.toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe('App', () => {
       view = await renderAt(route);
 
       expect(window.location.pathname).toBe('/plugins');
-      expect(readTitle(view)).toBe('My plugins');
+      expect(readTitle(view)).toBe('Plugins');
     }
   );
 });
