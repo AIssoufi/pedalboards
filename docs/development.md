@@ -202,3 +202,72 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   answers a missing file there with a 404. A tab opened before a deploy asks for chunks that the
   new build no longer has: when one fails to load, the app reloads the page once, to get the new
   build, and shows its error if the chunk fails again within a minute.
+
+## Online admin
+
+[Decision record 0014](decisions/0014-put-the-admin-online.md) puts the admin online, behind
+Cloudflare Access. The owner applies these settings in the Cloudflare dashboard: the repository
+holds no Cloudflare token, no email address and no secret.
+
+### Cloudflare settings
+
+1. **Zero Trust.** In the dashboard, open Zero Trust and pick the free plan. The team name you
+   choose gives the team domain, `<team>.cloudflareaccess.com`. In Settings, Authentication, keep
+   the One-time PIN login method: Cloudflare emails a code to sign in.
+2. **Access application.** In Access, Applications, add a Self-hosted application:
+   - name: `Pedalboards admin`, session duration: 24 hours;
+   - first public hostname: subdomain `admin.pedalboards`, domain `issoufi.fr`, no path;
+   - second public hostname: subdomain `pedalboards`, domain `issoufi.fr`, path `api/admin`;
+   - one policy, `Owner`: action Allow, include the Emails selector with your address only.
+
+   Then copy the Application Audience (AUD) Tag of the application, from its overview.
+3. **Pictures bucket.** In R2, create the bucket `pedalboards-images`, location Automatic. In its
+   settings, add a lifecycle rule `Deleted pictures`: prefix `deleted/`, delete the objects 7 days
+   after their upload. With wrangler, from `pedalboards-core-service`, both steps are:
+
+   ```bash
+   pnpm exec wrangler r2 bucket create pedalboards-images
+   pnpm exec wrangler r2 bucket lifecycle add pedalboards-images deleted-pictures deleted/ --expire-days 7
+   ```
+
+4. **Values for the Worker.** Give the agent the team domain and the audience tag. They are not
+   secrets: the Worker reads them from `pedalboards-core-service/wrangler.jsonc`
+   ([#262](https://github.com/AIssoufi/pedalboards/issues/262)).
+5. **Pages project of the admin**, once the admin builds with Vite
+   ([#263](https://github.com/AIssoufi/pedalboards/issues/263)): in Workers & Pages, create a
+   Pages project `pedalboards-admin` from the GitHub repository, production branch `master`, then
+   add the custom domain `admin.pedalboards.issoufi.fr`. Its build settings come with
+   [#269](https://github.com/AIssoufi/pedalboards/issues/269).
+
+To check steps 1 and 2, ask for an admin route without signing in: Access answers with a redirect
+to its login page, never with the API.
+
+```bash
+curl -sI https://pedalboards.issoufi.fr/api/admin/plugins | head -3
+```
+
+### Undo a change
+
+D1 Time Travel restores the whole database to any minute of the last 7 days on the free plan (30
+on Workers Paid), later changes included. Sign in with `pnpm exec wrangler login`, then, from
+`pedalboards-core-service`:
+
+1. Note the time just before the mistake, in UTC, such as `2026-12-05T14:30:00Z`. The restore
+   prints the bookmark of the current state first: keep it, to come back to it.
+2. Restore the database:
+
+   ```bash
+   pnpm exec wrangler d1 time-travel restore pedalboards --timestamp=2026-12-05T14:30:00Z
+   ```
+
+3. Bring back the picture of each plugin deleted since then. The admin moves the picture of a
+   deleted plugin to `deleted/<id>` in the bucket, where it stays 7 days. Give the copy the type
+   of the picture (`image/png`, `image/jpeg`, `image/gif` or `image/webp`), which the API serves
+   it with:
+
+   ```bash
+   pnpm exec wrangler r2 object get pedalboards-images/deleted/<id> --file picture --remote
+   pnpm exec wrangler r2 object put pedalboards-images/plugins/<id> --file picture --content-type image/png --remote
+   ```
+
+4. To cancel the restore, run step 2 again with `--bookmark=<the bookmark of step 1>`.
