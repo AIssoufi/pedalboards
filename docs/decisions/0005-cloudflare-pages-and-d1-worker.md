@@ -2,7 +2,8 @@
 
 - Date: 2026-10-20
 - Status: Accepted, amended by [0006](0006-vite-and-vitest.md) for the API address of the
-  frontend build
+  frontend build, and superseded by [0014](0014-put-the-admin-online.md) where it keeps the CMS
+  off line and the deployed Worker read only
 
 ## Context
 
