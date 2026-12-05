@@ -1,4 +1,5 @@
 // Dependencies
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router';
 
 // Components
@@ -7,6 +8,9 @@ import ThemeButton from '../theme-button';
 
 // Hooks
 import useCollapsibleMenu from './hooks/useCollapsibleMenu';
+
+// Redux
+import { selectBoardPedalCount } from '../../redux/board/slice';
 
 // Constants
 import { REPOSITORY_URL } from '../../constants/repository';
@@ -40,13 +44,15 @@ const HAS_ADMIN_PANEL = ADMIN_PANEL_URL !== null;
 /**
  * Bar at the top of every page: the logo, which leads to the catalogue, the main navigation, the
  * links to the repository and, when the CMS has an address, to its admin panel, then the button
- * that switches the theme. On small screens a menu button shows and hides the navigation and the
- * links. Must be rendered inside a router.
+ * that switches the theme. My pedalboard counts the pedals of the board in a badge. On small
+ * screens a menu button shows and hides the navigation and the links. Must be rendered inside a
+ * router and inside the Redux store.
  */
 const Header = () => {
   const {
     isOpen, toggle, closeOnLinkClick, buttonRef
   } = useCollapsibleMenu();
+  const boardPedalCount = useSelector(selectBoardPedalCount);
 
   return (
     <header className="site-header">
@@ -84,8 +90,17 @@ const Header = () => {
           onClick={closeOnLinkClick}
         >
           <nav className="site-nav" aria-label={MAIN_NAV_LABEL}>
-            {NAV_ITEMS.map(({ to, label, sectionPaths }) => (
-              <NavItem key={to} to={to} label={label} sectionPaths={sectionPaths} />
+            {NAV_ITEMS.map(({
+              to, label, sectionPaths, countLabel
+            }) => (
+              <NavItem
+                key={to}
+                to={to}
+                label={label}
+                sectionPaths={sectionPaths}
+                count={countLabel ? boardPedalCount : undefined}
+                countLabel={countLabel}
+              />
             ))}
           </nav>
           <div className="site-header-links">

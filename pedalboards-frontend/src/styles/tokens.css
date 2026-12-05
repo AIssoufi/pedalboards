@@ -20,6 +20,7 @@
   --pb-menu: #1A1A1E;             /* dropdown menus, tooltips, pedal slots of the builder */
   --pb-inset: #0F0F12;            /* small buttons inside a slot, code boxes */
   --pb-board: #151518;            /* surface of the signal chain */
+  --pb-cable-off: #5A4A2A;        /* cable after a bypassed pedal of the chain */
   --pb-hover: #232329;            /* hover of a secondary button */
   --pb-hover-option: #26262C;     /* hover of a menu option */
   --pb-overlay: rgba(5, 5, 7, 0.72);
@@ -88,6 +89,7 @@
   --pb-menu: #FFFFFF;
   --pb-inset: #F5F4F0;
   --pb-board: #EEECE6;
+  --pb-cable-off: #5A4A2A;
   --pb-hover: #F1EFEA;
   --pb-hover-option: #F3F1EC;
   --pb-overlay: rgba(23, 23, 26, 0.4);

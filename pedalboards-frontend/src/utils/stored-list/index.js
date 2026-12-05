@@ -1,10 +1,5 @@
-/**
- * Gives the local storage of the browser. Reading it throws when the browser blocks the storage,
- * as some private modes do.
- *
- * @returns {Storage} The local storage.
- */
-const getLocalStorage = () => window.localStorage;
+// Utils
+import { readStoredValue, writeStoredValue } from '../stored-value';
 
 /**
  * Reads a list that the browser keeps between visits, such as the favourites. A missing value, a
@@ -24,17 +19,12 @@ const getLocalStorage = () => window.localStorage;
  * readStoredList({ key: 'pb-favourites', isItem: isPluginId, maxCount: 100 }); // ['abgate']
  */
 const readStoredList = ({
-  key, isItem, maxCount, getStorage = getLocalStorage
+  key, isItem, maxCount, getStorage
 }) => {
-  try {
-    const items = JSON.parse(getStorage().getItem(key));
-    const isValidList = Array.isArray(items) && items.length <= maxCount && items.every(isItem);
+  const items = readStoredValue({ key, getStorage });
+  const isValidList = Array.isArray(items) && items.length <= maxCount && items.every(isItem);
 
-    return isValidList ? items : [];
-  } catch {
-    // A blocked storage or a value that is not JSON keeps no list
-    return [];
-  }
+  return isValidList ? items : [];
 };
 
 /**
@@ -48,13 +38,6 @@ const readStoredList = ({
  * @returns {boolean} Whether the list was kept: false when the storage is blocked or full, which
  *   keeps the list for this page only.
  */
-const writeStoredList = ({ key, items, getStorage = getLocalStorage }) => {
-  try {
-    getStorage().setItem(key, JSON.stringify(items));
-    return true;
-  } catch {
-    return false;
-  }
-};
+const writeStoredList = ({ key, items, getStorage }) => writeStoredValue({ key, value: items, getStorage });
 
 export { readStoredList, writeStoredList };

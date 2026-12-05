@@ -2,30 +2,35 @@
 import { useEffect, useState } from 'react';
 
 // Services
-import { PedalboardService } from '../../../../services';
+import { PedalboardService } from '../../services';
 
 // Utils
-import { findIdsToFetch, pickKnownPlugins, toKnownPlugins } from '../../utils';
+import {
+  findIdsToFetch, pickKnownPlugins, pickMissingIds, toKnownPlugins
+} from './utils';
 
 /**
- * State of the plugins of the compare page.
+ * State of the plugins that a page loads by their ids.
  *
- * @typedef {Object} ComparedPlugins
- * @property {Array<Object>} plugins - Plugins of the columns, in the order of their ids, without
- *   the ids that the API does not know.
+ * @typedef {Object} PluginsOfIds
+ * @property {Array<Object>} plugins - Plugins of the ids, in their order, without the ids that
+ *   the API does not know.
  * @property {boolean} isLoading - Whether some ids wait for the answer of the API.
  * @property {boolean} hasFailed - Whether the request for those ids failed.
+ * @property {Array<string>} missingIds - Ids that the API does not know, in their order, which a
+ *   page may tell apart from those still loading.
  */
 
 /**
- * Loads the plugins of the columns of the compare page. It keeps those it got, so that removing a
- * column shows the others at once, and asks the API only for the ids it has not asked for: an id
- * that the API does not know shows no column and is not asked for again.
+ * Loads the plugins of some ids, such as the columns of the compare page or the pedals of the
+ * builder. It keeps those it got, so that removing one shows the others at once, and asks the API
+ * only for the ids it has not asked for: an id that the API does not know shows nothing and is
+ * not asked for again.
  *
- * @param {Array<string>} ids - Ids of the columns, in their order, each once.
- * @returns {ComparedPlugins} The plugins, and whether they load or failed to load.
+ * @param {Array<string>} ids - Ids of the plugins, in their order, each once, up to 100.
+ * @returns {PluginsOfIds} The plugins, and whether they load or failed to load.
  */
-const useComparedPlugins = (ids) => {
+const usePluginsOfIds = (ids) => {
   const [known, setKnown] = useState({});
   const [failedKey, setFailedKey] = useState(null);
   const idsToFetch = findIdsToFetch({ ids, known });
@@ -59,8 +64,9 @@ const useComparedPlugins = (ids) => {
   return {
     plugins: pickKnownPlugins({ ids, known }),
     isLoading: hasIdsToFetch && !hasFailed,
-    hasFailed
+    hasFailed,
+    missingIds: pickMissingIds({ ids, known })
   };
 };
 
-export default useComparedPlugins;
+export default usePluginsOfIds;

@@ -2,12 +2,14 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 // Constants
+import { BOARD_SLICE_NAME } from './board/constants';
 import { COMPARE_SLICE_NAME } from './compare/constants';
 import { FACETS_SLICE_NAME } from './facets/constants';
 import { FAVOURITES_SLICE_NAME } from './favourites/constants';
 import { PLUGINS_SLICE_NAME } from './plugins/constants';
 
 // Reducers
+import boardReducer from './board/slice';
 import compareReducer from './compare/slice';
 import facetsReducer from './facets/slice';
 import favouritesReducer from './favourites/slice';
@@ -19,7 +21,8 @@ import { createPersistenceMiddleware } from './persistence';
 /**
  * Creates the store of the app. Redux Toolkit adds the thunk middleware, and in development
  * only the checks that the state is never mutated nor holds values that are not serializable. The
- * favourites and the compare selection start from the browser, which keeps each of their changes.
+ * favourites, the compare selection and the pedalboard start from the browser, which keeps each
+ * of their changes.
  *
  * @param {Object} [params]
  * @param {Object} [params.preloadedState] - State to start from, for the tests.
@@ -27,6 +30,7 @@ import { createPersistenceMiddleware } from './persistence';
  */
 const setupStore = ({ preloadedState } = {}) => configureStore({
   reducer: {
+    [BOARD_SLICE_NAME]: boardReducer,
     [COMPARE_SLICE_NAME]: compareReducer,
     [FACETS_SLICE_NAME]: facetsReducer,
     [FAVOURITES_SLICE_NAME]: favouritesReducer,

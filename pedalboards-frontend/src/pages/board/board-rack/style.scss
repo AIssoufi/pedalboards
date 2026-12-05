@@ -1,0 +1,103 @@
+$rack-radius: 20px;
+$rack-padding: 22px;
+$rack-padding-narrow: 16px;
+$filter-height: 40px;
+$filter-input-width: 180px;
+$item-min-width: 200px;
+$narrow-max-width: 599px;
+
+.board-rack {
+  flex: 999 1 560px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: $rack-padding;
+  background-color: var(--pb-surface-2);
+  border: 1px solid var(--pb-line);
+  border-radius: $rack-radius;
+
+  @media (max-width: $narrow-max-width) {
+    flex-basis: 100%;
+    padding: $rack-padding-narrow;
+  }
+}
+
+.board-rack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.board-rack-heading {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.board-rack-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: $filter-height;
+  box-sizing: border-box;
+  padding: 0 12px;
+  background-color: var(--pb-raised);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-field);
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: var(--pb-subtle);
+    stroke-width: 2;
+  }
+
+  &:focus-within {
+    border-color: var(--pb-accent);
+  }
+
+  @media (max-width: $narrow-max-width) {
+    flex: 1 1 100%;
+  }
+}
+
+.board-rack-filter-input {
+  width: $filter-input-width;
+  min-width: 0;
+  color: var(--pb-text);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+
+  // The field draws the ring around the whole box
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--pb-subtle);
+  }
+
+  @media (max-width: $narrow-max-width) {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.board-rack-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min($item-min-width, 100%), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-rack-message {
+  margin: 0;
+  color: var(--pb-muted);
+}

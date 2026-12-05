@@ -16,5 +16,8 @@ export const PLUGIN_DETAILS_ROUTE = `${PLUGIN_DETAILS_PATHNAME}/:id`;
 /** Path of the page that compares the plugins of the compare selection side by side. */
 export const COMPARE_PATHNAME = '/compare';
 
+/** Path of the pedalboard builder, which a shared link completes with the chain. */
+export const BOARD_PATHNAME = '/board';
+
 /** Route pattern matching any other path, which shows the missing page. */
 export const ANY_OTHER_ROUTE = '*';

@@ -1,0 +1,95 @@
+@use '../../../styles/controls';
+
+$panel-radius: 20px;
+$panel-padding: 22px;
+$panel-padding-narrow: 16px;
+$fact-radius: 12px;
+$narrow-max-width: 599px;
+
+.selected-pedal {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: $panel-padding;
+  background-color: var(--pb-surface-2);
+  border: 1px solid var(--pb-line);
+  border-radius: $panel-radius;
+
+  @media (max-width: $narrow-max-width) {
+    padding: $panel-padding-narrow;
+  }
+}
+
+.selected-pedal-heading {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.selected-pedal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.selected-pedal-name {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.selected-pedal-meta {
+  margin: 4px 0 0;
+  color: var(--pb-muted);
+}
+
+.selected-pedal-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+
+  dt {
+    color: var(--pb-subtle);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-family: var(--pb-font-mono);
+  }
+}
+
+.selected-pedal-fact {
+  padding: 12px;
+  background-color: var(--pb-raised);
+  border-radius: $fact-radius;
+}
+
+.selected-pedal-on {
+  color: var(--pb-accent-text);
+}
+
+.selected-pedal-off {
+  color: var(--pb-subtle);
+}
+
+.selected-pedal-link {
+  @include controls.secondary-button;
+
+  color: var(--pb-text);
+  background-color: transparent;
+  font-weight: 500;
+}
+
+.selected-pedal-empty {
+  margin: 0;
+  color: var(--pb-muted);
+}

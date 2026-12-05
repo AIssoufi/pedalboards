@@ -59,7 +59,7 @@ describe('createPersistenceMiddleware', () => {
       return action;
     };
     const middleware = createPersistenceMiddleware({
-      slices: [{ sliceName: 'list', storageKey: 'pb-test', toList: slice => slice.items }],
+      slices: [{ sliceName: 'list', storageKey: 'pb-test', toStoredValue: slice => slice.items }],
       getStorage
     });
     return middleware(store)(next);

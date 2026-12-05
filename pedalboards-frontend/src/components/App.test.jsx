@@ -201,6 +201,17 @@ describe('a change of route', () => {
     expect(screen.getByRole('link', { name: 'Compare' }).getAttribute('aria-current')).toBe('page');
   });
 
+  it('opens the pedalboard from the link of the header, titled and focused', async () => {
+    renderAt({ url: '/plugins' });
+
+    fireEvent.click(getNavLink('My pedalboard'));
+
+    const heading = await headingOf('My pedalboard');
+    expect(document.title).toBe('My pedalboard - Pedalboards');
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(getNavLink('My pedalboard').getAttribute('aria-current')).toBe('page');
+  });
+
   it('compares the plugins of a shared link', async () => {
     renderAt({ url: `/compare?ids=${PLUGIN_ID}`, list: PLUGIN_LIST });
 

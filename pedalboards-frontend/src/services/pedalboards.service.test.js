@@ -116,11 +116,18 @@ describe('findPluginsByIds', () => {
     ]);
   });
 
-  it('sends each valid id once, up to 4', async () => {
+  it('sends each valid id once', async () => {
     await PedalboardService.findPluginsByIds(['a', 'a', '', 'b', 'c', 'd', 'e']);
 
-    expect(fetchedParams().getAll('id')).toEqual(['a', 'b', 'c', 'd']);
-    expect(fetchedParams().get('pagesize')).toBe('4');
+    expect(fetchedParams().getAll('id')).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(fetchedParams().get('pagesize')).toBe('5');
+  });
+
+  it('sends up to 100 ids, as many as the API takes', async () => {
+    await PedalboardService.findPluginsByIds(Array.from({ length: 120 }, (_value, index) => `plugin-${index}`));
+
+    expect(fetchedParams().getAll('id')).toHaveLength(100);
+    expect(fetchedParams().get('pagesize')).toBe('100');
   });
 
   it.each([[[]], [['', '  ']], [null], ['abgate']])('answers an empty list without a request for %j', async (ids) => {

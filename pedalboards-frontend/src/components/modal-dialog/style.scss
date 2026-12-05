@@ -1,0 +1,71 @@
+@use '../../styles/controls';
+
+$dialog-max-width: 520px;
+$dialog-margin: 24px;
+$dialog-padding: 26px;
+$dialog-padding-narrow: 20px;
+$dialog-radius: 20px;
+$dialog-gap: 18px;
+$narrow-max-width: 599px;
+
+.modal-dialog {
+  width: calc(100% - #{2 * $dialog-margin});
+  max-width: $dialog-max-width;
+  max-height: calc(100dvh - #{2 * $dialog-margin});
+  box-sizing: border-box;
+  margin: auto;
+  padding: $dialog-padding;
+  overflow: auto;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: $dialog-radius;
+  box-shadow: var(--pb-shadow-pop);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: $dialog-gap;
+  }
+
+  &::backdrop {
+    background-color: var(--pb-overlay);
+  }
+
+  @media (max-width: $narrow-max-width) {
+    padding: $dialog-padding-narrow;
+  }
+}
+
+.modal-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-dialog-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.modal-dialog-description {
+  margin: 6px 0 0;
+  color: var(--pb-muted);
+}
+
+.modal-dialog-close {
+  @include controls.icon-button;
+
+  color: var(--pb-muted);
+  background-color: transparent;
+  border-color: var(--pb-line-strong);
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+}

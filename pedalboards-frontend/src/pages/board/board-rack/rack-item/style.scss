@@ -1,0 +1,73 @@
+@use '../../../../styles/controls';
+
+$picture-width: 36px;
+$picture-height: 58px;
+$item-radius: 14px;
+
+.rack-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  background-color: var(--pb-raised);
+  border: 1px solid var(--pb-line);
+  border-radius: $item-radius;
+}
+
+.rack-item-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $picture-width;
+  height: $picture-height;
+
+  img {
+    // Sizes of the box itself: a percentage of a grid cell sized by its content resolves to nothing
+    max-width: $picture-width;
+    max-height: $picture-height;
+    object-fit: contain;
+  }
+}
+
+.rack-item-drawn {
+  width: $picture-width;
+}
+
+.rack-item-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rack-item-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rack-item-category {
+  color: var(--pb-subtle);
+  font-size: 12px;
+}
+
+.rack-item-add {
+  @include controls.icon-button;
+
+  color: var(--pb-accent-icon);
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2;
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--pb-accent-tint);
+    border-color: var(--pb-accent-tint-line);
+  }
+}

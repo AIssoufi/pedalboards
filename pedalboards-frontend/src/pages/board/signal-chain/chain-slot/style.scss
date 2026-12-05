@@ -1,0 +1,176 @@
+@use '../../../../styles/controls';
+
+$slot-width: 200px;
+$slot-radius: 18px;
+$slot-padding: 14px;
+$cable-length: 40px;
+$cable-thickness: 3px;
+$picture-width: 110px;
+$picture-height: 150px;
+$state-height: 28px;
+$bypassed-opacity: 0.45;
+$lift: -3px;
+
+.chain-slot {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: $slot-width;
+  box-sizing: border-box;
+  margin-left: $cable-length;
+  padding: $slot-padding;
+  background-color: var(--pb-menu);
+  border: 1px solid var(--pb-line-2);
+  border-radius: $slot-radius;
+
+  // The cable from the pedal before it, or from the input of the guitar
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: $cable-length;
+    height: $cable-thickness;
+    background-color: var(--pb-accent);
+    border-radius: 2px;
+    transform: translateY(-50%);
+  }
+}
+
+.chain-slot-selected {
+  border-color: var(--pb-accent);
+}
+
+.chain-slot-after-bypass::before {
+  background-color: var(--pb-cable-off);
+}
+
+.chain-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.chain-slot-position {
+  color: var(--pb-subtle);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+}
+
+.chain-slot-state {
+  display: inline-flex;
+  align-items: center;
+  height: $state-height;
+  box-sizing: border-box;
+  padding: 0 10px;
+  color: var(--pb-accent-text);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-pill);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  .chain-slot-bypassed & {
+    color: var(--pb-subtle);
+  }
+}
+
+button.chain-slot-state {
+  cursor: pointer;
+  transition: box-shadow var(--pb-transition);
+
+  &:hover {
+    box-shadow: 0 0 0 3px var(--pb-halo);
+  }
+}
+
+.chain-slot-pedal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  color: var(--pb-text);
+  background: none;
+  border: 0;
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chain-slot-picture {
+  display: grid;
+  place-items: center;
+  width: $picture-width;
+  height: $picture-height;
+  transition: opacity var(--pb-transition), transform var(--pb-transition);
+
+  img {
+    width: auto;
+    height: auto;
+    // A percentage of a grid cell sized by its content resolves to nothing: the tall pictures
+    // overflowed onto the title
+    max-width: $picture-width;
+    max-height: $picture-height;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 16px var(--pb-pedal-drop));
+  }
+
+  .chain-slot-pedal:hover & {
+    transform: translateY($lift);
+  }
+
+  .chain-slot-bypassed & {
+    opacity: $bypassed-opacity;
+  }
+}
+
+.chain-slot-drawn {
+  width: $picture-width;
+}
+
+.chain-slot-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chain-slot-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.chain-slot-action {
+  @include controls.icon-button;
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain-slot-picture,
+  button.chain-slot-state {
+    transition: none;
+  }
+
+  .chain-slot-pedal:hover .chain-slot-picture {
+    transform: none;
+  }
+}

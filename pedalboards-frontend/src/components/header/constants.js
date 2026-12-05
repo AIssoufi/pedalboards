@@ -1,5 +1,7 @@
 // Constants
-import { COMPARE_PATHNAME, PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
+import {
+  BOARD_PATHNAME, COMPARE_PATHNAME, PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME
+} from '../../constants/routes';
 
 /** Page of the CMS where the admin panel starts. */
 export const ADMIN_PANEL_PATH = '/login';
@@ -15,13 +17,16 @@ export const MAIN_NAV_LABEL = 'Main';
 
 /**
  * Entries of the main navigation, in their order. `sectionPaths` lists the paths under which the
- * entry is the current one: the page of a plugin belongs to the catalogue. My pedalboard joins the
- * list, before Compare, with its page.
+ * entry is the current one: the page of a plugin belongs to the catalogue. `countLabel` marks the
+ * entry whose badge counts the pedals of the board, and says what it counts.
  *
- * @type {ReadonlyArray<{ to: string, label: string, sectionPaths: string[] }>}
+ * @type {ReadonlyArray<{ to: string, label: string, sectionPaths: string[], countLabel?: string }>}
  */
 export const NAV_ITEMS = Object.freeze([
   { to: PLUGINS_PATHNAME, label: 'Catalogue', sectionPaths: [PLUGINS_PATHNAME, PLUGIN_DETAILS_PATHNAME] },
+  {
+    to: BOARD_PATHNAME, label: 'My pedalboard', sectionPaths: [BOARD_PATHNAME], countLabel: 'pedals'
+  },
   { to: COMPARE_PATHNAME, label: 'Compare', sectionPaths: [COMPARE_PATHNAME] }
 ]);
 

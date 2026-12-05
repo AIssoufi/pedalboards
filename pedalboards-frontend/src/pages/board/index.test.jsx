@@ -1,0 +1,367 @@
+// Dependencies
+import {
+  act, fireEvent, render, screen, within
+} from '@testing-library/react';
+import { Provider } from 'react-redux';
+import {
+  MemoryRouter, Route, Routes, useLocation
+} from 'react-router';
+
+// Redux
+import setupStore from '../../redux/store';
+
+// Services
+import { PedalboardService } from '../../services';
+
+// Components
+import BoardPage from '.';
+
+// Constants
+import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
+import { CHAIN_LABEL, PEDALS_LABEL } from './signal-chain/constants';
+import { NAME_LABEL } from './board-head/constants';
+import {
+  EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, LOAD_ERROR_TEXT, REMOVE_MISSING_TEXT
+} from './constants';
+
+const ABGATE = { _id: 'abgate', label: 'abGate', brand: 'Antanas', categories: ['Dynamics'], uri: 'urn:abgate' };
+const AUTOFILTER = { _id: 'c-autofilter', label: 'AutoFilter', brand: 'CAPS', categories: ['Filter'], uri: 'urn:autofilter' };
+const DISTORTION = { _id: 'rkr-distortion', label: 'Distortion', brand: 'Rakarrack', categories: ['Distortion'] };
+const CATALOGUE = [ABGATE, AUTOFILTER, DISTORTION];
+const BOARD = {
+  name: 'Funky wah rig',
+  pedals: [
+    { id: 'abgate', isOn: true },
+    { id: 'c-autofilter', isOn: true },
+    { id: 'rkr-distortion', isOn: false }
+  ]
+};
+
+// Lets the answers of the requests started so far reach the page
+const flushAnswers = () => act(async () => {});
+
+describe('BoardPage', () => {
+  let location;
+
+  // Keeps the location shown for the assertions
+  const LocationSpy = () => {
+    location = useLocation();
+    return null;
+  };
+
+  /**
+   * Renders the page at a URL, with a board in the browser and an API that answers the plugins it
+   * knows among those asked for.
+   *
+   * @param {Object} [params]
+   * @param {string} [params.url] - URL the router starts at.
+   * @param {Object | null} [params.board] - Board kept by the browser, none for a first visit.
+   */
+  const renderPage = async ({ url = '/board', board = BOARD } = {}) => {
+    if (board) window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
+    render(
+      <Provider store={setupStore()}>
+        <MemoryRouter initialEntries={[url]}>
+          <LocationSpy />
+          <Routes>
+            <Route path="/board" element={<BoardPage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    await flushAnswers();
+  };
+
+  const getChain = () => screen.getByRole('region', { name: CHAIN_LABEL });
+  const getSlotTitles = () => {
+    const list = within(getChain()).queryByRole('list', { name: PEDALS_LABEL });
+    return list ? [...list.querySelectorAll('.chain-slot-title')].map(title => title.textContent) : [];
+  };
+  const storedBoard = () => JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY));
+  const getSummary = () => document.querySelector('.board-head-summary').textContent;
+
+  beforeEach(() => {
+    vi.spyOn(PedalboardService, 'findPluginsByIds').mockImplementation(async ids => ({
+      data: CATALOGUE.filter(plugin => ids.includes(plugin._id))
+    }));
+    vi.spyOn(PedalboardService, 'findPlugins').mockResolvedValue({ data: CATALOGUE });
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  describe('own board', () => {
+    it('shows the board of the browser: its name, its chain in order and the rack', async () => {
+      await renderPage();
+
+      expect(document.title).toBe('My pedalboard - Pedalboards');
+      expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/board$/);
+      const heading = screen.getByRole('heading', { level: 1, name: 'My pedalboard' });
+      expect(heading.getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Funky wah rig');
+      expect(getSlotTitles()).toEqual(['abGate', 'AutoFilter', 'Distortion']);
+      expect(getSummary()).toBe('3 pedals in the chain, 1 bypassed');
+      expect(screen.getByRole('region', { name: 'Add from the rack' })).toBeDefined();
+    });
+
+    it('starts empty on a first visit', async () => {
+      await renderPage({ board: null });
+
+      expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('My pedalboard');
+      expect(getSlotTitles()).toEqual([]);
+      expect(within(getChain()).getByText(EMPTY_OWN_TEXT)).toBeDefined();
+      expect(getSummary()).toBe('No pedal in the chain yet');
+    });
+
+    it('renames the board, and keeps the name', async () => {
+      await renderPage();
+
+      fireEvent.change(screen.getByRole('textbox', { name: NAME_LABEL }), { target: { value: 'Ambient pad' } });
+
+      expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Ambient pad');
+      expect(storedBoard().name).toBe('Ambient pad');
+    });
+
+    it('adds a pedal from the rack at the end of the chain, and selects it', async () => {
+      await renderPage({ board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] } });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add Distortion to the chain' }));
+      await flushAnswers();
+
+      expect(getSlotTitles()).toEqual(['abGate', 'Distortion']);
+      expect(screen.getByRole('button', { name: 'Distortion', pressed: true })).toBeDefined();
+      const panel = screen.getByRole('complementary', { name: 'Selected pedal' });
+      expect(within(panel).getByText('Distortion')).toBeDefined();
+      expect(storedBoard().pedals).toEqual([{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: true }]);
+    });
+
+    it('takes a pedal out of the chain from the rack', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add abGate to the chain', pressed: true }));
+
+      expect(getSlotTitles()).toEqual(['AutoFilter', 'Distortion']);
+    });
+
+    it('bypasses a pedal and turns it on again', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'AutoFilter on, click to bypass' }));
+
+      expect(getSummary()).toBe('3 pedals in the chain, 2 bypassed');
+      expect(storedBoard().pedals[1]).toEqual({ id: 'c-autofilter', isOn: false });
+
+      fireEvent.click(screen.getByRole('button', { name: 'AutoFilter bypassed, click to turn on' }));
+
+      expect(getSummary()).toBe('3 pedals in the chain, 1 bypassed');
+    });
+
+    it('moves a pedal, and keeps the focus on its button', async () => {
+      await renderPage();
+      const button = screen.getByRole('button', { name: 'Move abGate later' });
+      button.focus();
+
+      fireEvent.click(button);
+
+      expect(getSlotTitles()).toEqual(['AutoFilter', 'abGate', 'Distortion']);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move abGate later' }));
+    });
+
+    it('selects a pedal of the chain, which the panel shows with its place and state', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Distortion' }));
+
+      const panel = screen.getByRole('complementary', { name: 'Selected pedal' });
+      expect(within(panel).getByText('03')).toBeDefined();
+      expect(within(panel).getByText('BYPASS')).toBeDefined();
+      expect(within(panel).getByRole('link', { name: 'Open controls of Distortion' }).getAttribute('href'))
+        .toBe('/plugin/rkr-distortion');
+    });
+
+    it('gives the focus to the next remove button once a pedal is taken out', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove AutoFilter' }));
+
+      expect(getSlotTitles()).toEqual(['abGate', 'Distortion']);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Distortion' }));
+    });
+
+    it('gives the focus to the previous remove button once the last pedal is taken out', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove Distortion' }));
+
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove AutoFilter' }));
+    });
+
+    it('gives the focus to the chain once its only pedal is taken out', async () => {
+      await renderPage({ board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] } });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+
+      expect(getSlotTitles()).toEqual([]);
+      expect(document.activeElement).toBe(getChain());
+      expect(within(getChain()).getByText(EMPTY_OWN_TEXT)).toBeDefined();
+    });
+
+    it('saves the board, which the button and a toast tell', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+
+      expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined();
+      expect(document.querySelector('.save-toast-text').textContent).toBe('Funky wah rig saved in this browser');
+      expect(storedBoard()).toEqual(BOARD);
+    });
+
+    it('says when the browser refuses to save', async () => {
+      await renderPage();
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('QuotaExceededError');
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+
+      expect(document.querySelector('.save-toast-failed')).not.toBeNull();
+      expect(screen.getByRole('button', { name: 'Save board' })).toBeDefined();
+    });
+
+    it('opens the share dialog with the link of the chain', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+      const dialog = screen.getByRole('dialog', { name: 'Share this pedalboard' });
+      const link = new URL(within(dialog).getByRole('textbox', { name: 'Link' }).value);
+      expect(link.origin).toBe(window.location.origin);
+      expect(link.pathname).toBe('/board');
+      expect(link.searchParams.get('name')).toBe('Funky wah rig');
+      expect(link.searchParams.get('chain')).toBe('abgate,c-autofilter,rkr-distortion~off');
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('opens the export dialog with the JSON of the chain', async () => {
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
+
+      const dialog = screen.getByRole('dialog', { name: 'Export as JSON' });
+      const json = JSON.parse(within(dialog).getByRole('region', { name: 'JSON of the pedalboard' }).textContent);
+      expect(json.name).toBe('Funky wah rig');
+      expect(json.chain.map(pedal => [pedal.position, pedal.plugin, pedal.enabled])).toEqual([
+        [1, 'abgate', true], [2, 'c-autofilter', true], [3, 'rkr-distortion', false]
+      ]);
+      expect(json.chain[0].uri).toBe('urn:abgate');
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('counts apart the pedals that the catalogue no longer has, and removes them', async () => {
+      await renderPage({
+        board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }, { id: 'gone', isOn: true }, { id: 'lost', isOn: false }] }
+      });
+
+      expect(getSlotTitles()).toEqual(['abGate']);
+      expect(within(getChain()).getByText('2 pedals of your board are no longer in the catalogue.')).toBeDefined();
+
+      fireEvent.click(screen.getByRole('button', { name: REMOVE_MISSING_TEXT }));
+      await flushAnswers();
+
+      expect(storedBoard().pedals).toEqual([{ id: 'abgate', isOn: true }]);
+      expect(screen.queryByRole('button', { name: REMOVE_MISSING_TEXT })).toBeNull();
+    });
+
+    it('reports pedals that could not load', async () => {
+      PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
+      await renderPage();
+
+      expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+    });
+  });
+
+  describe('shared link', () => {
+    const SHARED_URL = '/board?name=Shared+rig&chain=rkr-distortion~off,nope,abgate';
+
+    it('shows the chain of the link, read only, without touching the own board', async () => {
+      await renderPage({ url: SHARED_URL });
+
+      expect(document.title).toBe('Shared pedalboard - Pedalboards');
+      expect(screen.getByRole('heading', { level: 1, name: 'Shared pedalboard' })).toBeDefined();
+      expect(screen.queryByRole('textbox', { name: NAME_LABEL })).toBeNull();
+      expect(screen.getByText('Shared rig')).toBeDefined();
+      expect(getSlotTitles()).toEqual(['Distortion', 'abGate']);
+      expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Add from the rack' })).toBeNull();
+      expect(within(getChain()).getByText('1 pedal of this link is not in the catalogue.')).toBeDefined();
+      expect(screen.queryByRole('button', { name: REMOVE_MISSING_TEXT })).toBeNull();
+      expect(storedBoard()).toEqual(BOARD);
+    });
+
+    it('warns that copying replaces the own board', async () => {
+      await renderPage({ url: SHARED_URL });
+
+      expect(screen.getByText(/Copying it replaces your pedalboard of 3 pedals\./)).toBeDefined();
+    });
+
+    it('copies the known pedals to the own board, then shows it', async () => {
+      await renderPage({ url: SHARED_URL });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboard' }));
+      await flushAnswers();
+
+      expect(location.pathname).toBe('/board');
+      expect(location.search).toBe('');
+      expect(storedBoard()).toEqual({
+        name: 'Shared rig',
+        pedals: [{ id: 'rkr-distortion', isOn: false }, { id: 'abgate', isOn: true }]
+      });
+      expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Shared rig');
+      expect(document.querySelector('.save-toast-text').textContent).toBe('Shared rig is now your pedalboard');
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'My pedalboard' }));
+    });
+
+    it('shares the link again, without the pedals that the catalogue lacks', async () => {
+      await renderPage({ url: SHARED_URL });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+      const link = new URL(screen.getByRole('textbox', { name: 'Link' }).value);
+      expect(link.searchParams.get('chain')).toBe('rkr-distortion~off,abgate');
+    });
+
+    it.each([
+      ['an empty chain', '/board?chain='],
+      ['separators only', '/board?chain=,,,'],
+      ['ids that are not ids', '/board?chain=%20,~off,abgate~on~off']
+    ])('shows an empty shared board for %s', async (description, url) => {
+      await renderPage({ url });
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Shared pedalboard' })).toBeDefined();
+      expect(within(getChain()).getByText(EMPTY_SHARED_TEXT)).toBeDefined();
+      expect(storedBoard()).toEqual(BOARD);
+    });
+
+    it('shows the own board for a link with a name and no chain', async () => {
+      await renderPage({ url: '/board?name=Only+a+name' });
+
+      expect(screen.getByRole('heading', { level: 1, name: 'My pedalboard' })).toBeDefined();
+      expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Funky wah rig');
+    });
+
+    it('drops the repeated pedals of a link edited by hand', async () => {
+      await renderPage({ url: '/board?chain=abgate,abgate~off,c-autofilter' });
+
+      expect(getSlotTitles()).toEqual(['abGate', 'AutoFilter']);
+    });
+  });
+});
