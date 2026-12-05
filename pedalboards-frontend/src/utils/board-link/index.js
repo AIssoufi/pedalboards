@@ -37,10 +37,12 @@ export const isBoardLink = searchParams => searchParams?.has(BOARD_CHAIN_PARAM) 
  * here: the page leaves them out once the API answers.
  *
  * @param {URLSearchParams} searchParams - Parameters of the URL.
- * @returns {import('../../redux/board/utils').BoardState} The pedalboard of the link.
+ * @returns {import('../../redux/board/utils').BoardState} The pedalboard of the link, which no
+ *   account holds.
  * @example
  * parseBoardLink(new URLSearchParams('name=Rig&chain=abgate,rkr-distortion~off'));
- * // { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }] }
+ * // { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }],
+ * //   accountId: null }
  */
 export const parseBoardLink = (searchParams) => {
   const name = searchParams?.get(BOARD_NAME_PARAM) ?? undefined;

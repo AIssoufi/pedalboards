@@ -1,0 +1,47 @@
+@use '../../styles/controls';
+
+$confirm-max-width: 460px;
+
+.confirm-dialog {
+  max-width: $confirm-max-width;
+}
+
+.confirm-dialog-error {
+  margin: 0;
+  color: var(--pb-error-text);
+  font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirm-dialog-cancel {
+  @include controls.secondary-button;
+}
+
+.confirm-dialog-confirm {
+  @include controls.primary-button;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.confirm-dialog-danger {
+  color: var(--pb-on-error);
+  background-color: var(--pb-error);
+  border-color: var(--pb-error);
+
+  &:hover {
+    background-color: var(--pb-error-text);
+    border-color: var(--pb-error-text);
+  }
+}

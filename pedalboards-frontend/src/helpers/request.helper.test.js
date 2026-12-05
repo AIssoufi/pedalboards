@@ -1,5 +1,7 @@
 import { jsonResponse } from '../test-utils/fetch';
-import { RequestError, get, post } from './request.helper';
+import {
+  RequestError, get, post, send
+} from './request.helper';
 
 const URL_OF_TEST = 'http://localhost:8080/api/plugins';
 const BODY = { data: [{ _id: 'abgate' }] };
@@ -101,5 +103,35 @@ describe('post', () => {
 
     expect(error).toBeInstanceOf(RequestError);
     expect(error.status).toBe(429);
+  });
+});
+
+describe('send', () => {
+  it('sends a JSON body with its method, and resolves the JSON answer', async () => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY })));
+
+    await expect(send({ url: URL_OF_TEST, method: 'PATCH', body: { isPublic: true } })).resolves.toEqual(BODY);
+    expect(window.fetch).toHaveBeenCalledWith(URL_OF_TEST, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"isPublic":true}'
+    });
+  });
+
+  it('sends no body nor type of body without a value', async () => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY })));
+
+    await send({ url: URL_OF_TEST, method: 'DELETE' });
+
+    expect(window.fetch).toHaveBeenCalledWith(URL_OF_TEST, { method: 'DELETE', headers: {}, body: undefined });
+  });
+
+  it.each([[404], [409], [503]])('rejects an answer of status %i with its status', async (status) => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY, status })));
+
+    const error = await send({ url: URL_OF_TEST, method: 'PUT' }).catch(caught => caught);
+
+    expect(error).toBeInstanceOf(RequestError);
+    expect(error.status).toBe(status);
   });
 });

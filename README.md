@@ -38,7 +38,8 @@ browse them, tweak their controls and chain them into your own signal path.
 | **Interactive controls** | Each plugin page draws every control as a knob with its range and default, and lets you bypass the effect. |
 | **Pedalboard builder** | Chain pedals from the guitar to the amp, reorder or bypass them, then save the board, share it by link or export it as JSON. |
 | **Compare** | Put up to four plugins side by side: brand, author, category, number of controls, version and identifier. |
-| **Favourites** | Keep the pedals you like in your browser, no account needed. |
+| **Favourites** | Keep the pedals you like in your browser, no account needed; once signed in, they follow you on every device. |
+| **Accounts** | Sign in with GitHub, Google or a link by email to keep your pedalboards in your account: open, publish or delete them on My pedalboards. |
 | **Dark and light** | A dark studio look by default, a light theme one click away, remembered for the next visit. |
 | **Accessible** | Keyboard navigation with a visible focus, and empty, loading and error states announced to screen readers. |
 

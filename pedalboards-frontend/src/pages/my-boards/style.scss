@@ -1,0 +1,107 @@
+@use '../../styles/controls';
+
+$card-min-width: 300px;
+$new-button-height: 46px;
+$narrow-max-width: 599px;
+
+.my-boards-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 36px;
+
+  @media (max-width: $narrow-max-width) {
+    padding-top: 24px;
+  }
+}
+
+.my-boards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.my-boards-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.my-boards-heading {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 34px;
+  }
+}
+
+.my-boards-count {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+}
+
+.my-boards-new {
+  @include controls.primary-button;
+
+  gap: 8px;
+  height: $new-button-height;
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+  }
+}
+
+.my-boards-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($card-min-width, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-boards-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.my-boards-error {
+  margin: 0;
+  color: var(--pb-error-text);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.my-boards-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
+  border-radius: var(--pb-radius-field);
+}
+
+.my-boards-failed-text {
+  flex: 1;
+  margin: 0;
+  color: var(--pb-error-text);
+}
+
+.my-boards-retry {
+  @include controls.secondary-button;
+}

@@ -32,20 +32,20 @@ describe('isBoardLink', () => {
 
 describe('parseBoardLink', () => {
   it('reads the name and the chain, with the bypassed pedals', () => {
-    expect(parseBoardLink(paramsOf('name=Funky+wah+rig&chain=abgate,c-autofilter,rkr-distortion~off'))).toEqual(RIG);
+    expect(parseBoardLink(paramsOf('name=Funky+wah+rig&chain=abgate,c-autofilter,rkr-distortion~off'))).toEqual({ ...RIG, accountId: null });
   });
 
   it('reads back the link that buildBoardLink builds', () => {
     const link = new URL(buildBoardLink({ origin: ORIGIN, ...RIG }));
 
-    expect(parseBoardLink(link.searchParams)).toEqual(RIG);
+    expect(parseBoardLink(link.searchParams)).toEqual({ ...RIG, accountId: null });
   });
 
   it('reads back an id and a name with encoded characters', () => {
     const board = { name: 'Rig & co, 100%', pedals: [{ id: 'mod/fuzz?x', isOn: false }] };
     const link = new URL(buildBoardLink({ origin: ORIGIN, ...board }));
 
-    expect(parseBoardLink(link.searchParams)).toEqual(board);
+    expect(parseBoardLink(link.searchParams)).toEqual({ ...board, accountId: null });
   });
 
   it('drops blank and repeated pedals and the spaces around the ids', () => {

@@ -92,4 +92,8 @@ $narrow-max-width: 599px;
   @include controls.primary-button;
 
   padding: 0 20px;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
 }

@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import BoardHead from './board-head';
 import BoardRack from './board-rack';
 import ExportDialog from './export-dialog';
+import SavePrompt from './save-prompt';
 import SaveToast from './save-toast';
 import SelectedPedal from './selected-pedal';
 import ShareDialog from './share-dialog';
@@ -16,8 +17,10 @@ import SignalChain from './signal-chain';
 
 // Hooks
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
+import useAccountSave from './hooks/useAccountSave';
 
 // Redux
+import { selectAccount } from '../../redux/account/slice';
 import {
   moveBoardPedal,
   removeBoardPedal,
@@ -30,6 +33,7 @@ import {
 } from '../../redux/board/slice';
 
 // Constants
+import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { BOARD_PATHNAME } from '../../constants/routes';
 import { REMOVE_BUTTON_CLASS } from './signal-chain/chain-slot/constants';
@@ -42,6 +46,7 @@ import {
   PAGE_NAME,
   REMOVE_MISSING_TEXT,
   SAVE_OUTCOMES,
+  SAVED_OUTCOMES,
   SHARED_PAGE_NAME
 } from './constants';
 
@@ -64,7 +69,9 @@ const CANONICAL_URL = buildCanonicalUrl(BOARD_PATHNAME);
 /**
  * Pedalboard builder: the visitor names a board and chains pedals from the rack, then moves,
  * bypasses or removes them, and the browser keeps the board between visits, which the header
- * counts. A pedal clicked in the chain shows in the side panel. The board exports as JSON and
+ * counts. Saving it keeps it in the account of a signed-in member; a signed-out visitor is offered
+ * to sign in or to keep it in this browser. A pedal clicked in the chain shows in the side panel.
+ * The board exports as JSON and
  * shares as a link, such as `/board?name=Rig&chain=abgate,rkr-distortion~off`, which shows that
  * chain read only, without touching the visitor's own board, until the visitor copies it. A link
  * edited by hand degrades without a crash: invalid pedals are dropped, and those that the API does
@@ -76,6 +83,8 @@ const BoardPage = () => {
   const [searchParams] = useSearchParams();
   const ownBoard = useSelector(selectBoard);
   const ownIds = useSelector(selectBoardPedalIds);
+  const { status: accountStatus } = useSelector(selectAccount);
+  const { save: saveToAccount, isSaving } = useAccountSave();
   const headingRef = useRef(null);
   const chainRef = useRef(null);
   // Id and index of the pedal just taken out, whose neighbour takes the focus once it is gone
@@ -117,9 +126,25 @@ const BoardPage = () => {
     setNotice(null);
   };
 
-  const handleSave = () => {
+  const keepInBrowser = () => {
     const isKept = writeStoredValue({ key: BOARD_STORAGE_KEY, value: ownBoard });
     showNotice(isKept ? SAVE_OUTCOMES.SAVED : SAVE_OUTCOMES.FAILED);
+  };
+
+  const handleSave = async () => {
+    const isSignedIn = accountStatus === ACCOUNT_STATUS.SIGNED_IN;
+    if (!isSignedIn) {
+      setOpenDialog(BOARD_DIALOGS.SAVE_PROMPT);
+      return;
+    }
+
+    const outcome = await saveToAccount(ownBoard);
+    if (outcome) showNotice(outcome);
+  };
+
+  const handleKeepHere = () => {
+    setOpenDialog(null);
+    keepInBrowser();
   };
 
   // The shared board becomes the visitor's own, without the pedals that the API does not know
@@ -183,7 +208,8 @@ const BoardPage = () => {
         summary={buildChainSummary(slots)}
         isShared={isShared}
         ownPedalCount={ownIds.length}
-        isSaved={notice?.outcome === SAVE_OUTCOMES.SAVED}
+        isSaved={SAVED_OUTCOMES.includes(notice?.outcome)}
+        isSaving={isSaving}
         onRename={handleRename}
         onExport={() => setOpenDialog(BOARD_DIALOGS.EXPORT)}
         onShare={() => setOpenDialog(BOARD_DIALOGS.SHARE)}
@@ -212,6 +238,9 @@ const BoardPage = () => {
           link={buildBoardLink({ origin: window.location.origin, name: board.name, pedals: knownPedals })}
           onClose={() => setOpenDialog(null)}
         />
+      )}
+      {openDialog === BOARD_DIALOGS.SAVE_PROMPT && (
+        <SavePrompt boardName={ownBoard.name} onKeepHere={handleKeepHere} onClose={() => setOpenDialog(null)} />
       )}
       {openDialog === BOARD_DIALOGS.EXPORT && (
         <ExportDialog

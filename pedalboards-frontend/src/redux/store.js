@@ -18,13 +18,14 @@ import favouritesReducer from './favourites/slice';
 import pluginsReducer from './plugins/slice';
 
 // Middlewares
+import { createMemberSyncMiddleware } from './member-sync';
 import { createPersistenceMiddleware } from './persistence';
 
 /**
  * Creates the store of the app. Redux Toolkit adds the thunk middleware, and in development
  * only the checks that the state is never mutated nor holds values that are not serializable. The
  * favourites, the compare selection and the pedalboard start from the browser, which keeps each
- * of their changes.
+ * of their changes, and the favourites of a signed-in member follow their account.
  *
  * @param {Object} [params]
  * @param {Object} [params.preloadedState] - State to start from, for the tests.
@@ -39,7 +40,9 @@ const setupStore = ({ preloadedState } = {}) => configureStore({
     [FAVOURITES_SLICE_NAME]: favouritesReducer,
     [PLUGINS_SLICE_NAME]: pluginsReducer
   },
-  middleware: getDefaultMiddleware => getDefaultMiddleware().concat(createPersistenceMiddleware()),
+  middleware: getDefaultMiddleware => getDefaultMiddleware()
+    .prepend(createMemberSyncMiddleware())
+    .concat(createPersistenceMiddleware()),
   preloadedState,
   // The Redux DevTools extension sees the store in development only, never in production
   devTools: import.meta.env.DEV

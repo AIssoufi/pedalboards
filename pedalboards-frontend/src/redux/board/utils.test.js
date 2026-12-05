@@ -1,6 +1,6 @@
 // Utils
 import {
-  isBoardPedal, toBoardName, toBoardPedals, toBoardState, toShownBoardName
+  isBoardPedal, toAccountId, toBoardName, toBoardPedals, toBoardState, toShownBoardName
 } from './utils';
 
 const ABGATE = { id: 'abgate', isOn: true };
@@ -73,7 +73,7 @@ describe('toBoardName', () => {
 describe('toBoardState', () => {
   it('reads a stored pedalboard', () => {
     expect(toBoardState({ name: 'Funky wah rig', pedals: [ABGATE, DISTORTION] }))
-      .toEqual({ name: 'Funky wah rig', pedals: [ABGATE, DISTORTION] });
+      .toEqual({ name: 'Funky wah rig', pedals: [ABGATE, DISTORTION], accountId: null });
   });
 
   it('keeps a blank name, which the field shows while it is edited', () => {
@@ -81,7 +81,7 @@ describe('toBoardState', () => {
   });
 
   it('gives a missing or invalid name the default one', () => {
-    expect(toBoardState({ pedals: [ABGATE] })).toEqual({ name: 'My pedalboard', pedals: [ABGATE] });
+    expect(toBoardState({ pedals: [ABGATE] })).toEqual({ name: 'My pedalboard', pedals: [ABGATE], accountId: null });
     expect(toBoardState({ name: 7, pedals: [] }).name).toBe('My pedalboard');
   });
 
@@ -91,7 +91,22 @@ describe('toBoardState', () => {
   });
 
   it.each([[null], [undefined], ['Rig'], [42], [[ABGATE]]])('reads %j as a new pedalboard', (value) => {
-    expect(toBoardState(value)).toEqual({ name: 'My pedalboard', pedals: [] });
+    expect(toBoardState(value)).toEqual({ name: 'My pedalboard', pedals: [], accountId: null });
+  });
+
+  it('keeps the id of its account copy, and drops an invalid one', () => {
+    expect(toBoardState({ name: 'Rig', pedals: [], accountId: 'board-1' }).accountId).toBe('board-1');
+    expect(toBoardState({ name: 'Rig', pedals: [], accountId: 42 }).accountId).toBeNull();
+  });
+});
+
+describe('toAccountId', () => {
+  it.each(['board-1', '5f0c2b8e-4a1d-4c3e-9b7a-2d6f8e1c0a4b', 'x'.repeat(100)])('keeps %s', (value) => {
+    expect(toAccountId(value)).toBe(value);
+  });
+
+  it.each([[''], ['   '], ['x'.repeat(101)], [null], [undefined], [7], [{}]])('reads %j as no id', (value) => {
+    expect(toAccountId(value)).toBeNull();
   });
 });
 

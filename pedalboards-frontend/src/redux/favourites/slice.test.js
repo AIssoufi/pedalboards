@@ -1,5 +1,7 @@
 // Redux
-import reducer, { readStoredFavourites, selectFavouriteIds, toggleFavourite } from './slice';
+import reducer, {
+  readStoredFavourites, replaceFavourites, selectFavouriteIds, toggleFavourite
+} from './slice';
 
 // Constants
 import { FAVOURITES_SLICE_NAME, FAVOURITES_STORAGE_KEY, MAX_FAVOURITE_COUNT } from './constants';
@@ -74,5 +76,25 @@ describe('the favourites reducer', () => {
 describe('selectFavouriteIds', () => {
   it('reads the ids of the store', () => {
     expect(selectFavouriteIds({ [FAVOURITES_SLICE_NAME]: { ids: ['abgate'] } })).toEqual(['abgate']);
+  });
+});
+
+describe('replaceFavourites', () => {
+  it('takes the favourites of the account, each valid id once', () => {
+    const state = reducer({ ids: ['abgate'] }, replaceFavourites(['mda-ambience', 'mda-ambience', '', 7, 'c-autofilter']));
+
+    expect(state.ids).toEqual(['mda-ambience', 'c-autofilter']);
+  });
+
+  it(`keeps the first ${MAX_FAVOURITE_COUNT} of them`, () => {
+    const state = reducer({ ids: [] }, replaceFavourites(createIds(MAX_FAVOURITE_COUNT + 5)));
+
+    expect(state.ids).toEqual(createIds(MAX_FAVOURITE_COUNT));
+  });
+
+  it.each([[null], [undefined], ['abgate'], [{ ids: [] }]])('changes nothing for %j', (value) => {
+    const state = { ids: ['abgate'] };
+
+    expect(reducer(state, replaceFavourites(value))).toBe(state);
   });
 });

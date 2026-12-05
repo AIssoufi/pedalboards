@@ -62,6 +62,23 @@ describe('ModalDialog', () => {
     expect(screen.getByRole('dialog').className).toBe('modal-dialog export-dialog');
   });
 
+  it('asks to confirm as an alert dialog, without a close button', () => {
+    render(<ModalDialog title="Delete Rig?" description="This cannot be undone." isAlert><button type="button">Keep it</button></ModalDialog>);
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete Rig?' });
+    expect(document.getElementById(dialog.getAttribute('aria-describedby')).textContent).toBe('This cannot be undone.');
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  it('cancels an alert dialog on Escape', () => {
+    const onClose = vi.fn();
+    render(<ModalDialog title="Delete Rig?" isAlert onClose={onClose}><button type="button">Keep it</button></ModalDialog>);
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep it' }), { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('moves the focus to its close button when it opens', () => {
     render(<Page />);
 

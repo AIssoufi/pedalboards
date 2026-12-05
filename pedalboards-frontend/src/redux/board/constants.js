@@ -18,3 +18,6 @@ export const MAX_BOARD_NAME_LENGTH = 60;
 
 /** Name of a new pedalboard, and of one whose name is blank wherever it is shown. */
 export const DEFAULT_BOARD_NAME = 'My pedalboard';
+
+/** Longest id of a pedalboard of the account that the browser keeps, which the API draws as a UUID. */
+export const MAX_ACCOUNT_ID_LENGTH = 100;

@@ -9,6 +9,7 @@ import {
   NAME_LABEL,
   SAVE_TEXT,
   SAVED_TEXT,
+  SAVING_TEXT,
   SHARE_TEXT,
   SHARED_EYEBROW
 } from './constants';
@@ -32,6 +33,8 @@ import './style.scss';
  *   one replaces.
  * @property {boolean} [isSaved=false] - Whether the toast reports a save, which the save button
  *   echoes.
+ * @property {boolean} [isSaving=false] - Whether a save to the account runs: the save button says
+ *   so, and does nothing until it ends.
  * @property {(name: string) => void} [onRename] - Called with the name as it is typed.
  * @property {() => void} [onExport] - Called by the export button.
  * @property {() => void} [onShare] - Called by the share button.
@@ -50,6 +53,19 @@ const call = (handler, value) => {
 };
 
 /**
+ * Gives the text of the save button.
+ *
+ * @param {Object} params
+ * @param {boolean} params.isSaving - Whether a save runs.
+ * @param {boolean} params.isSaved - Whether the toast reports a save.
+ * @returns {string} "Saving…", "Saved" or "Save board".
+ */
+const pickSaveText = ({ isSaving, isSaved }) => {
+  if (isSaving) return SAVING_TEXT;
+  return isSaved ? SAVED_TEXT : SAVE_TEXT;
+};
+
+/**
  * Head of the builder: the name of the board, in a field that renames it or as the text of a
  * shared board, the count of its pedals, then the buttons that export, share and save it, or copy
  * a shared one.
@@ -62,6 +78,7 @@ const BoardHead = ({
   isShared = false,
   ownPedalCount = 0,
   isSaved = false,
+  isSaving = false,
   onRename,
   onExport,
   onShare,
@@ -103,8 +120,15 @@ const BoardHead = ({
         {isShared
           ? <button type="button" className="board-head-primary" onClick={() => call(onCopy)}>{COPY_TO_MINE_TEXT}</button>
           : (
-            <button type="button" className="board-head-primary" onClick={() => call(onSave)}>
-              {isSaved ? SAVED_TEXT : SAVE_TEXT}
+            <button
+              type="button"
+              className="board-head-primary"
+              aria-disabled={isSaving || undefined}
+              onClick={() => {
+                if (!isSaving) call(onSave);
+              }}
+            >
+              {pickSaveText({ isSaving, isSaved })}
             </button>
           )}
       </div>

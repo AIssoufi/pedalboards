@@ -1,0 +1,72 @@
+@use '../../../styles/controls';
+
+$action-height: 40px;
+$texts-min-width: 260px;
+
+.import-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background-color: var(--pb-accent-tint-soft);
+  border: 1px solid var(--pb-accent-tint-line);
+  border-radius: var(--pb-radius-field);
+}
+
+.import-banner-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--pb-accent-icon);
+  stroke-width: 2;
+}
+
+.import-banner-texts {
+  flex: 1;
+  min-width: $texts-min-width;
+}
+
+.import-banner-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.import-banner-text {
+  margin: 2px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}
+
+.import-banner-error {
+  margin: 6px 0 0;
+  color: var(--pb-error-text);
+  font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.import-banner-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.import-banner-skip {
+  @include controls.secondary-button;
+
+  height: $action-height;
+  padding: 0 14px;
+  background-color: transparent;
+}
+
+.import-banner-add {
+  @include controls.primary-button;
+
+  height: $action-height;
+  padding: 0 16px;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}

@@ -15,6 +15,12 @@ export const EMPTY_PLUGINS_ANSWER = Object.freeze({
  */
 export const AUTH_API_PATH = '/api/auth';
 
+/**
+ * Start of the routes of the signed-in member (their pedalboards and favourites), which the
+ * Worker serves on the origin of the site, as the sign-in.
+ */
+export const MEMBER_API_PATH = '/api/me';
+
 /** Header that carries the token of the Turnstile check of the sign-in link form. */
 export const CAPTCHA_HEADER = 'x-captcha-response';
 

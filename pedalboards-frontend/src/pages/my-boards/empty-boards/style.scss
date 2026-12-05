@@ -1,0 +1,55 @@
+@use '../../../styles/controls';
+
+$state-min-height: 420px;
+$slot-width: 104px;
+$slot-height: 120px;
+$text-max-width: 440px;
+
+.empty-boards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: $state-min-height;
+  box-sizing: border-box;
+  padding: 56px 32px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 28%, var(--pb-accent-tint), transparent 55%), var(--pb-surface-2);
+  border: 1px solid var(--pb-line-2);
+  border-radius: var(--pb-radius-panel);
+}
+
+.empty-boards-slot {
+  display: grid;
+  place-items: center;
+  width: $slot-width;
+  height: $slot-height;
+  box-sizing: border-box;
+  background-color: var(--pb-accent-tint-soft);
+  border: 2px dashed var(--pb-accent);
+  border-radius: var(--pb-radius-field);
+
+  svg {
+    fill: none;
+    stroke: var(--pb-accent-icon);
+    stroke-width: 1.8;
+  }
+}
+
+.empty-boards-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.empty-boards-text {
+  max-width: $text-max-width;
+  margin: 0;
+  color: var(--pb-text-4);
+}
+
+.empty-boards-build {
+  @include controls.primary-button;
+}
