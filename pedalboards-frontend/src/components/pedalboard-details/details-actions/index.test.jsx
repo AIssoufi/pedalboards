@@ -36,8 +36,36 @@ it('shows only the buttons that have a handler', () => {
   expect(screen.getByRole('button', { name: 'Compare' })).toBeDefined();
 });
 
-it.each([{}, { onFavouriteToggle: 'toggle', onCompareToggle: null }])('renders nothing without a handler, for %j', (props) => {
+it.each([{}, { onFavouriteToggle: 'toggle', onCompareToggle: null, onBoardToggle: 1 }])('renders nothing without a handler, for %j', (props) => {
   const { container } = render(<DetailsActions {...props} />);
 
   expect(container.innerHTML).toBe('');
+});
+
+describe('pedalboard', () => {
+  it('puts the plugin on the board first, as the amber main action', () => {
+    const onBoardToggle = vi.fn();
+    render(<DetailsActions onBoardToggle={onBoardToggle} onFavouriteToggle={() => {}} onCompareToggle={() => {}} />);
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map(button => button.textContent)).toEqual(['Add to my pedalboard', 'Favourite', 'Compare']);
+    expect(buttons[0].classList.contains('board-button-primary')).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add to my pedalboard', pressed: false }));
+
+    expect(onBoardToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads "On your board" once the plugin is on it', () => {
+    render(<DetailsActions isOnBoard onBoardToggle={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'On your board', pressed: true })).toBeDefined();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('shows no board button with a handler that is not a function', () => {
+    render(<DetailsActions onBoardToggle="toggle" onCompareToggle={() => {}} />);
+
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Compare']);
+  });
 });

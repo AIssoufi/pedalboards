@@ -63,6 +63,9 @@ import './style.scss';
  *   as plain text in its box, which is left out unless it is a text that is not blank.
  * @property {string} [version=''] - Version, shown after a 'v'. Hidden when blank.
  * @property {Array<Object>} [relatedPlugins=[]] - Plugins of the first category, which pair well.
+ * @property {boolean} [isOnBoard=false] - Whether the plugin is on the pedalboard.
+ * @property {() => void} [onBoardToggle] - Called when its board button is clicked. No button
+ *   without it.
  * @property {boolean} [isFavourite=false] - Whether the plugin is a favourite.
  * @property {() => void} [onFavouriteToggle] - Called when its favourite button is clicked. No
  *   button without it.
@@ -82,8 +85,8 @@ import './style.scss';
 const PedalboardDetails = ({
   _id = '', author = {}, brand = '', uri = '', pedalboardCount = 0, label = '', name = '',
   screenshotUrl = '', imageWidth, imageHeight, categories = [], controlPorts = [], version = '',
-  description = '', relatedPlugins = [], isFavourite = false, onFavouriteToggle, isCompared = false,
-  onCompareToggle, isLoading = false
+  description = '', relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
+  onFavouriteToggle, isCompared = false, onCompareToggle, isLoading = false
 }) => {
   if (isLoading) return <div className="pedalboard-details-loading"><Loader /></div>;
 
@@ -132,6 +135,8 @@ const PedalboardDetails = ({
             </div>
           )}
           <DetailsActions
+            isOnBoard={isOnBoard}
+            onBoardToggle={onBoardToggle}
             isFavourite={isFavourite}
             onFavouriteToggle={onFavouriteToggle}
             isCompared={isCompared}

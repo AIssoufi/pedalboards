@@ -20,6 +20,7 @@ import useMediaQuery from './hooks/useMediaQuery';
 import {
   clearCompare, selectComparedIds, selectCompareItems, toggleCompare
 } from '../../redux/compare/slice';
+import { selectBoardPedalIds, toggleBoardPedal } from '../../redux/board/slice';
 import { loadFacets, selectFacets } from '../../redux/facets/slice';
 import { selectFavouriteIds, toggleFavourite } from '../../redux/favourites/slice';
 import { loadPlugins, selectPluginsPage } from '../../redux/plugins/slice';
@@ -97,6 +98,7 @@ const PluginsPage = () => {
   const query = parseCatalogueSearch(search);
   const favouriteIds = useSelector(selectFavouriteIds);
   const comparedIds = useSelector(selectComparedIds);
+  const boardIds = useSelector(selectBoardPedalIds);
   const compareItems = useSelector(selectCompareItems);
   // The list of the favourites only changes with them, under the same URL
   const listKey = buildListKey({ search, query, favouriteIds });
@@ -199,6 +201,8 @@ const PluginsPage = () => {
         onFavouriteToggle={id => dispatch(toggleFavourite(id))}
         comparedIds={comparedIds}
         onCompareToggle={item => dispatch(toggleCompare(item))}
+        boardIds={boardIds}
+        onBoardToggle={id => dispatch(toggleBoardPedal(id))}
       />
     );
   };

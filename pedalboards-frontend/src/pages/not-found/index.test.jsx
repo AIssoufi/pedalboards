@@ -90,3 +90,14 @@ it('links back to the catalogue', async () => {
 
   expect(readLocation().pathname).toBe('/plugins');
 });
+
+it('links to the pedalboard, after the catalogue', async () => {
+  renderAt('/unknown');
+
+  const links = [...document.querySelectorAll('.not-found-links a')].map(link => link.textContent);
+  expect(links).toEqual(['Back to the catalogue', 'Open my pedalboard']);
+
+  await act(() => fireEvent.click(screen.getByRole('link', { name: 'Open my pedalboard' })));
+
+  expect(readLocation().pathname).toBe('/board');
+});

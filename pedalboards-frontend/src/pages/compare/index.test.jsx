@@ -14,6 +14,7 @@ import setupStore from '../../redux/store';
 import { PedalboardService } from '../../services';
 
 // Constants
+import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { COMPARE_STORAGE_KEY } from '../../redux/compare/constants';
 
 // Components
@@ -111,6 +112,15 @@ describe('ComparePage', () => {
 
     const controls = within(screen.getByRole('rowheader', { name: 'Controls' }).closest('tr')).getAllByRole('cell');
     expect(controls.map(cell => cell.textContent)).toEqual(['1', '3 (most controls)', '2']);
+  });
+
+  it('puts a compared plugin on the pedalboard from the action row', async () => {
+    await renderPage({ selection: toSelection([ABGATE, DISTORTION]) });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add to board, Distortion', pressed: false }));
+
+    expect(screen.getByRole('button', { name: 'On your board, Distortion', pressed: true })).toBeDefined();
+    expect(JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY)).pedals).toEqual([{ id: 'rkr-distortion', isOn: true }]);
   });
 
   it('links back to the catalogue to add a plugin', async () => {

@@ -2,6 +2,7 @@
 import { Link } from 'react-router';
 
 // Components
+import BoardButton from '../board-button';
 import CompareCheckbox from './compare-checkbox';
 import FavouriteButton from './favourite-button';
 
@@ -45,14 +46,18 @@ import './style.scss';
  * @property {boolean} [isCompared=false] - Whether the plugin is in the compare selection.
  * @property {(item: { id: string, label: string }) => void} [onCompareToggle] - Called with the id
  *   and the title of the plugin when its "Compare" checkbox changes. No checkbox without it.
+ * @property {boolean} [isOnBoard=false] - Whether the plugin is on the pedalboard of the visitor.
+ * @property {(id: string) => void} [onBoardToggle] - Called with the id of the plugin when its
+ *   "Add to board" button is clicked. No button without it.
  */
 
 /**
  * Card of a plugin in the grid: the pedal on a stage, then its title, its brand and its categories
  * as tags. The title links to the page of the plugin, and its link covers the whole card, so that
  * a click anywhere opens the page while the keyboard meets one link per card. Beside the title, a
- * heart keeps the plugin among the favourites, and at the foot of the card a "Compare" checkbox
- * adds it to the compare selection; both sit above the link. A card without an id shows its title
+ * heart keeps the plugin among the favourites, and at the foot of the card "Add to board" puts it on
+ * the pedalboard while a "Compare" checkbox adds it to the compare selection; all sit above the
+ * link. A card without an id shows its title
  * without a link nor controls, and a missing brand, category or picture shows nothing in its
  * place.
  *
@@ -72,7 +77,9 @@ const Plugin = ({
   isFavourite = false,
   onFavouriteToggle,
   isCompared = false,
-  onCompareToggle
+  onCompareToggle,
+  isOnBoard = false,
+  onBoardToggle
 }) => {
   const title = getPluginTitle({ label, name });
   const categoryList = toPluginCategories(categories);
@@ -81,6 +88,8 @@ const Plugin = ({
   const pictureUrl = [screenshotUrl, thumbnailUrl].find(isNonBlankText);
   const hasFavouriteButton = hasDetailsLink && typeof onFavouriteToggle === 'function';
   const hasCompareCheckbox = hasDetailsLink && typeof onCompareToggle === 'function';
+  const hasBoardButton = hasDetailsLink && typeof onBoardToggle === 'function';
+  const hasActions = hasBoardButton || hasCompareCheckbox;
 
   return (
     <article className="plugin-card">
@@ -115,13 +124,23 @@ const Plugin = ({
             {categoryList.map(category => <li key={category}>{category}</li>)}
           </ul>
         )}
-        {hasCompareCheckbox && (
+        {hasActions && (
           <div className="plugin-card-actions">
-            <CompareCheckbox
-              title={title}
-              isChecked={isCompared}
-              onToggle={() => onCompareToggle({ id: _id, label: title })}
-            />
+            {hasBoardButton && (
+              <BoardButton
+                className="plugin-card-board"
+                title={title}
+                isOnBoard={isOnBoard}
+                onToggle={() => onBoardToggle(_id)}
+              />
+            )}
+            {hasCompareCheckbox && (
+              <CompareCheckbox
+                title={title}
+                isChecked={isCompared}
+                onToggle={() => onCompareToggle({ id: _id, label: title })}
+              />
+            )}
           </div>
         )}
       </div>

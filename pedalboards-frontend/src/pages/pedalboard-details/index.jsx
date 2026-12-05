@@ -19,6 +19,7 @@ import useRelatedPlugins from './hooks/useRelatedPlugins';
 import {
   PedalboardService
 } from '../../services';
+import { selectBoardPedalIds, toggleBoardPedal } from '../../redux/board/slice';
 import { selectComparedIds, toggleCompare } from '../../redux/compare/slice';
 import { selectFavouriteIds, toggleFavourite } from '../../redux/favourites/slice';
 
@@ -99,6 +100,7 @@ const PedalboardDetailsPage = () => {
   const dispatch = useDispatch();
   const favouriteIds = useSelector(selectFavouriteIds);
   const comparedIds = useSelector(selectComparedIds);
+  const boardIds = useSelector(selectBoardPedalIds);
   const [firstCategory] = toPluginCategories(plugin?.categories);
   const relatedPlugins = useRelatedPlugins({ pluginId: plugin ? pluginId : undefined, category: firstCategory });
 
@@ -136,6 +138,8 @@ const PedalboardDetailsPage = () => {
               isLoading={isFetching}
               {...plugin}
               relatedPlugins={relatedPlugins}
+              isOnBoard={boardIds.includes(pluginId)}
+              onBoardToggle={() => dispatch(toggleBoardPedal(pluginId))}
               isFavourite={favouriteIds.includes(pluginId)}
               onFavouriteToggle={() => dispatch(toggleFavourite(pluginId))}
               isCompared={comparedIds.includes(pluginId)}

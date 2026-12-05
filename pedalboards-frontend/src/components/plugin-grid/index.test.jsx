@@ -139,9 +139,29 @@ describe('favourites and compare selection', () => {
   });
 
   it('shows no control without callbacks, and reads ids that are not a list as none', () => {
-    renderGrid({ plugins: PLUGINS, favouriteIds: 'abgate', comparedIds: null });
+    renderGrid({
+      plugins: PLUGINS, favouriteIds: 'abgate', comparedIds: null, boardIds: 'abgate'
+    });
 
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+});
+
+describe('pedalboard', () => {
+  it('marks the plugins of the board, and calls back with the plugin of a card', () => {
+    const onBoardToggle = vi.fn();
+    renderGrid({ plugins: PLUGINS, boardIds: ['auto-wah'], onBoardToggle });
+
+    expect(screen.getByRole('button', { name: 'Add to board, abGate', pressed: false })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'On your board, Wah', pressed: true }));
+
+    expect(onBoardToggle).toHaveBeenCalledWith('auto-wah');
+  });
+
+  it('reads board ids that are not a list as an empty board', () => {
+    renderGrid({ plugins: PLUGINS, boardIds: { abgate: true }, onBoardToggle: vi.fn() });
+
+    expect(screen.queryAllByRole('button', { pressed: true })).toHaveLength(0);
   });
 });

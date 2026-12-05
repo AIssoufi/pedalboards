@@ -261,13 +261,42 @@ describe('favourite and compare controls', () => {
     expect(screen.getByRole('link').contains(screen.getByRole('button'))).toBe(false);
   });
 
+  it('shows "Add to board" before the checkbox, which calls back with the id of the plugin', () => {
+    const onBoardToggle = vi.fn();
+    const container = renderPlugin({ ...PLUGIN, onBoardToggle, onCompareToggle: vi.fn() });
+
+    const button = screen.getByRole('button', { name: 'Add to board, abGate', pressed: false });
+    fireEvent.click(button);
+
+    expect(onBoardToggle).toHaveBeenCalledWith('abgate');
+    const actions = container.querySelector('.plugin-card-actions');
+    expect(actions.firstElementChild).toBe(button);
+    expect(actions.contains(screen.getByRole('checkbox'))).toBe(true);
+    expect(screen.getByRole('link').contains(button)).toBe(false);
+  });
+
+  it('reads "On your board" for a plugin of the board', () => {
+    renderPlugin({ ...PLUGIN, isOnBoard: true, onBoardToggle: vi.fn() });
+
+    expect(screen.getByRole('button', { name: 'On your board, abGate', pressed: true })).toBeDefined();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
   it.each([
     ['without an id', { ...PLUGIN, _id: '' }],
-    ['with callbacks that are not functions', { ...PLUGIN, onFavouriteToggle: 'x', onCompareToggle: true }]
+    [
+      'with callbacks that are not functions',
+      {
+        ...PLUGIN, onFavouriteToggle: 'x', onCompareToggle: true, onBoardToggle: 1
+      }
+    ]
   ])('shows no control %s', (_case, props) => {
-    renderPlugin({ onFavouriteToggle: vi.fn(), onCompareToggle: vi.fn(), ...props });
+    const container = renderPlugin({
+      onFavouriteToggle: vi.fn(), onCompareToggle: vi.fn(), onBoardToggle: vi.fn(), ...props
+    });
 
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(container.querySelector('.plugin-card-actions')).toBeNull();
   });
 });

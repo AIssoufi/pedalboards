@@ -8,10 +8,11 @@ import NotFoundArt from './not-found-art';
 import {
   SEARCH_ICON_HANDLE_PATH, SEARCH_ICON_SIZE, SEARCH_ICON_VIEW_BOX
 } from '../../components/search/constants';
-import { PLUGINS_PATHNAME } from '../../constants/routes';
+import { BOARD_PATHNAME, PLUGINS_PATHNAME } from '../../constants/routes';
 import { MAX_SEARCH_TEXT_LENGTH } from '../../constants/search';
 import {
   BACK_TEXT,
+  BOARD_TEXT,
   EYEBROW_TEXT,
   PAGE_NAME,
   PATH_TEXT_START,
@@ -94,6 +95,7 @@ const NotFound = () => {
         </form>
         <div className="not-found-links">
           <Link className="not-found-link" to={PLUGINS_PATHNAME}>{BACK_TEXT}</Link>
+          <Link className="not-found-link" to={BOARD_PATHNAME}>{BOARD_TEXT}</Link>
         </div>
       </div>
     </div>
