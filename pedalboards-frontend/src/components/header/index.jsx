@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router';
 
 // Components
+import AccountMenu from './account-menu';
 import NavItem from './nav-item';
 import ThemeButton from '../theme-button';
 
@@ -13,12 +14,9 @@ import useCollapsibleMenu from './hooks/useCollapsibleMenu';
 import { selectBoardPedalCount } from '../../redux/board/slice';
 
 // Constants
-import { REPOSITORY_URL } from '../../constants/repository';
 import { PLUGINS_PATHNAME } from '../../constants/routes';
 import { SITE_NAME } from '../../utils/page-title/constants';
 import {
-  ADMIN_PANEL_LABEL,
-  GITHUB_MARK_PATH,
   HEADER_ICON_SIZE,
   HEADER_ICON_VIEW_BOX,
   MAIN_NAV_LABEL,
@@ -26,8 +24,7 @@ import {
   MENU_CLOSE_ICON_PATH,
   MENU_OPEN_ICON_PATH,
   MENU_PANEL_ID,
-  NAV_ITEMS,
-  REPOSITORY_LABEL
+  NAV_ITEMS
 } from './constants';
 
 // Utils
@@ -37,16 +34,14 @@ import { getAdminPanelUrl } from './utils';
 // Style
 import './style.scss';
 
-// The CMS is not deployed with the site: without its address, the header leaves its link out
+// Address of the admin, which the menu of the owner opens; null where the build gives none
 const ADMIN_PANEL_URL = getAdminPanelUrl(Env.get('backend'));
-const HAS_ADMIN_PANEL = ADMIN_PANEL_URL !== null;
 
 /**
  * Bar at the top of every page: the logo, which leads to the catalogue, the main navigation, the
- * links to the repository and, when the CMS has an address, to its admin panel, then the button
- * that switches the theme. My pedalboard counts the pedals of the board in a badge. On small
- * screens a menu button shows and hides the navigation and the links. Must be rendered inside a
- * router and inside the Redux store.
+ * button that switches the theme, and the account: Sign in, or the menu of the member. My
+ * pedalboard counts the pedals of the board in a badge. On small screens a menu button shows and
+ * hides the navigation. Must be rendered inside a router and inside the Redux store.
  */
 const Header = () => {
   const {
@@ -103,33 +98,9 @@ const Header = () => {
               />
             ))}
           </nav>
-          <div className="site-header-links">
-            {HAS_ADMIN_PANEL && (
-              <a
-                className="site-header-link"
-                href={ADMIN_PANEL_URL}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {ADMIN_PANEL_LABEL}
-              </a>
-            )}
-            <a className="site-header-link" href={REPOSITORY_URL}>
-              <svg
-                className="site-header-mark-icon"
-                width={HEADER_ICON_SIZE}
-                height={HEADER_ICON_SIZE}
-                viewBox={HEADER_ICON_VIEW_BOX}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d={GITHUB_MARK_PATH} />
-              </svg>
-              {REPOSITORY_LABEL}
-            </a>
-          </div>
         </div>
         <ThemeButton />
+        <AccountMenu adminUrl={ADMIN_PANEL_URL} />
       </div>
     </header>
   );

@@ -1,0 +1,118 @@
+// Dependencies
+import {
+  act, fireEvent, render, screen, within
+} from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+
+// Components
+import MemberMenu from '.';
+
+const ADMIN_URL = 'https://admin.pedalboards.issoufi.fr/plugins';
+const LEA = { name: 'Léa Martin', email: 'lea@example.com', role: 'member' };
+const OWNER = { name: 'Issoufi ADAM', email: 'contact@issoufi.fr', role: 'owner' };
+
+/**
+ * Renders the menu inside a router.
+ *
+ * @param {import('.').MemberMenuProps} [props] - Props of the menu.
+ */
+const renderMenu = props => render(
+  <MemoryRouter>
+    <MemberMenu {...props} />
+  </MemoryRouter>
+);
+
+const getButton = name => screen.getByRole('button', { name: `Account menu of ${name}` });
+const getItemNames = () => within(screen.getByRole('menu', { name: 'Account' }))
+  .getAllByRole('menuitem')
+  .map(item => item.textContent);
+
+it('shows nothing without a member', () => {
+  renderMenu();
+
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('names its button after the member and shows their initials, closed at first', () => {
+  renderMenu({ member: LEA });
+
+  const button = getButton('Léa Martin');
+  expect(button.textContent).toBe('LM');
+  expect(button.getAttribute('aria-haspopup')).toBe('menu');
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  expect(button.getAttribute('aria-controls')).toBeNull();
+  expect(button.querySelector('.account-avatar').classList.contains('owner')).toBe(false);
+});
+
+it('shows the name, the address and the role, then Favourites and Sign out to a member', () => {
+  renderMenu({ member: LEA, adminUrl: ADMIN_URL });
+
+  fireEvent.click(getButton('Léa Martin'));
+
+  expect(getButton('Léa Martin').getAttribute('aria-controls')).toBe('account-menu');
+  expect(screen.getByText('lea@example.com')).toBeDefined();
+  expect(screen.getByText('Member')).toBeDefined();
+  expect(getItemNames()).toEqual(['Favourites', 'Sign out']);
+  expect(screen.getByRole('menuitem', { name: 'Favourites' }).getAttribute('href'))
+    .toBe('/plugins?favourites=only');
+  expect(screen.getByRole('separator')).toBeDefined();
+});
+
+it('gives the owner amber initials and the admin', () => {
+  renderMenu({ member: OWNER, adminUrl: ADMIN_URL });
+
+  fireEvent.click(getButton('Issoufi ADAM'));
+
+  expect(getButton('Issoufi ADAM').querySelector('.account-avatar').classList.contains('owner')).toBe(true);
+  expect(screen.getByText('Owner')).toBeDefined();
+  expect(getItemNames()).toEqual(['Favourites', 'Admin', 'Sign out']);
+  expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(ADMIN_URL);
+});
+
+it('names the role of a plugin author', () => {
+  renderMenu({ member: { ...LEA, role: 'author' } });
+
+  fireEvent.click(getButton('Léa Martin'));
+
+  expect(screen.getByText('Plugin author')).toBeDefined();
+});
+
+it('closes once an item is followed', () => {
+  renderMenu({ member: LEA });
+  fireEvent.click(getButton('Léa Martin'));
+
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Favourites' }));
+
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
+it('asks to end the session on Sign out', async () => {
+  const onSignOut = vi.fn().mockResolvedValue(true);
+  renderMenu({ member: LEA, onSignOut });
+  fireEvent.click(getButton('Léa Martin'));
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+  });
+
+  expect(onSignOut).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it.each([
+  ['the session could not end', vi.fn().mockResolvedValue(false)],
+  ['no handler is given', undefined]
+])('stays open with a message when %s, until it opens again', async (description, onSignOut) => {
+  renderMenu({ member: LEA, onSignOut });
+  fireEvent.click(getButton('Léa Martin'));
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+  });
+
+  expect(screen.getByRole('alert').textContent).toBe('Could not sign out. Check your connection and try again.');
+  expect(screen.getByRole('menu')).toBeDefined();
+  fireEvent.click(getButton('Léa Martin'));
+  fireEvent.click(getButton('Léa Martin'));
+  expect(screen.queryByRole('alert')).toBeNull();
+});

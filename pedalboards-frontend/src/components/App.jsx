@@ -13,6 +13,7 @@ import {
   Plugins,
   PedalboardDetails,
   Privacy,
+  SignIn,
   Terms
 } from '../pages';
 
@@ -32,14 +33,15 @@ import {
   PLUGIN_DETAILS_ROUTE,
   PLUGINS_PATHNAME,
   PRIVACY_PATHNAME,
+  SIGN_IN_PATHNAME,
   TERMS_PATHNAME
 } from '../constants/routes';
 
 /**
  * Root component of the app: the router, the header and the footer shown on every page, and the
  * main area with its routes. `/plugins` lists the plugins, `/plugin/:id` shows the details of one,
- * `/board` builds a pedalboard, `/compare` compares some side by side, `/privacy`, `/terms` and
- * `/legal` hold the legal texts, `/` redirects to `/plugins`, and any other path shows the missing
+ * `/board` builds a pedalboard, `/compare` compares some side by side, `/signin` signs the visitor
+ * in, `/privacy`, `/terms` and `/legal` hold the legal texts, `/` redirects to `/plugins`, and any other path shows the missing
  * page, as an id that the API does not know does. Must be rendered
  * inside a react-redux `<Provider>`, since its header and its pages read the store; it provides the
  * router itself.
@@ -55,6 +57,7 @@ const App = () => (
           <Route path={PLUGIN_DETAILS_ROUTE} element={<PedalboardDetails />} />
           <Route path={BOARD_PATHNAME} element={<Board />} />
           <Route path={COMPARE_PATHNAME} element={<Compare />} />
+          <Route path={SIGN_IN_PATHNAME} element={<SignIn />} />
           <Route path={PRIVACY_PATHNAME} element={<Privacy />} />
           <Route path={TERMS_PATHNAME} element={<Terms />} />
           <Route path={LEGAL_NOTICE_PATHNAME} element={<LegalNotice />} />

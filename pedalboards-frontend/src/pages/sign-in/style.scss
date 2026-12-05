@@ -1,0 +1,138 @@
+// Widths of the two columns, which sit side by side when both fit, from the design
+$intro-max-width: 480px;
+$card-max-width: 440px;
+$column-basis: 380px;
+// Height that centers the columns on a laptop screen, as the design does
+$page-min-height: 560px;
+// Widest phone layout, where the heading and the card tighten
+$narrow-max-width: 599px;
+
+.sign-in-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  min-height: $page-min-height;
+  padding-top: 36px;
+
+  @media (max-width: $narrow-max-width) {
+    gap: 32px;
+    min-height: 0;
+    padding-top: 24px;
+  }
+}
+
+.sign-in-intro {
+  display: flex;
+  flex: 1 1 $column-basis;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  max-width: $intro-max-width;
+}
+
+.sign-in-eyebrow {
+  margin: 0;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sign-in-heading {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 36px;
+  }
+}
+
+// Each line of the heading on a line of its own
+.sign-in-heading-line {
+  display: block;
+}
+
+.sign-in-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--pb-text-2);
+  list-style: none;
+}
+
+.sign-in-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sign-in-benefit-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--pb-accent-icon);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign-in-card {
+  flex: 1 1 $column-basis;
+  min-width: 0;
+  max-width: $card-max-width;
+  box-sizing: border-box;
+  padding: 32px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-panel);
+
+  @media (max-width: $narrow-max-width) {
+    flex-basis: 100%;
+    padding: 24px 20px;
+  }
+}
+
+// Shared by the form and by the card of the link sent
+.sign-in-card-heading {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.sign-in-card-intro {
+  margin: 6px 0 0;
+  color: var(--pb-muted);
+  line-height: 1.5;
+}
+
+.sign-in-error {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--pb-error-text);
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
+  border-radius: var(--pb-radius-control);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+// A button of the card that waits for a request: it stays in the tab order, its click ignored
+.sign-in-card [aria-disabled='true'] {
+  cursor: progress;
+}
+
+.sign-in-turnstile {
+  display: flex;
+  justify-content: center;
+}

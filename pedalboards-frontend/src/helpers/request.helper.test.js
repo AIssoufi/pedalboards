@@ -1,5 +1,5 @@
 import { jsonResponse } from '../test-utils/fetch';
-import { RequestError, get } from './request.helper';
+import { RequestError, get, post } from './request.helper';
 
 const URL_OF_TEST = 'http://localhost:8080/api/plugins';
 const BODY = { data: [{ _id: 'abgate' }] };
@@ -67,5 +67,39 @@ describe('get', () => {
 
   it('never reaches the network when a test does not answer the fetch', async () => {
     await expect(get(URL_OF_TEST)).rejects.toBeInstanceOf(RequestError);
+  });
+});
+
+describe('post', () => {
+  it('sends the body as JSON with its headers, and resolves the JSON answer', async () => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY })));
+
+    await expect(post({
+      url: URL_OF_TEST, body: { email: 'lea@example.com' }, headers: { 'x-check': 'token' }
+    })).resolves.toEqual(BODY);
+    expect(window.fetch).toHaveBeenCalledWith(URL_OF_TEST, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-check': 'token' },
+      body: '{"email":"lea@example.com"}'
+    });
+  });
+
+  it('sends an empty object without a body nor headers', async () => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY })));
+
+    await post({ url: URL_OF_TEST });
+
+    expect(window.fetch).toHaveBeenCalledWith(URL_OF_TEST, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    });
+  });
+
+  it('rejects an answer of status 429 with its status', async () => {
+    answerFetch(Promise.resolve(jsonResponse({ body: BODY, status: 429 })));
+
+    const error = await post({ url: URL_OF_TEST }).catch(caught => caught);
+
+    expect(error).toBeInstanceOf(RequestError);
+    expect(error.status).toBe(429);
   });
 });

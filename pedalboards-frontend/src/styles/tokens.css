@@ -50,6 +50,8 @@
   --pb-accent-text: #FFB224;      /* accent used as text (eyebrows, selected option) */
   --pb-accent-icon: #FFB224;      /* accent used for icons and the favourite heart */
   --pb-accent-tint: rgba(255, 178, 36, 0.12);   /* "On your board" button, chip of an active filter */
+  --pb-avatar: #7FB7FF;           /* initials of a member who is not the owner, whose are amber */
+  --pb-on-avatar: #1A1206;
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
   --pb-accent-tint-soft: rgba(255, 178, 36, 0.08);  /* selected option of a menu */
   --pb-focus: #FFB224;            /* keyboard focus ring */
@@ -117,6 +119,8 @@
   --pb-accent-text: #A35F00;
   --pb-accent-icon: #C26A00;
   --pb-accent-tint: rgba(255, 178, 36, 0.12);
+  --pb-avatar: #7FB7FF;
+  --pb-on-avatar: #1A1206;
   --pb-accent-tint-line: rgba(255, 178, 36, 0.4);
   --pb-accent-tint-soft: rgba(255, 178, 36, 0.08);
   --pb-focus: #C26A00;
@@ -169,6 +173,12 @@
   --pb-pedal-highlight: rgba(255, 255, 255, 0.28);
   --pb-pedal-shade: rgba(0, 0, 0, 0.32);
   --pb-pedal-drop: rgba(0, 0, 0, 0.55);
+
+  /* Colors of the mark of Google on its sign-in button, which its brand rules fix */
+  --pb-google-blue: #4285F4;
+  --pb-google-green: #34A853;
+  --pb-google-yellow: #FBBC05;
+  --pb-google-red: #EA4335;
 
   /* Motion */
   --pb-transition: 150ms;         /* background, border, color, shadow, transform */

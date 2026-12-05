@@ -8,3 +8,15 @@ export const DEFAULT_PAGE_SIZE = 10;
 export const EMPTY_PLUGINS_ANSWER = Object.freeze({
   data: Object.freeze([]), count: 0, currentPage: 1, numberPages: 0
 });
+
+/**
+ * Start of the routes of the sign-in, which the Worker serves on the origin of the site: the
+ * development server sends them to the local API (vite.config.js).
+ */
+export const AUTH_API_PATH = '/api/auth';
+
+/** Header that carries the token of the Turnstile check of the sign-in link form. */
+export const CAPTCHA_HEADER = 'x-captcha-response';
+
+/** Sign-in providers that the API offers, as it names them. */
+export const SIGN_IN_PROVIDERS = Object.freeze({ GITHUB: 'github', GOOGLE: 'google' });

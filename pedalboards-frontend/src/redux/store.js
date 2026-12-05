@@ -2,6 +2,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 // Constants
+import { ACCOUNT_SLICE_NAME } from './account/constants';
 import { BOARD_SLICE_NAME } from './board/constants';
 import { COMPARE_SLICE_NAME } from './compare/constants';
 import { FACETS_SLICE_NAME } from './facets/constants';
@@ -9,6 +10,7 @@ import { FAVOURITES_SLICE_NAME } from './favourites/constants';
 import { PLUGINS_SLICE_NAME } from './plugins/constants';
 
 // Reducers
+import accountReducer from './account/slice';
 import boardReducer from './board/slice';
 import compareReducer from './compare/slice';
 import facetsReducer from './facets/slice';
@@ -30,6 +32,7 @@ import { createPersistenceMiddleware } from './persistence';
  */
 const setupStore = ({ preloadedState } = {}) => configureStore({
   reducer: {
+    [ACCOUNT_SLICE_NAME]: accountReducer,
     [BOARD_SLICE_NAME]: boardReducer,
     [COMPARE_SLICE_NAME]: compareReducer,
     [FACETS_SLICE_NAME]: facetsReducer,

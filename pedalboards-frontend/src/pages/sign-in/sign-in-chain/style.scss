@@ -1,0 +1,28 @@
+// Width of a pedal and length of a cable, from the design
+$pedal-width: 64px;
+$cable-width: 26px;
+$cable-height: 3px;
+// Widest phone layout, where the drawing leaves its height to the form
+$narrow-max-width: 599px;
+
+.sign-in-chain {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+
+  @media (max-width: $narrow-max-width) {
+    display: none;
+  }
+}
+
+.sign-in-chain-pedal {
+  flex: none;
+  width: $pedal-width;
+}
+
+.sign-in-chain-cable {
+  flex: none;
+  width: $cable-width;
+  height: $cable-height;
+  background-color: var(--pb-accent);
+}

@@ -48,9 +48,34 @@ const request = async ({ url, init }) => {
   }
 };
 
+// Type of the body that `post` sends
+const JSON_CONTENT_TYPE = 'application/json';
+
 const get = url => request({ url });
+
+/**
+ * Sends a value as JSON with POST, and reads the JSON answer.
+ *
+ * @param {Object} params
+ * @param {string|URL} params.url - URL of the request.
+ * @param {*} [params.body] - Value sent as the JSON body, an empty object when missing.
+ * @param {Record<string, string>} [params.headers] - Headers added to the type of the body.
+ * @returns {Promise<*>} The parsed body of a 2xx answer, or a rejection with a RequestError, as
+ *   `request` gives.
+ * @example
+ * post({ url: '/api/auth/sign-out' }); // sends {} and resolves { success: true }
+ */
+const post = ({ url, body = {}, headers = {} }) => request({
+  url,
+  init: {
+    method: 'POST',
+    headers: { 'Content-Type': JSON_CONTENT_TYPE, ...headers },
+    body: JSON.stringify(body)
+  }
+});
 
 export {
   RequestError,
-  get
+  get,
+  post
 };

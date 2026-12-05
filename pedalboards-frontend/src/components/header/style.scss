@@ -1,5 +1,5 @@
-// Narrowest screen that holds the logo, the navigation, the links and the theme button on one
-// row: below it, the menu button shows and hides the navigation and the links
+// Narrowest screen that holds the logo, the navigation, the theme button and the account on one
+// row: below it, the menu button shows and hides the navigation
 $header-wide-min-width: 900px;
 // Widest content of the design
 $header-max-width: 1360px;
@@ -106,8 +106,8 @@ $logo-led-size: 10px;
   }
 }
 
-// Navigation and links: a column under the bar once opened on small screens, the rest of the bar
-// on wide ones
+// Navigation: a column under the bar once opened on small screens, the rest of the bar on wide
+// ones
 .site-menu {
   display: none;
   order: 1;
@@ -143,40 +143,10 @@ $logo-led-size: 10px;
   }
 }
 
-.site-header-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  @media (min-width: $header-wide-min-width) {
-    margin-left: auto;
-  }
-}
-
-.site-header-link {
-  @extend %site-header-control;
-  padding: 0 14px;
-  font-size: 14px;
-  text-decoration: none;
-}
-
 // Lines of the color of the button, as the icon of the theme button
 .site-header-line-icon {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-}
-
-// Filled mark of the color of the link
-.site-header-mark-icon {
-  flex: none;
-  fill: currentColor;
-}
-
-// The theme button sits closer to the links than the gap between the parts of the bar
-.site-header .theme-button {
-  @media (min-width: $header-wide-min-width) {
-    margin-left: -12px;
-  }
 }

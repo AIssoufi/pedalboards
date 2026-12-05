@@ -22,6 +22,10 @@ Run them in this folder, or from the root with `pnpm --filter pedalboards-fronte
 | `pnpm generate:icons`   | Writes the install icons `public/icon-192.png` and `public/icon-512.png`, the iOS home screen icon `public/apple-touch-icon.png` and the tab icon `public/favicon.ico`, drawn by `scripts/icons.mjs` and encoded by `scripts/png.mjs` and `scripts/ico.mjs` |
 
 - `pnpm dev` fails when port 3001 is taken, rather than moving to 3002, the port of the CMS.
+- `pnpm dev` sends the requests of `/api` on its own origin, those of the account, to the local
+  API on port 8080, as the site sends them to the Worker in production. The local API has no
+  sign-in routes: the header offers to sign in, and the sign-in page says that signing in is not
+  available.
 - `pnpm report:bundle` measures the minified scripts through source maps
   ([rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer)), so it also writes
   `.map` files into `build/`: run `pnpm build` again before publishing that folder. The report
@@ -42,9 +46,11 @@ settings, so `.env.production` holds the values of every Pages deployment.
 | Variable            | What it holds                        | Development             |
 |---------------------|--------------------------------------|-------------------------|
 | `VITE_CORE_SERVICE` | Address of the API, empty for the origin of the site | `http://localhost:8080` |
-| `VITE_BACKEND`      | Address of the CMS, empty to hide the "Admin Panel" link | `http://localhost:3002` |
+| `VITE_BACKEND`      | Address of the CMS, which the account menu of the owner opens; empty to leave it out | `http://localhost:3002` |
+| `VITE_TURNSTILE_SITE_KEY` | Public key of the Turnstile check of the sign-in page; empty to run none | `1x00000000000000000000BB`, a test key that always passes |
 
-- The code reads them with `Env.get('core_service')` and `Env.get('backend')`
+- The code reads them with `Env.get('core_service')`, `Env.get('backend')` and
+  `Env.get('turnstile_site_key')`
   ([`src/utils/env/index.js`](src/utils/env/index.js)).
 - Vite writes every `VITE_` variable into the bundle that visitors download: never give one a
   secret.
