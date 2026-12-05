@@ -59,11 +59,26 @@ export const SITEMAP_PATHNAME = '/sitemap.xml';
 /** XML namespace of the sitemap protocol */
 export const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
-/** Folder of the install icons, written by generate-icons.mjs and copied to the build by Vite */
+/** Folder of the icons, written by generate-icons.mjs and copied to the build by Vite */
 export const ICONS_FOLDER_URL = new URL('../public/', import.meta.url);
 
 /** Widths, and heights, of the square install icons, in pixels */
 export const ICON_SIZES = [192, 512];
+
+/** File of the tab icon, at the address that browsers and other clients ask for by default */
+export const FAVICON_FILE_NAME = 'favicon.ico';
+
+/**
+ * Sides of the images that the tab icon holds, in pixels: 16 for a tab, 32 for a tab on a
+ * high-density screen, 48 for the shortcuts of Windows
+ */
+export const FAVICON_SIZES = [16, 32, 48];
+
+/** File of the home screen icon of iOS, at the address that iOS asks for by default */
+export const APPLE_TOUCH_ICON_FILE_NAME = 'apple-touch-icon.png';
+
+/** Side of the home screen icon of iOS, in pixels: the size of the iPhones with a 3x screen */
+export const APPLE_TOUCH_ICON_SIZE = 180;
 
 /**
  * Page color of the dark theme, `--pb-bg` of src/styles/tokens.css: the background of the icons,
@@ -108,6 +123,24 @@ export const UINT32_BYTES = 4;
 
 /** Bytes of the four-letter type of a PNG chunk */
 export const CHUNK_TYPE_BYTES = 4;
+
+/** Bytes of the header of an ICO file: a reserved zero, the type and the number of images */
+export const ICO_HEADER_BYTES = 6;
+
+/** Bytes of the entry that describes each image in the directory of an ICO file */
+export const ICO_ENTRY_BYTES = 16;
+
+/** Type of an ICO file in its header: 1 for an icon, 2 for a cursor */
+export const ICO_ICON_TYPE = 1;
+
+/** Largest side of an image in an ICO file, which stores 256 as 0 on its one byte */
+export const ICO_MAX_SIDE = 256;
+
+/** Color planes of an image in an ICO file, always 1 */
+export const ICO_COLOR_PLANES = 1;
+
+/** Bits per pixel that the entry of an image declares: the 8-bit red, green and blue of png.mjs */
+export const ICO_BITS_PER_PIXEL = 24;
 
 /** Bits per channel of a pixel: one byte each */
 export const BIT_DEPTH = 8;

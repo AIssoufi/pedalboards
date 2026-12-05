@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 
 // Constants
 import {
+  APPLE_TOUCH_ICON_FILE_NAME,
+  APPLE_TOUCH_ICON_SIZE,
+  FAVICON_FILE_NAME,
+  FAVICON_SIZES,
   ICON_BACKGROUND_COLOR,
   ICON_BACKGROUND_RGB,
   ICON_LED_COLOR,
@@ -13,12 +17,14 @@ import {
 } from './constants.mjs';
 
 // Utils
+import { decodeIco } from './ico-test-utils.mjs';
 import { blendColors, drawBrandIcon, toHaloOpacity, toIconFileName } from './icons.mjs';
 import { decodePng } from './png-test-utils.mjs';
 
 const GENERATE_HINT = 'an icon of public/ differs from icons.mjs: run `pnpm generate:icons`';
 
 const MANIFEST_PATH = '../public/manifest.json';
+const PAGE_PATH = '../index.html';
 const TOKENS_PATH = '../src/styles/tokens.css';
 const PUBLIC_PATH = '../public/';
 
@@ -44,6 +50,9 @@ const readPixel = ({ image, x, y }) => {
 const toHexColor = rgb => (
   `#${rgb.map(value => value.toString(16).padStart(2, '0')).join('')}`.toUpperCase()
 );
+
+// The sizes of square icons as the `sizes` attribute and the manifest write them: '16x16 32x32'
+const toSizesAttribute = sizes => sizes.map(size => `${size}x${size}`).join(' ');
 
 describe('blendColors', () => {
   it.each([
@@ -204,5 +213,62 @@ describe('the install icons of the site', () => {
   ])('paints with the %s color of the design tokens', (token, color, rgb) => {
     expect(toHexColor(rgb)).toBe(color);
     expect(tokens).toContain(`${token}: ${color};`);
+  });
+});
+
+describe('the tab and home screen icons of the site', () => {
+  const manifest = JSON.parse(readProjectFile({ relativePath: MANIFEST_PATH, encoding: 'utf8' }));
+  // The tests run in jsdom, which gives them the DOMParser of a browser
+  const page = new globalThis.DOMParser().parseFromString(
+    readProjectFile({ relativePath: PAGE_PATH, encoding: 'utf8' }),
+    'text/html'
+  );
+  const favicon = decodeIco(readProjectFile({
+    relativePath: `${PUBLIC_PATH}${FAVICON_FILE_NAME}`
+  }));
+  const faviconSizes = toSizesAttribute(FAVICON_SIZES);
+
+  it('holds in the tab icon one image per size, as icons.mjs draws it', () => {
+    expect(favicon.images.map(image => image.width), GENERATE_HINT).toEqual(FAVICON_SIZES);
+    favicon.images.forEach((image, index) => {
+      const decoded = decodePng(image.png);
+
+      expect(decoded.height, GENERATE_HINT).toBe(FAVICON_SIZES[index]);
+      expect(decoded.pixels.equals(drawBrandIcon(FAVICON_SIZES[index]).pixels), GENERATE_HINT)
+        .toBe(true);
+    });
+  });
+
+  it('holds the home screen icon of iOS that icons.mjs draws', () => {
+    const decoded = decodePng(readProjectFile({
+      relativePath: `${PUBLIC_PATH}${APPLE_TOUCH_ICON_FILE_NAME}`
+    }));
+
+    expect(decoded.width, GENERATE_HINT).toBe(APPLE_TOUCH_ICON_SIZE);
+    expect(decoded.pixels.equals(drawBrandIcon(APPLE_TOUCH_ICON_SIZE).pixels), GENERATE_HINT)
+      .toBe(true);
+  });
+
+  it('links the tab icon in the page, with its sizes', () => {
+    const links = page.head.querySelectorAll('link[rel~="icon"]');
+
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe(`/${FAVICON_FILE_NAME}`);
+    expect(links[0].getAttribute('sizes')).toBe(faviconSizes);
+  });
+
+  it('links the home screen icon of iOS in the page, with its size', () => {
+    const link = page.head.querySelector('link[rel="apple-touch-icon"]');
+
+    expect(link?.getAttribute('href')).toBe(`/${APPLE_TOUCH_ICON_FILE_NAME}`);
+    expect(link?.getAttribute('sizes')).toBe(toSizesAttribute([APPLE_TOUCH_ICON_SIZE]));
+  });
+
+  it('lists the sizes of the tab icon in the manifest', () => {
+    expect(manifest.icons).toContainEqual({
+      src: FAVICON_FILE_NAME,
+      sizes: faviconSizes,
+      type: 'image/x-icon'
+    });
   });
 });
