@@ -16,10 +16,14 @@ const DOT_SEGMENTS = ['.', '..'];
 /** Path of the admin routes of the plugins, which Cloudflare Access closes to visitors */
 const ADMIN_PLUGINS_PATH = '/api/admin/plugins';
 
+/** Path of the admin route that tells who is signed in, from the token of Cloudflare Access */
+const SIGNED_IN_OWNER_PATH = '/api/admin/me';
+
 export {
   ADMIN_PLUGINS_PATH,
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
   DOT_SEGMENTS,
-  MISSING_PLUGIN_ID_MESSAGE
+  MISSING_PLUGIN_ID_MESSAGE,
+  SIGNED_IN_OWNER_PATH
 };

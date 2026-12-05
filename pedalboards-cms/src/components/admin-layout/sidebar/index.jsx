@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 
 // Components
 import LineIcon from '../../line-icon';
+import OwnerCard from './owner-card';
 import ThemeButton from 'pedalboards-frontend/src/components/theme-button';
 
 // Hooks
@@ -29,9 +30,9 @@ import { Env } from '../../../utils';
 import './style.scss';
 
 /**
- * Side bar of every page of the admin: the logo, the links to its pages and to the site, the
- * sign-out link and the theme button. On a phone it becomes a bar at the top, whose menu button
- * shows the links.
+ * Side bar of every page of the admin: the logo, the links to its pages and to the site, then who
+ * is signed in, the sign-out link and the theme button. On a phone it becomes a bar at the top,
+ * whose menu button shows the rest.
  *
  * @returns {import('react').ReactElement} The side bar.
  */
@@ -71,12 +72,15 @@ const Sidebar = () => {
             {VIEW_SITE_TEXT}
           </a>
         </nav>
-        <div className="sidebar-actions">
-          <a href={SIGN_OUT_PATH} className="sidebar-sign-out">
-            <LineIcon path={LINE_ICONS.signOut} />
-            {SIGN_OUT_TEXT}
-          </a>
-          <ThemeButton />
+        <div className="sidebar-footer">
+          <OwnerCard />
+          <div className="sidebar-actions">
+            <a href={SIGN_OUT_PATH} className="sidebar-sign-out">
+              <LineIcon path={LINE_ICONS.signOut} />
+              {SIGN_OUT_TEXT}
+            </a>
+            <ThemeButton />
+          </div>
         </div>
       </div>
     </aside>

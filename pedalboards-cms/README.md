@@ -33,8 +33,17 @@ against the local API, until it goes online behind Cloudflare Access
 ## Pages
 
 Every page shows the side bar: the links to the plugins, to the form that adds one and to the site,
-the Sign out link of Cloudflare Access and the theme button of the site. On a phone, the side bar
-becomes a bar at the top, whose Menu button shows the links.
+then who is signed in, the Sign out link of Cloudflare Access and the theme button of the site. On
+a computer it stays in view while the page scrolls. On a phone, the side bar becomes a bar at the
+top, whose Menu button shows the rest.
+
+- The admin has no sign-in screen of its own: Cloudflare Access shows its login before any page.
+- Who is signed in comes from `GET /api/admin/me`, which reads the token of Access: the initials
+  and the email of the owner, and the role "Owner". The local API answers with its fixed
+  identity, `owner of the local API`.
+- When that request fails, as after the session ended, the card says "Session not confirmed"
+  and offers "Sign in again", which loads the page again through the login of Access.
+- Sign out goes to `/cdn-cgi/access/logout`, which ends the session of Access.
 
 | Route | What it shows |
 | --- | --- |

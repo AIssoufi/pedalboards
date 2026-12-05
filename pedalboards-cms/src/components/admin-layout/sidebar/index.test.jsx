@@ -2,8 +2,11 @@
 import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
+// Services
+import { PedalboardService } from '../../../services';
+
 // Utils
-import { render } from '../../../test-utils';
+import { flushPromises, render } from '../../../test-utils';
 
 // Components
 import Sidebar from '.';
@@ -37,7 +40,19 @@ const pressKey = key => act(() => {
   document.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
 });
 
+// An answer that never comes, so that the card of the owner keeps checking in the tests that
+// do not wait for it
+const pendingAnswer = () => new Promise(() => {});
+
 describe('Sidebar', () => {
+  beforeEach(() => {
+    vi.spyOn(PedalboardService, 'getSignedInOwner').mockImplementation(pendingAnswer);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('shows the logo of the admin, linked to the list of the plugins', () => {
     const { container } = renderSidebarAt('/plugins');
     const brand = container.querySelector('.sidebar-brand');
@@ -74,6 +89,17 @@ describe('Sidebar', () => {
     expect(signOut.textContent).toBe('Sign out');
     expect(signOut.getAttribute('href')).toBe('/cdn-cgi/access/logout');
     expect(container.querySelector('.sidebar-actions .theme-button')).not.toBeNull();
+  });
+
+  it('shows who is signed in above the sign-out link', async () => {
+    PedalboardService.getSignedInOwner.mockResolvedValue({ data: { email: 'ada@example.com' } });
+    const { container } = renderSidebarAt('/plugins');
+
+    await flushPromises();
+
+    const [ownerCard, actions] = container.querySelector('.sidebar-footer').children;
+    expect(ownerCard.textContent).toBe('Aada@example.comOwner');
+    expect(actions.className).toBe('sidebar-actions');
   });
 
   it('hides every icon from screen readers', () => {

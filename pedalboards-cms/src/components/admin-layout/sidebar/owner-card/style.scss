@@ -1,0 +1,63 @@
+// Side of the round badge of the owner, as in the mockup
+$avatar-size: 36px;
+
+.owner-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-field);
+}
+
+.owner-card-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  color: var(--pb-accent-text);
+  background-color: var(--pb-control);
+  border-radius: 50%;
+  font-family: var(--pb-font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.owner-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+// A long email ends with an ellipsis, and its title gives it whole
+.owner-card-name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--pb-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-card-role,
+.owner-card-sign-in {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.owner-card-role {
+  color: var(--pb-subtle);
+}
+
+.owner-card-sign-in {
+  color: var(--pb-accent-text);
+}
+
+.owner-card-checking {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 14px;
+}
