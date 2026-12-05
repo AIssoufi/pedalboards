@@ -21,7 +21,8 @@ its ticket (`PEDAL-47`), and the messages between the master and its workers.
 [Worktrunk](https://github.com/max-sixty/worktrunk) (`wt`) creates the Git worktree and the branch
 of each ticket, and removes them after the merge. This repository has no Worktrunk hooks of its
 own (no `.config/wt.toml`): a worker installs the workspace with
-`pnpm install --frozen-lockfile`, as the [README](../../README.md#install) says.
+`pnpm install --frozen-lockfile`, as the CI does
+([development guide](../development.md#continuous-integration)).
 
 ## commitlint and the ticket reference
 
@@ -37,8 +38,9 @@ commits and the title of each pull request again.
 The `CI` workflow runs on each pull request and each push to `master`
 ([#24](https://github.com/AIssoufi/pedalboards/issues/24),
 [decision 0004](../decisions/0004-github-actions-ci.md)): lint, tests, builds and bundle checks of
-the frontend, the CMS and the core service, as the [README](../../README.md#continuous-integration)
-lists them. A worker runs the same scripts before its review.
+the frontend, the CMS and the core service, as the
+[development guide](../development.md#continuous-integration) lists them. A worker runs the same
+scripts before its review.
 
 ## Cloudflare
 
