@@ -87,7 +87,7 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 | `GET /api/admin/submissions/:id/image` | The proposed picture, with `Cache-Control: private, no-store`, or a `404` |
 | `POST /api/admin/submissions/:id/decision` | JSON `{ decision, note, updatedAt }`: `approve`, `ask_changes` or `reject`, the note required for the last two, and the `updatedAt` of the version reviewed. `{ msg, data: { submission, nextId } }`; a `409` when the proposal is no longer pending, the author sent a new version, the author is suspended, or the plugin changed |
 | `GET /api/admin/members?query=` | `{ msg, data: { members, total } }`: the members whose name or address holds the search, the owner first, then by sign-up, 200 at most, each with `boardCount` and `pluginCount` |
-| `PATCH /api/admin/members/:id` | JSON `{ role }` (`member` or `author`) or `{ status }` (`active` or `suspended`): `{ msg, data }`, a `403` for the owner, or a `404` |
+| `PATCH /api/admin/members/:id` | JSON `{ role }` (`member` or `author`), `{ status: 'suspended', reason }` with a required reason of 500 characters at most, which the member reads by email, or `{ status: 'active' }`: `{ msg, data }`, a `400` for a suspension without a reason or a reason with another change, a `403` for the owner, or a `404` |
 | `GET /api/admin/boards/:slug` | `{ msg, data }`: a public pedalboard as `GET /api/boards/:slug` gives it, hidden or not, with `isHidden`, `hiddenReason` and `isOwnBoard`, or a `404` |
 | `PATCH /api/admin/boards/:slug` | JSON `{ isHidden: true, reason }` (the reason required, 500 characters at most) or `{ isHidden: false }`: `{ msg, data }`, a `403` for a board of the owner, or a `404` |
 
@@ -206,10 +206,12 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 - **Emails** ([`src/email.js`](src/email.js)): Resend also sends, from `EMAIL_FROM`, the notices of
   the accounts: a decision on a proposal to its author (with the note of the owner and a link to
   the plugin, the proposal or the plugins of the author), the author role that the owner gives on
-  the members page, and the deletion of an account, to its former address. Each one is short, in
+  the members page, the suspension of a member (with the reason of the owner and the address to
+  contest it) and their restoration, the hiding of a public board and its return, and the deletion
+  of an account, to its former address. Removing the author role sends none. Each one is short, in
   the light colors of the site, with a text version and no image. They need `RESEND_API_KEY` and
   `EMAIL_FROM` only, and a failure to send one is logged without the address: the decision, the
-  role or the deletion stays. The local API writes them to the console of `wrangler dev`.
+  change or the deletion stays. The local API writes them to the console of `wrangler dev`.
 - **Linked methods**: GitHub, Google and the link lead to one account when they give the same
   address, and only when the provider has verified it.
 - **Suspension**: a suspended member opens no new session. The link of an email and the return
@@ -282,6 +284,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 - [`migrations/0010_record_provider_login.sql`](migrations/0010_record_provider_login.sql) adds
   `accounts.providerLogin`, the GitHub login or the Google address of each linked account, which
   the account settings show and the export gives.
+- [`migrations/0011_record_suspension_reason.sql`](migrations/0011_record_suspension_reason.sql)
+  adds `users.suspensionReason`, the reason of the owner while a member is suspended, erased on
+  their restoration.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once.
 

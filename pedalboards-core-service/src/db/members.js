@@ -1,6 +1,7 @@
 // Queries of the members page of the admin (#298): the list with its search, and the changes of
-// the role or the status of a member, each with its row in the log, in one batch. The owner never
-// changes here: their role comes from the command of the checklist (decision 0017).
+// the role or the status of a member, each with its row in the log, in one batch. A suspension keeps
+// its reason on the member until they are restored (#333). The owner never changes here: their role
+// comes from the command of the checklist (decision 0017).
 import { ACCOUNT_STATUSES, LOG_ACTIONS, MAX_LISTED_MEMBERS, ROLES } from '../constants.js';
 import { DatabaseError } from '../errors.js';
 import { prepareMemberLogEntry } from './admin-log.js';
@@ -47,9 +48,9 @@ const CHANGES = Object.freeze({
  */
 
 /**
- * A change of a member: exactly one of a role and a status.
+ * A change of a member: exactly one of a role and a status, and the reason of a suspension.
  *
- * @typedef {{ role: string } | { status: string }} MemberChange
+ * @typedef {{ role: string } | { status: 'active' } | { status: 'suspended', reason: string }} MemberChange
  */
 
 /**
@@ -135,7 +136,27 @@ export const findMember = ({ db, id }) => queryMembers({
 });
 
 /**
- * Tells whether a change of a member holds exactly one known column with a value it may take.
+ * Tells whether a change of a member, its reason aside, holds exactly one known column with a value
+ * it may take.
+ *
+ * @param {unknown} columns - Change, without its reason.
+ * @returns {boolean} Whether it names one column and a value it may take.
+ */
+export const isMemberColumnChange = (columns) => {
+	if (columns === null || typeof columns !== 'object' || Array.isArray(columns)) {
+		return false;
+	}
+	const entries = Object.entries(columns);
+	if (entries.length !== 1) {
+		return false;
+	}
+	const [[column, value]] = entries;
+	return Object.hasOwn(CHANGES, column) && Object.hasOwn(CHANGES[column], value);
+};
+
+/**
+ * Tells whether a change of a member is valid: one known column with a value it may take, and a
+ * reason for a suspension, which no other change takes.
  *
  * @param {unknown} change - Change, as the route read it.
  * @returns {boolean} Whether it is valid.
@@ -144,12 +165,15 @@ export const isMemberChange = (change) => {
 	if (change === null || typeof change !== 'object' || Array.isArray(change)) {
 		return false;
 	}
-	const entries = Object.entries(change);
-	if (entries.length !== 1) {
+	const { reason, ...columns } = change;
+	if (!isMemberColumnChange(columns)) {
 		return false;
 	}
-	const [[column, value]] = entries;
-	return Object.hasOwn(CHANGES, column) && Object.hasOwn(CHANGES[column], value);
+	const isSuspension = columns.status === ACCOUNT_STATUSES.suspended;
+	if (!isSuspension) {
+		return reason === undefined;
+	}
+	return typeof reason === 'string' && reason.trim() !== '';
 };
 
 /**
@@ -164,7 +188,8 @@ export const isMemberChange = (change) => {
  * @returns {Promise<string>} One of MEMBER_CHANGE_OUTCOMES.
  */
 const applyMemberChange = async ({ db, id, change, actorId, now }) => {
-	const [[column, value]] = Object.entries(change);
+	const { reason, ...columns } = change;
+	const [[column, value]] = Object.entries(columns);
 	const current = await db.prepare('SELECT role, status FROM users WHERE id = ?').bind(id).first();
 	if (!current) {
 		return MEMBER_CHANGE_OUTCOMES.notFound;
@@ -179,10 +204,14 @@ const applyMemberChange = async ({ db, id, change, actorId, now }) => {
 	const condition = `${column} = ? AND role != ?`;
 	const values = [current[column], ROLES.owner];
 	const isSuspension = column === 'status' && value === ACCOUNT_STATUSES.suspended;
+	// A change of the status sets the reason of a suspension, and erases it on restoration
+	const isStatus = column === 'status';
+	const reasonSet = isStatus ? ', suspensionReason = ?' : '';
+	const reasonValues = isStatus ? [isSuspension ? reason : null] : [];
 	const [, update] = await db.batch([
 		prepareMemberLogEntry({ db, change: { action: CHANGES[column][value], actorId, memberId: id }, condition, values, now }),
-		db.prepare(`UPDATE users SET ${column} = ?, updatedAt = ? WHERE id = ? AND ${condition}`)
-			.bind(value, now.toISOString(), id, ...values),
+		db.prepare(`UPDATE users SET ${column} = ?${reasonSet}, updatedAt = ? WHERE id = ? AND ${condition}`)
+			.bind(value, ...reasonValues, now.toISOString(), id, ...values),
 		...(isSuspension ? [db.prepare('DELETE FROM sessions WHERE userId = ?').bind(id)] : [])
 	]);
 	return update.meta.changes > 0 ? MEMBER_CHANGE_OUTCOMES.changed : MEMBER_CHANGE_OUTCOMES.unchanged;
@@ -190,7 +219,8 @@ const applyMemberChange = async ({ db, id, change, actorId, now }) => {
 
 /**
  * Changes the role or the status of a member, with its row in the log, unless they are the owner.
- * Suspending them also ends their sessions, so that they are signed out at once.
+ * Suspending them also ends their sessions, so that they are signed out at once, and keeps its
+ * reason; restoring them erases it.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the accounts.
@@ -204,7 +234,7 @@ const applyMemberChange = async ({ db, id, change, actorId, now }) => {
  */
 export const changeMember = ({ db, id, change, actorId, now = new Date() }) => {
 	if (!isMemberChange(change)) {
-		throw new TypeError('A change of a member sets one role or one status');
+		throw new TypeError('A change of a member sets one role or one status, with the reason of a suspension');
 	}
 	return queryMembers({ failure: 'The member could not be changed', run: () => applyMemberChange({ db, id, change, actorId, now }) });
 };

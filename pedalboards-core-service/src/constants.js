@@ -452,7 +452,13 @@ export const MAX_LISTED_MEMBERS = 200;
 export const MAX_MEMBER_QUERY_LENGTH = 100;
 
 /** Largest body of a change of a member: a role or a status */
-export const MAX_MEMBER_BODY = '1kb';
+export const MAX_MEMBER_BODY = '8kb';
+
+/**
+ * Longest reason of the owner for suspending a member, in characters, which the member reads: as
+ * long as the reason for hiding a pedalboard, since both windows ask for one (#333)
+ */
+export const MAX_SUSPENSION_REASON_LENGTH = 500;
 
 /** Route, under ADMIN_ROUTE, of the public pedalboards that the owner hides (#334) */
 export const HIDDEN_BOARDS_ROUTE = '/boards';
@@ -494,6 +500,9 @@ export const SITE_PLUGIN_PATH = '/plugin';
 
 /** Page of the site that lists the pedalboards of the signed-in member */
 export const SITE_MY_BOARDS_PATH = '/me/boards';
+
+/** Sign-in page of the site */
+export const SITE_SIGN_IN_PATH = '/signin';
 
 /** Author space of the admin: the plugins and the proposals of a member */
 export const ADMIN_MY_PLUGINS_PATH = '/my-plugins';

@@ -52,7 +52,7 @@ export const createAdminRouter = ({
 		createReviewRouter({
 			db, images, publicOrigin, siteOrigin, adminOrigin, notify
 		}),
-		createMembersRouter({ db, adminOrigin, notify }),
+		createMembersRouter({ db, adminOrigin, siteOrigin, notify }),
 		createHiddenBoardsRouter({ db, siteOrigin, notify })
 	);
 

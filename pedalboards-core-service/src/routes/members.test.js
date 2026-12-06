@@ -147,7 +147,7 @@ afterEach(async () => {
 	sentEmails.length = 0;
 	await db.prepare('DELETE FROM plugins WHERE id = ?').bind(TOM_PLUGIN.id).run();
 	await db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(TOM.id, NADIA.id).run();
-	await db.prepare("UPDATE users SET role = 'member', status = 'active' WHERE id = ?").bind(LEA.id).run();
+	await db.prepare("UPDATE users SET role = 'member', status = 'active', suspensionReason = NULL WHERE id = ?").bind(LEA.id).run();
 });
 
 afterAll(async () => {
@@ -231,15 +231,76 @@ describe('PATCH /admin/members/:id', () => {
 		expect(entry).toMatchObject({ actorId: OWNER.id, submissionId: null, pluginId: null });
 	});
 
-	it('tells a member made author by email, and no one of another change', async () => {
+	it('tells a member made author by email, and no one of a role taken back or a change already held', async () => {
 		await changeAs({ id: TOM.id, change: { role: 'author' } });
 		await changeAs({ id: TOM.id, change: { role: 'author' } });
 		await changeAs({ id: TOM.id, change: { role: 'member' } });
-		await changeAs({ id: NADIA.id, change: { status: 'suspended' } });
+		await changeAs({ id: NADIA.id, change: { status: 'active' } });
 
 		expect(sentEmails.map(({ to, subject }) => ({ to, subject })))
 			.toEqual([{ to: TOM.email, subject: 'You can now propose plugins on Pedalboards' }]);
 		expect(sentEmails[0].text).toContain('Open your plugins: https://admin.pedalboards.issoufi.fr/my-plugins');
+	});
+
+	it('tells a suspended member why by email, keeps the reason, and tells them of their restoration', async () => {
+		const suspended = await changeAs({ id: NADIA.id, change: { status: 'suspended', reason: '  Spam in every board.  ' } });
+		const kept = await db.prepare('SELECT suspensionReason FROM users WHERE id = ?').bind(NADIA.id).first();
+		const restored = await changeAs({ id: NADIA.id, change: { status: 'active' } });
+		const erased = await db.prepare('SELECT suspensionReason FROM users WHERE id = ?').bind(NADIA.id).first();
+
+		expect(suspended.status).toBe(200);
+		expect(restored.status).toBe(200);
+		expect(kept).toEqual({ suspensionReason: 'Spam in every board.' });
+		expect(erased).toEqual({ suspensionReason: null });
+		expect(sentEmails.map(({ to, subject }) => ({ to, subject }))).toEqual([
+			{ to: NADIA.email, subject: 'Your Pedalboards account is suspended' },
+			{ to: NADIA.email, subject: 'Your Pedalboards account is active again' }
+		]);
+		expect(sentEmails[0].text).toContain('> Spam in every board.');
+		expect(sentEmails[0].text).toContain('To contest it, write to contact@issoufi.fr.');
+		expect(sentEmails[1].text).toContain('Sign in: https://pedalboards.issoufi.fr/signin');
+		expect(await readActions(NADIA.id)).toEqual(['suspend', 'restore']);
+	});
+
+	it('sends nothing again to a member already suspended', async () => {
+		await changeAs({ id: NADIA.id, change: { status: 'suspended', reason: 'Spam.' } });
+		const again = await changeAs({ id: NADIA.id, change: { status: 'suspended', reason: 'Other reason.' } });
+
+		expect(again.status).toBe(200);
+		expect(sentEmails).toHaveLength(1);
+		expect(await db.prepare('SELECT suspensionReason FROM users WHERE id = ?').bind(NADIA.id).first())
+			.toEqual({ suspensionReason: 'Spam.' });
+	});
+
+	it.each([
+		['without a reason', { status: 'suspended' }],
+		['with a blank reason', { status: 'suspended', reason: '   ' }],
+		['with a reason that is not a text', { status: 'suspended', reason: 42 }],
+		['with a reason of more than 500 characters', { status: 'suspended', reason: 'a'.repeat(501) }],
+		['with a control character in the reason', { status: 'suspended', reason: 'Spam\u0007' }]
+	])('refuses a suspension %s, and sends nothing', async (label, change) => {
+		const { status } = await changeAs({ id: NADIA.id, change });
+
+		expect(status).toBe(400);
+		expect(await db.prepare('SELECT status, suspensionReason FROM users WHERE id = ?').bind(NADIA.id).first())
+			.toEqual({ status: 'active', suspensionReason: null });
+		expect(sentEmails).toEqual([]);
+		expect(await readActions(NADIA.id)).toEqual([]);
+	});
+
+	it('takes a reason of 500 characters, emoji counted as one', async () => {
+		const { status } = await changeAs({ id: NADIA.id, change: { status: 'suspended', reason: '🎸'.repeat(500) } });
+
+		expect(status).toBe(200);
+	});
+
+	it.each([
+		['a restoration', { status: 'active', reason: 'Back.' }],
+		['a role', { role: 'author', reason: 'Good plugins.' }]
+	])('refuses a reason with %s', async (label, change) => {
+		const { status } = await changeAs({ id: TOM.id, change });
+
+		expect(status).toBe(400);
 	});
 
 	it('logs nothing when the member already holds the value', async () => {
@@ -251,7 +312,7 @@ describe('PATCH /admin/members/:id', () => {
 	});
 
 	it('suspends a member, which ends their sessions, then restores them', async () => {
-		const suspended = await changeAs({ id: LEA.id, change: { status: 'suspended' } });
+		const suspended = await changeAs({ id: LEA.id, change: { status: 'suspended', reason: 'Spam.' } });
 
 		expect(suspended.body.data.status).toBe('suspended');
 		expect(await db.prepare('SELECT COUNT(*) AS count FROM sessions WHERE userId = ?').bind(LEA.id).first()).toEqual({ count: 0 });
@@ -267,7 +328,7 @@ describe('PATCH /admin/members/:id', () => {
 	it('refuses to change the owner, by their own id or another owner', async () => {
 		await db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").bind(NADIA.id).run();
 
-		const own = await changeAs({ id: OWNER.id, change: { status: 'suspended' } });
+		const own = await changeAs({ id: OWNER.id, change: { status: 'suspended', reason: 'Spam.' } });
 		const other = await changeAs({ id: NADIA.id, change: { role: 'member' } });
 
 		expect(own).toEqual({ status: 403, body: { msg: MESSAGES.ownerUnchanged } });
