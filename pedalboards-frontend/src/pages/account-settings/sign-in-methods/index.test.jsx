@@ -45,6 +45,24 @@ it('shows GitHub connected, Google not, and the email link always on', () => {
   expect(screen.getByRole('button', { name: 'Connect Google' })).toBeDefined();
 });
 
+it('names each connected account by its GitHub login or its Google address', () => {
+  render(
+    <SignInMethods
+      email="lea@example.com"
+      methods={[
+        { ...GITHUB, providerLogin: 'leamartin' },
+        { id: 'link-2', providerId: 'google', accountId: 'google-lea', providerLogin: 'lea.martin@example.com' }
+      ]}
+    />
+  );
+
+  expect(readRows()).toEqual([
+    'GitHubConnected as @leamartinDisconnect',
+    'GoogleConnected as lea.martin@example.comDisconnect',
+    'Email linklea@example.comAlways on'
+  ]);
+});
+
 it('leaves for Google to connect it', async () => {
   vi.spyOn(AccountService, 'linkSignInMethod').mockResolvedValue({ url: 'https://accounts.google.com/o/oauth2/v2/auth' });
   render(<SignInMethods email="lea@example.com" methods={[GITHUB]} />);

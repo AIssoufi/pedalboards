@@ -1,11 +1,16 @@
 // Constants
+import { SIGN_IN_PROVIDERS } from '../../../services/constants';
 import {
   ACTIONS,
   CONNECT_TEXT,
+  CONNECTED_AS_TEXT_START,
+  CONNECTED_TEXT,
   DISCONNECT_TEXT,
   DISCONNECTING_TEXT,
+  GITHUB_LOGIN_PREFIX,
   LINK_ERRORS,
   MESSAGES,
+  NOT_CONNECTED_TEXT,
   OPENING_TEXT_START,
   PROVIDER_ROWS,
   SIGN_IN_LINK_ERRORS,
@@ -27,6 +32,26 @@ import {
 export const findMethod = ({ methods, provider }) => {
   if (!Array.isArray(methods)) return null;
   return methods.find(method => method?.providerId === provider) ?? null;
+};
+
+/**
+ * Gives the state of a GitHub or Google row: which account is connected, by its GitHub login or
+ * its Google address, or "Connected" alone for an account linked before the API kept it.
+ *
+ * @param {unknown} method - The account of the row, as findMethod gives it; null when none is
+ *   linked.
+ * @returns {string} The text under the name of the provider.
+ * @example
+ * toMethodDetail({ providerId: 'github', providerLogin: 'leamartin' }); // 'Connected as @leamartin'
+ * toMethodDetail({ providerId: 'google', providerLogin: 'lea@example.com' }); // 'Connected as lea@example.com'
+ * toMethodDetail(null); // 'Not connected'
+ */
+export const toMethodDetail = (method) => {
+  if (!method) return NOT_CONNECTED_TEXT;
+  const login = typeof method.providerLogin === 'string' ? method.providerLogin.trim() : '';
+  if (login === '') return CONNECTED_TEXT;
+  const isGitHub = method.providerId === SIGN_IN_PROVIDERS.GITHUB;
+  return `${CONNECTED_AS_TEXT_START} ${isGitHub ? `${GITHUB_LOGIN_PREFIX}${login}` : login}`;
 };
 
 /**

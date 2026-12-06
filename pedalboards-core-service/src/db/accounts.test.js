@@ -38,9 +38,10 @@ const failingDb = {
  */
 const fillAccount = async ({ userId, email }) => {
 	await db.batch([
-		db.prepare(`INSERT INTO accounts (id, accountId, providerId, userId, accessToken, refreshToken, idToken, createdAt, updatedAt)
-			VALUES (?, ?, 'github', ?, 'access-secret', 'refresh-secret', 'id-secret', ?, ?)`)
-			.bind(`method-of-${userId}`, userId === USER_ID ? '4242' : '4343', userId, CREATED_AT, CREATED_AT),
+		db.prepare(`INSERT INTO accounts (id, accountId, providerId, userId, accessToken, refreshToken, idToken, providerLogin,
+			createdAt, updatedAt) VALUES (?, ?, 'github', ?, 'access-secret', 'refresh-secret', 'id-secret', ?, ?, ?)`)
+			.bind(`method-of-${userId}`, userId === USER_ID ? '4242' : '4343', userId, userId === USER_ID ? 'leamartin' : 'max',
+				CREATED_AT, CREATED_AT),
 		db.prepare(`INSERT INTO sessions (id, expiresAt, token, createdAt, updatedAt, ipAddress, userAgent, userId)
 			VALUES (?, ?, ?, ?, ?, '192.0.2.10', 'Firefox', ?)`)
 			.bind(`session-of-${userId}`, EXPIRES_AT, `token-of-${userId}`, LATER, LATER, userId),
@@ -177,7 +178,9 @@ describe('exportAccount', () => {
 		expect(data.profile).toEqual({
 			name: 'Léa', email: EMAIL, emailVerified: true, image: null, role: 'member', createdAt: CREATED_AT, updatedAt: CREATED_AT
 		});
-		expect(data.signInMethods).toEqual([{ provider: 'github', providerAccountId: '4242', createdAt: CREATED_AT }]);
+		expect(data.signInMethods).toEqual([{
+			provider: 'github', providerAccountId: '4242', providerLogin: 'leamartin', createdAt: CREATED_AT
+		}]);
 		expect(data.sessions).toEqual([{ createdAt: LATER, expiresAt: EXPIRES_AT, ipAddress: '192.0.2.10', userAgent: 'Firefox' }]);
 		expect(data.boards).toEqual([expect.objectContaining({
 			id: `board-of-${USER_ID}`, name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: true }], isPublic: true
@@ -195,6 +198,15 @@ describe('exportAccount', () => {
 			updatedAt: CREATED_AT,
 			decidedAt: LATER
 		}]);
+	});
+
+	it('gives no login for an account linked before it was kept', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+		await db.prepare('UPDATE accounts SET providerLogin = NULL WHERE userId = ?').bind(USER_ID).run();
+
+		const data = await exportAccount({ db, userId: USER_ID });
+
+		expect(data.signInMethods).toEqual([expect.objectContaining({ provider: 'github', providerLogin: null })]);
 	});
 
 	it('leaves out the tokens of the sign-in', async () => {
@@ -235,6 +247,15 @@ describe('deleteAccount', () => {
 		expect(await countRows({ userId: OTHER_ID, email: OTHER_EMAIL })).toEqual({
 			users: 1, accounts: 1, sessions: 1, boards: 1, favourites: 1, verifications: 2, signInEmails: 1, submissions: 1, plugins: 1
 		});
+	});
+
+	it('erases the login of the member at their provider', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+
+		await deleteAccount({ db, userId: USER_ID, email: EMAIL });
+		const { count } = await db.prepare(`SELECT COUNT(*) AS count FROM accounts WHERE providerLogin = 'leamartin'`).first();
+
+		expect(count).toBe(0);
 	});
 
 	it('keeps the plugins of the member, credited to a former member', async () => {

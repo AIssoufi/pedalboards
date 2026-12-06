@@ -232,6 +232,21 @@ export const SIGN_IN_METHODS = Object.freeze({ github: 'github', google: 'google
 export const PROVIDER_SIGN_IN_METHODS = Object.freeze([SIGN_IN_METHODS.github, SIGN_IN_METHODS.google]);
 
 /**
+ * Column of `accounts` that keeps the name of a GitHub or Google account at its provider: the
+ * GitHub login or the Google address, which the account settings show (#326)
+ */
+export const PROVIDER_LOGIN_FIELD = 'providerLogin';
+
+/**
+ * Key under which the GitHub login travels from the profile to getAccountFields, as Better Auth
+ * leaves the login out of the user info of GitHub; Better Auth sets no undeclared key on the user
+ */
+export const GITHUB_LOGIN_KEY = 'githubLogin';
+
+/** Longest name kept for an account at its provider: an address holds up to 320 characters */
+export const PROVIDER_LOGIN_MAX_LENGTH = 320;
+
+/**
  * Code of a sign-in refused to a suspended member, which the sign-in page reads in its `error`
  * parameter to tell them why (decision P2 of docs/design/accounts/README.md)
  */
