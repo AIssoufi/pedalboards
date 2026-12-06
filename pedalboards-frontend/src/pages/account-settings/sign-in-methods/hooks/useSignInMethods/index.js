@@ -10,7 +10,7 @@ import { ACTIONS, DISCONNECTED_TEXT_END, MESSAGES } from '../../constants';
 
 // Utils
 import { isProviderUrl, leaveForProvider } from '../../../../../utils/provider-redirect';
-import { toDisconnectErrorMessage, toProviderLabel } from '../../utils';
+import { isStaleSessionError, toDisconnectErrorMessage, toProviderLabel } from '../../utils';
 
 /**
  * State and actions of the sign-in methods.
@@ -18,6 +18,8 @@ import { toDisconnectErrorMessage, toProviderLabel } from '../../utils';
  * @typedef {Object} SignInMethodsState
  * @property {{ provider: string, action: string } | null} busy - Action that runs, if any.
  * @property {string} error - Why the last action failed, empty otherwise.
+ * @property {boolean} needsFreshSignIn - Whether disconnecting failed as the session is too old,
+ *   so that the member must sign in again first.
  * @property {string} message - What the last action did, read out.
  * @property {(provider: string) => Promise<void>} connect - Leaves for the provider to link its
  *   account.
@@ -34,11 +36,16 @@ import { toDisconnectErrorMessage, toProviderLabel } from '../../utils';
  * @param {(methods: Object[]) => void} [params.onMethodsChange] - Called with the accounts left
  *   once one is unlinked.
  * @param {string} [params.initialError] - Why the last link failed, from the address of the page.
+ * @param {boolean} [params.initialNeedsFreshSignIn] - Whether signing in again failed on the way
+ *   back, so that its button shows again.
  * @returns {SignInMethodsState} The state of the actions, and the actions.
  */
-const useSignInMethods = ({ methods, onMethodsChange, initialError = '' }) => {
+const useSignInMethods = ({
+  methods, onMethodsChange, initialError = '', initialNeedsFreshSignIn = false
+}) => {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(initialError);
+  const [needsFreshSignIn, setNeedsFreshSignIn] = useState(initialNeedsFreshSignIn);
   const [message, setMessage] = useState('');
   const isBusyRef = useRef(false);
 
@@ -48,18 +55,21 @@ const useSignInMethods = ({ methods, onMethodsChange, initialError = '' }) => {
    * @param {Object} params
    * @param {string} params.provider - Provider of the row.
    * @param {string} params.action - One of ACTIONS.
-   * @param {() => Promise<void>} params.run - The action, which throws the message of its failure.
+   * @param {() => Promise<void>} params.run - The action, which throws the message of its failure,
+   *   marked `isStaleSession` when the member must sign in again first.
    */
   const runAction = useCallback(async ({ provider, action, run }) => {
     if (isBusyRef.current) return;
     isBusyRef.current = true;
     setBusy({ provider, action });
     setError('');
+    setNeedsFreshSignIn(false);
     setMessage('');
     try {
       await run();
     } catch (failure) {
       setError(failure.message);
+      setNeedsFreshSignIn(failure.isStaleSession === true);
     } finally {
       isBusyRef.current = false;
       setBusy(null);
@@ -90,7 +100,7 @@ const useSignInMethods = ({ methods, onMethodsChange, initialError = '' }) => {
       try {
         await AccountService.unlinkSignInMethod(method?.id);
       } catch (failure) {
-        throw new Error(toDisconnectErrorMessage(failure));
+        throw Object.assign(new Error(toDisconnectErrorMessage(failure)), { isStaleSession: isStaleSessionError(failure) });
       }
       const others = Array.isArray(methods) ? methods.filter(item => item?.id !== method?.id) : [];
       if (typeof onMethodsChange === 'function') onMethodsChange(others);
@@ -99,7 +109,7 @@ const useSignInMethods = ({ methods, onMethodsChange, initialError = '' }) => {
   }), [methods, onMethodsChange, runAction]);
 
   return {
-    busy, error, message, connect, disconnect
+    busy, error, needsFreshSignIn, message, connect, disconnect
   };
 };
 

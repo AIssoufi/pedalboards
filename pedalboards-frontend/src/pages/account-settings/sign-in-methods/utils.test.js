@@ -1,5 +1,6 @@
 import {
-  findMethod, readLinkError, toButtonText, toDisconnectErrorMessage, toProviderLabel
+  findMethod, isStaleSessionError, readLinkError, readReturnError, toButtonText, toDisconnectErrorMessage,
+  toProviderLabel
 } from './utils';
 import { LINK_ERRORS, MESSAGES } from './constants';
 
@@ -31,6 +32,31 @@ describe('readLinkError', () => {
 
   it.each([null, undefined, '', '  ', 42])('gives no message for %j', (code) => {
     expect(readLinkError(code)).toBe('');
+  });
+});
+
+describe('readReturnError', () => {
+  it('reads the code of a link as before', () => {
+    expect(readReturnError({ code: 'email_does_not_match', isSignInAgain: false })).toBe(LINK_ERRORS.email_does_not_match);
+  });
+
+  it.each(['INVALID_TOKEN', 'EXPIRED_TOKEN'])('reads %s as a sign-in link that did not work', (code) => {
+    expect(readReturnError({ code, isSignInAgain: true })).toBe(MESSAGES.SIGN_IN_AGAIN_LINK_EXPIRED);
+  });
+
+  it.each(['access_denied', 'ACCOUNT_SUSPENDED', 'toString'])('reads %s as a sign-in that did not go through', (code) => {
+    expect(readReturnError({ code, isSignInAgain: true })).toBe(MESSAGES.SIGN_IN_AGAIN_FAILED);
+  });
+
+  it.each([null, undefined, '', '  ', 42])('gives no message for %j', (code) => {
+    expect(readReturnError({ code, isSignInAgain: true })).toBe('');
+    expect(readReturnError({ code, isSignInAgain: false })).toBe('');
+  });
+});
+
+describe('isStaleSessionError', () => {
+  it.each([[{ status: 403 }, true], [{ status: 401 }, false], [{}, false], [undefined, false]])('tells %j: %s', (error, expected) => {
+    expect(isStaleSessionError(error)).toBe(expected);
   });
 });
 

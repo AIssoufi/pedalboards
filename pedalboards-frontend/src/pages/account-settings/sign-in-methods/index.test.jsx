@@ -19,6 +19,7 @@ vi.mock('../../../utils/provider-redirect', async importOriginal => ({
 }));
 
 const GITHUB = { id: 'link-1', providerId: 'github', accountId: '4242' };
+const GITHUB_URL = 'https://github.com/login/oauth/authorize?client_id=x';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -66,13 +67,54 @@ it('disconnects GitHub, then reads it out and gives the methods left', async () 
   expect(onMethodsChange).toHaveBeenCalledWith([]);
 });
 
-it('tells at once why GitHub stays connected', async () => {
+it('tells at once why GitHub stays connected, and offers to sign in again with the method of the session', async () => {
   vi.spyOn(AccountService, 'unlinkSignInMethod').mockRejectedValue(new RequestError({ message: 'stale', status: 403 }));
-  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} />);
+  const start = vi.spyOn(AccountService, 'startSocialSignIn').mockResolvedValue({ url: GITHUB_URL, redirect: true });
+  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} signInMethod="google" />);
+
+  expect(screen.queryByRole('button', { name: 'Sign in again' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Disconnect GitHub' }));
+
+  const button = await screen.findByRole('button', { name: 'Sign in again' });
+  expect(screen.getAllByRole('alert')[0].textContent).toBe('For your safety, disconnecting needs a recent sign-in.');
+  fireEvent.click(button);
+  await waitFor(() => expect(leaveForProvider).toHaveBeenCalledWith(GITHUB_URL));
+  expect(start).toHaveBeenCalledWith({
+    provider: 'google', callbackURL: '/me/settings#sign-in-methods', errorCallbackURL: '/me/settings?again=1#sign-in-methods'
+  });
+});
+
+it('offers no new sign-in when disconnecting fails for another reason', async () => {
+  vi.spyOn(AccountService, 'unlinkSignInMethod').mockRejectedValue(new RequestError({ message: 'down' }));
+  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} signInMethod="github" />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Disconnect GitHub' }));
 
-  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('needs a recent sign-in'));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not disconnect'));
+  expect(screen.queryByRole('button', { name: 'Sign in again' })).toBeNull();
+});
+
+it.each([
+  ['a sign-in that did not go through', 'access_denied', 'The sign-in did not go through. Try again.'],
+  ['a link that expired', 'EXPIRED_TOKEN', 'This sign-in link has expired or was already used. Try again.']
+])('shows %s on the way back from signing in again, with the button', (description, code, message) => {
+  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} linkErrorCode={code} isSignInAgainReturn />);
+
+  expect(screen.getAllByRole('alert')[0].textContent).toBe(message);
+  expect(screen.getByRole('button', { name: 'Sign in again' })).toBeDefined();
+});
+
+it('takes the focus on the way back from signing in again', () => {
+  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} hasInitialFocus />);
+
+  expect(document.activeElement).toBe(screen.getByRole('list'));
+  expect(screen.queryByRole('button', { name: 'Sign in again' })).toBeNull();
+});
+
+it('leaves the focus where it is otherwise', () => {
+  render(<SignInMethods email="lea@example.com" methods={[GITHUB]} />);
+
+  expect(document.activeElement).toBe(document.body);
 });
 
 it('shows why the last link failed', () => {

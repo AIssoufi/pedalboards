@@ -8,6 +8,7 @@ import {
   MESSAGES,
   OPENING_TEXT_START,
   PROVIDER_ROWS,
+  SIGN_IN_LINK_ERRORS,
   STALE_SESSION_STATUS,
   UNKNOWN_PROVIDER_LABEL
 } from './constants';
@@ -45,13 +46,40 @@ export const readLinkError = (code) => {
 };
 
 /**
+ * Gives the message of the way back to the settings, from the code that the API gives in the
+ * address of the page: a link that failed, or signing in again that failed.
+ *
+ * @param {Object} params
+ * @param {unknown} params.code - Value of the `error` parameter, null without one.
+ * @param {boolean} params.isSignInAgain - Whether the member comes back from signing in again.
+ * @returns {string} The message, empty without a code.
+ * @example
+ * readReturnError({ code: 'EXPIRED_TOKEN', isSignInAgain: true });
+ * // 'This sign-in link has expired or was already used. Try again.'
+ */
+export const readReturnError = ({ code, isSignInAgain }) => {
+  if (!isSignInAgain) return readLinkError(code);
+  const hasCode = typeof code === 'string' && code.trim() !== '';
+  if (!hasCode) return '';
+  return SIGN_IN_LINK_ERRORS.includes(code) ? MESSAGES.SIGN_IN_AGAIN_LINK_EXPIRED : MESSAGES.SIGN_IN_AGAIN_FAILED;
+};
+
+/**
+ * Tells whether an account could not be disconnected because the session is too old.
+ *
+ * @param {{ status?: number } | undefined} error - Error of the request, a `RequestError`.
+ * @returns {boolean} Whether the member must sign in again first.
+ */
+export const isStaleSessionError = error => error?.status === STALE_SESSION_STATUS;
+
+/**
  * Gives the message of an account that could not be disconnected.
  *
  * @param {{ status?: number } | undefined} error - Error of the request, a `RequestError`.
  * @returns {string} The message: sign in again first, or try again.
  */
 export const toDisconnectErrorMessage = error => (
-  error?.status === STALE_SESSION_STATUS ? MESSAGES.STALE_SESSION : MESSAGES.DISCONNECT_FAILED
+  isStaleSessionError(error) ? MESSAGES.STALE_SESSION : MESSAGES.DISCONNECT_FAILED
 );
 
 /**

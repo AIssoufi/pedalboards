@@ -29,13 +29,18 @@ export const ACTIONS = Object.freeze({ CONNECT: 'connect', DISCONNECT: 'disconne
 /** HTTP status of an unlink that Better Auth refuses, as the session is more than a day old. */
 export const STALE_SESSION_STATUS = 403;
 
+/** Errors of a sign-in link that did not work, as the API names them on the way back. */
+export const SIGN_IN_LINK_ERRORS = Object.freeze(['INVALID_TOKEN', 'EXPIRED_TOKEN']);
+
 /** Messages of an action that failed. */
 export const MESSAGES = Object.freeze({
   CONNECT_FAILED_END: 'could not be opened. Check your connection and try again.',
   DISCONNECT_FAILED: 'Could not disconnect the account. Check your connection and try again.',
-  STALE_SESSION: 'For your safety, disconnecting needs a recent sign-in. Sign out, sign in again, '
-    + 'then try once more.',
-  LINK_FAILED: 'Could not connect the account. Try again.'
+  // Decision P6 of the accounts package, `docs/design/accounts/README.md`
+  STALE_SESSION: 'For your safety, disconnecting needs a recent sign-in.',
+  LINK_FAILED: 'Could not connect the account. Try again.',
+  SIGN_IN_AGAIN_FAILED: 'The sign-in did not go through. Try again.',
+  SIGN_IN_AGAIN_LINK_EXPIRED: 'This sign-in link has expired or was already used. Try again.'
 });
 
 /**

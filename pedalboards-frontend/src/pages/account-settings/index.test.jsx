@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen, within
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import {
@@ -19,6 +19,12 @@ import { ACCOUNT_STATUS } from '../../redux/account/constants';
 
 // Utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { leaveForProvider } from '../../utils/provider-redirect';
+
+vi.mock('../../utils/provider-redirect', async importOriginal => ({
+  ...(await importOriginal()),
+  leaveForProvider: vi.fn()
+}));
 
 const PROFILE = {
   id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'member'
@@ -197,6 +203,45 @@ describe('AccountSettings', () => {
 
     expect(within(methods).getByRole('alert').textContent).toContain('That account uses another email address.');
     expect(`${location.search}${location.hash}`).toBe('?from=github#sign-in-methods');
+  });
+
+  it('gives the method of the session to Sign-in methods, which signs in again with it', async () => {
+    answerRoutes(memberRoutes({
+      profile: { ...PROFILE, signInMethod: 'github' },
+      more: {
+        'POST /api/auth/unlink-account': jsonResponse({ status: 403, body: { message: 'Session is not fresh' } }),
+        'POST /api/auth/sign-in/social': jsonResponse({ body: { url: 'https://github.com/login/oauth/authorize?x=1', redirect: true } })
+      }
+    }));
+    await renderPage();
+
+    const methods = screen.getByRole('region', { name: 'Sign-in methods' });
+    fireEvent.click(within(methods).getByRole('button', { name: 'Disconnect GitHub' }));
+    fireEvent.click(await within(methods).findByRole('button', { name: 'Sign in again' }));
+
+    await waitFor(() => expect(leaveForProvider).toHaveBeenCalledWith('https://github.com/login/oauth/authorize?x=1'));
+  });
+
+  it('shows once why signing in again failed, focused on Sign-in methods', async () => {
+    answerRoutes(memberRoutes());
+    await renderPage({ entry: '/me/settings?again=1&error=EXPIRED_TOKEN#sign-in-methods' });
+
+    const methods = screen.getByRole('region', { name: 'Sign-in methods' });
+
+    expect(within(methods).getAllByRole('alert')[0].textContent).toBe('This sign-in link has expired or was already used. Try again.');
+    expect(within(methods).getByRole('button', { name: 'Sign in again' })).toBeDefined();
+    expect(document.activeElement).toBe(within(methods).getByRole('list'));
+    expect(`${location.search}${location.hash}`).toBe('#sign-in-methods');
+  });
+
+  it('focuses Sign-in methods on the way back from signing in again', async () => {
+    answerRoutes(memberRoutes());
+    await renderPage({ entry: '/me/settings#sign-in-methods' });
+
+    const methods = screen.getByRole('region', { name: 'Sign-in methods' });
+
+    expect(document.activeElement).toBe(within(methods).getByRole('list'));
+    expect(within(methods).queryByRole('button', { name: 'Sign in again' })).toBeNull();
   });
 
   it('shows the new name in the account menu once saved', async () => {

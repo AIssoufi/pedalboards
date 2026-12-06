@@ -1,5 +1,9 @@
+// Dependencies
+import { useEffect, useRef } from 'react';
+
 // Components
 import ProviderIcon from '../../../components/provider-icon';
+import FreshSignIn from './fresh-sign-in';
 import MethodRow from './method-row';
 
 // Hooks
@@ -18,7 +22,7 @@ import {
 } from './constants';
 
 // Utils
-import { findMethod, readLinkError, toButtonText } from './utils';
+import { findMethod, readReturnError, toButtonText } from './utils';
 
 // Style
 import './style.scss';
@@ -31,27 +35,45 @@ import './style.scss';
  * @property {Object[]} [methods=[]] - Their GitHub and Google accounts, as the API lists them.
  * @property {(methods: Object[]) => void} [onMethodsChange] - Called with the accounts left once
  *   one is disconnected.
- * @property {string | null} [linkErrorCode] - Code of the failure of the last link, which the API
- *   gives in the address of the page.
+ * @property {string | null} [linkErrorCode] - Code of the failure of the last link, or of signing in
+ *   again, which the API gives in the address of the page.
+ * @property {boolean} [isSignInAgainReturn=false] - Whether the member comes back from signing in
+ *   again, so that the code reads as a failure of the sign-in.
+ * @property {string | null} [signInMethod=null] - How their session was opened, which signing in
+ *   again starts once more.
+ * @property {boolean} [hasInitialFocus=false] - Whether the list takes the focus once shown, on the
+ *   way back from signing in again, so that the member can disconnect.
  */
 
 /**
  * Sign-in methods of the member: GitHub and Google, each connected or not, with the button that
  * changes it, and the sign-in link to their address, which is always on. Each button names its
- * provider for screen readers, and a failure is read out at once.
+ * provider for screen readers, and a failure is read out at once. When disconnecting needs a
+ * recent sign-in, "Sign in again" starts the method of the session once more.
  *
  * @param {SignInMethodsProps} props
  */
 const SignInMethods = ({
-  email = '', methods = [], onMethodsChange, linkErrorCode
+  email = '', methods = [], onMethodsChange, linkErrorCode, isSignInAgainReturn = false, signInMethod = null,
+  hasInitialFocus = false
 }) => {
+  const initialError = readReturnError({ code: linkErrorCode, isSignInAgain: isSignInAgainReturn });
   const {
-    busy, error, message, connect, disconnect
-  } = useSignInMethods({ methods, onMethodsChange, initialError: readLinkError(linkErrorCode) });
+    busy, error, needsFreshSignIn, message, connect, disconnect
+  } = useSignInMethods({
+    methods, onMethodsChange, initialError, initialNeedsFreshSignIn: isSignInAgainReturn && initialError !== ''
+  });
+  const listRef = useRef(null);
+  // Read once: the list takes the focus when it first shows only
+  const hasInitialFocusRef = useRef(hasInitialFocus);
+
+  useEffect(() => {
+    if (hasInitialFocusRef.current) listRef.current?.focus();
+  }, []);
 
   return (
     <div className="sign-in-methods">
-      <ul className="sign-in-methods-list">
+      <ul className="sign-in-methods-list" ref={listRef} tabIndex={-1}>
         {PROVIDER_ROWS.map(({ provider, label }) => {
           const method = findMethod({ methods, provider });
           const isLinked = method !== null;
@@ -99,6 +121,7 @@ const SignInMethods = ({
         />
       </ul>
       <p className="sign-in-methods-error" role="alert">{error}</p>
+      {needsFreshSignIn && <FreshSignIn email={email} signInMethod={signInMethod} />}
       <p className="visually-hidden" role="status">{message}</p>
     </div>
   );

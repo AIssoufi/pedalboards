@@ -73,9 +73,10 @@ describe('useSignInMethods', () => {
   });
 
   it.each([
-    ['a session too old', 403, MESSAGES.STALE_SESSION],
-    ['an account already gone', 400, MESSAGES.DISCONNECT_FAILED]
-  ])('keeps the account and tells why for %s', async (description, status, message) => {
+    ['a session too old', 403, MESSAGES.STALE_SESSION, true],
+    ['an account already gone', 400, MESSAGES.DISCONNECT_FAILED, false],
+    ['no answer', undefined, MESSAGES.DISCONNECT_FAILED, false]
+  ])('keeps the account and tells why for %s', async (description, status, message, needsFreshSignIn) => {
     vi.spyOn(AccountService, 'unlinkSignInMethod').mockRejectedValue(new RequestError({ message: 'refused', status }));
     const onMethodsChange = vi.fn();
     const { result } = renderHook(() => useSignInMethods({ methods: [GITHUB], onMethodsChange }));
@@ -83,7 +84,30 @@ describe('useSignInMethods', () => {
     await act(() => result.current.disconnect(GITHUB));
 
     expect(onMethodsChange).not.toHaveBeenCalled();
-    expect(result.current).toMatchObject({ error: message, message: '', busy: null });
+    expect(result.current).toMatchObject({
+      error: message, needsFreshSignIn, message: '', busy: null
+    });
+  });
+
+  it('starts with the button to sign in again on the way back from a failed sign-in', () => {
+    const { result } = renderHook(() => useSignInMethods({
+      methods: [GITHUB], initialError: MESSAGES.SIGN_IN_AGAIN_FAILED, initialNeedsFreshSignIn: true
+    }));
+
+    expect(result.current).toMatchObject({ error: MESSAGES.SIGN_IN_AGAIN_FAILED, needsFreshSignIn: true });
+  });
+
+  it('drops the button to sign in again with the next action', async () => {
+    vi.spyOn(AccountService, 'unlinkSignInMethod')
+      .mockRejectedValueOnce(new RequestError({ message: 'stale', status: 403 }))
+      .mockResolvedValueOnce({ status: true });
+    const { result } = renderHook(() => useSignInMethods({ methods: [GITHUB] }));
+
+    await act(() => result.current.disconnect(GITHUB));
+    expect(result.current.needsFreshSignIn).toBe(true);
+    await act(() => result.current.disconnect(GITHUB));
+
+    expect(result.current).toMatchObject({ error: '', needsFreshSignIn: false, message: 'GitHub disconnected.' });
   });
 
   it('marks the action that runs, and runs one at a time', async () => {

@@ -41,7 +41,9 @@ import {
   NAV_LABEL,
   PAGE_NAME,
   RETRY_TEXT,
-  SECTIONS
+  SECTIONS,
+  SIGN_IN_AGAIN_PARAM,
+  SIGN_IN_AGAIN_VALUE
 } from './constants';
 
 // Utils
@@ -62,6 +64,12 @@ const SIGN_IN_HREF = buildSignInHref(ACCOUNT_SETTINGS_PATHNAME);
 // Address of the admin, whose author space the Plugins section opens; empty where the build gives none
 const ADMIN_ORIGIN = Env.get('backend');
 
+// The parameters of the way back from GitHub, Google or a sign-in link, which show once
+const RETURN_PARAMS = Object.freeze([LINK_ERROR_PARAM, SIGN_IN_AGAIN_PARAM]);
+
+// Hash of the Sign-in methods section, where signing in again comes back to
+const SIGN_IN_METHODS_HASH = `#${SECTIONS.SIGN_IN_METHODS.id}`;
+
 /**
  * Account settings, `/me/settings`: the display name of the member, their GitHub and Google
  * accounts and the sign-in link to their address, for a member or an author the links to the
@@ -80,8 +88,11 @@ const AccountSettings = () => {
   const {
     status, profile, methods, reload, replaceProfile, replaceMethods
   } = useAccountData({ isEnabled: isSignedIn });
-  // Why the last link of a GitHub or Google account failed, read once from the address
+  // Why the last link of a GitHub or Google account failed, or signing in again, read once from the address
   const [linkErrorCode] = useState(() => searchParams.get(LINK_ERROR_PARAM));
+  const [isSignInAgainReturn] = useState(() => searchParams.get(SIGN_IN_AGAIN_PARAM) === SIGN_IN_AGAIN_VALUE);
+  // Signing in again comes back to Sign-in methods, whose list then takes the focus
+  const [isMethodsReturn] = useState(() => hash === SIGN_IN_METHODS_HASH);
   const [isDeleted, setIsDeleted] = useState(false);
   // The Plugins section shows to the roles that propose plugins
   const role = member?.role;
@@ -95,9 +106,9 @@ const AccountSettings = () => {
 
   // The error shows once: a reload of the page does not show it again. The section linked stays
   useEffect(() => {
-    if (!searchParams.has(LINK_ERROR_PARAM)) return;
+    if (!RETURN_PARAMS.some(param => searchParams.has(param))) return;
     const params = new URLSearchParams(searchParams);
-    params.delete(LINK_ERROR_PARAM);
+    RETURN_PARAMS.forEach(param => params.delete(param));
     const search = params.size > 0 ? `?${params}` : '';
     navigate({ search, hash }, { replace: true });
   }, [hash, navigate, searchParams]);
@@ -142,7 +153,15 @@ const AccountSettings = () => {
           <ProfileForm profile={profile} onSaved={handleSaved} />
         </SettingsSection>
         <SettingsSection {...SECTIONS.SIGN_IN_METHODS}>
-          <SignInMethods email={profile.email} methods={methods} onMethodsChange={replaceMethods} linkErrorCode={linkErrorCode} />
+          <SignInMethods
+            email={profile.email}
+            methods={methods}
+            onMethodsChange={replaceMethods}
+            linkErrorCode={linkErrorCode}
+            isSignInAgainReturn={isSignInAgainReturn}
+            signInMethod={profile.signInMethod}
+            hasInitialFocus={isMethodsReturn}
+          />
         </SettingsSection>
         {pluginsText !== '' && (
           <SettingsSection {...SECTIONS.PLUGINS} description={pluginsText}>
