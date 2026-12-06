@@ -30,15 +30,24 @@ export const isSameBoard = ({ accountBoard, board }) => accountBoard.name === to
   && isSameChain({ first: accountBoard.pedals ?? [], second: board.pedals });
 
 /**
- * Tells the count under the heading.
+ * Tells whether anyone can see the page of a pedalboard: a public one that the owner did not hide
+ * (decision P8 of the accounts design).
  *
- * @param {Array<{ isPublic: boolean }>} boards - Pedalboards of the account.
+ * @param {{ isPublic?: boolean, isHidden?: boolean } | null | undefined} board - The pedalboard.
+ * @returns {boolean} Whether its page is shown.
+ */
+export const isShownToPublic = board => board?.isPublic === true && board?.isHidden !== true;
+
+/**
+ * Tells the count under the heading, where a board that the owner hid is not public.
+ *
+ * @param {Array<{ isPublic: boolean, isHidden?: boolean }>} boards - Pedalboards of the account.
  * @returns {string} Such as "4 boards, 2 public", or an invitation without a board.
  */
 export const buildCountText = (boards) => {
   if (boards.length === 0) return EMPTY_COUNT_TEXT;
 
-  const publicCount = boards.filter(board => board.isPublic).length;
+  const publicCount = boards.filter(isShownToPublic).length;
   return `${countWords({ count: boards.length, word: 'board' })}, ${publicCount} public`;
 };
 

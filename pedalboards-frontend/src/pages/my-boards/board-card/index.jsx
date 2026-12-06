@@ -7,11 +7,15 @@ import BoardPreview from './board-preview';
 
 // Constants
 import { GLOBE_ICON_PATH } from '../../../constants/icons';
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from '../../../constants/owner';
 import {
+  APPEAL_TEXT_START,
   DELETE_ICON_PATH,
   DELETE_ICON_SIZE,
   DELETE_LABEL_START,
   GLOBE_ICON_SIZE,
+  HIDDEN_REASON_LABEL,
+  HIDDEN_TEXT,
   ICON_VIEW_BOX,
   OPEN_TEXT,
   PRIVATE_HINT,
@@ -25,6 +29,7 @@ import {
 import { toShownBoardName } from '../../../redux/board/utils';
 import { buildBoardMeta } from '../../../utils/board-meta';
 import { buildPublicBoardPathname } from '../../../utils/public-board-link';
+import { isNonBlankText } from '../../../utils/text';
 
 // Style
 import './style.scss';
@@ -58,9 +63,10 @@ const call = (handler, value) => {
 /**
  * Card of a pedalboard of the account, in a list: the drawing of its chain, its name, the count of
  * its pedals and when it changed, the pill that makes it public or private, and the buttons that
- * open it in the builder or delete it. A public board also links to its page. The buttons and the
- * link are described by its name, so that each one tells which board it acts on. Renders inside a
- * router.
+ * open it in the builder or delete it. A public board also links to its page. A board that the
+ * owner hid shows "Hidden by the owner" in place of the pill, with the reason and the address to
+ * appeal, and no page (decision P8 of the accounts design). The buttons and the link are described
+ * by its name, so that each one tells which board it acts on. Renders inside a router.
  *
  * @param {BoardCardProps} props
  */
@@ -77,8 +83,11 @@ const BoardCard = ({
   const hintId = useId();
   const name = toShownBoardName(board?.name);
   const isPublic = board?.isPublic === true;
+  const isHidden = board?.isHidden === true;
+  const hiddenReason = isNonBlankText(board?.hiddenReason) ? board.hiddenReason.trim() : '';
   const hint = isPublic ? PUBLIC_HINT : PRIVATE_HINT;
-  const publicPathname = isPublic ? buildPublicBoardPathname(board?.slug) : null;
+  const isPageShown = isPublic && !isHidden;
+  const publicPathname = isPageShown ? buildPublicBoardPathname(board?.slug) : null;
 
   return (
     <li className="board-card">
@@ -89,21 +98,47 @@ const BoardCard = ({
             <h2 id={titleId} className="board-card-name">{name}</h2>
             <p className="board-card-meta">{buildBoardMeta({ board: board ?? {}, now: now ?? new Date() })}</p>
           </div>
-          <button
-            type="button"
-            className={isPublic ? 'board-card-visibility board-card-public' : 'board-card-visibility'}
-            title={hint}
-            aria-describedby={`${titleId} ${hintId}`}
-            aria-disabled={isBusy || undefined}
-            onClick={() => {
-              if (!isBusy) call(onToggleVisibility, board);
-            }}
-          >
-            <span className="board-card-dot" aria-hidden="true" />
-            {isPublic ? PUBLIC_TEXT : PRIVATE_TEXT}
-          </button>
-          <span id={hintId} className="visually-hidden">{hint}</span>
+          {isHidden ? (
+            <span className="board-card-hidden">
+              <span className="board-card-dot" aria-hidden="true" />
+              {HIDDEN_TEXT}
+            </span>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={isPublic ? 'board-card-visibility board-card-public' : 'board-card-visibility'}
+                title={hint}
+                aria-describedby={`${titleId} ${hintId}`}
+                aria-disabled={isBusy || undefined}
+                onClick={() => {
+                  if (!isBusy) call(onToggleVisibility, board);
+                }}
+              >
+                <span className="board-card-dot" aria-hidden="true" />
+                {isPublic ? PUBLIC_TEXT : PRIVATE_TEXT}
+              </button>
+              <span id={hintId} className="visually-hidden">{hint}</span>
+            </>
+          )}
         </div>
+        {isHidden && (
+          <div className="board-card-hidden-note">
+            {hiddenReason && (
+              <p className="board-card-hidden-reason">
+                <strong>{HIDDEN_REASON_LABEL}</strong>
+                {' '}
+                {hiddenReason}
+              </p>
+            )}
+            <p>
+              {APPEAL_TEXT_START}
+              {' '}
+              <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
+              .
+            </p>
+          </div>
+        )}
         <div className="board-card-actions">
           <button type="button" className="board-card-open" aria-describedby={titleId} onClick={() => call(onOpen, board)}>
             {OPEN_TEXT}

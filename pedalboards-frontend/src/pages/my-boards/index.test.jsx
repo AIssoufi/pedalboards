@@ -128,6 +128,20 @@ describe('MyBoards', () => {
     expect(getCard('Funky wah rig').querySelector('img').getAttribute('src')).toBe('/abgate.png');
   });
 
+  it('shows a board that the owner hid with its reason, and counts it as not public', async () => {
+    const hidden = { ...RIG, isHidden: true, hiddenReason: 'Its name insults another member.' };
+    answerRoutes({ 'GET /api/me/boards': jsonResponse({ body: { data: [hidden, CRUNCH] } }) });
+    await renderPage();
+
+    const card = getCard('Funky wah rig');
+
+    expect(screen.getByText('2 boards, 0 public')).toBeDefined();
+    expect(within(card).getByText('Hidden by the owner')).toBeDefined();
+    expect(within(card).queryByRole('button', { name: 'Public' })).toBeNull();
+    expect(card.textContent).toContain('Reason: Its name insults another member.');
+    expect(within(card).getByRole('link', { name: 'contact@issoufi.fr' })).toBeDefined();
+  });
+
   it('shows the empty state without a pedalboard', async () => {
     answerRoutes({ 'GET /api/me/boards': jsonResponse({ body: { data: [] } }) });
     await renderPage();
@@ -346,6 +360,16 @@ describe('MyBoards', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect(getCard('Crunch')).toBeDefined();
       expect(sentChanges()).toEqual([]);
+    });
+
+    it('warns of no public page for a board that the owner hid', async () => {
+      const hidden = { ...RIG, isHidden: true, hiddenReason: 'Spam.' };
+      answerRoutes({ 'GET /api/me/boards': jsonResponse({ body: { data: [hidden] } }) });
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Funky wah rig' }));
+
+      expect(within(screen.getByRole('alertdialog')).getByText('This cannot be undone.')).toBeDefined();
     });
 
     it('gives the focus to the new board button once the last board is gone', async () => {

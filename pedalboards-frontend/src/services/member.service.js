@@ -13,6 +13,8 @@ import { DELETE_CONFIRMATION, MEMBER_API_PATH } from './constants';
  * @property {Array<{ id: string, isOn: boolean }>} pedals - Its chain, from the guitar to the amp.
  * @property {string} description - Its description, perhaps empty.
  * @property {boolean} isPublic - Whether its page is public.
+ * @property {boolean} isHidden - Whether the owner hid its public page from everyone else.
+ * @property {string} hiddenReason - Why the owner hid it, blank when it is not hidden.
  * @property {string} slug - Random slug of its public page.
  * @property {string} createdAt - ISO date of its creation.
  * @property {string} updatedAt - ISO date of its last change.

@@ -100,6 +100,56 @@ $action-height: 40px;
   }
 }
 
+// A board that the owner hid: a static badge in place of the pill, and the note of the reason
+.board-card-hidden {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: $pill-height;
+  box-sizing: border-box;
+  padding: 0 10px;
+  color: var(--pb-error-text);
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
+  border-radius: var(--pb-radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.board-card-hidden-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  color: var(--pb-text-2);
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
+  border-radius: var(--pb-radius-control);
+  font-size: 13px;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--pb-error-text);
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--pb-text);
+    text-decoration: underline;
+  }
+}
+
+.board-card-hidden-reason {
+  white-space: pre-line;
+}
+
 .board-card-dot {
   width: $dot-size;
   height: $dot-size;

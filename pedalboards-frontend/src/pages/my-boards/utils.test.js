@@ -6,6 +6,7 @@ import {
   hasUnsavedWork,
   isBoardToImport,
   isSameBoard,
+  isShownToPublic,
   pickPreviewIds
 } from './utils';
 
@@ -37,10 +38,30 @@ describe('isSameBoard', () => {
   });
 });
 
+describe('isShownToPublic', () => {
+  it.each([
+    ['a public board', { isPublic: true }, true],
+    ['a public board shown', { isPublic: true, isHidden: false }, true],
+    ['a public board that the owner hid', { isPublic: true, isHidden: true }, false],
+    ['a private board', { isPublic: false }, false],
+    ['an isPublic written as text', { isPublic: 'true' }, false],
+    ['no board', null, false],
+    ['a missing board', undefined, false]
+  ])('tells %s', (_, board, expected) => {
+    expect(isShownToPublic(board)).toBe(expected);
+  });
+});
+
 describe('buildCountText', () => {
   it('counts the boards and the public ones', () => {
     expect(buildCountText([ACCOUNT_BOARD, { ...ACCOUNT_BOARD, isPublic: true }])).toBe('2 boards, 1 public');
     expect(buildCountText([ACCOUNT_BOARD])).toBe('1 board, 0 public');
+  });
+
+  it('leaves out a public board that the owner hid', () => {
+    const hidden = { ...ACCOUNT_BOARD, isPublic: true, isHidden: true };
+
+    expect(buildCountText([hidden, { ...ACCOUNT_BOARD, isPublic: true }])).toBe('2 boards, 1 public');
   });
 
   it('invites to save one without a board', () => {

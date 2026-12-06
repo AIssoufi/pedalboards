@@ -47,7 +47,7 @@ import { buildPageTitle } from '../../utils/page-title';
 import { pickFocusAfterRemoval } from '../../utils/removal-focus';
 import { buildSignInHref } from '../../utils/sign-in-link';
 import {
-  buildCountText, hasUnsavedWork, isBoardToImport, pickPreviewIds
+  buildCountText, hasUnsavedWork, isBoardToImport, isShownToPublic, pickPreviewIds
 } from './utils';
 
 // Style
@@ -253,7 +253,7 @@ const MyBoards = () => {
       {deletion && (
         <ConfirmDialog
           title={`${DELETE_TEXTS.TITLE_START} ${toShownBoardName(deletion.board.name)}?`}
-          description={deletion.board.isPublic ? DELETE_TEXTS.PUBLIC_DESCRIPTION : DELETE_TEXTS.PRIVATE_DESCRIPTION}
+          description={isShownToPublic(deletion.board) ? DELETE_TEXTS.PUBLIC_DESCRIPTION : DELETE_TEXTS.PRIVATE_DESCRIPTION}
           cancelText={DELETE_TEXTS.CANCEL}
           confirmText={DELETE_TEXTS.CONFIRM}
           busyText={DELETE_TEXTS.BUSY}

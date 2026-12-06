@@ -116,4 +116,48 @@ describe('BoardCard', () => {
     expect(screen.getByRole('heading', { name: 'My pedalboard' })).toBeDefined();
     expect(screen.getByText('No pedal')).toBeDefined();
   });
+
+  describe('a board that the owner hid', () => {
+    const HIDDEN = { ...BOARD, isHidden: true, hiddenReason: ' Its name insults another member. ' };
+
+    it('says so in place of the pill, with the reason and the address to appeal', () => {
+      const { onToggleVisibility } = renderCard({ board: HIDDEN });
+
+      const note = document.querySelector('.board-card-hidden-note');
+
+      expect(screen.getByText('Hidden by the owner')).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Public' })).toBeNull();
+      expect(note.textContent).toBe('Reason: Its name insults another member.To appeal, write to contact@issoufi.fr.');
+      expect(screen.getByRole('link', { name: 'contact@issoufi.fr' }).getAttribute('href')).toBe('mailto:contact@issoufi.fr');
+      expect(onToggleVisibility).not.toHaveBeenCalled();
+    });
+
+    it('gives no public page, and still opens and deletes', () => {
+      const { onOpen, onDelete } = renderCard({ board: HIDDEN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Funky wah rig' }));
+
+      expect(screen.queryByRole('link', { name: 'Public page' })).toBeNull();
+      expect(onOpen).toHaveBeenCalledWith(HIDDEN);
+      expect(onDelete).toHaveBeenCalledWith(HIDDEN);
+    });
+
+    it.each([
+      ['no reason', { hiddenReason: undefined }],
+      ['a blank reason', { hiddenReason: '  ' }],
+      ['a reason that is not a text', { hiddenReason: 42 }]
+    ])('gives the address alone with %s', (_, fields) => {
+      renderCard({ board: { ...HIDDEN, ...fields } });
+
+      expect(document.querySelector('.board-card-hidden-note').textContent).toBe('To appeal, write to contact@issoufi.fr.');
+    });
+
+    it('reads an isHidden that is not true as a board that anyone sees', () => {
+      renderCard({ board: { ...HIDDEN, isHidden: 'true' } });
+
+      expect(screen.getByRole('button', { name: 'Public' })).toBeDefined();
+      expect(screen.queryByText('Hidden by the owner')).toBeNull();
+    });
+  });
 });
