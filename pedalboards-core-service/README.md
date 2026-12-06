@@ -134,9 +134,11 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 
 | Route | Answer |
 | --- | --- |
-| `/api/auth/*` | The sign-in of Better Auth, such as `POST /api/auth/sign-in/social`, `POST /api/auth/sign-in/magic-link`, `GET /api/auth/get-session` and `POST /api/auth/sign-out` |
+| `/api/auth/*` | The sign-in of Better Auth, such as `POST /api/auth/sign-in/social`, `POST /api/auth/sign-in/magic-link`, `GET /api/auth/get-session` and `POST /api/auth/sign-out`, and the sign-in methods of the member: `GET /api/auth/list-accounts`, `POST /api/auth/link-social` and `POST /api/auth/unlink-account`, which may remove the last GitHub or Google account, as the sign-in link to the address always stays |
 | `GET /api/me` | `{ msg, data: { id, email, name, image, role } }`: the signed-in member, or a `401` |
 | `PATCH /api/me` | Changes the display name, from a JSON body `{ name }` of 1 to 50 characters: `{ msg, data }` |
+| `DELETE /api/me` | Deletes the account at once, from a JSON body `{ confirmation: 'DELETE' }`: its sessions, sign-in methods, pedalboards and favourites go with it, and the session cookie is cleared. `{ msg }`, a `400` without the word, or a `403` for the owner |
+| `GET /api/me/export` | A copy of the data of the member, as a file `pedalboards-data.json`: `{ msg, data: { exportedAt, profile, signInMethods, sessions, boards, favourites } }`, without any token |
 | `GET /api/me/boards` | `{ msg, data }`: the pedalboards of the member, the last changed first, each `{ id, name, pedals, description, isPublic, slug, createdAt, updatedAt }` |
 | `POST /api/me/boards` | Saves a pedalboard from `{ name, pedals, description?, isPublic? }`, private by default: `201` and `{ msg, data }` |
 | `PATCH /api/me/boards/:boardId` | Changes any of `name`, `pedals`, `description` and `isPublic`: `{ msg, data }`, or a `404` for a pedalboard of another member |

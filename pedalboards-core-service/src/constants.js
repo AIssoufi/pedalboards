@@ -252,6 +252,15 @@ export const MAX_ACCOUNT_BODY = '1kb';
 export const BOARDS_ROUTE = '/boards';
 export const FAVOURITES_ROUTE = '/favourites';
 
+/** Route, under ME_ROUTE, of the copy of the data of the member */
+export const EXPORT_ROUTE = '/export';
+
+/** Name of the file of that copy, as the browser saves it */
+export const EXPORT_FILE_NAME = 'pedalboards-data.json';
+
+/** Word that the member types to delete their account, which the request repeats */
+export const DELETE_CONFIRMATION = 'DELETE';
+
 /** Longest name of a pedalboard, in characters, as the site limits it (decision 0017) */
 export const MAX_BOARD_NAME_LENGTH = 60;
 
@@ -331,6 +340,9 @@ export const MESSAGES = {
 	signInRequired: 'sign in to change the catalogue',
 	memberFound: 'signed-in member',
 	memberUpdated: 'account updated',
+	memberExported: 'data of the member',
+	memberDeleted: 'account deleted',
+	ownerAccountKept: 'the account of the owner cannot be deleted',
 	boardsFound: 'pedalboards of the member',
 	boardFound: 'pedalboard',
 	boardCreated: 'pedalboard created',

@@ -1,6 +1,17 @@
 // Queries of the accounts that the routes of the API need beyond Better Auth, which reads and
 // writes the same tables (migrations/0004_create_accounts.sql).
 import { DatabaseError } from '../errors.js';
+import { listBoards } from './boards.js';
+import { hashEmail } from './sign-in-emails.js';
+
+/**
+ * Clause that finds the records of Better Auth tied to a member: a sign-in link sent to their
+ * address, or a GitHub or Google sign-in that they started to link to their account. Their value
+ * is JSON; another value is never matched, rather than failing the query.
+ */
+const MEMBER_VERIFICATIONS = `CASE WHEN json_valid(value)
+	THEN lower(json_extract(value, '$.email')) = lower(?) OR json_extract(value, '$.link.userId') = ?
+	ELSE 0 END`;
 
 /**
  * Reads the status of an account.
@@ -39,5 +50,89 @@ export const updateDisplayName = async ({ db, userId, name, now = new Date() }) 
 		return meta.changes > 0;
 	} catch (error) {
 		throw new DatabaseError('The display name could not be changed', { cause: error });
+	}
+};
+
+/**
+ * Copy of the data that Pedalboards keeps about a member, without the secrets of their sign-in.
+ *
+ * @typedef {Object} AccountExport
+ * @property {{ name: string, email: string, emailVerified: boolean, image: string | null, role: string, createdAt: string, updatedAt: string }} profile
+ *   Their account.
+ * @property {Array<{ provider: string, providerAccountId: string, createdAt: string }>} signInMethods
+ *   Their GitHub and Google accounts; the sign-in link to their address needs none.
+ * @property {Array<{ createdAt: string, expiresAt: string, ipAddress: string | null, userAgent: string | null }>} sessions
+ *   Their sessions, on each device.
+ * @property {Array<Object>} boards - Their pedalboards, as the boards routes give them.
+ * @property {Array<{ pluginId: string, createdAt: string }>} favourites - Their favourite plugins.
+ */
+
+/**
+ * Reads everything that Pedalboards keeps about a member, for the copy that they download. The
+ * tokens of the sessions and of the GitHub and Google accounts are left out: they are secrets of
+ * the sign-in, not data about the member.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {string} params.userId - Id of the member.
+ * @returns {Promise<AccountExport | null>} The data, or null when no account has this id.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const exportAccount = async ({ db, userId }) => {
+	try {
+		const [{ results: users }, { results: methods }, { results: sessions }, { results: favourites }] = await db.batch([
+			db.prepare('SELECT name, email, emailVerified, image, role, createdAt, updatedAt FROM users WHERE id = ?').bind(userId),
+			db.prepare('SELECT providerId, accountId, createdAt FROM accounts WHERE userId = ? ORDER BY createdAt, id').bind(userId),
+			db.prepare(`SELECT createdAt, expiresAt, ipAddress, userAgent FROM sessions
+				WHERE userId = ? ORDER BY createdAt, id`).bind(userId),
+			db.prepare('SELECT pluginId, createdAt FROM favourites WHERE userId = ? ORDER BY createdAt, pluginId').bind(userId)
+		]);
+		const [user] = users;
+		if (!user) {
+			return null;
+		}
+		return {
+			profile: { ...user, emailVerified: Boolean(user.emailVerified), image: user.image ?? null },
+			signInMethods: methods.map(({ providerId, accountId, createdAt }) => ({
+				provider: providerId, providerAccountId: accountId, createdAt
+			})),
+			sessions: sessions.map(session => ({
+				...session, ipAddress: session.ipAddress ?? null, userAgent: session.userAgent ?? null
+			})),
+			boards: await listBoards({ db, userId }),
+			favourites
+		};
+	} catch (error) {
+		if (error instanceof DatabaseError) {
+			throw error;
+		}
+		throw new DatabaseError('The data of the member could not be read', { cause: error });
+	}
+};
+
+/**
+ * Deletes the account of a member at once: its sessions, its GitHub and Google accounts, its
+ * pedalboards and its favourites go with it (the foreign keys of migrations 0004 and 0005), and so
+ * do the sign-in links and the linking sign-ins in progress, and the count of the sign-in emails
+ * sent to their address. All of it goes in one transaction, or nothing does.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {string} params.userId - Id of the member.
+ * @param {string} params.email - Their address.
+ * @returns {Promise<boolean>} Whether an account had this id.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const deleteAccount = async ({ db, userId, email }) => {
+	const emailHash = await hashEmail(email);
+	try {
+		const results = await db.batch([
+			db.prepare(`DELETE FROM verifications WHERE ${MEMBER_VERIFICATIONS}`).bind(email, userId),
+			db.prepare('DELETE FROM sign_in_emails WHERE emailHash = ?').bind(emailHash),
+			db.prepare('DELETE FROM users WHERE id = ?').bind(userId)
+		]);
+		return results.at(-1).meta.changes > 0;
+	} catch (error) {
+		throw new DatabaseError('The account could not be deleted', { cause: error });
 	}
 };

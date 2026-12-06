@@ -1,19 +1,25 @@
 // Routes of the signed-in member, under `/api/me` (decision 0017): who they are, their display
-// name, their pedalboards and their favourites. Every one of them sits behind the session check,
-// and the changes behind the origin check.
+// name, a copy of their data, the deletion of their account, their pedalboards and their
+// favourites. Every one of them sits behind the session check, and the changes behind the origin
+// check.
+import { fromNodeHeaders } from 'better-auth/node';
 import express, { Router } from 'express';
 
 import {
 	BOARDS_ROUTE,
+	DELETE_CONFIRMATION,
+	EXPORT_FILE_NAME,
+	EXPORT_ROUTE,
 	FAVOURITES_ROUTE,
 	MAX_ACCOUNT_BODY,
 	MAX_BOARD_BODY,
 	MAX_DISPLAY_NAME_LENGTH,
 	MAX_IMPORT_BODY,
 	ME_ROUTE,
-	MESSAGES
+	MESSAGES,
+	ROLES
 } from '../constants.js';
-import { updateDisplayName } from '../db/accounts.js';
+import { deleteAccount, exportAccount, updateDisplayName } from '../db/accounts.js';
 import { createBoard, deleteBoard, importBoards, listBoards, updateBoard } from '../db/boards.js';
 import { addFavourite, importFavourites, listFavourites, removeFavourite } from '../db/favourites.js';
 import { InvalidInputError } from '../errors.js';
@@ -23,7 +29,8 @@ import {
 	isPluginId, readBoardChanges, readFavouriteIds, readImportedBoards, readNewBoard
 } from '../utils/board-input.js';
 
-/** Paths of the pedalboards and the favourites of the member */
+/** Paths of the copy of the data of the member, of their pedalboards and of their favourites */
+const EXPORT_PATH = `${ME_ROUTE}${EXPORT_ROUTE}`;
 const BOARDS_PATH = `${ME_ROUTE}${BOARDS_ROUTE}`;
 const BOARD_PATH = `${BOARDS_PATH}/:boardId`;
 const BOARDS_IMPORT_PATH = `${BOARDS_PATH}/import`;
@@ -50,6 +57,36 @@ export const readDisplayName = body => {
 		throw new InvalidInputError('The display name must hold 1 to 50 characters');
 	}
 	return name;
+};
+
+/**
+ * Checks that a request to delete the account repeats the word that the member typed.
+ *
+ * @param {unknown} body - Parsed JSON body, such as `{ confirmation: 'DELETE' }`.
+ * @throws {InvalidInputError} When it does not.
+ */
+export const checkDeleteConfirmation = body => {
+	if (body?.confirmation !== DELETE_CONFIRMATION) {
+		throw new InvalidInputError(`Type ${DELETE_CONFIRMATION} to delete the account`);
+	}
+};
+
+/**
+ * Gives the headers that end the session in the browser, from the sign-out of Better Auth: once the
+ * account is deleted, its session is gone from D1, and these remove its cookie.
+ *
+ * @param {Object} params
+ * @param {{ api: { signOut: Function } }} params.auth - Better Auth.
+ * @param {import('express').Request} params.req - Request of the member.
+ * @returns {Promise<string[]>} The Set-Cookie headers; none when the sign-out fails.
+ */
+const readSignOutCookies = async ({ auth, req }) => {
+	try {
+		const { headers } = await auth.api.signOut({ headers: fromNodeHeaders(req.headers), returnHeaders: true });
+		return headers.getSetCookie();
+	} catch {
+		return [];
+	}
 };
 
 /**
@@ -98,6 +135,34 @@ export const createMeRouter = ({ db, auth, origins }) => {
 		const name = readDisplayName(req.body);
 		await updateDisplayName({ db, userId: res.locals.member.id, name });
 		res.json({ msg: MESSAGES.memberUpdated, data: { ...res.locals.member, name } });
+	});
+
+	router.delete(ME_ROUTE, express.json({ limit: MAX_ACCOUNT_BODY }), async (req, res) => {
+		checkDeleteConfirmation(req.body);
+		const { member } = res.locals;
+		// The site needs its owner: the role goes to another account first, by hand
+		if (member.role === ROLES.owner) {
+			res.status(403).json({ msg: MESSAGES.ownerAccountKept });
+			return;
+		}
+		await deleteAccount({ db, userId: member.id, email: member.email });
+		const cookies = await readSignOutCookies({ auth, req });
+		cookies.forEach(cookie => res.append('Set-Cookie', cookie));
+		res.json({ msg: MESSAGES.memberDeleted });
+	});
+
+	router.get(EXPORT_PATH, async (req, res) => {
+		const data = await exportAccount({ db, userId: res.locals.member.id });
+		// The account went between the session check and the read: deleted on another device
+		if (!data) {
+			res.status(401).json({ msg: MESSAGES.signInToContinue });
+			return;
+		}
+		res.set({
+			'Cache-Control': 'no-store',
+			'Content-Disposition': `attachment; filename="${EXPORT_FILE_NAME}"`
+		});
+		res.json({ msg: MESSAGES.memberExported, data: { exportedAt: new Date().toISOString(), ...data } });
 	});
 
 	router.get(BOARDS_PATH, async (req, res) => {

@@ -2,12 +2,20 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DatabaseError } from '../errors.js';
-import { findAccountStatus, updateDisplayName } from './accounts.js';
+import {
+	deleteAccount, exportAccount, findAccountStatus, updateDisplayName
+} from './accounts.js';
+import { hashEmail } from './sign-in-emails.js';
 
 const { DB: db } = env;
 
 const USER_ID = 'account-of-the-tests';
+const EMAIL = 'lea@db-accounts.test';
+const OTHER_ID = 'other-account-of-the-tests';
+const OTHER_EMAIL = 'max@db-accounts.test';
 const CREATED_AT = '2026-12-01T10:00:00.000Z';
+const LATER = '2026-12-02T10:00:00.000Z';
+const EXPIRES_AT = '2026-12-31T10:00:00.000Z';
 
 /** A database whose queries all fail */
 const failingDb = {
@@ -16,16 +24,77 @@ const failingDb = {
 			first: async () => { throw new Error('D1 down'); },
 			run: async () => { throw new Error('D1 down'); }
 		})
-	})
+	}),
+	batch: async () => { throw new Error('D1 down'); }
+};
+
+/**
+ * Gives a member everything that an account holds: a GitHub account, a session, a pedalboard, a
+ * favourite, a sign-in link, a linking sign-in in progress and a count of sign-in emails.
+ *
+ * @param {Object} params
+ * @param {string} params.userId - Id of the member.
+ * @param {string} params.email - Their address.
+ */
+const fillAccount = async ({ userId, email }) => {
+	await db.batch([
+		db.prepare(`INSERT INTO accounts (id, accountId, providerId, userId, accessToken, refreshToken, idToken, createdAt, updatedAt)
+			VALUES (?, ?, 'github', ?, 'access-secret', 'refresh-secret', 'id-secret', ?, ?)`)
+			.bind(`method-of-${userId}`, userId === USER_ID ? '4242' : '4343', userId, CREATED_AT, CREATED_AT),
+		db.prepare(`INSERT INTO sessions (id, expiresAt, token, createdAt, updatedAt, ipAddress, userAgent, userId)
+			VALUES (?, ?, ?, ?, ?, '192.0.2.10', 'Firefox', ?)`)
+			.bind(`session-of-${userId}`, EXPIRES_AT, `token-of-${userId}`, LATER, LATER, userId),
+		db.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt)
+			VALUES (?, ?, 'Funky wah rig', '[{"id":"abgate","isOn":true}]', 'A gate.', 1, ?, ?, ?)`)
+			.bind(`board-of-${userId}`, userId, `slug${userId.length}${userId.at(0)}`.padEnd(12, 'x'), CREATED_AT, LATER),
+		db.prepare('INSERT INTO favourites (userId, pluginId, createdAt) VALUES (?, \'abgate\', ?)').bind(userId, CREATED_AT),
+		db.prepare(`INSERT INTO verifications (id, identifier, value, expiresAt, createdAt, updatedAt)
+			VALUES (?, ?, ?, ?, ?, ?)`)
+			.bind(`link-of-${userId}`, `link-token-of-${userId}`, JSON.stringify({ type: 'magic-link', email: email.toUpperCase() }), EXPIRES_AT, CREATED_AT, CREATED_AT),
+		db.prepare(`INSERT INTO verifications (id, identifier, value, expiresAt, createdAt, updatedAt)
+			VALUES (?, ?, ?, ?, ?, ?)`)
+			.bind(`state-of-${userId}`, `state-token-of-${userId}`, JSON.stringify({ link: { email: 'other@example.com', userId } }), EXPIRES_AT, CREATED_AT, CREATED_AT),
+		db.prepare('INSERT INTO sign_in_emails (emailHash, sentAt) VALUES (?, 1)').bind(await hashEmail(email))
+	]);
+};
+
+/**
+ * Counts the rows of a member in each table that holds them.
+ *
+ * @param {Object} params
+ * @param {string} params.userId - Id of the member.
+ * @param {string} params.email - Their address.
+ * @returns {Promise<Record<string, number>>} The counts, by table.
+ */
+const countRows = async ({ userId, email }) => {
+	const counts = await db.batch([
+		db.prepare('SELECT COUNT(*) AS count FROM users WHERE id = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM accounts WHERE userId = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM sessions WHERE userId = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM boards WHERE userId = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM favourites WHERE userId = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM verifications WHERE id IN (?, ?)').bind(`link-of-${userId}`, `state-of-${userId}`),
+		db.prepare('SELECT COUNT(*) AS count FROM sign_in_emails WHERE emailHash = ?').bind(await hashEmail(email))
+	]);
+	const tables = ['users', 'accounts', 'sessions', 'boards', 'favourites', 'verifications', 'signInEmails'];
+	return Object.fromEntries(tables.map((table, index) => [table, counts[index].results[0].count]));
 };
 
 beforeEach(async () => {
-	await db.prepare(`INSERT INTO users (id, name, email, emailVerified, createdAt, updatedAt)
-		VALUES (?, 'Léa', 'lea@db-accounts.test', 1, ?, ?)`).bind(USER_ID, CREATED_AT, CREATED_AT).run();
+	await db.batch([
+		db.prepare(`INSERT INTO users (id, name, email, emailVerified, createdAt, updatedAt)
+			VALUES (?, 'Léa', ?, 1, ?, ?)`).bind(USER_ID, EMAIL, CREATED_AT, CREATED_AT),
+		db.prepare(`INSERT INTO users (id, name, email, emailVerified, createdAt, updatedAt)
+			VALUES (?, 'Max', ?, 0, ?, ?)`).bind(OTHER_ID, OTHER_EMAIL, CREATED_AT, CREATED_AT)
+	]);
 });
 
 afterEach(async () => {
-	await db.prepare('DELETE FROM users WHERE id = ?').bind(USER_ID).run();
+	await db.batch([
+		db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(USER_ID, OTHER_ID),
+		db.prepare('DELETE FROM verifications'),
+		db.prepare('DELETE FROM sign_in_emails')
+	]);
 });
 
 describe('the users table', () => {
@@ -88,5 +157,81 @@ describe('updateDisplayName', () => {
 
 	it('raises a DatabaseError when D1 fails', async () => {
 		await expect(updateDisplayName({ db: failingDb, userId: USER_ID, name: 'Léa' })).rejects.toBeInstanceOf(DatabaseError);
+	});
+});
+
+describe('exportAccount', () => {
+	it('gives the profile, the sign-in methods, the sessions, the pedalboards and the favourites', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+
+		const data = await exportAccount({ db, userId: USER_ID });
+
+		expect(data.profile).toEqual({
+			name: 'Léa', email: EMAIL, emailVerified: true, image: null, role: 'member', createdAt: CREATED_AT, updatedAt: CREATED_AT
+		});
+		expect(data.signInMethods).toEqual([{ provider: 'github', providerAccountId: '4242', createdAt: CREATED_AT }]);
+		expect(data.sessions).toEqual([{ createdAt: LATER, expiresAt: EXPIRES_AT, ipAddress: '192.0.2.10', userAgent: 'Firefox' }]);
+		expect(data.boards).toEqual([expect.objectContaining({
+			id: `board-of-${USER_ID}`, name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: true }], isPublic: true
+		})]);
+		expect(data.favourites).toEqual([{ pluginId: 'abgate', createdAt: CREATED_AT }]);
+	});
+
+	it('leaves out the tokens of the sign-in', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+
+		const text = JSON.stringify(await exportAccount({ db, userId: USER_ID }));
+
+		['access-secret', 'refresh-secret', 'id-secret', `token-of-${USER_ID}`].forEach(secret => expect(text).not.toContain(secret));
+	});
+
+	it('gives empty lists to a new member, and nothing of the others', async () => {
+		await fillAccount({ userId: OTHER_ID, email: OTHER_EMAIL });
+
+		const data = await exportAccount({ db, userId: USER_ID });
+
+		expect(data).toMatchObject({ signInMethods: [], sessions: [], boards: [], favourites: [] });
+	});
+
+	it('gives null for an unknown id', async () => {
+		expect(await exportAccount({ db, userId: 'nobody' })).toBeNull();
+	});
+
+	it('raises a DatabaseError when D1 fails', async () => {
+		await expect(exportAccount({ db: failingDb, userId: USER_ID })).rejects.toBeInstanceOf(DatabaseError);
+	});
+});
+
+describe('deleteAccount', () => {
+	it('erases the account and everything tied to it, and only that', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+		await fillAccount({ userId: OTHER_ID, email: OTHER_EMAIL });
+
+		expect(await deleteAccount({ db, userId: USER_ID, email: EMAIL })).toBe(true);
+
+		expect(await countRows({ userId: USER_ID, email: EMAIL })).toEqual({
+			users: 0, accounts: 0, sessions: 0, boards: 0, favourites: 0, verifications: 0, signInEmails: 0
+		});
+		expect(await countRows({ userId: OTHER_ID, email: OTHER_EMAIL })).toEqual({
+			users: 1, accounts: 1, sessions: 1, boards: 1, favourites: 1, verifications: 2, signInEmails: 1
+		});
+	});
+
+	it('keeps the records of Better Auth whose value is not JSON', async () => {
+		await db.prepare(`INSERT INTO verifications (id, identifier, value, expiresAt, createdAt, updatedAt)
+			VALUES ('plain-of-the-tests', 'plain', 'not json', ?, ?, ?)`).bind(EXPIRES_AT, CREATED_AT, CREATED_AT).run();
+
+		expect(await deleteAccount({ db, userId: USER_ID, email: EMAIL })).toBe(true);
+		const row = await db.prepare(`SELECT COUNT(*) AS count FROM verifications WHERE id = 'plain-of-the-tests'`).first();
+
+		expect(row.count).toBe(1);
+	});
+
+	it('tells when no account has the id', async () => {
+		expect(await deleteAccount({ db, userId: 'nobody', email: 'nobody@db-accounts.test' })).toBe(false);
+	});
+
+	it('raises a DatabaseError when D1 fails', async () => {
+		await expect(deleteAccount({ db: failingDb, userId: USER_ID, email: EMAIL })).rejects.toBeInstanceOf(DatabaseError);
 	});
 });
