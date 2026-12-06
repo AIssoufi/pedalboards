@@ -51,6 +51,10 @@ These win over the rest of this brief and over the screenshots.
     opens "Sign your public board?": an optional "Display name" field, the line "Without a name,
     the board shows no author.", then "Make it public" and "Cancel". A member who has a name
     switches in one click.
+  - P10, reporting a plugin: the page of each plugin has the link of P1, "Report this plugin",
+    under its boxes. It opens an email to the owner with the subject "Report: <plugin name>", the
+    address of the page and the line "Why should it be removed?". Nothing reports a proposal,
+    which only its author and the owner see.
 
 ## What is in the package
 
@@ -184,6 +188,5 @@ Routes, all JSON: `/api/auth/*` (from the library), `GET /api/me`, `PATCH /api/m
 
 ## 6. Gaps not designed (ask the owner)
 
-- Reporting a proposal (reporting a public board is decided above).
 - Emails themselves (sign-in link, decision on a proposal, role change): plain, short, in the
   look of the site.

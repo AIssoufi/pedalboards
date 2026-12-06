@@ -14,8 +14,8 @@ import BoardActions from './board-actions';
 import BoardAuthor from './board-author';
 import HideBoardDialog from './hide-board-dialog';
 import OtherBoards from './other-boards';
-import ReportBoardLink from './report-board-link';
 import OwnerControls from './owner-controls';
+import ReportLink from '../../components/report-link';
 
 // Hooks
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
@@ -43,6 +43,7 @@ import {
   PAGE_NAME,
   PEDALS_ERROR_TEXT,
   PEDALS_LOADING_TEXT,
+  REPORT_TEXT,
   RETRY_TEXT
 } from './constants';
 
@@ -193,7 +194,7 @@ const PublicBoard = () => {
                 <p className="public-board-description">{board.description.trim()}</p>
               </section>
             )}
-            <ReportBoardLink boardName={toShownBoardName(board.name)} slug={board.slug} />
+            <ReportLink text={REPORT_TEXT} name={toShownBoardName(board.name)} pathname={pathname} />
           </div>
           <OtherBoards authorName={board.authorName} boards={board.otherBoards} />
         </div>
