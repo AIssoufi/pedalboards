@@ -218,6 +218,19 @@ export const SIGN_IN_LINK_PATH = '/sign-in/magic-link';
 /** Path, under the base path of Better Auth, of the link of a sign-in email */
 export const SIGN_IN_LINK_VERIFY_PATH = '/magic-link/verify';
 
+/** Path, under the base path of Better Auth, of the return from GitHub or Google, which `:id` names */
+export const OAUTH_CALLBACK_PATH = '/callback/:id';
+
+/**
+ * How a session was opened, as `sessions.signInMethod` keeps it: the account settings start the
+ * same sign-in again when disconnecting a method needs a recent session (decision P6 of
+ * docs/design/accounts/README.md)
+ */
+export const SIGN_IN_METHODS = Object.freeze({ github: 'github', google: 'google', email: 'email' });
+
+/** The sign-in methods of a provider, named as Better Auth names the provider */
+export const PROVIDER_SIGN_IN_METHODS = Object.freeze([SIGN_IN_METHODS.github, SIGN_IN_METHODS.google]);
+
 /**
  * Code of a sign-in refused to a suspended member, which the sign-in page reads in its `error`
  * parameter to tell them why (decision P2 of docs/design/accounts/README.md)

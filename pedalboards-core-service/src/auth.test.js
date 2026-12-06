@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SITE_ORIGIN, TEST_AUTH_SECRET } from '../test/accounts.js';
 import {
-	createAuth, isAuthConfigured, isOAuthClientConfigured, toSocialProviders, toSuspensionRefusal
+	createAuth, isAuthConfigured, isOAuthClientConfigured, toSignInMethod, toSocialProviders, toSuspensionRefusal
 } from './auth.js';
 
 const { DB: db } = env;
@@ -83,6 +83,27 @@ describe('createAuth', () => {
 		}));
 
 		expect(response.status).toBe(404);
+	});
+});
+
+describe('toSignInMethod', () => {
+	it('names the link of a sign-in email', () => {
+		expect(toSignInMethod({ path: '/magic-link/verify', query: { token: 'x' } })).toBe('email');
+	});
+
+	it.each(['github', 'google'])('names the return from %s', (id) => {
+		expect(toSignInMethod({ path: '/callback/:id', params: { id } })).toBe(id);
+	});
+
+	it.each([
+		['a provider that the site does not offer', { path: '/callback/:id', params: { id: 'apple' } }],
+		['a return without its provider', { path: '/callback/:id' }],
+		['another path with a provider', { path: '/sign-in/social', params: { id: 'github' } }],
+		['another path', { path: '/get-session' }],
+		['no request', undefined],
+		['a null request', null]
+	])('gives null for %s', (description, context) => {
+		expect(toSignInMethod(context)).toBeNull();
 	});
 });
 

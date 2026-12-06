@@ -71,16 +71,17 @@ createApp(createAuthRouter(createAuth({ db, settings: { ...settings, turnstileSe
  * @param {string} [params.ip] - IP address of the visitor.
  * @param {number} [params.port] - Port of the server.
  * @param {Record<string, string>} [params.headers] - Other headers.
+ * @param {string} [params.callbackURL] - Page that the link goes back to, My pedalboards by default.
  * @param {string} [params.errorCallbackURL] - Page that a refused link goes back to, as the site
  *   sends it; none by default.
  * @returns {Promise<Response>} The response.
  */
 const askForLink = ({
-	email, ip = VISITOR_IP, port = AUTH_SERVER_PORT, headers = {}, errorCallbackURL
+	email, ip = VISITOR_IP, port = AUTH_SERVER_PORT, headers = {}, callbackURL = '/me/boards', errorCallbackURL
 }) => sendJson({
 	port,
 	path: '/auth/sign-in/magic-link',
-	json: { email, callbackURL: '/me/boards', ...(errorCallbackURL && { errorCallbackURL }) },
+	json: { email, callbackURL, ...(errorCallbackURL && { errorCallbackURL }) },
 	headers: { 'cf-connecting-ip': ip, ...headers }
 });
 
@@ -170,13 +171,14 @@ const answerProviders = answers => vi.spyOn(globalThis, 'fetch').mockImplementat
  * @param {Object} params
  * @param {string} params.provider - `github` or `google`.
  * @param {Record<string, unknown>} params.answers - Answers of the provider, by address.
+ * @param {string} [params.callbackURL] - Page to go back to, My pedalboards by default.
  * @returns {Promise<Response>} The response of the return from the provider.
  */
-const signInWithProvider = async ({ provider, answers }) => {
+const signInWithProvider = async ({ provider, answers, callbackURL = '/me/boards' }) => {
 	const started = await sendJson({
 		port: AUTH_SERVER_PORT,
 		path: '/auth/sign-in/social',
-		json: { provider, callbackURL: '/me/boards' },
+		json: { provider, callbackURL },
 		headers: IP_HEADER
 	});
 	const { url } = await started.json();
@@ -254,7 +256,19 @@ describe('sign-in by link', () => {
 		expect(opened.status).toBe(302);
 		expect(opened.headers.get('Location')).toBe(`${SITE_ORIGIN}/me/boards`);
 		expect(me.status).toBe(200);
-		expect((await me.json()).data).toMatchObject({ email, role: 'member', image: null });
+		expect((await me.json()).data).toMatchObject({ email, role: 'member', image: null, signInMethod: 'email' });
+	});
+
+	it('goes back to a section of a page, as the account settings ask to sign in again', async () => {
+		const email = toTestEmail('again');
+
+		await askForLink({ email, callbackURL: '/me/settings#sign-in-methods' });
+		const opened = await openUrl({ url: sentLinks.get(email) });
+		const me = await readMe(toCookieHeader(opened));
+
+		expect(opened.status).toBe(302);
+		expect(opened.headers.get('Location')).toBe(`${SITE_ORIGIN}/me/settings#sign-in-methods`);
+		expect((await me.json()).data).toMatchObject({ email, signInMethod: 'email' });
 	});
 
 	it('sets the session cookie for the site and the admin, out of reach of scripts', async () => {
@@ -358,7 +372,7 @@ describe('sign-in with GitHub and Google', () => {
 		expect(returned.status).toBe(302);
 		expect(new URL(returned.headers.get('Location'), SITE_ORIGIN).href).toBe(`${SITE_ORIGIN}/me/boards`);
 		expect((await me.json()).data).toMatchObject({
-			email, name: 'Léa Martin', image: 'https://avatars.githubusercontent.com/u/4242', role: 'member'
+			email, name: 'Léa Martin', image: 'https://avatars.githubusercontent.com/u/4242', role: 'member', signInMethod: 'github'
 		});
 	});
 
@@ -370,7 +384,23 @@ describe('sign-in with GitHub and Google', () => {
 		const me = await readMe(toCookieHeader(returned));
 
 		expect(returned.status).toBe(302);
-		expect((await me.json()).data).toMatchObject({ email, name: 'Léa Martin', role: 'member' });
+		expect((await me.json()).data).toMatchObject({ email, name: 'Léa Martin', role: 'member', signInMethod: 'google' });
+	});
+
+	it('signs a member in again, in a new session, back to a section of the account settings', async () => {
+		const email = toTestEmail('github-again');
+		const first = toCookieHeader(await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email }) }));
+		vi.restoreAllMocks();
+
+		const again = await signInWithProvider({
+			provider: 'github', answers: toGitHubAnswers({ email }), callbackURL: '/me/settings#sign-in-methods'
+		});
+		vi.restoreAllMocks();
+		const second = toCookieHeader(again);
+
+		expect(new URL(again.headers.get('Location'), SITE_ORIGIN).href).toBe(`${SITE_ORIGIN}/me/settings#sign-in-methods`);
+		expect(second).not.toBe(first);
+		expect((await (await readMe(second)).json()).data).toMatchObject({ email, signInMethod: 'github' });
 	});
 
 	it('joins a verified GitHub address to the account that has it', async () => {

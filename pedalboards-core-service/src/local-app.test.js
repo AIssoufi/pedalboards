@@ -83,7 +83,7 @@ describe('createLocalApp', () => {
 
 		expect(admin.status).toBe(403);
 		expect(await admin.json()).toEqual({ msg: MESSAGES.roleRequired });
-		expect((await account.json()).data).toMatchObject({ id: LOCAL_MEMBERS.member.id, role: ROLES.member });
+		expect((await account.json()).data).toMatchObject({ id: LOCAL_MEMBERS.member.id, role: ROLES.member, signInMethod: null });
 	});
 
 	it('lets the member propose plugins, and keeps the owner from it', async () => {
