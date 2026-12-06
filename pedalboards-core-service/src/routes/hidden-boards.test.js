@@ -142,6 +142,7 @@ afterAll(async () => {
 
 describe('the checks', () => {
 	const REQUESTS = [
+		['GET /admin/boards', { path: '/admin/boards' }],
 		['GET /admin/boards/:slug', { path: `/admin/boards/${RIG.slug}` }],
 		['PATCH /admin/boards/:slug', { path: `/admin/boards/${RIG.slug}`, method: 'PATCH', json: { isHidden: true, reason: REASON } }]
 	];
@@ -175,6 +176,73 @@ describe('the checks', () => {
 		});
 
 		expect(status).toBe(200);
+	});
+});
+
+describe('GET /admin/boards', () => {
+	/**
+	 * Lists the hidden boards as the owner.
+	 *
+	 * @returns {Promise<{ status: number, body: any, cacheControl: string | null }>} The answer.
+	 */
+	const listHidden = () => callApi({ path: '/admin/boards' });
+
+	it('says that no board is hidden', async () => {
+		const { status, body, cacheControl } = await listHidden();
+
+		expect(status).toBe(200);
+		expect(body).toEqual({ msg: MESSAGES.hiddenBoardsFound, data: { boards: [], total: 0 } });
+		expect(cacheControl).toBe('no-store');
+	});
+
+	it('lists the hidden boards, the last hidden first, with their author, reason and date', async () => {
+		await changeHiding({ slug: RIG.slug, json: { isHidden: true, reason: REASON } });
+		await changeHiding({ slug: CRUNCH.slug, json: { isHidden: true, reason: 'Spam.' } });
+		await db.prepare("UPDATE boards SET hiddenAt = '2026-12-03T10:00:00.000Z' WHERE id = ?").bind(RIG.id).run();
+		await db.prepare("UPDATE boards SET hiddenAt = '2026-12-04T10:00:00.000Z' WHERE id = ?").bind(CRUNCH.id).run();
+
+		const { body } = await listHidden();
+
+		expect(body.data).toEqual({
+			boards: [
+				{
+					slug: CRUNCH.slug, name: CRUNCH.name, author: { name: 'Léa Martin', email: LEA_EMAIL }, reason: 'Spam.', hiddenAt: '2026-12-04T10:00:00.000Z'
+				},
+				{
+					slug: RIG.slug, name: RIG.name, author: { name: 'Léa Martin', email: LEA_EMAIL }, reason: REASON, hiddenAt: '2026-12-03T10:00:00.000Z'
+				}
+			],
+			total: 2
+		});
+	});
+
+	it('leaves out a board shown again, and gives an empty name for an author without one', async () => {
+		await changeHiding({ slug: RIG.slug, json: { isHidden: true, reason: REASON } });
+		await changeHiding({ slug: CRUNCH.slug, json: { isHidden: true, reason: REASON } });
+		await changeHiding({ slug: CRUNCH.slug, json: { isHidden: false } });
+		await db.prepare("UPDATE users SET name = '' WHERE id = ?").bind(LEA.id).run();
+
+		try {
+			const { body } = await listHidden();
+
+			expect(body.data.boards.map(({ slug }) => slug)).toEqual([RIG.slug]);
+			expect(body.data.boards[0].author).toEqual({ name: '', email: LEA_EMAIL });
+		} finally {
+			await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind('Léa Martin', LEA.id).run();
+		}
+	});
+
+	it('leaves out a board of a member suspended since, until they are restored', async () => {
+		await changeHiding({ slug: RIG.slug, json: { isHidden: true, reason: REASON } });
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(LEA.id).run();
+
+		try {
+			expect((await listHidden()).body.data).toEqual({ boards: [], total: 0 });
+		} finally {
+			await db.prepare("UPDATE users SET status = 'active' WHERE id = ?").bind(LEA.id).run();
+		}
+
+		expect((await listHidden()).body.data.total).toBe(1);
 	});
 });
 

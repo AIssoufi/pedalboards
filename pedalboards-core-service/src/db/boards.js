@@ -1,9 +1,15 @@
 // Queries of the pedalboards of the members (migrations/0005_create_boards_and_favourites.sql and
 // 0008_hide_boards.sql). Each one names the member, so that no member reads or changes the boards
 // of another, except the read of a public board, which anyone may make by its slug, and the
-// owner's read and hiding of one.
+// owner's read, list and hiding of them.
 import {
-	BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, LOG_ACTIONS, MAX_BOARDS_PER_MEMBER, MAX_OTHER_PUBLIC_BOARDS, MESSAGES
+	BOARD_SLUG_ALPHABET,
+	BOARD_SLUG_LENGTH,
+	LOG_ACTIONS,
+	MAX_BOARDS_PER_MEMBER,
+	MAX_LISTED_HIDDEN_BOARDS,
+	MAX_OTHER_PUBLIC_BOARDS,
+	MESSAGES
 } from '../constants.js';
 import { ConflictError, DatabaseError, LimitReachedError } from '../errors.js';
 import { prepareBoardLogEntry } from './admin-log.js';
@@ -23,6 +29,12 @@ const PAGE_COLUMNS = `boards.id, boards.userId, boards.name, boards.pedals, boar
 
 /** Condition of a public pedalboard of an active member, by its slug */
 const PAGE_CONDITION = "boards.slug = ? AND boards.isPublic = 1 AND users.status = 'active'";
+
+/**
+ * Condition of a pedalboard that the owner hid and may open on its page to show it again: public,
+ * of an active member. A board of a suspended member comes back to the list with its restoration.
+ */
+const HIDDEN_LIST_CONDITION = "boards.hiddenAt IS NOT NULL AND boards.isPublic = 1 AND users.status = 'active'";
 
 /** Outcomes of a change of a hidden pedalboard */
 export const HIDING_OUTCOMES = Object.freeze({
@@ -91,6 +103,18 @@ const CHANGEABLE_COLUMNS = { name: 'name', pedals: 'pedals', description: 'descr
  * @typedef {PublicBoard & { isHidden: boolean, hiddenReason: string, isOwnBoard: boolean }} OwnerBoard
  *   `isHidden` tells whether the owner hid it, `hiddenReason` why (empty when it is not hidden), and
  *   `isOwnBoard` whether it is a board of the owner, which they make private rather than hide.
+ */
+
+/**
+ * A pedalboard that the owner hid, as the list of the admin shows it.
+ *
+ * @typedef {Object} HiddenBoard
+ * @property {string} slug - Slug of its page, where the owner shows it again.
+ * @property {string} name - Its name.
+ * @property {{ name: string, email: string }} author - Display name and address of its member;
+ *   the name is empty for a member who never chose one.
+ * @property {string} reason - Why the owner hid it.
+ * @property {string} hiddenAt - ISO date of the hiding.
  */
 
 /**
@@ -408,6 +432,42 @@ export const findBoardForOwner = async ({ db, slug, ownerId }) => {
 		};
 	} catch (error) {
 		throw new DatabaseError('The pedalboard could not be read', { cause: error });
+	}
+};
+
+/**
+ * Lists the pedalboards that the owner hid, the last hidden first, so that none stays hidden by
+ * oversight (decision P11 of the accounts design). A board deleted by its author, or of a member
+ * suspended since, is not listed: its page answers 404 to the owner too.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @returns {Promise<{ boards: HiddenBoard[], total: number }>} The first boards, and how many there
+ *   are in all.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const listHiddenBoards = async ({ db }) => {
+	try {
+		const [{ results }, totalRow] = await db.batch([
+			db.prepare(`SELECT boards.slug, boards.name, boards.hiddenAt, boards.hiddenReason,
+				users.name AS authorName, users.email AS authorEmail
+				FROM boards JOIN users ON users.id = boards.userId
+				WHERE ${HIDDEN_LIST_CONDITION}
+				ORDER BY boards.hiddenAt DESC, boards.id LIMIT ?`)
+				.bind(MAX_LISTED_HIDDEN_BOARDS),
+			db.prepare(`SELECT COUNT(*) AS total FROM boards JOIN users ON users.id = boards.userId
+				WHERE ${HIDDEN_LIST_CONDITION}`)
+		]);
+		const boards = results.map(row => ({
+			slug: row.slug,
+			name: row.name,
+			author: { name: row.authorName ?? '', email: row.authorEmail },
+			reason: row.hiddenReason,
+			hiddenAt: row.hiddenAt
+		}));
+		return { boards, total: totalRow.results[0].total };
+	} catch (error) {
+		throw new DatabaseError('The hidden pedalboards could not be read', { cause: error });
 	}
 };
 

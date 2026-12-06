@@ -1,19 +1,24 @@
-// Routes of the public pedalboards that the owner hides, under `/api/admin/boards` (#334, decision
-// P8 of docs/design/accounts/README.md). The admin router mounts them behind the checks of the
-// owner, who reads a public board, hidden or not, and hides it with a reason or shows it again,
-// never one of their own.
+// Routes of the public pedalboards that the owner hides, under `/api/admin/boards` (#334 and #349,
+// decisions P8 and P11 of docs/design/accounts/README.md). The admin router mounts them behind the
+// checks of the owner, who lists the boards they hid, reads a public board, hidden or not, and
+// hides it with a reason or shows it again, never one of their own.
 import express, { Router } from 'express';
 
 import {
 	ADMIN_ROUTE, HIDDEN_BOARDS_ROUTE, MAX_HIDING_BODY, MESSAGES
 } from '../constants.js';
-import { changeBoardHiding, findBoardForOwner, HIDING_OUTCOMES } from '../db/boards.js';
+import {
+	changeBoardHiding, findBoardForOwner, HIDING_OUTCOMES, listHiddenBoards
+} from '../db/boards.js';
 import { createNotifier, toBoardHiddenEmail, toBoardShownEmail } from '../email.js';
 import { isBoardSlug } from '../utils/board-input.js';
 import { readBoardHiding } from '../utils/review-input.js';
 
+/** Path of the list of the hidden pedalboards */
+const HIDDEN_BOARDS_PATH = `${ADMIN_ROUTE}${HIDDEN_BOARDS_ROUTE}`;
+
 /** Path of one public pedalboard, by the slug of its page */
-const HIDDEN_BOARD_PATH = `${ADMIN_ROUTE}${HIDDEN_BOARDS_ROUTE}/:slug`;
+const HIDDEN_BOARD_PATH = `${HIDDEN_BOARDS_PATH}/:slug`;
 
 /** Refusal of each outcome of a change that changed nothing on purpose */
 const REFUSALS = Object.freeze({
@@ -23,6 +28,8 @@ const REFUSALS = Object.freeze({
 
 /**
  * Builds the router of the hidden pedalboards, under `/api/admin/boards`:
+ * - `GET /`: the boards that the owner hid, the last hidden first, 200 at most, with their author,
+ *   reason and date, and how many there are in all;
  * - `GET /:slug`: a public board as the owner sees it, hidden or not, with the reason and whether
  *   it is one of their own;
  * - `PATCH /:slug`: hides it, from `{ isHidden: true, reason }`, or shows it again, from
@@ -49,6 +56,12 @@ export const createHiddenBoardsRouter = ({ db, siteOrigin, notify = createNotifi
 	 * @returns {Promise<import('../db/boards.js').OwnerBoard | null>} The board, or null.
 	 */
 	const readOwnerBoard = ({ slug, ownerId }) => (isBoardSlug(slug) ? findBoardForOwner({ db, slug, ownerId }) : null);
+
+	router.get(HIDDEN_BOARDS_PATH, async (req, res) => {
+		const data = await listHiddenBoards({ db });
+		res.set('Cache-Control', 'no-store');
+		res.json({ msg: MESSAGES.hiddenBoardsFound, data });
+	});
 
 	router.get(HIDDEN_BOARD_PATH, async (req, res) => {
 		const board = await readOwnerBoard({ slug: req.params.slug, ownerId: res.locals.member.id });

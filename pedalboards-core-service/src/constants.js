@@ -448,6 +448,9 @@ export const GRANTABLE_ROLES = Object.freeze([ROLES.member, ROLES.author]);
 /** Most members that the list of the admin gives at once, the owner first, then by sign-up */
 export const MAX_LISTED_MEMBERS = 200;
 
+/** Most hidden pedalboards that the list of the admin gives at once, the last hidden first */
+export const MAX_LISTED_HIDDEN_BOARDS = 200;
+
 /** Longest search of the members, in characters */
 export const MAX_MEMBER_QUERY_LENGTH = 100;
 
@@ -542,6 +545,7 @@ export const MESSAGES = {
 	boardOfOwnerFound: 'pedalboard, as the owner sees it',
 	boardHidden: 'pedalboard hidden',
 	boardShown: 'pedalboard shown again',
+	hiddenBoardsFound: 'hidden pedalboards',
 	ownBoardUnchanged: 'make your own pedalboard private instead',
 	favouritesFound: 'favourites of the member',
 	favouriteAdded: 'favourite added',
