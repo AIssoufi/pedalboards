@@ -234,6 +234,46 @@ describe('PublicBoard', () => {
     });
   });
 
+  describe('the report link', () => {
+    const REPORT_HREF_START = 'mailto:contact@issoufi.fr?subject=';
+
+    /**
+     * Reads the fields of the report link.
+     *
+     * @returns {{ subject: string | null, body: string | null }} Its subject and body.
+     */
+    const readReport = () => {
+      const href = screen.getByRole('link', { name: 'Report this board' }).getAttribute('href');
+      expect(href.startsWith(REPORT_HREF_START)).toBe(true);
+      const params = new URLSearchParams(href.split('?')[1]);
+      return { subject: params.get('subject'), body: params.get('body') };
+    };
+
+    it.each([['a signed-out visitor', SIGNED_OUT], ['a signed-in member', SIGNED_IN]])('lets %s report the board under its description', async (description, account) => {
+      answerRoutes();
+      await renderPage({ account });
+
+      const about = screen.getByRole('heading', { level: 2, name: 'About this board' }).closest('section');
+      const link = screen.getByRole('link', { name: 'Report this board' });
+
+      expect(about.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(readReport()).toEqual({
+        subject: 'Report: Funky wah rig',
+        body: 'https://pedalboards.issoufi.fr/b/k7mq2x9pa4re\r\nWhy should it be removed?'
+      });
+    });
+
+    it('keeps the link under the chain of a board without a description, and the whole name', async () => {
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { data: { ...RIG, name: 'Wah & fuzz? #2', description: '' } } }) });
+      await renderPage();
+
+      expect(screen.queryByRole('heading', { level: 2, name: 'About this board' })).toBeNull();
+      expect(getChain().compareDocumentPosition(screen.getByRole('link', { name: 'Report this board' })) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .toBeTruthy();
+      expect(readReport().subject).toBe('Report: Wah & fuzz? #2');
+    });
+  });
+
   describe('a board that cannot be shown', () => {
     it('shows the missing page for a private, deleted or unknown board', async () => {
       answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'not found' }, status: 404 }) });

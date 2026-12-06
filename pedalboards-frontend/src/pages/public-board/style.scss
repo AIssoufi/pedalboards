@@ -71,12 +71,14 @@ $stacked-max-width: 899px;
   @media (max-width: $stacked-max-width) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  // The other boards fill the row when the board has no description
-  > .other-boards:only-child {
-    grid-column: 1 / -1;
-    max-width: $aside-width;
-  }
+// The description, then the report link, which takes its place under the chain without one
+.public-board-main-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .public-board-about {

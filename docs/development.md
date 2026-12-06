@@ -381,6 +381,20 @@ pnpm --filter pedalboards-core-service exec wrangler d1 execute pedalboards --re
 The second command lists the owners: your name only. No page of the site or of the admin can give
 this role.
 
+### Reports of public boards
+
+Every public board has a "Report this board" link
+([#330](https://github.com/AIssoufi/pedalboards/issues/330)). It opens an email to
+`contact@issoufi.fr` with the subject "Report: <board name>", the address of the board and the
+line "Why should it be removed?". No queue keeps the reports.
+
+Answer every report, whatever you decide, and say what you did and why: the EU Digital Services
+Act asks it of a host (articles 16 and 17). To take a board down, open its page while signed in as
+the owner and use "Hide this board"
+([#334](https://github.com/AIssoufi/pedalboards/issues/334)). It answers `404` to everyone else,
+and its author gets an email with your reason and the address to appeal. "Show it again" on the
+same page undoes it and tells the author.
+
 ### Leaving Cloudflare Access
 
 The admin signs in through the site since

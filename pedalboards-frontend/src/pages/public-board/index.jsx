@@ -14,6 +14,7 @@ import BoardActions from './board-actions';
 import BoardAuthor from './board-author';
 import HideBoardDialog from './hide-board-dialog';
 import OtherBoards from './other-boards';
+import ReportBoardLink from './report-board-link';
 import OwnerControls from './owner-controls';
 
 // Hooks
@@ -185,12 +186,15 @@ const PublicBoard = () => {
           {renderChainMessage(slots)}
         </SignalChain>
         <div className="public-board-panels">
-          {hasDescription && (
-            <section className="public-board-about" aria-labelledby={aboutId}>
-              <h2 id={aboutId} className="public-board-about-title">{ABOUT_TITLE}</h2>
-              <p className="public-board-description">{board.description.trim()}</p>
-            </section>
-          )}
+          <div className="public-board-main-panel">
+            {hasDescription && (
+              <section className="public-board-about" aria-labelledby={aboutId}>
+                <h2 id={aboutId} className="public-board-about-title">{ABOUT_TITLE}</h2>
+                <p className="public-board-description">{board.description.trim()}</p>
+              </section>
+            )}
+            <ReportBoardLink boardName={toShownBoardName(board.name)} slug={board.slug} />
+          </div>
           <OtherBoards authorName={board.authorName} boards={board.otherBoards} />
         </div>
       </>
