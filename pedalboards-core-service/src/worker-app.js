@@ -1,15 +1,17 @@
 // App of the deployed Worker (src/index.js): the sign-in and the account of the members, the admin
-// routes behind the token of Cloudflare Access, the read routes and the images. It never imports
-// the local entry, nor its fixed identity (`pnpm check:bundle` checks it).
-import { createAccessCheck } from './access.js';
+// routes of the owner, the read routes and the images. It never imports the local entry, nor its
+// fixed member (`pnpm check:bundle` checks it).
 import { createApp } from './app.js';
 import { createAuth } from './auth.js';
+import { ROLES } from './constants.js';
 import { createResendSender, toSignInEmail } from './email.js';
+import { createOriginCheck } from './middlewares.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createImageRouter } from './routes/images.js';
 import { createMeRouter } from './routes/me.js';
 import { createReadRouter } from './routes/read.js';
+import { createRoleCheck, createSessionCheck } from './session.js';
 
 /**
  * @typedef {object} WorkerEnv
@@ -61,24 +63,25 @@ export const toAuthSettings = env => ({
 });
 
 /**
- * Builds the app of the deployed Worker. Without the team domain or the audience tag of Access,
- * every admin route answers 401; without the secret of Better Auth, the sign-in answers 503 and
- * the account routes 401.
+ * Builds the app of the deployed Worker. Without the secret of Better Auth, the sign-in answers
+ * 503, and the account and admin routes 401. The admin routes take the session of the site, as the
+ * account routes do, and the owner role on top (decision 0017).
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins and the accounts.
  * @param {R2Bucket} params.images - Bucket of the plugin images.
- * @param {import('./access.js').AccessSettings} params.access - Settings of Cloudflare Access.
  * @param {import('./auth.js').AuthSettings} params.authSettings - Settings of the sign-in.
  * @returns {import('express').Express} The app, ready to listen.
  */
-export const createWorkerApp = ({ db, images, access, authSettings }) => {
+export const createWorkerApp = ({ db, images, authSettings }) => {
 	const auth = createAuth({ db, settings: authSettings });
 	const { siteOrigin, adminOrigin } = authSettings;
+	const origins = [siteOrigin, adminOrigin].filter(Boolean);
+	const checkOwner = [createOriginCheck(origins), createSessionCheck(auth), createRoleCheck([ROLES.owner])];
 	return createApp(
 		createAuthRouter(auth),
-		createMeRouter({ db, auth, origins: [siteOrigin, adminOrigin].filter(Boolean) }),
-		createAdminRouter({ db, images, checkAccess: createAccessCheck(access), publicOrigin: siteOrigin }),
+		createMeRouter({ db, auth, origins }),
+		createAdminRouter({ db, images, checkOwner, publicOrigin: siteOrigin }),
 		createReadRouter(db),
 		createImageRouter(images)
 	);

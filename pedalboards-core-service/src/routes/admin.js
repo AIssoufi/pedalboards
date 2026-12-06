@@ -1,6 +1,7 @@
 // Routes of the admin, on D1 with the images in R2: who the owner is, and the create, update and
-// delete of a plugin. Every one of them sits behind the identity check that the entry gives: the
-// token of Cloudflare Access in the deployed Worker, a fixed identity in the local entry.
+// delete of a plugin. Every one of them sits behind the checks that the entry gives: the origin, the
+// session and the owner role in the deployed Worker (decision 0017), a fixed member in the local
+// entry.
 import { Router } from 'express';
 
 import { ADMIN_ROUTE, MESSAGES } from '../constants.js';
@@ -13,29 +14,30 @@ import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plu
 
 /**
  * Builds the router of the admin routes, under `/api/admin`:
- * - `GET /me`: the identity of the signed-in owner;
+ * - `GET /me`: the signed-in owner;
  * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file;
  * - `PUT /plugins/:id`: changes the fields that the form gives, and the image when it has one;
  * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window.
  *
- * The identity check runs first, on every path under `/admin`, the unknown ones included, so a
- * request without the identity learns nothing of the routes.
+ * The checks run first, on every path under `/admin`, the unknown ones included, so a request of
+ * anyone but the owner learns nothing of the routes.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
  * @param {R2Bucket} params.images - Bucket of the plugin images.
- * @param {import('express').RequestHandler} params.checkAccess - Identity check, which answers 401 or sets `res.locals.identity`.
+ * @param {import('express').RequestHandler[]} params.checkOwner - Checks of the owner, in order: each
+ *   one answers 401 or 403, or goes on; the last one sets `res.locals.member`.
  * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createAdminRouter = ({ db, images, checkAccess, publicOrigin }) => {
+export const createAdminRouter = ({ db, images, checkOwner, publicOrigin }) => {
 	const router = Router();
 	const toUploadedImageUrl = id => toImageUrl({ origin: publicOrigin, id, version: Date.now() });
 
-	router.use(ADMIN_ROUTE, checkAccess);
+	router.use(ADMIN_ROUTE, checkOwner);
 
 	router.get(`${ADMIN_ROUTE}/me`, (req, res) => {
-		res.json({ msg: MESSAGES.ownerFound, data: res.locals.identity });
+		res.json({ msg: MESSAGES.ownerFound, data: res.locals.member });
 	});
 
 	router.post(`${ADMIN_ROUTE}/plugins`, parseMultipartForm, async (req, res) => {

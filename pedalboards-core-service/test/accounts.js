@@ -79,3 +79,43 @@ export const sendJson = ({ port, path, method = 'POST', json, headers = {} }) =>
 	contentType: 'application/json',
 	headers: { Origin: SITE_ORIGIN, ...headers }
 });
+
+/**
+ * Builds the settings of a test sign-in, whose sender keeps each link in `sentLinks` rather than
+ * email it.
+ *
+ * @param {Map<string, string>} sentLinks - Where the links go, by address.
+ * @returns {import('../src/auth.js').AuthSettings} The settings.
+ */
+export const toTestAuthSettings = sentLinks => ({
+	secret: TEST_AUTH_SECRET,
+	siteOrigin: SITE_ORIGIN,
+	adminOrigin: ADMIN_ORIGIN,
+	cookieDomain: 'pedalboards.issoufi.fr',
+	sendSignInLink: async ({ email, url }) => {
+		sentLinks.set(email, url);
+	}
+});
+
+/**
+ * Signs a visitor in with a sign-in link, through a test server that mounts the sign-in routes
+ * with the settings of `toTestAuthSettings`.
+ *
+ * @param {Object} params
+ * @param {number} params.port - Port of the test server.
+ * @param {Map<string, string>} params.sentLinks - Links that its sender received, by address.
+ * @param {string} params.email - Address of the visitor.
+ * @param {string} params.ip - IP address of the visitor, as Cloudflare gives it: one per visitor,
+ *   since the links of an address are limited to 5 a minute.
+ * @returns {Promise<string>} The Cookie header of their session.
+ */
+export const signInByLink = async ({ port, sentLinks, email, ip }) => {
+	const headers = { 'cf-connecting-ip': ip };
+	const sent = await sendJson({ port, path: '/auth/sign-in/magic-link', json: { email, callbackURL: '/' }, headers });
+	if (!sent.ok) {
+		throw new Error(`No sign-in link for ${email}: ${sent.status} ${await sent.text()}`);
+	}
+	const { pathname, search } = new URL(sentLinks.get(email));
+	const response = await callServer({ port, path: `${pathname.replace(/^\/api/, '')}${search}`, headers });
+	return toCookieHeader(response);
+};

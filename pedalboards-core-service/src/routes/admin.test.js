@@ -1,36 +1,61 @@
+// Tests of the admin routes in src/routes/admin.js, as the deployed Worker mounts them: behind the
+// origin, the session and the owner role (src/worker-app.js), through a test server and visitors
+// signed in with a sign-in link.
 import { env } from 'cloudflare:workers';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-	signTestToken, TEST_AUDIENCE, TEST_EMAIL, TEST_TEAM_DOMAIN, testKeys, toAccessHeader, toRefusedTokenCases
-} from '../../test/access-tokens.js';
+	ADMIN_ORIGIN, signInByLink, toTestAuthSettings, toTestEmail
+} from '../../test/accounts.js';
 import { callServer } from '../../test/call-server.js';
-import { createAccessCheck } from '../access.js';
-import { createApp } from '../app.js';
-import { MAX_PLUGIN_IMAGE_BYTES, MESSAGES } from '../constants.js';
+import { MAX_PLUGIN_IMAGE_BYTES, MESSAGES, ROLES } from '../constants.js';
 import { insertPlugin } from '../db/plugin-writes.js';
 import { countPlugins, findPluginById } from '../db/plugins.js';
 import { findPluginImage, savePluginImage, toDeletedImageKey, toImageKey } from '../storage/images.js';
-import { createAdminRouter } from './admin.js';
+import { createWorkerApp } from '../worker-app.js';
 
 const { DB: db, IMAGES: images } = env;
 
 // Port of the test server, apart from those of the other test files
 const ADMIN_SERVER_PORT = 9003;
 
-// Origin of the picture addresses: the public site, whatever host the request called
-const PUBLIC_ORIGIN = 'https://pedalboards.issoufi.fr';
+// The sign-in links that the test sender received, by address
+const sentLinks = new Map();
 
-createApp(createAdminRouter({
-	db,
-	images,
-	checkAccess: createAccessCheck({ teamDomain: TEST_TEAM_DOMAIN, audience: TEST_AUDIENCE, keys: testKeys }),
-	publicOrigin: PUBLIC_ORIGIN
-})).listen(ADMIN_SERVER_PORT);
+createWorkerApp({ db, images, authSettings: toTestAuthSettings(sentLinks) }).listen(ADMIN_SERVER_PORT);
 
-// Header of a valid token, and those that the routes refuse, signed once for the whole file
-const SIGNED_IN = toAccessHeader(await signTestToken());
-const REFUSED_TOKEN_CASES = await toRefusedTokenCases();
+// Addresses of the owner and of a member, apart from those of the other test files
+const OWNER_EMAIL = toTestEmail('admin-owner');
+const MEMBER_EMAIL = toTestEmail('admin-member');
+
+/**
+ * Signs a visitor in, then gives their account a role, as the command of the checklist does.
+ *
+ * @param {Object} params
+ * @param {string} params.email - Their address.
+ * @param {string} params.role - Their role.
+ * @param {string} params.ip - Their IP address.
+ * @returns {Promise<Record<string, string>>} The headers of their requests from the admin.
+ */
+const signInAs = async ({ email, role, ip }) => {
+	const cookie = await signInByLink({ port: ADMIN_SERVER_PORT, sentLinks, email, ip });
+	await db.prepare('UPDATE users SET role = ? WHERE email = ?').bind(role, email).run();
+	return { Cookie: cookie, Origin: ADMIN_ORIGIN };
+};
+
+// Headers of the owner and of a member, signed in once for the whole file
+const SIGNED_IN = await signInAs({ email: OWNER_EMAIL, role: ROLES.owner, ip: '192.0.2.31' });
+const MEMBER = await signInAs({ email: MEMBER_EMAIL, role: ROLES.member, ip: '192.0.2.32' });
+
+afterAll(async () => {
+	await db.prepare('DELETE FROM users WHERE email IN (?, ?)').bind(OWNER_EMAIL, MEMBER_EMAIL).run();
+});
+
+// Visitors that the admin routes refuse, with the status and the message that each one gets
+const REFUSED_CASES = [
+	['a visitor signed out', { Origin: ADMIN_ORIGIN }, 401, MESSAGES.signInToContinue],
+	['a member who is not the owner', MEMBER, 403, MESSAGES.roleRequired]
+];
 
 // Plugin that each test starts with. The tests share the local D1 and R2, so each one cleans up
 const FIXTURE = {
@@ -83,7 +108,7 @@ const toForm = entries => {
  * @param {string} params.method - HTTP method.
  * @param {string} params.path - Path and query under /api.
  * @param {FormData} [params.form] - Form to send.
- * @param {Record<string, string>} [params.headers] - Headers, the token of the owner by default.
+ * @param {Record<string, string>} [params.headers] - Headers, those of the owner by default.
  * @returns {Promise<{ status: number, headers: Headers, body: any }>} The status, the headers and the parsed JSON body.
  */
 const callApi = async ({ headers = SIGNED_IN, ...params }) => {
@@ -102,7 +127,7 @@ afterEach(async () => {
 	]);
 });
 
-describe('the identity check', () => {
+describe('the checks', () => {
 	// Each admin route, with what it would change
 	const ROUTES = [
 		['GET /admin/me', { method: 'GET', path: '/admin/me' }],
@@ -111,25 +136,45 @@ describe('the identity check', () => {
 		['DELETE /admin/plugins/:id', { method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` }],
 		['an unknown admin route', { method: 'GET', path: '/admin/unknown' }]
 	];
-	const CASES = ROUTES.flatMap(([route, request]) => REFUSED_TOKEN_CASES.map(([token, headers]) => [route, token, request, headers]));
+	const CASES = ROUTES.flatMap(([route, request]) => REFUSED_CASES.map(([visitor, headers, status, message]) => [
+		route, visitor, request, headers, status, message
+	]));
 
-	it.each(CASES)('refuses %s with %s, and changes nothing', async (route, token, request, headers) => {
+	it.each(CASES)('refuses %s to %s, and changes nothing', async (route, visitor, request, headers, status, message) => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 
-		const { status, body } = await callApi({ ...request, headers });
+		const { status: answeredStatus, body } = await callApi({ ...request, headers });
 
-		expect(status).toBe(401);
-		expect(body).toEqual({ msg: MESSAGES.signInRequired });
+		expect(answeredStatus).toBe(status);
+		expect(body).toEqual({ msg: message });
 		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(fixturePlugin);
 		expect(await findPluginById({ db, id: NEW_ID })).toBeNull();
 		expect(await findPluginImage({ images, id: NEW_ID })).toBeNull();
 	});
 
-	it('checks the path whatever its case', async () => {
-		const { status } = await callApi({ method: 'DELETE', path: `/ADMIN/plugins/${FIXTURE.id}`, headers: {} });
+	it.each(ROUTES.filter(([, { method }]) => method !== 'GET'))(
+		'refuses %s to the owner on a page of another site',
+		async (route, request) => {
+			const { status, body } = await callApi({ ...request, headers: { ...SIGNED_IN, Origin: 'https://other.example' } });
 
-		expect(status).toBe(401);
+			expect(status).toBe(403);
+			expect(body).toEqual({ msg: MESSAGES.otherSiteRefused });
+			expect(await findPluginById({ db, id: FIXTURE.id })).not.toBeNull();
+			expect(await findPluginById({ db, id: NEW_ID })).toBeNull();
+		}
+	);
+
+	it('checks the path whatever its case', async () => {
+		const { status } = await callApi({ method: 'DELETE', path: `/ADMIN/plugins/${FIXTURE.id}`, headers: MEMBER });
+
+		expect(status).toBe(403);
 		expect(await findPluginById({ db, id: FIXTURE.id })).not.toBeNull();
+	});
+
+	it('takes the session of the site too, which the admin shares', async () => {
+		const { status } = await callApi({ method: 'GET', path: '/admin/me', headers: { Cookie: SIGNED_IN.Cookie } });
+
+		expect(status).toBe(200);
 	});
 
 	it('answers an unknown admin route of the owner with 404', async () => {
@@ -141,11 +186,14 @@ describe('the identity check', () => {
 });
 
 describe('GET /api/admin/me', () => {
-	it('gives the email of the signed-in owner', async () => {
+	it('gives the signed-in owner', async () => {
 		const { status, body } = await callApi({ method: 'GET', path: '/admin/me' });
 
 		expect(status).toBe(200);
-		expect(body).toEqual({ msg: MESSAGES.ownerFound, data: { email: TEST_EMAIL } });
+		expect(body).toEqual({
+			msg: MESSAGES.ownerFound,
+			data: { id: expect.any(String), email: OWNER_EMAIL, name: '', image: null, role: ROLES.owner }
+		});
 	});
 });
 

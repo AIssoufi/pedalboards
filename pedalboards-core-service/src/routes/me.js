@@ -120,12 +120,15 @@ const readPluginIdParameter = value => {
  * @param {D1Database} params.db - Database of the accounts.
  * @param {{ api: { getSession: Function } } | null} params.auth - Better Auth, or null when the sign-in is not set up.
  * @param {string[]} params.origins - Origins whose pages may change the account: the site and the admin.
+ * @param {import('express').RequestHandler} [params.checkSession] - Check that answers 401 or 403,
+ *   or sets `res.locals.member`: the session of Better Auth by default, a fixed member in the local
+ *   entry.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createMeRouter = ({ db, auth, origins }) => {
+export const createMeRouter = ({ db, auth, origins, checkSession = createSessionCheck(auth) }) => {
 	const router = Router();
 
-	router.use(ME_ROUTE, createOriginCheck(origins), createSessionCheck(auth));
+	router.use(ME_ROUTE, createOriginCheck(origins), checkSession);
 
 	router.get(ME_ROUTE, (req, res) => {
 		res.json({ msg: MESSAGES.memberFound, data: res.locals.member });

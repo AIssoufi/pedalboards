@@ -1,35 +1,79 @@
+// Tests of the local API in src/local-app.js: the fixed member of each role, the admin and account
+// routes that it calls, and the plugins and pictures that the admin creates.
 import { env } from 'cloudflare:workers';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { callServer } from '../test/call-server.js';
-import { MESSAGES } from './constants.js';
-import { createLocalApp, LOCAL_IDENTITY } from './local-app.js';
+import { MESSAGES, ROLES } from './constants.js';
+import { createLocalApp, LOCAL_MEMBERS, LOCAL_ORIGINS } from './local-app.js';
 import { deletePluginImage } from './storage/images.js';
 
 const { DB: db, IMAGES: images } = env;
 
-// Port of the test server, apart from those of the other test files
+// Ports of the test servers, apart from those of the other test files: the owner, then a member
 const LOCAL_SERVER_PORT = 9006;
+const LOCAL_MEMBER_SERVER_PORT = 9016;
 
 // Origin of the local API, which serves the pictures that it stores
 const LOCAL_ORIGIN = 'http://localhost:8080';
+
+// Page of the admin, from its development server
+const ADMIN_PAGE = { Origin: LOCAL_ORIGINS[1] };
 
 const ID = 'local-gate';
 const PNG_BYTES = new Uint8Array([137, 80, 78, 71]);
 
 createLocalApp({ db, images, publicOrigin: LOCAL_ORIGIN }).listen(LOCAL_SERVER_PORT);
+createLocalApp({ db, images, publicOrigin: LOCAL_ORIGIN, role: ROLES.member }).listen(LOCAL_MEMBER_SERVER_PORT);
 
 afterEach(async () => {
 	await db.prepare('DELETE FROM plugins WHERE id = ?').bind(ID).run();
 	await deletePluginImage({ images, id: ID });
 });
 
+afterAll(async () => {
+	const ids = Object.values(LOCAL_MEMBERS).map(({ id }) => id);
+	await db.prepare('DELETE FROM users WHERE id IN (?, ?, ?)').bind(...ids).run();
+});
+
 describe('createLocalApp', () => {
-	it('gives the admin routes the fixed identity of the local API, without a token', async () => {
+	it('signs the admin routes in as the owner of the local API, without a session', async () => {
 		const response = await callServer({ port: LOCAL_SERVER_PORT, path: '/admin/me' });
 
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ msg: MESSAGES.ownerFound, data: LOCAL_IDENTITY });
+		expect(await response.json()).toEqual({ msg: MESSAGES.ownerFound, data: { ...LOCAL_MEMBERS.owner, image: null } });
+	});
+
+	it('gives the account routes the same member, whose name they change', async () => {
+		const renamed = await callServer({
+			port: LOCAL_SERVER_PORT,
+			method: 'PATCH',
+			path: '/me',
+			body: JSON.stringify({ name: 'Renamed owner' }),
+			contentType: 'application/json',
+			headers: ADMIN_PAGE
+		});
+		const read = await callServer({ port: LOCAL_SERVER_PORT, path: '/me' });
+
+		expect(renamed.status).toBe(200);
+		expect((await read.json()).data).toMatchObject({ id: LOCAL_MEMBERS.owner.id, name: 'Renamed owner', role: ROLES.owner });
+	});
+
+	it('keeps the admin routes from a member of another role, as the deployed Worker does', async () => {
+		const admin = await callServer({ port: LOCAL_MEMBER_SERVER_PORT, path: '/admin/me' });
+		const account = await callServer({ port: LOCAL_MEMBER_SERVER_PORT, path: '/me' });
+
+		expect(admin.status).toBe(403);
+		expect(await admin.json()).toEqual({ msg: MESSAGES.roleRequired });
+		expect((await account.json()).data).toMatchObject({ id: LOCAL_MEMBERS.member.id, role: ROLES.member });
+	});
+
+	it('refuses a change from a page of another site', async () => {
+		const response = await callServer({
+			port: LOCAL_SERVER_PORT, method: 'DELETE', path: `/admin/plugins/${ID}`, headers: { Origin: 'https://other.example' }
+		});
+
+		expect(response.status).toBe(403);
 	});
 
 	it('reads a created plugin and serves its image at its local address', async () => {
@@ -37,7 +81,9 @@ describe('createLocalApp', () => {
 		form.set('name', 'Local Gate');
 		form.set('image', new File([PNG_BYTES], 'gate.png', { type: 'image/png' }));
 
-		const created = await callServer({ port: LOCAL_SERVER_PORT, method: 'POST', path: '/admin/plugins', form });
+		const created = await callServer({
+			port: LOCAL_SERVER_PORT, method: 'POST', path: '/admin/plugins', form, headers: ADMIN_PAGE
+		});
 		const read = await callServer({ port: LOCAL_SERVER_PORT, path: `/plugin/${ID}` });
 		const { data } = await read.json();
 		const imageUrl = new URL(data.screenshotUrl);
