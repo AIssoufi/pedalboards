@@ -1,19 +1,25 @@
 // Constants
 import { DECISIONS } from '../decision-form/constants';
 
-/** Title and text of the card once the API saved a decision, for the first name of the author */
+// Utils
+import { toSentenceStart } from '../../../utils/text';
+
+/**
+ * Title and text of the card once the API saved a decision, for the first name of the author, who
+ * gets the decision by email
+ */
 export const DONE_TEXTS = Object.freeze({
   [DECISIONS.approve]: {
     title: 'Published',
-    text: () => 'It is live on the site.'
+    text: firstName => `It is live on the site. ${toSentenceStart(firstName)} gets an email.`
   },
   [DECISIONS.askChanges]: {
     title: 'Request sent',
-    text: firstName => `${firstName} sees your note on their proposal, which moves to Changes requested.`
+    text: firstName => `${firstName} gets your note by email, and the proposal moves to Changes requested.`
   },
   [DECISIONS.reject]: {
     title: 'Proposal rejected',
-    text: firstName => `${firstName} sees your reason on their proposal. The site does not change.`
+    text: firstName => `${firstName} gets your reason by email. The site does not change.`
   }
 });
 

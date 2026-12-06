@@ -1,15 +1,17 @@
 // Routes of the review of the proposals, under `/api/admin/submissions` (#298). The admin router
 // mounts them behind the checks of the owner. Approving a proposal puts its picture under the
 // plugin first, then writes the plugin, the proposal, the role of the author and the log in one
-// batch; a failed batch puts the former picture back (decision 0017).
+// batch; a failed batch puts the former picture back (decision 0017). The author gets the decision
+// by email (#299).
 import { Buffer } from 'node:buffer';
 
 import express, { Router } from 'express';
 
 import {
 	ACCOUNT_STATUSES, ADMIN_ROUTE, DECISION_STATUSES, DECISIONS, MAX_DECISION_BODY, MESSAGES, OPEN_SUBMISSION_STATUSES,
-	REVIEW_ROUTE, SUBMISSION_KINDS, SUBMISSION_STATUSES
+	REVIEW_ROUTE, ROLES, SUBMISSION_KINDS, SUBMISSION_STATUSES
 } from '../constants.js';
+import { findMemberEmail } from '../db/members.js';
 import { findPluginById } from '../db/plugins.js';
 import {
 	answerSubmission,
@@ -22,6 +24,7 @@ import {
 	findReviewedSubmission,
 	listReviewQueue
 } from '../db/review.js';
+import { createNotifier, toDecisionEmail } from '../email.js';
 import { ConflictError } from '../errors.js';
 import { deleteSubmissionImages, toImageKey, toImageUrl } from '../storage/images.js';
 import { toReviewChecks } from '../utils/review-checks.js';
@@ -177,6 +180,63 @@ const approveWithImage = async ({ db, images, submission, actorId, publicOrigin 
 };
 
 /**
+ * Gives the name of the plugin of a proposal: the one it proposes, or the one of the live plugin
+ * that it changes, or its id.
+ *
+ * @param {Object} params
+ * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal.
+ * @param {{ name?: string } | undefined} params.plugin - The plugin that holds its id, if any.
+ * @returns {string} The name.
+ */
+export const toProposedPluginName = ({ submission, plugin }) => {
+	const proposedName = submission.fields?.name;
+	if (typeof proposedName === 'string' && proposedName.trim() !== '') {
+		return proposedName.trim();
+	}
+	return plugin?.name || submission.pluginId;
+};
+
+/**
+ * Tells the author of a proposal the decision by email. It never fails the request: the decision
+ * is saved, and the author also sees it in their plugins. A failure to read their address is
+ * logged, as the notifier logs a failure to send.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {import('../email.js').Notify} params.notify - Sender of the emails.
+ * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal, as it was before the decision.
+ * @param {string} params.decision - One of DECISIONS.
+ * @param {string | null} params.note - Note of the owner.
+ * @param {string} [params.siteOrigin] - Origin of the site.
+ * @param {string} [params.adminOrigin] - Origin of the admin.
+ * @returns {Promise<void>} Settles once the email is sent or given up.
+ */
+const sendDecisionEmail = async ({
+	db, notify, submission, decision, note, siteOrigin, adminOrigin
+}) => {
+	try {
+		const [to, plugins] = await Promise.all([
+			findMemberEmail({ db, id: submission.author.id }),
+			findCreditedPlugins({ db, ids: [submission.pluginId] })
+		]);
+		await notify(toDecisionEmail({
+			to,
+			decision,
+			pluginId: submission.pluginId,
+			pluginName: toProposedPluginName({ submission, plugin: plugins.get(submission.pluginId)?.plugin }),
+			submissionId: submission.id,
+			isUpdate: submission.kind === SUBMISSION_KINDS.update,
+			note,
+			becomesAuthor: decision === DECISIONS.approve && submission.author.role === ROLES.member,
+			siteOrigin,
+			adminOrigin
+		}));
+	} catch (error) {
+		console.error(`The email of the decision on ${submission.id} could not be written: ${error.message}`);
+	}
+};
+
+/**
  * Builds the router of the review, under `/api/admin/submissions`:
  * - `GET ?status=`: the counts of each tab, and the proposals of one tab, pending by default;
  * - `GET /counts`: the counts alone, for the count of the menus;
@@ -188,9 +248,14 @@ const approveWithImage = async ({ db, images, submission, actorId, publicOrigin 
  * @param {D1Database} params.db - Database of the plugins and the accounts.
  * @param {R2Bucket} params.images - Bucket of the images.
  * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
+ * @param {string} [params.siteOrigin] - Origin of the site in the emails; the public origin by default.
+ * @param {string} [params.adminOrigin] - Origin of the admin in the emails.
+ * @param {import('../email.js').Notify} [params.notify] - Sender of the emails; none by default.
  * @returns {import('express').Router} The router, to mount behind the checks of the owner.
  */
-export const createReviewRouter = ({ db, images, publicOrigin }) => {
+export const createReviewRouter = ({
+	db, images, publicOrigin, siteOrigin = publicOrigin, adminOrigin, notify = createNotifier()
+}) => {
 	const router = Router();
 
 	router.get(QUEUE_PATH, async (req, res) => {
@@ -255,6 +320,9 @@ export const createReviewRouter = ({ db, images, publicOrigin }) => {
 		if (outcome !== DECISION_OUTCOMES.decided) {
 			throw new ConflictError(`The decision on ${submissionId} met a change: ${outcome}`, { reply: CONFLICT_REPLIES[outcome] });
 		}
+		await sendDecisionEmail({
+			db, notify, submission, decision, note, siteOrigin, adminOrigin
+		});
 		const [decided, nextId] = await Promise.all([
 			findReviewedSubmission({ db, id: submissionId }),
 			findNextPendingId({ db, excludedId: submissionId })

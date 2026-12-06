@@ -77,10 +77,10 @@ describe('toSendStatus', () => {
 
 describe('toSentMessage', () => {
   it('names the sent plugin', () => {
-    expect(toSentMessage(' LM Octaver ')).toBe('LM Octaver sent for review');
+    expect(toSentMessage(' LM Octaver ')).toBe('LM Octaver sent for review. You get an email when the owner answers.');
   });
 
   it.each(['', null, 3])('falls back to a generic name for %j', name => {
-    expect(toSentMessage(name)).toBe('The plugin sent for review');
+    expect(toSentMessage(name)).toBe('The plugin sent for review. You get an email when the owner answers.');
   });
 });

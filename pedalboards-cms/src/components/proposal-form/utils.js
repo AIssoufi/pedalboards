@@ -1,6 +1,6 @@
 // Constants
 import {
-  PROPOSAL_KINDS, PROPOSAL_SUBTITLES, PROPOSE_TITLE, SENDING_TEXT, SUBMIT_TEXTS
+  PROPOSAL_KINDS, PROPOSAL_SUBTITLES, PROPOSE_TITLE, SENDING_TEXT, SENT_EMAIL_TEXT, SUBMIT_TEXTS
 } from './constants';
 
 // Utils
@@ -113,9 +113,10 @@ export const toSendStatus = ({
 };
 
 /**
- * Gives the message of the toast once a proposal is sent.
+ * Gives the message of the toast once a proposal is sent, which tells that an email follows the
+ * answer of the owner.
  *
  * @param {unknown} name - Shown name of the plugin.
  * @returns {string} The message.
  */
-export const toSentMessage = name => `${isNonBlankText(name) ? name.trim() : 'The plugin'} sent for review`;
+export const toSentMessage = name => `${isNonBlankText(name) ? name.trim() : 'The plugin'} sent for review. ${SENT_EMAIL_TEXT}`;

@@ -7,6 +7,7 @@ import { Router } from 'express';
 import { ADMIN_ROUTE, MESSAGES } from '../constants.js';
 import { deletePlugin, insertPlugin, updatePlugin } from '../db/plugin-writes.js';
 import { findPluginById } from '../db/plugins.js';
+import { createNotifier } from '../email.js';
 import { ConflictError, InvalidInputError } from '../errors.js';
 import { savePluginImage, setPluginImageAside, toImageUrl } from '../storage/images.js';
 import { parseMultipartForm } from '../utils/multipart.js';
@@ -32,14 +33,25 @@ import { createReviewRouter } from './review.js';
  * @param {import('express').RequestHandler[]} params.checkOwner - Checks of the owner, in order: each
  *   one answers 401 or 403, or goes on; the last one sets `res.locals.member`.
  * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
+ * @param {string} [params.siteOrigin] - Origin of the site in the emails; the public origin by default.
+ * @param {string} [params.adminOrigin] - Origin of the admin in the emails.
+ * @param {import('../email.js').Notify} [params.notify] - Sender of the emails of the review and of
+ *   the roles; none by default.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createAdminRouter = ({ db, images, checkOwner, publicOrigin }) => {
+export const createAdminRouter = ({
+	db, images, checkOwner, publicOrigin, siteOrigin = publicOrigin, adminOrigin, notify = createNotifier()
+}) => {
 	const router = Router();
 	const toUploadedImageUrl = id => toImageUrl({ origin: publicOrigin, id, version: Date.now() });
 
 	router.use(ADMIN_ROUTE, checkOwner);
-	router.use(createReviewRouter({ db, images, publicOrigin }), createMembersRouter({ db }));
+	router.use(
+		createReviewRouter({
+			db, images, publicOrigin, siteOrigin, adminOrigin, notify
+		}),
+		createMembersRouter({ db, adminOrigin, notify })
+	);
 
 	router.get(`${ADMIN_ROUTE}/me`, (req, res) => {
 		res.json({ msg: MESSAGES.ownerFound, data: res.locals.member });

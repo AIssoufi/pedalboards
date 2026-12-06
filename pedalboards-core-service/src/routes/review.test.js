@@ -2,7 +2,7 @@
 // the origin, the session and the owner role (src/worker-app.js), through a test server. The
 // authors are written in D1 directly, and their proposals through src/db/submissions.js.
 import { env } from 'cloudflare:workers';
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
 	ADMIN_ORIGIN, signInByLink, toTestAuthSettings, toTestEmail
@@ -18,6 +18,7 @@ import {
 	findPluginImage, saveSubmissionImage, toImageKey, toSubmissionImageKey
 } from '../storage/images.js';
 import { createWorkerApp } from '../worker-app.js';
+import { toProposedPluginName } from './review.js';
 
 const { DB: db, IMAGES: images } = env;
 
@@ -27,7 +28,27 @@ const REVIEW_SERVER_PORT = 9013;
 // The sign-in links that the test sender received, by address
 const sentLinks = new Map();
 
-createWorkerApp({ db, images, authSettings: toTestAuthSettings(sentLinks) }).listen(REVIEW_SERVER_PORT);
+// The notices that the test notifier received, in order, and whether the next one fails
+const sentEmails = [];
+let isEmailDown = false;
+
+/**
+ * Keeps a notice, or fails as a notifier that met an unexpected error.
+ *
+ * @param {import('../email.js').Email} email - The notice.
+ * @returns {Promise<boolean>} True once kept.
+ */
+const notify = async (email) => {
+	if (isEmailDown) {
+		throw new Error('The notifier is down');
+	}
+	sentEmails.push(email);
+	return true;
+};
+
+createWorkerApp({
+	db, images, authSettings: toTestAuthSettings(sentLinks), notify
+}).listen(REVIEW_SERVER_PORT);
 
 const OWNER_EMAIL = toTestEmail('review-owner');
 const MEMBER_EMAIL = toTestEmail('review-member');
@@ -234,6 +255,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+	sentEmails.length = 0;
+	isEmailDown = false;
 	// The log keeps its rows: deleting the members forgets them there
 	await db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(LEA_PLUGIN.id, NEW_PLUGIN_ID).run();
 	await db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(LEA.id, TOM.id).run();
@@ -402,6 +425,45 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(entry).toMatchObject({ actorId: OWNER_ID, submissionId: NEW_ID, pluginId: NEW_PLUGIN_ID });
 	});
 
+	it('tells the author of a new plugin by email that it is live, and that they are an author now', async () => {
+		await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(sentEmails).toHaveLength(1);
+		const [email] = sentEmails;
+		expect(email).toMatchObject({ to: TOM.email, subject: 'TB Fuzz is live on Pedalboards' });
+		expect(email.text).toContain('You are now a plugin author');
+		expect(email.text).toContain('See it on the site: https://pedalboards.issoufi.fr/plugin/review-tb-fuzz');
+	});
+
+	it('tells an author by email that their changes are live, under the name of their plugin', async () => {
+		await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
+
+		expect(sentEmails.map(({ to, subject }) => ({ to, subject })))
+			.toEqual([{ to: LEA.email, subject: 'Your changes to LM Bitcrusher are live' }]);
+		expect(sentEmails[0].text).not.toContain('plugin author');
+	});
+
+	it('sends the note of a request for changes, with the proposal to fix', async () => {
+		await decide({ id: NEW_ID, decision: { decision: 'ask_changes', note: 'Add the Tone control.' } });
+
+		const [email] = sentEmails;
+		expect(email).toMatchObject({ to: TOM.email, subject: 'Changes asked on your plugin TB Fuzz' });
+		expect(email.text).toContain('> Add the Tone control.');
+		expect(email.text).toContain('https://admin.pedalboards.issoufi.fr/my-plugins/proposals/review-new');
+	});
+
+	it('keeps the decision when its email cannot be sent', async () => {
+		isEmailDown = true;
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const { status } = await decide({ id: UPDATE_ID, decision: { decision: 'reject', note: 'No.' } });
+
+		expect(status).toBe(200);
+		expect((await readSubmission(UPDATE_ID)).status).toBe('rejected');
+		expect(log).toHaveBeenCalledWith('The email of the decision on review-update could not be written: The notifier is down');
+		log.mockRestore();
+	});
+
 	it('approves changes: the fields change, the others and the picture stay, the author keeps their role', async () => {
 		const { status } = await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
 
@@ -442,11 +504,12 @@ describe('POST /admin/submissions/:id/decision', () => {
 		}
 	);
 
-	it.each(['ask_changes', 'reject'])('refuses %s without a note', async (decision) => {
+	it.each(['ask_changes', 'reject'])('refuses %s without a note, and sends no email', async (decision) => {
 		const { status } = await decide({ id: NEW_ID, decision: { decision, note: ' ' } });
 
 		expect(status).toBe(400);
 		expect((await readSubmission(NEW_ID)).status).toBe('pending');
+		expect(sentEmails).toEqual([]);
 	});
 
 	it('refuses a decision on a proposal already answered', async () => {
@@ -545,5 +608,25 @@ describe('the log', () => {
 			.bind(NEW_PLUGIN_ID)
 			.all();
 		expect(forgotten.results).toContainEqual({ action: 'reject', memberId: null, submissionId: null, pluginId: NEW_PLUGIN_ID });
+	});
+});
+
+describe('toProposedPluginName', () => {
+	const SUBMISSION = { pluginId: 'lm-bitcrusher', fields: { name: '  LM Crusher  ' } };
+
+	it('gives the name that the proposal sets, trimmed', () => {
+		expect(toProposedPluginName({ submission: SUBMISSION, plugin: { name: 'LM Bitcrusher' } })).toBe('LM Crusher');
+	});
+
+	it.each([
+		['no name', {}],
+		['a blank name', { name: ' ' }],
+		['a name of another type', { name: 7 }]
+	])('gives the name of the live plugin for a proposal with %s', (title, fields) => {
+		expect(toProposedPluginName({ submission: { ...SUBMISSION, fields }, plugin: { name: 'LM Bitcrusher' } })).toBe('LM Bitcrusher');
+	});
+
+	it.each([undefined, {}, { name: '' }])('gives the id without a name, nor a plugin with one (%j)', (plugin) => {
+		expect(toProposedPluginName({ submission: { ...SUBMISSION, fields: null }, plugin })).toBe('lm-bitcrusher');
 	});
 });

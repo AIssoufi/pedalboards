@@ -25,6 +25,7 @@ import { deleteAccount, exportAccount, updateDisplayName } from '../db/accounts.
 import { createBoard, deleteBoard, importBoards, listBoards, updateBoard } from '../db/boards.js';
 import { addFavourite, importFavourites, listFavourites, removeFavourite } from '../db/favourites.js';
 import { listSubmissionImageKeys } from '../db/submissions.js';
+import { createNotifier, toAccountDeletedEmail } from '../email.js';
 import { InvalidInputError } from '../errors.js';
 import { createOriginCheck } from '../middlewares.js';
 import { createRoleCheck, createSessionCheck } from '../session.js';
@@ -132,9 +133,13 @@ const readPluginIdParameter = value => {
  * @param {import('express').RequestHandler} [params.checkSession] - Check that answers 401 or 403,
  *   or sets `res.locals.member`: the session of Better Auth by default, a fixed member in the local
  *   entry.
+ * @param {import('../email.js').Notify} [params.notify] - Sender of the email that confirms a
+ *   deletion (#299); none by default.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createMeRouter = ({ db, images, auth, origins, checkSession = createSessionCheck(auth) }) => {
+export const createMeRouter = ({
+	db, images, auth, origins, checkSession = createSessionCheck(auth), notify = createNotifier()
+}) => {
 	const router = Router();
 
 	router.use(ME_ROUTE, createOriginCheck(origins), checkSession);
@@ -165,6 +170,7 @@ export const createMeRouter = ({ db, images, auth, origins, checkSession = creat
 		await deleteSubmissionImages({ images, keys: imageKeys });
 		const cookies = await readSignOutCookies({ auth, req });
 		cookies.forEach(cookie => res.append('Set-Cookie', cookie));
+		await notify(toAccountDeletedEmail({ to: member.email }));
 		res.json({ msg: MESSAGES.memberDeleted });
 	});
 

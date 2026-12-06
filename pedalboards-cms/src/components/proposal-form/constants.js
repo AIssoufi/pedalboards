@@ -36,3 +36,6 @@ export const NO_PROPOSAL_MESSAGE = 'The service gave no proposal back';
 
 /** Name of the form field that names the live plugin that a proposal changes */
 export const PLUGIN_ID_FIELD = 'pluginId';
+
+/** End of the toast once a proposal is sent: the answer of the owner comes by email */
+export const SENT_EMAIL_TEXT = 'You get an email when the owner answers.';

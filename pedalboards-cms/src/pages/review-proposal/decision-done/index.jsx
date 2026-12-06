@@ -6,10 +6,12 @@ import { Link } from 'react-router';
 import { BACK_TEXT, DONE_TEXTS, NEXT_TEXT } from './constants';
 import { DECISIONS } from '../decision-form/constants';
 import { REVIEW_QUEUE_PATH } from '../../../utils/admin-paths/constants';
+import { UNNAMED_AUTHOR_FIRST_NAME } from '../../../utils/review/constants';
 
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 import { toReviewProposalPath } from '../../../utils/admin-paths';
+import { toSentenceStart } from '../../../utils/text';
 
 // Style
 import './style.scss';
@@ -34,6 +36,7 @@ const DecisionDone = ({ decision = DECISIONS.approve, firstName = '', nextId = n
   const titleRef = useRef(null);
   const texts = Object.hasOwn(DONE_TEXTS, decision) ? DONE_TEXTS[decision] : DONE_TEXTS[DECISIONS.approve];
   const hasNext = isNonBlankText(nextId);
+  const name = isNonBlankText(firstName) ? firstName.trim() : UNNAMED_AUTHOR_FIRST_NAME;
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -42,7 +45,7 @@ const DecisionDone = ({ decision = DECISIONS.approve, firstName = '', nextId = n
   return (
     <section className="decision-done" data-decision={decision} aria-labelledby="decision-done-title">
       <h2 id="decision-done-title" ref={titleRef} tabIndex={-1}>{texts.title}</h2>
-      <p>{texts.text(firstName)}</p>
+      <p>{toSentenceStart(texts.text(name))}</p>
       <Link
         to={hasNext ? toReviewProposalPath(nextId) : REVIEW_QUEUE_PATH}
         className={`btn${hasNext ? ' bg-primary' : ''}`}

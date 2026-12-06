@@ -48,7 +48,23 @@ const auth = createAuth({
 	}
 });
 
-createApp(createAuthRouter(auth), createMeRouter({ db, images, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }))
+// The notices that the test notifier received, in order
+const sentEmails = [];
+
+/**
+ * Keeps a notice.
+ *
+ * @param {import('../email.js').Email} email - The notice.
+ * @returns {Promise<boolean>} True once kept.
+ */
+const notify = async (email) => {
+	sentEmails.push(email);
+	return true;
+};
+
+createApp(createAuthRouter(auth), createMeRouter({
+	db, images, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN], notify
+}))
 	.listen(ACCOUNT_SERVER_PORT);
 
 /**
@@ -167,6 +183,17 @@ describe('DELETE /api/me', () => {
 		const cleared = deleted.headers.getSetCookie().find(cookie => cookie.startsWith(`${SESSION_COOKIE}=`));
 		expect(cleared).toMatch(/max-age=0/i);
 		expect((await call({ cookie: sam.cookie, path: '/me' })).status).toBe(401);
+	});
+
+	it('confirms the deletion by email, to the former address only', async () => {
+		const lou = await signIn('delete-email');
+		sentEmails.length = 0;
+
+		await call({ cookie: lou.cookie, path: '/me', method: 'DELETE', json: { confirmation: 'DELETE' } });
+		await call({ cookie: lou.cookie, path: '/me', method: 'DELETE', json: { confirmation: 'DELETE' } });
+
+		expect(sentEmails.map(({ to, subject }) => ({ to, subject })))
+			.toEqual([{ to: lou.email, subject: 'Your Pedalboards account is deleted' }]);
 	});
 
 	it.each([

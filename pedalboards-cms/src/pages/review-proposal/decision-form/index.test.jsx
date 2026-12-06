@@ -73,7 +73,7 @@ describe('DecisionForm', () => {
 
     choose('Ask for changes');
     const note = screen.getByLabelText('What should Léa change?');
-    expect(note.getAttribute('placeholder')).toBe('Shown to Léa on their proposal');
+    expect(note.getAttribute('placeholder')).toBe('Sent to Léa by email and shown on their proposal');
     expect(note.getAttribute('maxlength')).toBe('1000');
     expect(note.getAttribute('aria-invalid')).toBe('false');
     expect(container.querySelector('.decision-form-submit').textContent).toBe('Send the request');

@@ -62,9 +62,10 @@ const SECTIONS = [
     title: 'Why',
     content: (
       <p>
-        To run your account and keep your boards (the service you ask for), and to protect the site
-        and your account against abuse (our legitimate interest). The site measures no audience and
-        shows no advertising.
+        To run your account, keep your boards and email you about your proposals and your account
+        (the service you ask for), and to protect the site and your account against abuse (our
+        legitimate interest). The site measures no audience, shows no advertising and sends no
+        newsletter.
       </p>
     )
   },
@@ -77,8 +78,9 @@ const SECTIONS = [
           Your email is never shown to other members. Your display name appears on your public
           pedalboards and on the plugins you propose. Our host Cloudflare stores the data and checks
           that a request for a sign-in link comes from a person; GitHub or Google confirm who you
-          are when you sign in with them; Resend sends the sign-in links. Nobody buys or receives
-          your data for advertising.
+          are when you sign in with them; Resend sends the emails of your account: the sign-in links,
+          the decisions on your proposals, a new role and the deletion of the account. Nobody buys or
+          receives your data for advertising.
         </p>
         <p>
           The check of Cloudflare, Turnstile, runs without showing anything: it reads signals of
@@ -113,7 +115,7 @@ const SECTIONS = [
         <p>
           Your account data stays until you delete the account. It is then erased at once, apart
           from the plugins of yours that went live, which stay in the catalogue, credited to a
-          former member.
+          former member. A last email confirms the deletion to your address.
         </p>
         <p>
           A session ends 30 days after your last visit, and a sign-in link 15 minutes after it was
@@ -121,7 +123,7 @@ const SECTIONS = [
           sign-in attempts, which hold an IP address.
         </p>
         <p>
-          Technical logs are kept 7 days, and our email provider keeps the sign-in emails 30 days.
+          Technical logs are kept 7 days, and our email provider keeps the emails it sends 30 days.
           Erased data can stay 7 more days in the backups of the database.
         </p>
       </>

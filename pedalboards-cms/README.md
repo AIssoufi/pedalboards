@@ -123,10 +123,10 @@ proposal, its author, when it was sent or answered and how many automatic checks
 `/review/:submissionId` shows what the proposal changes beside the site, field by field and
 control by control, or every field of a new plugin; its automatic checks in sentences; its picture
 and its author. The owner approves and publishes it, asks for changes or rejects it: the last two
-need a note, which the author reads. The decision names the version reviewed: when the author sent
-a new one meanwhile, the page offers to load it again. Once saved, the card leads to the next
-proposal waiting. An answered proposal shows the decision and its note. A suspended author first
-needs to be restored on `/members`.
+need a note. The author gets the decision by email, with the note, and reads it on the proposal.
+The decision names the version reviewed: when the author sent a new one meanwhile, the page offers
+to load it again. Once saved, the card leads to the next proposal waiting. An answered proposal
+shows the decision and its note. A suspended author first needs to be restored on `/members`.
 
 `/members` lists the members whose name or email holds the search, the owner first, with their
 role, their boards, the plugins credited to them and their status. The owner makes a member an

@@ -20,7 +20,18 @@ const MEMBERS_SERVER_PORT = 9014;
 // The sign-in links that the test sender received, by address
 const sentLinks = new Map();
 
-createWorkerApp({ db, images, authSettings: toTestAuthSettings(sentLinks) }).listen(MEMBERS_SERVER_PORT);
+// The notices that the test notifier received, in order
+const sentEmails = [];
+
+createWorkerApp({
+	db,
+	images,
+	authSettings: toTestAuthSettings(sentLinks),
+	notify: async (email) => {
+		sentEmails.push(email);
+		return true;
+	}
+}).listen(MEMBERS_SERVER_PORT);
 
 const OWNER_EMAIL = toTestEmail('members-owner');
 const LEA_EMAIL = toTestEmail('members-lea');
@@ -133,6 +144,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+	sentEmails.length = 0;
 	await db.prepare('DELETE FROM plugins WHERE id = ?').bind(TOM_PLUGIN.id).run();
 	await db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(TOM.id, NADIA.id).run();
 	await db.prepare("UPDATE users SET role = 'member', status = 'active' WHERE id = ?").bind(LEA.id).run();
@@ -217,6 +229,17 @@ describe('PATCH /admin/members/:id', () => {
 		expect(await readActions(TOM.id)).toEqual(['make_author', 'remove_author']);
 		const [entry] = await listMemberLog({ db, memberId: TOM.id });
 		expect(entry).toMatchObject({ actorId: OWNER.id, submissionId: null, pluginId: null });
+	});
+
+	it('tells a member made author by email, and no one of another change', async () => {
+		await changeAs({ id: TOM.id, change: { role: 'author' } });
+		await changeAs({ id: TOM.id, change: { role: 'author' } });
+		await changeAs({ id: TOM.id, change: { role: 'member' } });
+		await changeAs({ id: NADIA.id, change: { status: 'suspended' } });
+
+		expect(sentEmails.map(({ to, subject }) => ({ to, subject })))
+			.toEqual([{ to: TOM.email, subject: 'You can now propose plugins on Pedalboards' }]);
+		expect(sentEmails[0].text).toContain('Open your plugins: https://admin.pedalboards.issoufi.fr/my-plugins');
 	});
 
 	it('logs nothing when the member already holds the value', async () => {
