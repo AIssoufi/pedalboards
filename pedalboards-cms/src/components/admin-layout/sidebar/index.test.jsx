@@ -68,6 +68,16 @@ describe('Sidebar', () => {
     ]);
   });
 
+  it('opens the account settings of the site from the card of the member, after the navigation', () => {
+    const { container } = renderSidebarAt('/plugins');
+
+    const card = container.querySelector('.member-card');
+    const links = Array.from(container.querySelectorAll('a'));
+
+    expect(card.getAttribute('href')).toBe('http://localhost:3001/me/settings');
+    expect(links.indexOf(card)).toBe(links.length - 1);
+  });
+
   it.each([
     ['/plugins', ['Plugins']],
     ['/plugins/new', ['Add a plugin']],
