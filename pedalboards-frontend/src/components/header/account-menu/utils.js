@@ -1,20 +1,24 @@
 // Constants
 import { KEYS, MENU_ITEMS } from './constants';
 
+// Utils
+import { buildAdminHref } from '../../../utils/admin-href';
+
 /**
  * Gives the items of the menu that a member sees: those of every member, those of their role,
- * and the admin only when the build gives its address.
+ * and the pages of the admin only when the build gives its address.
  *
  * @param {Object} [params]
  * @param {string} [params.role] - Role of the member, one of MEMBER_ROLES.
- * @param {string|null} [params.adminUrl] - Address of the admin, null where it is not deployed.
+ * @param {string|null} [params.adminOrigin] - Address of the admin, empty or null where it is not
+ *   deployed.
  * @returns {Array<import('./constants').AccountMenuItem & { href?: string }>} The items, in the
- *   order of MENU_ITEMS, the admin with its `href`.
+ *   order of MENU_ITEMS, each page of the admin with its `href`.
  */
-export const getMenuItems = ({ role, adminUrl = null } = {}) => MENU_ITEMS
+export const getMenuItems = ({ role, adminOrigin = null } = {}) => MENU_ITEMS
   .filter(({ roles }) => !roles || roles.includes(role))
-  .filter(({ isExternal }) => !isExternal || Boolean(adminUrl))
-  .map(item => (item.isExternal ? { ...item, href: adminUrl } : item));
+  .map(item => (item.isExternal ? { ...item, href: buildAdminHref({ adminOrigin, path: item.adminPath }) } : item))
+  .filter(({ isExternal, href }) => !isExternal || href !== null);
 
 /**
  * Gives the item that an arrow key, Home or End moves the focus to. The arrows go round: down

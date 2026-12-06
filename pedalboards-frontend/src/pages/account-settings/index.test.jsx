@@ -111,6 +111,7 @@ describe('AccountSettings', () => {
     expect(within(nav).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Profile', '#profile'],
       ['Sign-in methods', '#sign-in-methods'],
+      ['Plugins', '#plugins'],
       ['Your data', '#your-data'],
       ['Delete the account', '#delete-account']
     ]);
@@ -130,6 +131,31 @@ describe('AccountSettings', () => {
     expect(download.getAttribute('href')).toBe('/api/me/export');
     expect(download.hasAttribute('download')).toBe(true);
     expect(within(data).getByRole('link', { name: 'How your data is used' }).getAttribute('href')).toBe('/privacy');
+  });
+
+  it('invites a member to propose a plugin in the author space of the admin', async () => {
+    answerRoutes(memberRoutes());
+    await renderPage();
+
+    const plugins = screen.getByRole('region', { name: 'Plugins' });
+
+    expect(plugins.textContent).toContain('Missing a plugin? Propose it');
+    expect(within(plugins).getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Propose a plugin', 'http://localhost:3002/my-plugins/new']
+    ]);
+    expect(screen.getByRole('region', { name: 'Your data' }).textContent).toContain('the plugins you proposed');
+    expect(screen.getByRole('region', { name: 'Delete the account' }).textContent)
+      .toContain('Plugins already in the library stay, credited to a former member.');
+  });
+
+  it('tells an author that their changes go through a review, and links to their plugins', async () => {
+    answerRoutes(memberRoutes({ profile: { ...PROFILE, role: 'author' } }));
+    await renderPage({ account: { ...SIGNED_IN, member: { ...SIGNED_IN.member, role: 'author' } } });
+
+    const plugins = screen.getByRole('region', { name: 'Plugins' });
+
+    expect(plugins.textContent).toContain('You are the author of plugins in the library.');
+    expect(within(plugins).getByRole('link', { name: 'My plugins' }).getAttribute('href')).toBe('http://localhost:3002/my-plugins');
   });
 
   it('marks the section that the address names', async () => {
@@ -217,5 +243,7 @@ describe('AccountSettings', () => {
 
     expect(within(section).queryByRole('button')).toBeNull();
     expect(section.textContent).toContain('The account of the owner cannot be deleted');
+    expect(screen.queryByRole('region', { name: 'Plugins' })).toBeNull();
+    expect(within(screen.getByRole('navigation', { name: 'Your account' })).queryByRole('link', { name: 'Plugins' })).toBeNull();
   });
 });

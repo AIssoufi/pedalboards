@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router';
 // Components
 import MemberMenu from '.';
 
-const ADMIN_URL = 'https://admin.pedalboards.issoufi.fr/plugins';
+const ADMIN_ORIGIN = 'https://admin.pedalboards.issoufi.fr';
 const LEA = { name: 'Léa Martin', email: 'lea@example.com', role: 'member' };
 const OWNER = { name: 'Issoufi ADAM', email: 'contact@issoufi.fr', role: 'owner' };
 
@@ -44,8 +44,8 @@ it('names its button after the member and shows their initials, closed at first'
   expect(button.querySelector('.account-avatar').classList.contains('owner')).toBe(false);
 });
 
-it('shows the name, the address and the role, then My pedalboards, Favourites and Sign out to a member', () => {
-  renderMenu({ member: LEA, adminUrl: ADMIN_URL });
+it('shows the name, the address and the role, then the items of a member and Sign out', () => {
+  renderMenu({ member: LEA, adminOrigin: ADMIN_ORIGIN });
 
   fireEvent.click(getButton('Léa Martin'));
 
@@ -61,22 +61,25 @@ it('shows the name, the address and the role, then My pedalboards, Favourites an
 });
 
 it('gives the owner amber initials and the admin', () => {
-  renderMenu({ member: OWNER, adminUrl: ADMIN_URL });
+  renderMenu({ member: OWNER, adminOrigin: ADMIN_ORIGIN });
 
   fireEvent.click(getButton('Issoufi ADAM'));
 
   expect(getButton('Issoufi ADAM').querySelector('.account-avatar').classList.contains('owner')).toBe(true);
   expect(screen.getByText('Owner')).toBeDefined();
   expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Account settings', 'Sign out']);
-  expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(ADMIN_URL);
+  expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe('https://admin.pedalboards.issoufi.fr/plugins');
 });
 
-it('names the role of a plugin author', () => {
-  renderMenu({ member: { ...LEA, role: 'author' } });
+it('names the role of a plugin author, and opens their plugins in the admin', () => {
+  renderMenu({ member: { ...LEA, role: 'author' }, adminOrigin: ADMIN_ORIGIN });
 
   fireEvent.click(getButton('Léa Martin'));
 
   expect(screen.getByText('Plugin author')).toBeDefined();
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'My plugins', 'Account settings', 'Sign out']);
+  expect(screen.getByRole('menuitem', { name: 'My plugins' }).getAttribute('href'))
+    .toBe('https://admin.pedalboards.issoufi.fr/my-plugins');
 });
 
 it('closes once an item is followed', () => {

@@ -29,13 +29,12 @@ import {
 
 // Utils
 import { Env } from '../../utils';
-import { getAdminPanelUrl } from './utils';
 
 // Style
 import './style.scss';
 
-// Address of the admin, which the menu of the owner opens; null where the build gives none
-const ADMIN_PANEL_URL = getAdminPanelUrl(Env.get('backend'));
+// Address of the admin, whose pages the menu of a member opens; empty where the build gives none
+const ADMIN_ORIGIN = Env.get('backend');
 
 /**
  * Bar at the top of every page: the logo, which leads to the catalogue, the main navigation, the
@@ -100,7 +99,7 @@ const Header = () => {
           </nav>
         </div>
         <ThemeButton />
-        <AccountMenu adminUrl={ADMIN_PANEL_URL} />
+        <AccountMenu adminOrigin={ADMIN_ORIGIN} />
       </div>
     </header>
   );

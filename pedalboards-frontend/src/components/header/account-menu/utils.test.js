@@ -1,23 +1,35 @@
 import { getMenuItems, getNextIndex } from './utils';
 
-const ADMIN_URL = 'https://admin.pedalboards.issoufi.fr/plugins';
+const ADMIN_ORIGIN = 'https://admin.pedalboards.issoufi.fr';
 
 describe('getMenuItems', () => {
   const idsOf = items => items.map(({ id }) => id);
 
   it('gives the owner the admin, with its address', () => {
-    const items = getMenuItems({ role: 'owner', adminUrl: ADMIN_URL });
+    const items = getMenuItems({ role: 'owner', adminOrigin: ADMIN_ORIGIN });
 
     expect(idsOf(items)).toEqual(['boards', 'favourites', 'admin', 'settings']);
-    expect(items.find(item => item.id === 'admin').href).toBe(ADMIN_URL);
+    expect(items.find(item => item.id === 'admin').href).toBe('https://admin.pedalboards.issoufi.fr/plugins');
   });
 
-  it.each(['member', 'author', undefined, 'admin'])('gives the role %j the items of every member', (role) => {
-    expect(idsOf(getMenuItems({ role, adminUrl: ADMIN_URL }))).toEqual(['boards', 'favourites', 'settings']);
+  it('gives an author their plugins in the author space of the admin', () => {
+    const items = getMenuItems({ role: 'author', adminOrigin: ADMIN_ORIGIN });
+
+    expect(idsOf(items)).toEqual(['boards', 'favourites', 'my-plugins', 'settings']);
+    expect(items.find(item => item.id === 'my-plugins').href).toBe('https://admin.pedalboards.issoufi.fr/my-plugins');
   });
 
-  it.each([null, '', undefined])('leaves the admin out without its address (%j)', (adminUrl) => {
-    expect(idsOf(getMenuItems({ role: 'owner', adminUrl }))).toEqual(['boards', 'favourites', 'settings']);
+  it.each(['member', undefined, 'admin'])('gives the role %j the items of every member', (role) => {
+    expect(idsOf(getMenuItems({ role, adminOrigin: ADMIN_ORIGIN }))).toEqual(['boards', 'favourites', 'settings']);
+  });
+
+  it.each([
+    ['owner', null],
+    ['owner', ''],
+    ['author', undefined],
+    ['author', '  ']
+  ])('leaves the admin out of the menu of the %s without its address (%j)', (role, adminOrigin) => {
+    expect(idsOf(getMenuItems({ role, adminOrigin }))).toEqual(['boards', 'favourites', 'settings']);
   });
 
   it('gives the items of every member without parameters', () => {
