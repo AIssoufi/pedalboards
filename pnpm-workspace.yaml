@@ -18,5 +18,8 @@ allowBuilds:
 # Each parent below pins an exact version of its dependency, so the core service keeps the latest
 # patch until the parent's next release. Remove an entry once its parent accepts that version:
 # - @cloudflare/vitest-plugin pins zod 4.6.6.
+# - miniflare (wrangler and @cloudflare/vitest-plugin, local only) pins ws 8.21.0, which Dependabot
+#   alert #947 (GHSA-37g9-w4hg-h9qr) flags below 8.23.0 (#324); miniflare 4.20260730.0 still pins it.
 overrides:
   '@cloudflare/vitest-plugin>zod': ^4.6.7
+  'miniflare>ws': ^8.23.1
