@@ -1,0 +1,24 @@
+@use '../../../styles/layout' as *;
+
+// The reason under the question, as the note of a decision on a proposal
+.suspend-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    color: var(--pb-text-2);
+    font-size: 13px;
+  }
+
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+
+    // On phones the field keeps 16 px, so that the phone does not zoom into it
+    @media (max-width: $phone-max-width) {
+      font-size: 16px;
+    }
+  }
+}

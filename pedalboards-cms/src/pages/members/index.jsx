@@ -6,6 +6,7 @@ import {
   ApiUnreachable, RequestError, SearchField, Toast
 } from '../../components';
 import MemberRow from './member-row';
+import SuspendDialog from './suspend-dialog';
 
 // Hooks
 import useMemberChange from './hooks/useMemberChange';
@@ -36,13 +37,17 @@ import './style.scss';
 /**
  * Members page of the owner: the members whose name or email holds the search, with their role,
  * their boards and plugins and their status, and the actions that make a member an author, remove
- * that role, suspend a member or restore them. Each saved change shows in its row and in a toast.
+ * that role, suspend a member or restore them. A suspension first asks for its reason in a window,
+ * which stays open with the error when it fails. Each saved change shows in its row and in a toast.
  *
  * @returns {import('react').ReactElement} The page.
  */
 const Members = () => {
   const [text, setText] = useState('');
   const [toastMessage, setToastMessage] = useState('');
+  // The member being suspended, with the action of their row, while the window asks for a reason
+  const [suspension, setSuspension] = useState(null);
+  const [reason, setReason] = useState('');
   const query = text.trim().slice(0, MAX_SEARCH_LENGTH);
   const {
     members, total, hasLoaded, isLoading, failure, reload, replaceMember
@@ -53,14 +58,41 @@ const Members = () => {
   const rows = toMemberRows(members);
   const isUnreachable = failure?.isUnreachable === true;
   const isEmpty = hasLoaded && !isLoading && failure === null && rows.length === 0;
+  const isSuspending = suspension !== null;
+  // While the window is open, it tells why the suspension failed, rather than the page
+  const pageChangeFailure = isSuspending ? undefined : changeFailure?.message;
 
-  const handleAction = async ({ row, action }) => {
+  const saveChange = async ({ row, action, asked }) => {
     setToastMessage('');
-    const changed = await change({ id: row.id, change: action.change });
-    if (!changed) return;
+    const changed = await change({ id: row.id, change: asked });
+    if (!changed) return false;
 
     replaceMember(changed);
     setToastMessage(action.toast);
+    return true;
+  };
+
+  const handleAction = async ({ row, action }) => {
+    if (action.needsReason === true) {
+      clearFailure();
+      setReason('');
+      setSuspension({ row, action });
+      return;
+    }
+    await saveChange({ row, action, asked: action.change });
+  };
+
+  const handleSuspend = async () => {
+    if (!isSuspending) return;
+
+    const { row, action } = suspension;
+    const isSaved = await saveChange({ row, action, asked: { ...action.change, reason: reason.trim() } });
+    if (isSaved) setSuspension(null);
+  };
+
+  const handleSuspendCancel = () => {
+    clearFailure();
+    setSuspension(null);
   };
 
   const handleSearch = (nextText) => {
@@ -84,7 +116,7 @@ const Members = () => {
           onRetry={reload}
         />
       ) : (
-        <RequestError message={failure?.message ?? changeFailure?.message ?? ''} />
+        <RequestError message={failure?.message ?? pageChangeFailure ?? ''} />
       )}
       <section className="members-card" aria-busy={isLoading}>
         <div className="members-toolbar">
@@ -112,6 +144,16 @@ const Members = () => {
         {isEmpty && <p className="members-empty">{EMPTY_TEXT}</p>}
       </section>
       <p className="members-footer">{FOOTER_TEXT}</p>
+      <SuspendDialog
+        isOpen={isSuspending}
+        name={suspension?.row.name}
+        reason={reason}
+        isBusy={isSuspending && changingId === suspension.row.id}
+        error={isSuspending ? changeFailure?.message : ''}
+        onReasonChange={setReason}
+        onConfirm={handleSuspend}
+        onCancel={handleSuspendCancel}
+      />
       <Toast message={toastMessage} onDismiss={() => setToastMessage('')} />
     </div>
   );

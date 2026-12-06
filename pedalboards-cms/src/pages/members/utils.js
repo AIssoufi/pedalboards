@@ -19,6 +19,7 @@ import { toRoleText } from '../../utils/roles';
  * @property {{ role: string } | { status: string }} change - Change asked for.
  * @property {string} toast - Toast once saved.
  * @property {boolean} [isDanger] - Whether it is drawn in the color of danger.
+ * @property {boolean} [needsReason] - Whether it first asks for a reason, sent to the member.
  */
 
 /**

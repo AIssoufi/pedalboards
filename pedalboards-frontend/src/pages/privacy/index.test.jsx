@@ -48,6 +48,13 @@ it('lists its seven sections, each linked from the list of the page', () => {
   titles.forEach(title => expect(screen.getByRole('region', { name: title })).toBeDefined());
 });
 
+it('names the reason of a suspension or of a hidden board among the data kept, until it is lifted', () => {
+  renderPage();
+
+  expect(screen.getByRole('region', { name: 'What we keep' }).textContent)
+    .toContain('If the owner suspends your account or hides one of your public boards, we keep their reason until they lift it.');
+});
+
 it('names the login of each GitHub or Google account among the data kept', () => {
   renderPage();
 
@@ -86,6 +93,7 @@ it('names the providers and the authority to complain to', () => {
 
   expect(within(share).getByText(/Resend sends the emails of your account: the sign-in links, the decisions on your proposals/))
     .toBeDefined();
+  expect(share.textContent).toContain('the suspension of the account and its restoration, the hiding of a public board and its return');
   expect(addendum.getAttribute('href'))
     .toBe('https://www.cloudflare.com/turnstile-privacy-policy/');
   expect(screen.getByRole('link', { name: 'cnil.fr' }).getAttribute('href')).toBe('https://www.cnil.fr/');

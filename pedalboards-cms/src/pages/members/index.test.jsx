@@ -98,30 +98,104 @@ describe('Members', () => {
     expect(container.querySelector('.toast-region').textContent).toContain('Tom Becker can now propose plugins');
   });
 
-  it('suspends a member', async () => {
+  it('asks for the reason of a suspension, then suspends the member with it', async () => {
     vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, TOM], total: 2 } });
-    vi.spyOn(CommunityService, 'changeMember').mockResolvedValue({ data: { ...TOM, status: 'suspended' } });
+    const changeMember = vi.spyOn(CommunityService, 'changeMember').mockResolvedValue({ data: { ...TOM, status: 'suspended' } });
     const { container } = await renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'Suspend, Tom Becker' }));
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Suspend Tom Becker?' });
+    const field = screen.getByRole('textbox', { name: 'Reason, sent to the member' });
+    expect(dialog.textContent).toContain('They get an email with your reason and the address to appeal.');
+    expect(document.activeElement).toBe(field);
+    expect(changeMember).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: '  Spam in every board.  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
     await flushPromises();
 
+    expect(changeMember).toHaveBeenCalledWith({ id: 'member-tom', change: { status: 'suspended', reason: 'Spam in every board.' } });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(container.querySelectorAll('tbody tr')[1].querySelector('.status-pill').textContent).toBe('Suspended');
     expect(screen.getByRole('button', { name: 'Restore, Tom Becker' })).not.toBeNull();
-    expect(container.querySelector('.toast-region').textContent).toContain('Tom Becker is suspended');
+    expect(container.querySelector('.toast-region').textContent).toContain('Tom Becker is suspended. They get an email with your reason.');
   });
 
-  it('tells why a change failed, and keeps the row as it was', async () => {
+  it('waits for a reason that is not blank', async () => {
+    vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, TOM], total: 2 } });
+    const changeMember = vi.spyOn(CommunityService, 'changeMember');
+    await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend, Tom Becker' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason, sent to the member' }), { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    await flushPromises();
+
+    expect(changeMember).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Suspend' }).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('closes the window on Cancel without suspending, and starts the next one empty', async () => {
+    vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, TOM], total: 2 } });
+    const changeMember = vi.spyOn(CommunityService, 'changeMember');
+    await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend, Tom Becker' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason, sent to the member' }), { target: { value: 'Spam.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(changeMember).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend, Tom Becker' }));
+
+    expect(screen.getByRole('textbox', { name: 'Reason, sent to the member' }).value).toBe('');
+  });
+
+  it('restores a member at once, and tells that they get an email', async () => {
+    vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, { ...TOM, status: 'suspended' }], total: 2 } });
+    const changeMember = vi.spyOn(CommunityService, 'changeMember').mockResolvedValue({ data: TOM });
+    const { container } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restore, Tom Becker' }));
+    await flushPromises();
+
+    expect(changeMember).toHaveBeenCalledWith({ id: 'member-tom', change: { status: 'active' } });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(container.querySelector('.toast-region').textContent).toContain('Tom Becker is restored. They get an email.');
+  });
+
+  it('keeps the window open with the reason when the suspension fails, and tells why there only', async () => {
     vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, TOM], total: 2 } });
     vi.spyOn(CommunityService, 'changeMember').mockRejectedValue(Object.assign(new Error('member not found'), { status: 404 }));
     const { container } = await renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'Suspend, Tom Becker' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason, sent to the member' }), { target: { value: 'Spam.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+    await flushPromises();
+
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog.querySelector('[role="alert"]').textContent).toBe('member not found');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('textbox', { name: 'Reason, sent to the member' }).value).toBe('Spam.');
+    expect(container.querySelectorAll('tbody tr')[1].querySelector('.status-pill').textContent).toBe('Active');
+    expect(container.querySelector('.toast-region').textContent).not.toContain('suspended');
+  });
+
+  it('tells why a change failed on the page, and keeps the row as it was', async () => {
+    vi.spyOn(CommunityService, 'listMembers').mockResolvedValue({ data: { members: [OWNER, TOM], total: 2 } });
+    vi.spyOn(CommunityService, 'changeMember').mockRejectedValue(Object.assign(new Error('member not found'), { status: 404 }));
+    const { container } = await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make author, Tom Becker' }));
     await flushPromises();
 
     expect(container.querySelector('[role="alert"]').textContent).toBe('member not found');
-    expect(container.querySelectorAll('tbody tr')[1].querySelector('.status-pill').textContent).toBe('Active');
-    expect(container.querySelector('.toast-region').textContent).not.toContain('suspended');
+    expect(container.querySelectorAll('tbody tr')[1].children[1].textContent).toBe('Member');
+    expect(container.querySelector('.toast-region').textContent).toBe('');
   });
 
   it('offers to try again when the API gives no answer', async () => {

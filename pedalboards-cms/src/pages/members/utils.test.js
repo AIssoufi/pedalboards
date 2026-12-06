@@ -45,7 +45,11 @@ describe('toMemberRow', () => {
       isOwner: false,
       roleAction: { text: 'Remove author role', change: { role: 'member' }, toast: 'Léa Martin is a member again' },
       statusAction: {
-        text: 'Suspend', change: { status: 'suspended' }, toast: 'Léa Martin is suspended', isDanger: true
+        text: 'Suspend',
+        change: { status: 'suspended' },
+        toast: 'Léa Martin is suspended. They get an email with your reason.',
+        isDanger: true,
+        needsReason: true
       }
     });
   });
@@ -58,7 +62,7 @@ describe('toMemberRow', () => {
     expect(row.statusPill).toEqual({ label: 'Suspended', tone: 'danger' });
     expect(row.roleAction).toEqual({ text: 'Make author', change: { role: 'author' }, toast: 'Nadia K. can now propose plugins' });
     expect(row.statusAction).toEqual({
-      text: 'Restore', change: { status: 'active' }, toast: 'Nadia K. is restored', isDanger: false
+      text: 'Restore', change: { status: 'active' }, toast: 'Nadia K. is restored. They get an email.', isDanger: false
     });
   });
 

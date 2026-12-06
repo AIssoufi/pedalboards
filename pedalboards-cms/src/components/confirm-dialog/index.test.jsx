@@ -148,3 +148,73 @@ describe('ConfirmDialog with an error', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('ConfirmDialog with a field', () => {
+  const SUSPEND_PROPS = {
+    isOpen: true,
+    title: 'Suspend Léa?',
+    description: 'They get an email with your reason.',
+    confirmText: 'Suspend',
+    busyText: 'Suspending…'
+  };
+
+  /**
+   * Renders the dialog with a reason field marked to take the focus.
+   *
+   * @param {Object} [props] - Props of the dialog.
+   */
+  const renderWithField = (props = {}) => render(
+    <ConfirmDialog {...SUSPEND_PROPS} {...props}>
+      <label htmlFor="reason">Reason</label>
+      <textarea id="reason" data-autofocus="true" />
+    </ConfirmDialog>
+  );
+
+  it('shows its content between the question and the buttons, and focuses the field', () => {
+    renderWithField();
+
+    const field = screen.getByRole('textbox', { name: 'Reason' });
+
+    expect(readDialog().contains(field)).toBe(true);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('keeps the focus on the cancel button without a field to fill', () => {
+    render(<ConfirmDialog {...SUSPEND_PROPS}><p>No field here.</p></ConfirmDialog>);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+  });
+
+  it('waits for its field: the confirm button does nothing until then', () => {
+    const onConfirm = vi.fn();
+    renderWithField({ isConfirmDisabled: true, onConfirm });
+
+    const confirm = screen.getByRole('button', { name: 'Suspend' });
+    fireEvent.click(confirm);
+
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(confirm.getAttribute('aria-disabled')).toBe('true');
+    expect(confirm.dataset.waiting).toBe('true');
+  });
+
+  it('confirms once the field is filled', () => {
+    const onConfirm = vi.fn();
+    renderWithField({ onConfirm });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the running action on its confirm button', () => {
+    renderWithField({ isBusy: true });
+
+    expect(screen.getByRole('button', { name: 'Suspending…' }).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it.each(['', undefined])('keeps the confirm text while busy without a busy text (%p)', (busyText) => {
+    renderWithField({ isBusy: true, busyText });
+
+    expect(screen.getByRole('button', { name: 'Suspend' })).toBeDefined();
+  });
+});

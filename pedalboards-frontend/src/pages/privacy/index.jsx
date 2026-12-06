@@ -52,8 +52,9 @@ const SECTIONS = [
           With an account: your email address, the display name and picture of the account you sign
           in with (GitHub or Google), the login of each GitHub or Google account you connect (your
           GitHub username or your Google address), your pedalboards, your favourites and the plugins
-          you propose, and for each device you sign in on, its IP address and browser. Our host keeps
-          technical logs, such as IP addresses, for security.
+          you propose, and for each device you sign in on, its IP address and browser. If the owner
+          suspends your account or hides one of your public boards, we keep their reason until they
+          lift it. Our host keeps technical logs, such as IP addresses, for security.
         </p>
       </>
     )
@@ -80,8 +81,9 @@ const SECTIONS = [
           pedalboards and on the plugins you propose. Our host Cloudflare stores the data and checks
           that a request for a sign-in link comes from a person; GitHub or Google confirm who you
           are when you sign in with them; Resend sends the emails of your account: the sign-in links,
-          the decisions on your proposals, a new role and the deletion of the account. Nobody buys or
-          receives your data for advertising.
+          the decisions on your proposals, a new role, the suspension of the account and its
+          restoration, the hiding of a public board and its return, and the deletion of the account.
+          Nobody buys or receives your data for advertising.
         </p>
         <p>
           The check of Cloudflare, Turnstile, runs without showing anything: it reads signals of
