@@ -29,6 +29,8 @@ import { DELETE_CONFIRMATION, MEMBER_API_PATH } from './constants';
  * @property {string} name - Their display name, empty until they choose one.
  * @property {string | null} image - Picture of the account they signed up with, if any.
  * @property {string} role - `member`, `author` or `owner`.
+ * @property {string | null} [signInMethod] - How their session was opened: `github`, `google`,
+ *   `email`, or null when the API does not know it.
  */
 
 /**

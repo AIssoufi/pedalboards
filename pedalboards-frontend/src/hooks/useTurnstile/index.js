@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 // Constants
-import { TURNSTILE_OPTIONS, TURNSTILE_TOKEN_TIMEOUT_MS } from '../../constants';
+import { TURNSTILE_OPTIONS, TURNSTILE_TOKEN_TIMEOUT_MS } from '../../utils/turnstile/constants';
 
 // Utils
-import { createCheckError, loadTurnstile } from '../../utils';
+import { createCheckError, loadTurnstile } from '../../utils/turnstile';
 
 /**
  * Widget of Turnstile rendered in the page, with the API that drives it.
@@ -16,9 +16,9 @@ import { createCheckError, loadTurnstile } from '../../utils';
  */
 
 /**
- * Turnstile check of the sign-in link form (decision 0017): it loads the script, renders the
- * widget in the element of `containerRef`, and gives a fresh token for each request, since a
- * token works once. Without a site key, it renders nothing and gives no token: the API then asks
+ * Turnstile check of a request for a sign-in link (decision 0017), on the sign-in page and in the
+ * account settings: it loads the script, renders the widget in the element of `containerRef`, and
+ * gives a fresh token for each request, since a token works once. Without a site key, it renders nothing and gives no token: the API then asks
  * for none. The widget is removed when the page leaves.
  *
  * @param {Object} [params]

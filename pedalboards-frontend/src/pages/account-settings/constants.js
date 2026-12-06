@@ -71,5 +71,12 @@ export const ICON_VIEW_BOX = '0 0 24 24';
 /** Name of the parameter in which the API names why a GitHub or Google account was not linked. */
 export const LINK_ERROR_PARAM = 'error';
 
+/**
+ * Parameter, and its value, that marks the return from signing in again once it failed, so that
+ * the error reads as one of the sign-in, not of a link.
+ */
+export const SIGN_IN_AGAIN_PARAM = 'again';
+export const SIGN_IN_AGAIN_VALUE = '1';
+
 /** Name of the side list of the sections, and its title. */
 export const NAV_LABEL = 'Your account';

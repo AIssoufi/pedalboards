@@ -3,7 +3,7 @@
 // from the client.
 import { fromNodeHeaders } from 'better-auth/node';
 
-import { ACCOUNT_STATUSES, MESSAGES } from './constants.js';
+import { ACCOUNT_STATUSES, MESSAGES, SIGN_IN_METHODS } from './constants.js';
 
 /**
  * @typedef {object} Member
@@ -23,9 +23,21 @@ import { ACCOUNT_STATUSES, MESSAGES } from './constants.js';
 export const toMember = ({ id, email, name, image, role }) => ({ id, email, name, image: image ?? null, role });
 
 /**
+ * Gives how a session was opened, which the account settings start again when disconnecting a
+ * sign-in method needs a recent session.
+ *
+ * @param {Record<string, unknown> | null | undefined} session - Session of Better Auth.
+ * @returns {string | null} One of SIGN_IN_METHODS, or null when the session has none recorded.
+ */
+export const toSessionSignInMethod = session => (
+	Object.values(SIGN_IN_METHODS).includes(session?.signInMethod) ? session.signInMethod : null
+);
+
+/**
  * Builds the middleware that lets through the requests of a signed-in member only. It answers 401
  * without a valid session, or when the sign-in is not set up, 403 for a suspended account, and
- * otherwise gives the member to the next handlers in `res.locals.member`.
+ * otherwise gives the member to the next handlers in `res.locals.member`, and how their session
+ * was opened in `res.locals.signInMethod`.
  *
  * @param {{ api: { getSession: Function } } | null} auth - Better Auth, or null when the sign-in is not set up.
  * @returns {import('express').RequestHandler} The middleware.
@@ -51,6 +63,7 @@ export const createSessionCheck = auth => async (req, res, next) => {
 		return;
 	}
 	res.locals.member = toMember(session.user);
+	res.locals.signInMethod = toSessionSignInMethod(session.session);
 	next();
 };
 

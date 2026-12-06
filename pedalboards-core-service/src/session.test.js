@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { MESSAGES } from './constants.js';
-import { createRoleCheck, createSessionCheck, toMember } from './session.js';
+import { createRoleCheck, createSessionCheck, toMember, toSessionSignInMethod } from './session.js';
 
 /**
  * Builds a response of Express that records its status and its body.
@@ -30,6 +30,23 @@ describe('toMember', () => {
 
 		expect(image).toBeNull();
 		expect(toMember(withoutImage).image).toBeNull();
+	});
+});
+
+describe('toSessionSignInMethod', () => {
+	it.each(['github', 'google', 'email'])('gives the method %s', (signInMethod) => {
+		expect(toSessionSignInMethod({ id: 'session-1', signInMethod })).toBe(signInMethod);
+	});
+
+	it.each([
+		['a session opened before the column', { id: 'session-1', signInMethod: null }],
+		['a session without the field', { id: 'session-1' }],
+		['a method that the site does not know', { id: 'session-1', signInMethod: 'apple' }],
+		['a method that is not a text', { id: 'session-1', signInMethod: 7 }],
+		['no session', undefined],
+		['a null session', null]
+	])('gives null for %s', (description, session) => {
+		expect(toSessionSignInMethod(session)).toBeNull();
 	});
 });
 
@@ -72,6 +89,16 @@ describe('createSessionCheck', () => {
 
 		expect(next).toHaveBeenCalledWith();
 		expect(res.locals.member).toEqual(toMember(USER));
+		expect(res.locals.signInMethod).toBeNull();
+	});
+
+	it('gives how the session was opened to the next handlers', async () => {
+		const auth = { api: { getSession: async () => ({ user: USER, session: { id: 'session-1', signInMethod: 'google' } }) } };
+		const res = createResponse();
+
+		await createSessionCheck(auth)({ headers: {} }, res, vi.fn());
+
+		expect(res.locals.signInMethod).toBe('google');
 	});
 
 	it('passes an error of the session to the error handler', async () => {

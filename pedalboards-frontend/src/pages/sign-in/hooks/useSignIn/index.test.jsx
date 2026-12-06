@@ -10,7 +10,7 @@ import { MESSAGES } from '../../constants';
 // Utils
 import { jsonResponse } from '../../../../test-utils/fetch';
 import { leaveForProvider } from '../../../../utils/provider-redirect';
-import { createCheckError } from '../../utils';
+import { createCheckError } from '../../../../utils/turnstile';
 
 vi.mock('../../../../utils/provider-redirect', async importOriginal => ({
   ...(await importOriginal()),

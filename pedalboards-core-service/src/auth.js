@@ -7,9 +7,9 @@ import { captcha, magicLink } from 'better-auth/plugins';
 
 import {
 	ACCOUNT_STATUSES, ACCOUNT_SUSPENDED_CODE, AUTH_COOKIE_PREFIX, AUTH_IP_LIMIT, AUTH_PATH, CLIENT_IP_HEADER,
-	MESSAGES, MIN_AUTH_SECRET_LENGTH, ROLES, SESSION_COOKIE_NAME, SESSION_LIFETIME_SECONDS,
-	SESSION_RENEWAL_SECONDS, SIGN_IN_ERROR_PARAM, SIGN_IN_LINK_IP_LIMIT, SIGN_IN_LINK_LIFETIME_SECONDS,
-	SIGN_IN_LINK_PATH, SIGN_IN_LINK_VERIFY_PATH
+	MESSAGES, MIN_AUTH_SECRET_LENGTH, OAUTH_CALLBACK_PATH, PROVIDER_SIGN_IN_METHODS, ROLES, SESSION_COOKIE_NAME,
+	SESSION_LIFETIME_SECONDS, SESSION_RENEWAL_SECONDS, SIGN_IN_ERROR_PARAM, SIGN_IN_LINK_IP_LIMIT,
+	SIGN_IN_LINK_LIFETIME_SECONDS, SIGN_IN_LINK_PATH, SIGN_IN_LINK_VERIFY_PATH, SIGN_IN_METHODS
 } from './constants.js';
 import { findAccountStatus } from './db/accounts.js';
 import { recordSignInEmail } from './db/sign-in-emails.js';
@@ -133,17 +133,36 @@ export const toSuspensionRefusal = (context) => {
 };
 
 /**
- * Refuses a new session to a suspended member, whatever the way they sign in.
+ * Tells how a session is opened, from the request of Better Auth that opens it: the link of a
+ * sign-in email, or the return from GitHub or Google.
+ *
+ * @param {Object | null | undefined} context - Request of Better Auth that opens the session.
+ * @returns {string | null} One of SIGN_IN_METHODS, or null for any other way.
+ */
+export const toSignInMethod = (context) => {
+	if (context?.path === SIGN_IN_LINK_VERIFY_PATH) {
+		return SIGN_IN_METHODS.email;
+	}
+	const provider = context?.params?.id;
+	const isProviderReturn = context?.path === OAUTH_CALLBACK_PATH && PROVIDER_SIGN_IN_METHODS.includes(provider);
+	return isProviderReturn ? provider : null;
+};
+
+/**
+ * Opens a session: refuses it to a suspended member, whatever the way they sign in, and otherwise
+ * records how it is opened, which the account settings start again when disconnecting needs a
+ * recent sign-in.
  *
  * @param {D1Database} db - Database of the accounts.
- * @returns {(session: { userId: string }, context?: Object | null) => Promise<void>} The hook, which
- *   throws the refusal of `toSuspensionRefusal` for a suspended member.
+ * @returns {(session: { userId: string }, context?: Object | null) => Promise<{ data: Object }>} The
+ *   hook, which throws the refusal of `toSuspensionRefusal` for a suspended member.
  */
-const createSuspensionCheck = db => async ({ userId }, context) => {
+const createSessionOpening = db => async ({ userId }, context) => {
 	const status = await findAccountStatus({ db, userId });
 	if (status === ACCOUNT_STATUSES.suspended) {
 		throw toSuspensionRefusal(context);
 	}
+	return { data: { signInMethod: toSignInMethod(context) } };
 };
 
 /**
@@ -159,7 +178,7 @@ export const createAuth = ({ db, settings }) => {
 		return null;
 	}
 	const { secret, siteOrigin, adminOrigin, cookieDomain } = settings;
-	const checkSuspension = createSuspensionCheck(db);
+	const openSession = createSessionOpening(db);
 
 	return betterAuth({
 		appName: 'Pedalboards',
@@ -182,7 +201,8 @@ export const createAuth = ({ db, settings }) => {
 		session: {
 			modelName: 'sessions',
 			expiresIn: SESSION_LIFETIME_SECONDS,
-			updateAge: SESSION_RENEWAL_SECONDS
+			updateAge: SESSION_RENEWAL_SECONDS,
+			additionalFields: { signInMethod: { type: 'string', required: false, input: false } }
 		},
 		// The OAuth tokens are kept encrypted, and an address joins an existing account only when the
 		// provider has verified it. A member may disconnect their last GitHub or Google account: the
@@ -200,7 +220,7 @@ export const createAuth = ({ db, settings }) => {
 			...AUTH_IP_LIMIT,
 			customRules: { [SIGN_IN_LINK_PATH]: SIGN_IN_LINK_IP_LIMIT }
 		},
-		databaseHooks: { session: { create: { before: checkSuspension } } },
+		databaseHooks: { session: { create: { before: openSession } } },
 		advanced: {
 			cookiePrefix: AUTH_COOKIE_PREFIX,
 			cookies: { session_token: { name: SESSION_COOKIE_NAME } },

@@ -146,8 +146,10 @@ export const createMeRouter = ({
 	router.use(SUBMISSIONS_PATH, createRoleCheck(PROPOSER_ROLES));
 	router.use(createSubmissionsRouter({ db, images }));
 
+	// With how the session was opened, which the account settings start again when disconnecting a
+	// sign-in method needs a recent session: none for a fixed local member
 	router.get(ME_ROUTE, (req, res) => {
-		res.json({ msg: MESSAGES.memberFound, data: res.locals.member });
+		res.json({ msg: MESSAGES.memberFound, data: { ...res.locals.member, signInMethod: res.locals.signInMethod ?? null } });
 	});
 
 	router.patch(ME_ROUTE, express.json({ limit: MAX_ACCOUNT_BODY }), async (req, res) => {
