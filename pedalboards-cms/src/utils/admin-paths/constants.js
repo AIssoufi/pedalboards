@@ -27,3 +27,6 @@ export const REVIEW_PROPOSAL_ROUTE = '/review/:submissionId';
 
 /** Members page of the owner */
 export const MEMBERS_PATH = '/members';
+
+/** Page of the boards that the owner hid, which they open on the site to show again (#349) */
+export const HIDDEN_BOARDS_PATH = '/hidden-boards';

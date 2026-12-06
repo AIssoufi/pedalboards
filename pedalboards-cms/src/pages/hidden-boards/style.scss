@@ -1,0 +1,118 @@
+// The head, the card of the table, then the note, one below the other, as on Members
+.hidden-boards-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.hidden-boards-header h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.hidden-boards-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hidden-boards-lede {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.hidden-boards-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+// The count above the table, in one card
+.hidden-boards-card {
+  overflow: hidden;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  // The rows of the last answer fade while the next one loads
+  &[aria-busy='true'] tbody {
+    opacity: 0.6;
+  }
+}
+
+.hidden-boards-toolbar {
+  padding: 16px;
+}
+
+.hidden-boards-count {
+  color: var(--pb-text-2);
+  font-size: 14px;
+}
+
+// The table scrolls sideways on a narrow screen
+.hidden-boards-scroll {
+  overflow-x: auto;
+
+  // Fixed columns, which keep their place from one load to the next
+  table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  col:nth-child(1),
+  col:nth-child(2) {
+    width: 22%;
+  }
+
+  // The day and the link keep their width, so that neither wraps nor overflows on a phone
+  col:nth-child(4) {
+    width: 140px;
+  }
+
+  col:nth-child(5) {
+    width: 128px;
+  }
+
+  thead th {
+    padding: 10px 16px;
+    color: var(--pb-muted);
+    border-top: 1px solid var(--pb-line);
+    font-family: var(--pb-font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  // The link stays at the end of each row
+  thead th:last-child {
+    text-align: right;
+  }
+}
+
+.hidden-boards-empty {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--pb-muted);
+  text-align: center;
+  border-top: 1px solid var(--pb-line);
+}
+
+.hidden-boards-footer {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}

@@ -6,6 +6,7 @@ import { ACCOUNT_STATUSES, ROLES } from '../../utils/roles/constants';
 
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
+import { formatCount } from '../../utils/count-text';
 import { toInitials } from '../../utils/initials';
 import { readApiDate } from '../../utils/relative-day';
 import { toRoleText } from '../../utils/roles';
@@ -118,9 +119,4 @@ export const toMemberRows = (members) => {
  * @returns {string} The count, such as `5 members`, or `200 of 340 members` when the API gave
  *   part of them.
  */
-export const toCountText = ({ shown, total }) => {
-  const count = Math.max(readCount(total), shown);
-  const words = count === 1 ? COUNT_WORDS.one : COUNT_WORDS.many;
-
-  return shown < count ? `${shown} of ${count} ${words}` : `${count} ${words}`;
-};
+export const toCountText = ({ shown, total }) => formatCount({ shown, total, words: COUNT_WORDS });
