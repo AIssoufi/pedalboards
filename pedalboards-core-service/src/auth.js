@@ -6,9 +6,10 @@ import { APIError } from 'better-auth/api';
 import { captcha, magicLink } from 'better-auth/plugins';
 
 import {
-	ACCOUNT_STATUSES, AUTH_COOKIE_PREFIX, AUTH_IP_LIMIT, AUTH_PATH, CLIENT_IP_HEADER, MESSAGES,
-	MIN_AUTH_SECRET_LENGTH, ROLES, SESSION_COOKIE_NAME, SESSION_LIFETIME_SECONDS, SESSION_RENEWAL_SECONDS,
-	SIGN_IN_LINK_IP_LIMIT, SIGN_IN_LINK_LIFETIME_SECONDS, SIGN_IN_LINK_PATH
+	ACCOUNT_STATUSES, ACCOUNT_SUSPENDED_CODE, AUTH_COOKIE_PREFIX, AUTH_IP_LIMIT, AUTH_PATH, CLIENT_IP_HEADER,
+	MESSAGES, MIN_AUTH_SECRET_LENGTH, ROLES, SESSION_COOKIE_NAME, SESSION_LIFETIME_SECONDS,
+	SESSION_RENEWAL_SECONDS, SIGN_IN_ERROR_PARAM, SIGN_IN_LINK_IP_LIMIT, SIGN_IN_LINK_LIFETIME_SECONDS,
+	SIGN_IN_LINK_PATH, SIGN_IN_LINK_VERIFY_PATH
 } from './constants.js';
 import { findAccountStatus } from './db/accounts.js';
 import { recordSignInEmail } from './db/sign-in-emails.js';
@@ -112,15 +113,36 @@ const toPlugins = ({ db, settings: { sendSignInLink, turnstileSecret } }) => {
 };
 
 /**
+ * Builds the refusal of a new session to a suspended member, with the code that the sign-in page
+ * reads. The link of an email goes back to the page that asked for it, with the code in its `error`
+ * parameter, as Better Auth sends an expired link there. Any other sign-in throws the code: the
+ * return from GitHub or Google puts it in the same parameter, and a request answers 403 with it.
+ *
+ * @param {Object | null | undefined} context - Request of Better Auth that opens the session.
+ * @returns {Error} The refusal to throw: a redirect or a 403.
+ */
+export const toSuspensionRefusal = (context) => {
+	if (context?.path !== SIGN_IN_LINK_VERIFY_PATH) {
+		return new APIError('FORBIDDEN', { message: MESSAGES.accountSuspended, code: ACCOUNT_SUSPENDED_CODE });
+	}
+	// Better Auth checked both addresses against the trusted origins before it ran the link
+	const { callbackURL, errorCallbackURL } = context.query ?? {};
+	const target = new URL(errorCallbackURL || callbackURL || '/', context.context.baseURL);
+	target.searchParams.set(SIGN_IN_ERROR_PARAM, ACCOUNT_SUSPENDED_CODE);
+	return context.redirect(target.toString());
+};
+
+/**
  * Refuses a new session to a suspended member, whatever the way they sign in.
  *
  * @param {D1Database} db - Database of the accounts.
- * @returns {(session: { userId: string }) => Promise<void>} The hook, which throws a 403 for a suspended member.
+ * @returns {(session: { userId: string }, context?: Object | null) => Promise<void>} The hook, which
+ *   throws the refusal of `toSuspensionRefusal` for a suspended member.
  */
-const createSuspensionCheck = db => async ({ userId }) => {
+const createSuspensionCheck = db => async ({ userId }, context) => {
 	const status = await findAccountStatus({ db, userId });
 	if (status === ACCOUNT_STATUSES.suspended) {
-		throw new APIError('FORBIDDEN', { message: MESSAGES.accountSuspended });
+		throw toSuspensionRefusal(context);
 	}
 };
 

@@ -71,12 +71,16 @@ createApp(createAuthRouter(createAuth({ db, settings: { ...settings, turnstileSe
  * @param {string} [params.ip] - IP address of the visitor.
  * @param {number} [params.port] - Port of the server.
  * @param {Record<string, string>} [params.headers] - Other headers.
+ * @param {string} [params.errorCallbackURL] - Page that a refused link goes back to, as the site
+ *   sends it; none by default.
  * @returns {Promise<Response>} The response.
  */
-const askForLink = ({ email, ip = VISITOR_IP, port = AUTH_SERVER_PORT, headers = {} }) => sendJson({
+const askForLink = ({
+	email, ip = VISITOR_IP, port = AUTH_SERVER_PORT, headers = {}, errorCallbackURL
+}) => sendJson({
 	port,
 	path: '/auth/sign-in/magic-link',
-	json: { email, callbackURL: '/me/boards' },
+	json: { email, callbackURL: '/me/boards', ...(errorCallbackURL && { errorCallbackURL }) },
 	headers: { 'cf-connecting-ip': ip, ...headers }
 });
 
@@ -439,6 +443,31 @@ describe('sessions', () => {
 
 		expect(me.status).toBe(403);
 		expect(opensSession(reopened)).toBe(false);
+	});
+
+	it('sends a suspended member who opens a link back to the sign-in page, which tells them why', async () => {
+		const email = toTestEmail('suspended-link');
+		await signInByLink(email);
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE email = ?").bind(email).run();
+		await cleanSignInLimits();
+
+		await askForLink({ email, errorCallbackURL: '/signin?next=%2Fme%2Fboards' });
+		const reopened = await openUrl({ url: sentLinks.get(email) });
+
+		expect(reopened.status).toBe(302);
+		expect(reopened.headers.get('Location')).toBe(`${SITE_ORIGIN}/signin?next=%2Fme%2Fboards&error=ACCOUNT_SUSPENDED`);
+		expect(opensSession(reopened)).toBe(false);
+	});
+
+	it('sends a suspended member back from GitHub with the same code', async () => {
+		const email = toTestEmail('suspended-github');
+		await signInByLink(email);
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE email = ?").bind(email).run();
+
+		const returned = await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email }) });
+
+		expect(opensSession(returned)).toBe(false);
+		expect(toRedirectError(returned)).toBe('ACCOUNT_SUSPENDED');
 	});
 });
 

@@ -2,7 +2,9 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
 import { SITE_ORIGIN, TEST_AUTH_SECRET } from '../test/accounts.js';
-import { createAuth, isAuthConfigured, isOAuthClientConfigured, toSocialProviders } from './auth.js';
+import {
+	createAuth, isAuthConfigured, isOAuthClientConfigured, toSocialProviders, toSuspensionRefusal
+} from './auth.js';
 
 const { DB: db } = env;
 
@@ -81,5 +83,50 @@ describe('createAuth', () => {
 		}));
 
 		expect(response.status).toBe(404);
+	});
+});
+
+describe('toSuspensionRefusal', () => {
+	/**
+	 * Builds the request of a sign-in link, as Better Auth hands it to the hook.
+	 *
+	 * @param {Record<string, string>} query - Query of the link.
+	 * @returns {Object} The request, whose redirect gives back its address.
+	 */
+	const toLinkRequest = query => ({
+		path: '/magic-link/verify',
+		query,
+		context: { baseURL: `${SITE_ORIGIN}/api/auth` },
+		redirect: url => ({ redirectedTo: url })
+	});
+
+	it('sends the link back to the page that asked for it, with the code', () => {
+		const refusal = toSuspensionRefusal(toLinkRequest({ callbackURL: '/me/boards', errorCallbackURL: '/signin?next=%2Fme%2Fboards' }));
+
+		expect(refusal).toEqual({ redirectedTo: `${SITE_ORIGIN}/signin?next=%2Fme%2Fboards&error=ACCOUNT_SUSPENDED` });
+	});
+
+	it('sends the link back to its page when it names no page for the errors, as Better Auth does', () => {
+		expect(toSuspensionRefusal(toLinkRequest({ callbackURL: '/me/boards' })))
+			.toEqual({ redirectedTo: `${SITE_ORIGIN}/me/boards?error=ACCOUNT_SUSPENDED` });
+		expect(toSuspensionRefusal(toLinkRequest({}))).toEqual({ redirectedTo: `${SITE_ORIGIN}/?error=ACCOUNT_SUSPENDED` });
+	});
+
+	it('replaces the error that the page already carries', () => {
+		const refusal = toSuspensionRefusal(toLinkRequest({ errorCallbackURL: '/signin?error=EXPIRED_TOKEN' }));
+
+		expect(refusal).toEqual({ redirectedTo: `${SITE_ORIGIN}/signin?error=ACCOUNT_SUSPENDED` });
+	});
+
+	it.each([
+		['the return from GitHub', { path: '/callback/github', query: { code: 'x' } }],
+		['a request without its path', { query: {} }],
+		['no request', null],
+		['a missing request', undefined]
+	])('answers 403 with the code to %s', (label, context) => {
+		const refusal = toSuspensionRefusal(context);
+
+		expect(refusal.statusCode).toBe(403);
+		expect(refusal.body).toMatchObject({ code: 'ACCOUNT_SUSPENDED', message: 'this account is suspended' });
 	});
 });
