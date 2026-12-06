@@ -31,6 +31,7 @@ import { DELETE_CONFIRMATION, MEMBER_API_PATH } from './constants';
  * @property {string} role - `member`, `author` or `owner`.
  * @property {string | null} [signInMethod] - How their session was opened: `github`, `google`,
  *   `email`, or null when the API does not know it.
+ * @property {number} [pluginCount] - Count of the plugins of the library credited to them.
  */
 
 /**

@@ -11,6 +11,7 @@ import {
 import { insertPlugin } from './plugin-writes.js';
 import {
 	buildPluginWhere,
+	countMemberPlugins,
 	findPluginFacets,
 	findPluginPage,
 	toOrderByClause,
@@ -104,6 +105,18 @@ describe('buildPluginWhere', () => {
 		['null', null]
 	])('leaves out %s', (_, ids) => {
 		expect(buildPluginWhere({ ids })).toEqual({ clause: '', params: [] });
+	});
+});
+
+describe('countMemberPlugins', () => {
+	it.each([['a member without plugins', 'no-such-member'], ['an empty id', '']])('counts none for %s', async (description, memberId) => {
+		await expect(countMemberPlugins({ db, memberId })).resolves.toBe(0);
+	});
+
+	it('rejects with a database error when D1 fails', async () => {
+		const brokenDb = { prepare: () => { throw new Error('D1 down'); } };
+
+		await expect(countMemberPlugins({ db: brokenDb, memberId: 'member-1' })).rejects.toThrow();
 	});
 });
 

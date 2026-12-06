@@ -24,6 +24,7 @@ import {
 import { deleteAccount, exportAccount, updateDisplayName } from '../db/accounts.js';
 import { createBoard, deleteBoard, importBoards, listBoards, updateBoard } from '../db/boards.js';
 import { addFavourite, importFavourites, listFavourites, removeFavourite } from '../db/favourites.js';
+import { countMemberPlugins } from '../db/plugins.js';
 import { listSubmissionImageKeys } from '../db/submissions.js';
 import { createNotifier, toAccountDeletedEmail } from '../email.js';
 import { InvalidInputError } from '../errors.js';
@@ -112,7 +113,7 @@ const readPluginIdParameter = value => {
 
 /**
  * Builds the router of the signed-in member, under `/api/me`:
- * - `GET /me`: the member;
+ * - `GET /me`: the member, with how their session was opened and the count of their plugins;
  * - `PATCH /me`: changes their display name, from a JSON body `{ name }`;
  * - `GET /me/boards`: their pedalboards, the last changed first;
  * - `POST /me/boards`: saves a pedalboard, from `{ name, pedals, description?, isPublic? }`;
@@ -147,9 +148,12 @@ export const createMeRouter = ({
 	router.use(createSubmissionsRouter({ db, images }));
 
 	// With how the session was opened, which the account settings start again when disconnecting a
-	// sign-in method needs a recent session: none for a fixed local member
-	router.get(ME_ROUTE, (req, res) => {
-		res.json({ msg: MESSAGES.memberFound, data: { ...res.locals.member, signInMethod: res.locals.signInMethod ?? null } });
+	// sign-in method needs a recent session (none for a fixed local member), and the count of the
+	// plugins credited to the member, which the settings give an author
+	router.get(ME_ROUTE, async (req, res) => {
+		const { member, signInMethod = null } = res.locals;
+		const pluginCount = await countMemberPlugins({ db, memberId: member.id });
+		res.json({ msg: MESSAGES.memberFound, data: { ...member, signInMethod, pluginCount } });
 	});
 
 	router.patch(ME_ROUTE, express.json({ limit: MAX_ACCOUNT_BODY }), async (req, res) => {

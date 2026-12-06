@@ -164,6 +164,17 @@ describe('AccountSettings', () => {
     expect(within(plugins).getByRole('link', { name: 'My plugins' }).getAttribute('href')).toBe('http://localhost:3002/my-plugins');
   });
 
+  it.each([[1, 'You are the author of 1 plugin.'], [2, 'You are the author of 2 plugins.']])('tells an author of %i plugins their count, with no other request', async (pluginCount, text) => {
+    answerRoutes(memberRoutes({ profile: { ...PROFILE, role: 'author', pluginCount } }));
+    await renderPage({ account: { ...SIGNED_IN, member: { ...SIGNED_IN.member, role: 'author' } } });
+
+    const plugins = screen.getByRole('region', { name: 'Plugins' });
+
+    expect(plugins.textContent).toContain(`${text} Changes you propose go through a quick review before they go live.`);
+    expect(window.fetch.mock.calls.map(([url, init]) => `${init?.method ?? 'GET'} ${new URL(url, 'http://localhost').pathname}`))
+      .toEqual(['GET /api/me', 'GET /api/auth/list-accounts']);
+  });
+
   it('marks the section that the address names', async () => {
     answerRoutes(memberRoutes());
     await renderPage({ entry: '/me/settings#your-data' });

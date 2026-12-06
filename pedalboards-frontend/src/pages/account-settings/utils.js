@@ -1,5 +1,11 @@
 // Constants
-import { PLUGINS_TEXTS, SECTION_LIST, SECTIONS } from './constants';
+import { MEMBER_ROLES } from '../../redux/account/constants';
+import {
+  AUTHOR_COUNT_TEXT_START, AUTHOR_REVIEW_TEXT, PLUGIN_WORD, PLUGINS_TEXTS, SECTION_LIST, SECTIONS
+} from './constants';
+
+// Utils
+import { countWords } from '../../utils/board-meta';
 
 /**
  * Picks the section that the side list marks as current: the one that the hash of the address
@@ -26,12 +32,24 @@ export const toSectionList = role => SECTION_LIST.filter(section => (
 ));
 
 /**
- * Gives the sentence of the Plugins section for a role.
+ * Gives the sentence of the Plugins section for a role: an author reads how many of their plugins
+ * are in the library, when the API gives that count.
  *
- * @param {unknown} role - Role of the member.
+ * @param {Object} [params]
+ * @param {unknown} [params.role] - Role of the member.
+ * @param {unknown} [params.pluginCount] - Count of the plugins credited to them, as `GET /api/me`
+ *   gives it; missing from an older API.
  * @returns {string} The sentence, or an empty text for a role without the section.
+ * @example
+ * toPluginsText({ role: 'author', pluginCount: 2 });
+ * // 'You are the author of 2 plugins. Changes you propose go through a quick review before they go live.'
  */
-export const toPluginsText = role => (Object.hasOwn(PLUGINS_TEXTS, role) ? PLUGINS_TEXTS[role] : '');
+export const toPluginsText = ({ role, pluginCount } = {}) => {
+  if (!Object.hasOwn(PLUGINS_TEXTS, role)) return '';
+  const hasCount = role === MEMBER_ROLES.AUTHOR && Number.isInteger(pluginCount) && pluginCount > 0;
+  if (!hasCount) return PLUGINS_TEXTS[role];
+  return `${AUTHOR_COUNT_TEXT_START} ${countWords({ count: pluginCount, word: PLUGIN_WORD })}. ${AUTHOR_REVIEW_TEXT}`;
+};
 
 export const pickActiveSectionId = ({ hash, sections }) => {
   if (!Array.isArray(sections)) return undefined;

@@ -132,6 +132,36 @@ afterAll(async () => {
 	await cleanAccounts(db);
 });
 
+describe('GET /api/me', () => {
+	const CREDITED_IDS = ['abgate', 'mda-ambience'];
+
+	it('counts no plugin for a member who has none', async () => {
+		const member = await signIn('no-plugin');
+
+		const { status, body } = await call({ cookie: member.cookie, path: '/me' });
+
+		expect(status).toBe(200);
+		expect(body.data).toMatchObject({ id: member.id, pluginCount: 0 });
+	});
+
+	it('counts the plugins credited to an author, and theirs only', async () => {
+		const author = await signIn('two-plugins');
+		const other = await signIn('one-plugin');
+		await db.prepare('UPDATE plugins SET memberId = ? WHERE id IN (?, ?)').bind(author.id, ...CREDITED_IDS).run();
+		await db.prepare("UPDATE plugins SET memberId = ? WHERE id = 'c-autofilter'").bind(other.id).run();
+
+		try {
+			const mine = await call({ cookie: author.cookie, path: '/me' });
+			const theirs = await call({ cookie: other.cookie, path: '/me' });
+
+			expect(mine.body.data.pluginCount).toBe(2);
+			expect(theirs.body.data.pluginCount).toBe(1);
+		} finally {
+			await db.prepare('UPDATE plugins SET memberId = NULL WHERE memberId IN (?, ?)').bind(author.id, other.id).run();
+		}
+	});
+});
+
 describe('GET /api/me/export', () => {
 	it('gives the member a file of their data', async () => {
 		const lea = await signIn('export');

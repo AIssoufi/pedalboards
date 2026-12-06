@@ -188,6 +188,20 @@ export const countPlugins = ({ db, filters }) => queryDatabase(async () => {
 });
 
 /**
+ * Counts the plugins of the library credited to a member, which the account settings give an
+ * author.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins.
+ * @param {string} params.memberId - Id of the member.
+ * @returns {Promise<number>} The number of their plugins, 0 without any.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const countMemberPlugins = ({ db, memberId }) => queryDatabase(async () => (
+	db.prepare('SELECT COUNT(*) AS count FROM plugins WHERE memberId = ?').bind(memberId).first('count')
+));
+
+/**
  * Reads the facets of the plugins: each brand and each category, with the number of plugins that
  * have it, sorted by name whatever the case of ASCII letters. An empty brand or category is left
  * out.
