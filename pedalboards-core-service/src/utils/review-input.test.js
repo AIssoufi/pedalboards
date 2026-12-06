@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_DECISION_NOTE_LENGTH, MAX_HIDING_REASON_LENGTH, MAX_MEMBER_QUERY_LENGTH } from '../constants.js';
+import {
+	MAX_DECISION_NOTE_LENGTH, MAX_HIDING_REASON_LENGTH, MAX_MEMBER_QUERY_LENGTH, MAX_SUSPENSION_REASON_LENGTH
+} from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import {
 	readBoardHiding, readDecision, readMemberChange, readMemberQuery, readQueueStatus
@@ -94,10 +96,42 @@ describe('readMemberChange', () => {
 	it.each([
 		[{ role: 'author' }],
 		[{ role: 'member' }],
-		[{ status: 'suspended' }],
 		[{ status: 'active' }]
 	])('reads %j', (change) => {
 		expect(readMemberChange(change)).toEqual(change);
+	});
+
+	it('reads a suspension with its reason, trimmed, over several lines', () => {
+		expect(readMemberChange({ status: 'suspended', reason: '  Spam.\nAgain.  ' })).toEqual({ status: 'suspended', reason: 'Spam.\nAgain.' });
+	});
+
+	it('takes a reason as long as the limit, emoji counted as one', () => {
+		const reason = '🎸'.repeat(MAX_SUSPENSION_REASON_LENGTH);
+
+		expect(readMemberChange({ status: 'suspended', reason })).toEqual({ status: 'suspended', reason });
+	});
+
+	it.each([
+		['without a reason', { status: 'suspended' }, 'Suspending a member needs a reason, which they read by email'],
+		['with an empty reason', { status: 'suspended', reason: '' }, 'Suspending a member needs a reason, which they read by email'],
+		['with a blank reason', { status: 'suspended', reason: ' \n ' }, 'Suspending a member needs a reason, which they read by email'],
+		['with a reason that is not a text', { status: 'suspended', reason: ['Spam.'] }, 'Suspending a member needs a reason, which they read by email'],
+		['with a reason too long', { status: 'suspended', reason: 'a'.repeat(MAX_SUSPENSION_REASON_LENGTH + 1) }, 'A reason holds up to 500 characters'],
+		['with a control character', { status: 'suspended', reason: 'Spam\u0000' }, 'A reason holds no control character']
+	])('refuses a suspension %s', (label, change, message) => {
+		expect(() => readMemberChange(change)).toThrow(new InvalidInputError(message));
+	});
+
+	it.each([
+		['a restoration', { status: 'active', reason: 'Back.' }],
+		['a role', { role: 'author', reason: 'Good plugins.' }],
+		['a role, even with an empty reason', { role: 'member', reason: '' }]
+	])('refuses a reason with %s', (label, change) => {
+		expect(() => readMemberChange(change)).toThrow(new InvalidInputError('Only a suspension takes a reason'));
+	});
+
+	it('names the change before the reason when the change is wrong', () => {
+		expect(() => readMemberChange({ status: 'banned' })).toThrow(/either a role/);
 	});
 
 	it.each([

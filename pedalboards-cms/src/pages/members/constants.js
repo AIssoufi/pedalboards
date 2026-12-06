@@ -68,18 +68,22 @@ export const ROLE_ACTIONS = Object.freeze({
   }
 });
 
-/** Actions on the status of a member, by their current status: the change asked for and its toast */
+/**
+ * Actions on the status of a member, by their current status: the change asked for and its toast.
+ * A suspension first asks for the reason that the member reads by email (#333); both send one.
+ */
 export const STATUS_ACTIONS = Object.freeze({
   [ACCOUNT_STATUSES.active]: {
     text: 'Suspend',
     change: { status: ACCOUNT_STATUSES.suspended },
-    toast: name => `${name} is suspended`,
-    isDanger: true
+    toast: name => `${name} is suspended. They get an email with your reason.`,
+    isDanger: true,
+    needsReason: true
   },
   [ACCOUNT_STATUSES.suspended]: {
     text: 'Restore',
     change: { status: ACCOUNT_STATUSES.active },
-    toast: name => `${name} is restored`,
+    toast: name => `${name} is restored. They get an email.`,
     isDanger: false
   }
 });

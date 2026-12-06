@@ -13,7 +13,8 @@ import {
 	RESEND_API_URL,
 	SITE_MY_BOARDS_PATH,
 	SITE_NAME,
-	SITE_PLUGIN_PATH
+	SITE_PLUGIN_PATH,
+	SITE_SIGN_IN_PATH
 } from './constants.js';
 
 /**
@@ -330,6 +331,43 @@ export const toBoardShownEmail = ({ to, boardName, slug, siteOrigin }) => render
 	heading: `${boardName} is public again`,
 	paragraphs: ['The owner showed your pedalboard again: its link works for everyone.'],
 	action: { text: 'See it on the site', url: toAddress({ origin: siteOrigin, path: `${BOARD_PAGE_PATH_START}${slug}` }) }
+});
+
+/**
+ * Writes the email that tells a member that the owner suspended their account, with the reason and
+ * the address to contest it (decision E2 of docs/design/accounts/README.md). It has no button: a
+ * suspended member cannot sign in.
+ *
+ * @param {Object} params
+ * @param {string} params.to - Address of the member.
+ * @param {string} params.reason - Why the owner suspended them.
+ * @returns {Email} The email.
+ */
+export const toSuspensionEmail = ({ to, reason }) => renderEmail({
+	to,
+	subject: `Your ${SITE_NAME} account is suspended`,
+	heading: 'Your account is suspended',
+	paragraphs: [
+		'The owner suspended your account: you are signed out and cannot sign in, your public pedalboards no longer show to anyone, and your proposals are paused.',
+		`Their reason is below. To contest it, write to ${CONTACT_ADDRESS}.`
+	],
+	note: reason
+});
+
+/**
+ * Writes the email that tells a suspended member that the owner restored their account.
+ *
+ * @param {Object} params
+ * @param {string} params.to - Address of the member.
+ * @param {string} [params.siteOrigin] - Origin of the site.
+ * @returns {Email} The email.
+ */
+export const toRestorationEmail = ({ to, siteOrigin }) => renderEmail({
+	to,
+	subject: `Your ${SITE_NAME} account is active again`,
+	heading: 'Your account is active again',
+	paragraphs: ['The owner restored your account: you can sign in again, and your public pedalboards show to everyone again.'],
+	action: { text: 'Sign in', url: toAddress({ origin: siteOrigin, path: SITE_SIGN_IN_PATH }) }
 });
 
 /**

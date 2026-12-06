@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef } from 'react';
 
 // Constants
-import { CONFIRM_TONES } from './constants';
+import { AUTOFOCUS_SELECTOR, CONFIRM_TONES } from './constants';
 
 // Utils
 import { isNonEmptyText } from '../../utils/text';
@@ -21,8 +21,15 @@ import './style.scss';
  *   red, for an action that cannot be undone.
  * @property {boolean} [isBusy=false] - Whether the confirmed action runs: both buttons, and Escape,
  *   do nothing until it ends, and keep the focus where it is.
+ * @property {string} [busyText] - Text of the confirm button while the action runs; its own text
+ *   without it.
+ * @property {boolean} [isConfirmDisabled=false] - Whether the action waits for something, such as a
+ *   field to fill: the confirm button does nothing until then.
  * @property {string} [error=''] - Why the confirmed action failed, read at once by screen readers.
  * @property {import('react').ReactNode} [media] - Picture beside the question, such as the pedal.
+ * @property {import('react').ReactNode} [children] - Content between the question and the
+ *   buttons, such as a field. Its element marked with `data-autofocus="true"` takes the focus in
+ *   place of the cancel button.
  * @property {() => void} [onCancel] - Called by the cancel button and by Escape.
  * @property {() => void} [onConfirm] - Called by the confirm button.
  */
@@ -38,13 +45,15 @@ const callIfFunction = callback => {
 
 /**
  * The open dialog: a modal `alertdialog` that takes the focus on its cancel button, so that
- * Enter never confirms by mistake, and gives it back to the element that had it once it closes.
+ * Enter never confirms by mistake, or on the field of its content to fill first, and gives it
+ * back to the element that had it once it closes.
  *
  * @param {ConfirmDialogProps} props
  * @returns {import('react').ReactElement} The dialog.
  */
 const OpenDialog = ({
-  title, description, cancelText, confirmText, tone, isBusy, error, media, onCancel, onConfirm
+  title, description, cancelText, confirmText, busyText, tone, isBusy, isConfirmDisabled, error, media, children,
+  onCancel, onConfirm
 }) => {
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
@@ -56,7 +65,8 @@ const OpenDialog = ({
     const opener = document.activeElement;
 
     dialog.showModal();
-    cancelRef.current.focus();
+    const field = dialog.querySelector(AUTOFOCUS_SELECTOR);
+    (field instanceof HTMLElement ? field : cancelRef.current).focus();
 
     return () => {
       dialog.close();
@@ -68,6 +78,8 @@ const OpenDialog = ({
   const answer = callback => {
     if (isBusy !== true) callIfFunction(callback);
   };
+  const canConfirm = isBusy !== true && isConfirmDisabled !== true;
+  const hasBusyText = isBusy === true && isNonEmptyText(busyText);
 
   // Escape asks to cancel: the dialog stays open until its owner closes it
   const handleKeyDown = event => {
@@ -100,6 +112,7 @@ const OpenDialog = ({
           {isNonEmptyText(error) && <p className="confirm-dialog-error" role="alert">{error}</p>}
         </div>
       </div>
+      {children && <div className="confirm-dialog-content">{children}</div>}
       <div className="confirm-dialog-actions">
         <button
           ref={cancelRef}
@@ -114,10 +127,13 @@ const OpenDialog = ({
           type="button"
           className="btn confirm-dialog-confirm"
           data-tone={tone}
-          aria-disabled={isBusy === true}
-          onClick={() => answer(onConfirm)}
+          data-waiting={isConfirmDisabled === true || undefined}
+          aria-disabled={!canConfirm}
+          onClick={() => {
+            if (canConfirm) callIfFunction(onConfirm);
+          }}
         >
-          {confirmText}
+          {hasBusyText ? busyText : confirmText}
         </button>
       </div>
     </dialog>
@@ -125,8 +141,8 @@ const OpenDialog = ({
 };
 
 /**
- * Dialog that asks before an action: leaving a form with changes, deleting a plugin. It renders
- * nothing while closed.
+ * Dialog that asks before an action: leaving a form with changes, deleting a plugin, suspending a
+ * member with a reason. It renders nothing while closed.
  *
  * @param {ConfirmDialogProps} props - The question, the texts of the buttons and the callbacks.
  * @returns {import('react').ReactElement|null} The dialog, or nothing.
@@ -137,10 +153,13 @@ const ConfirmDialog = ({
   description = '',
   cancelText = 'Cancel',
   confirmText = 'Confirm',
+  busyText = '',
   tone = CONFIRM_TONES.DEFAULT,
   isBusy = false,
+  isConfirmDisabled = false,
   error = '',
   media = null,
+  children = null,
   onCancel,
   onConfirm
 }) => {
@@ -152,13 +171,17 @@ const ConfirmDialog = ({
       description={description}
       cancelText={cancelText}
       confirmText={confirmText}
+      busyText={busyText}
       tone={tone}
       isBusy={isBusy}
+      isConfirmDisabled={isConfirmDisabled}
       error={error}
       media={media}
       onCancel={onCancel}
       onConfirm={onConfirm}
-    />
+    >
+      {children}
+    </OpenDialog>
   );
 };
 

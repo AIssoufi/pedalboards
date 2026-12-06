@@ -10,6 +10,8 @@ import {
 	toAccountDeletedEmail,
 	toAuthorRoleEmail,
 	toBoardHiddenEmail,
+	toRestorationEmail,
+	toSuspensionEmail,
 	toBoardShownEmail,
 	toDecisionEmail,
 	toSignInEmail
@@ -179,6 +181,47 @@ describe('toAuthorRoleEmail', () => {
 
 		expect(email.subject).toBe('You can now propose plugins on Pedalboards');
 		expect(email.text).toContain('Open your plugins: https://admin.pedalboards.issoufi.fr/my-plugins');
+	});
+});
+
+describe('toSuspensionEmail', () => {
+	const REASON = 'Spam in <every> board.\nAgain and again.';
+
+	it('tells that the account is suspended, quotes the reason, and gives the address to contest it', () => {
+		const email = toSuspensionEmail({ to: 'lea@accounts.test', reason: REASON });
+
+		expect(email.to).toBe('lea@accounts.test');
+		expect(email.subject).toBe('Your Pedalboards account is suspended');
+		expect(email.text).toContain('Your account is suspended');
+		expect(email.text).toContain('you are signed out and cannot sign in');
+		expect(email.text).toContain('your public pedalboards no longer show to anyone');
+		expect(email.text).toContain('To contest it, write to contact@issoufi.fr.');
+		expect(email.text).toContain('> Spam in <every> board.\n> Again and again.');
+		expect(email.html).toContain('Spam in &lt;every&gt; board.<br>Again and again.');
+	});
+
+	it('has no button, as a suspended member cannot sign in', () => {
+		const email = toSuspensionEmail({ to: 'lea@accounts.test', reason: 'Spam.' });
+
+		expect(email.html).not.toContain('<a ');
+	});
+});
+
+describe('toRestorationEmail', () => {
+	it('tells that the account is active again, with a button to sign in', () => {
+		const email = toRestorationEmail({ to: 'lea@accounts.test', siteOrigin: SITE });
+
+		expect(email.to).toBe('lea@accounts.test');
+		expect(email.subject).toBe('Your Pedalboards account is active again');
+		expect(email.text).toContain('you can sign in again');
+		expect(email.text).toContain('Sign in: https://pedalboards.issoufi.fr/signin');
+		expect(email.html).toContain('href="https://pedalboards.issoufi.fr/signin"');
+	});
+
+	it('leaves the button out without the origin of the site', () => {
+		const email = toRestorationEmail({ to: 'lea@accounts.test' });
+
+		expect(email.html).not.toContain('<a ');
 	});
 });
 

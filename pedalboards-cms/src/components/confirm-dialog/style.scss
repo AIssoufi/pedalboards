@@ -39,6 +39,10 @@
   line-height: 1.5;
 }
 
+.confirm-dialog-content {
+  margin-top: 16px;
+}
+
 .confirm-dialog-error {
   margin: 10px 0 0;
   color: var(--pb-danger-text);
@@ -61,6 +65,11 @@
     &[aria-disabled='true'] {
       cursor: wait;
       opacity: 0.6;
+    }
+
+    // Waiting for its field, not for the action
+    &[data-waiting='true'][aria-disabled='true'] {
+      cursor: not-allowed;
     }
   }
 
