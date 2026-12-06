@@ -32,14 +32,18 @@ const SITE_HEADERS = {
 	ETag: '"site-page"'
 };
 
+// The same page as the site serves it since #214, without the og:url of its home page
+const SITE_PAGE_WITHOUT_URL = SITE_PAGE.replace(/<meta property="og:url"[^>]*>\n/, '');
+
 /**
  * Builds a reader of the page of the site that records the addresses it reads.
  *
  * @param {Object} [params]
  * @param {number} [params.status] - Status of the page, 200 by default.
+ * @param {string} [params.page] - HTML of the page, SITE_PAGE by default.
  * @returns {import('vitest').Mock} The reader.
  */
-const createPageReader = ({ status = 200 } = {}) => vi.fn(async () => new Response(SITE_PAGE, { status, headers: SITE_HEADERS }));
+const createPageReader = ({ status = 200, page = SITE_PAGE } = {}) => vi.fn(async () => new Response(page, { status, headers: SITE_HEADERS }));
 
 /**
  * Serves the page of a path, with a reader of the page of the site.
@@ -125,6 +129,23 @@ describe('serveBoardPage', () => {
 		expect(readTag({ html, selector: 'property="og:url"' })).toBe(`${SITE_ORIGIN}/b/${PUBLIC_SLUG}`);
 		expect(readTag({ html, selector: 'property="og:image"' })).toBe(`${SITE_ORIGIN}/social-preview.jpg`);
 		expect(html).toContain('<div id="root"></div>');
+	});
+
+	it('adds the address of the board to a page that declares none, as the site serves it', async () => {
+		expect(SITE_PAGE_WITHOUT_URL).not.toContain('og:url');
+
+		const { html } = await serve({ path: `/b/${PUBLIC_SLUG}`, fetchPage: createPageReader({ page: SITE_PAGE_WITHOUT_URL }) });
+
+		expect(html.match(/property="og:url"/g)).toHaveLength(1);
+		expect(readTag({ html, selector: 'property="og:url"' })).toBe(`${SITE_ORIGIN}/b/${PUBLIC_SLUG}`);
+		expect(html.indexOf('property="og:url"')).toBeLessThan(html.indexOf('</head>'));
+	});
+
+	it('replaces the og:url of the home page, so that the page declares one address alone', async () => {
+		const { html } = await serve({ path: `/b/${PUBLIC_SLUG}` });
+
+		expect(html.match(/property="og:url"/g)).toHaveLength(1);
+		expect(html).not.toContain(`content="${SITE_ORIGIN}/"`);
 	});
 
 	it('gives the address without its trailing slash', async () => {

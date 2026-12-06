@@ -19,6 +19,17 @@ const NOT_FOUND_STATUS = 404;
 /** Header of the page that names its content, which the new content no longer matches */
 const ETAG_HEADER = 'ETag';
 
+/** Characters that end or open markup in a quoted attribute, and how they are written there */
+const ATTRIBUTE_ESCAPES = Object.freeze({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' });
+
+/**
+ * Writes a text so that it stays the value of a quoted attribute of new markup.
+ *
+ * @param {string} value - The text.
+ * @returns {string} The text, its `&`, `"`, `<` and `>` escaped.
+ */
+const escapeAttribute = value => value.replace(/[&"<>]/g, character => ATTRIBUTE_ESCAPES[character]);
+
 /**
  * Reads the page of the site from Pages.
  *
@@ -76,7 +87,10 @@ const toContentWriter = content => ({
 });
 
 /**
- * Writes the title and the Open Graph tags of a public pedalboard into the page of the site.
+ * Writes the title and the Open Graph tags of a public pedalboard into the page of the site. The
+ * page declares no `og:url`, as every address of the site serves it (#214): the Worker adds the
+ * address of the board at the end of the head, and removes any `og:url` that the page still holds,
+ * so that a preview never cites another page.
  *
  * @param {Object} params
  * @param {Response} params.page - Page of the site.
@@ -96,7 +110,16 @@ const writeBoardTags = ({ page, board, url }) => {
 		.on('meta[name="description"]', toContentWriter(description))
 		.on('meta[property="og:title"]', toContentWriter(board.name))
 		.on('meta[property="og:description"]', toContentWriter(description))
-		.on('meta[property="og:url"]', toContentWriter(url))
+		.on('meta[property="og:url"]', {
+			element: element => {
+				element.remove();
+			}
+		})
+		.on('head', {
+			element: element => {
+				element.append(`<meta property="og:url" content="${escapeAttribute(url)}">`, { html: true });
+			}
+		})
 		.transform(page);
 	return new Response(rewritten.body, { status: page.status, headers: toPageHeaders(page) });
 };

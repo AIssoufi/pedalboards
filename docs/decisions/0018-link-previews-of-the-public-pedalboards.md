@@ -25,9 +25,11 @@
   `serveBoardPage` before Express, and every other one to the Express app as before.
 - `serveBoardPage` reads the page of the site at `/`, which none of its routes covers, so that a
   change of routing could never make it call itself. It reads the board by its slug as
-  `GET /api/boards/:slug` does, then writes the `<title>`, the `description` and the `og:title`,
-  `og:description` and `og:url` tags of the board into the page with `HTMLRewriter`, as it
-  streams. The image stays the preview of the site.
+  `GET /api/boards/:slug` does, then writes the `<title>`, the `description` and the `og:title`
+  and `og:description` tags of the board into the page with `HTMLRewriter`, as it streams. It
+  adds the `og:url` of the board at the end of the head, as the page of the site declares none
+  ([#214](https://github.com/AIssoufi/pedalboards/issues/214)), and removes any other. The image
+  stays the preview of the site.
 - The description of the preview is that of the board, on one line and cut at 200 characters,
   or else a sentence on its chain and its author: "A pedalboard of 4 pedals by Léa Martin, shared
   on Pedalboards."
