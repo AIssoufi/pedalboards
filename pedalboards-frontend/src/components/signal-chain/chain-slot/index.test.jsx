@@ -1,5 +1,6 @@
 // Dependencies
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 // Components
 import ChainSlot from '.';
@@ -20,12 +21,13 @@ const SLOT = { id: 'c-autofilter', isOn: true, plugin: AUTOFILTER };
 /**
  * Renders a slot in its list, with spies for its handlers.
  *
- * @param {Object} [props] - Props of the slot, over a middle slot of three that is on.
+ * @param {Object} [props] - Props of the slot, over a middle slot of three that is on, and the
+ *   `wrapper` of the render, such as a router for a linked pedal.
  * @returns {Object} The spies, by handler.
  */
-const renderSlot = (props = {}) => {
+const renderSlot = ({ wrapper, ...props } = {}) => {
   const handlers = { onSelect: vi.fn(), onToggleBypass: vi.fn(), onMove: vi.fn(), onRemove: vi.fn() };
-  render(<ul><ChainSlot slot={SLOT} index={1} count={3} {...handlers} {...props} /></ul>);
+  render(<ul><ChainSlot slot={SLOT} index={1} count={3} {...handlers} {...props} /></ul>, { wrapper });
   return handlers;
 };
 
@@ -119,6 +121,17 @@ describe('ChainSlot', () => {
 
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['AutoFilter']);
     expect(screen.getByText('BYPASS').tagName).toBe('SPAN');
+  });
+
+  it('links a shared pedal to the page of its plugin, without selecting it', () => {
+    const { onSelect } = renderSlot({ isReadOnly: true, isLinked: true, wrapper: MemoryRouter });
+
+    const link = screen.getByRole('link', { name: 'AutoFilter' });
+    fireEvent.click(link);
+
+    expect(link.getAttribute('href')).toBe('/plugin/c-autofilter');
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('draws a pedal for a plugin without a picture', () => {

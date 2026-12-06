@@ -1,0 +1,128 @@
+@use '../../styles/controls';
+
+$narrow-max-width: 599px;
+$aside-width: 326px;
+$stacked-max-width: 899px;
+
+.public-board-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 36px 0 72px;
+
+  @media (max-width: $narrow-max-width) {
+    padding-top: 24px;
+  }
+
+  .details-breadcrumb {
+    margin-bottom: 0;
+  }
+}
+
+.public-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.public-board-title {
+  min-width: 0;
+}
+
+.public-board-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-board-heading {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 34px;
+  }
+}
+
+.public-board-error {
+  margin: 0;
+  color: var(--pb-error-text);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.public-board-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, $aside-width);
+  align-items: start;
+  gap: 16px;
+
+  @media (max-width: $stacked-max-width) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The other boards fill the row when the board has no description
+  > .other-boards:only-child {
+    grid-column: 1 / -1;
+    max-width: $aside-width;
+  }
+}
+
+.public-board-about {
+  padding: 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.public-board-about-title {
+  margin: 0 0 8px;
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.public-board-description {
+  margin: 0;
+  color: var(--pb-text-2);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.public-board-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.public-board-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
+  border-radius: var(--pb-radius-field);
+}
+
+.public-board-failed-text {
+  flex: 1;
+  margin: 0;
+  color: var(--pb-error-text);
+}
+
+.public-board-retry {
+  @include controls.secondary-button;
+}

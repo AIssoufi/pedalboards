@@ -16,10 +16,12 @@ const NO_SLOTS = [];
  * Props of {@link SignalChain}.
  *
  * @typedef {Object} SignalChainProps
- * @property {Array<import('../utils').ChainSlot>} [slots=[]] - Pedals of the chain, in order.
+ * @property {Array<import('./utils').ChainSlot>} [slots=[]] - Pedals of the chain, in order.
  * @property {string | null} [selectedId=null] - Id of the pedal that the side panel shows.
  * @property {boolean} [isReadOnly=false] - Whether the chain is a shared one, which the visitor
  *   cannot change.
+ * @property {boolean} [hasPedalLinks=false] - Whether each pedal links to the page of its plugin,
+ *   rather than selecting it. The chain then renders inside a router.
  * @property {(id: string) => void} [onSelect] - Called with the id of a pedal that is clicked.
  * @property {(id: string) => void} [onToggleBypass] - Called with the id of a pedal to bypass or
  *   turn on.
@@ -50,6 +52,7 @@ const SignalChain = ({
   slots = NO_SLOTS,
   selectedId = null,
   isReadOnly = false,
+  hasPedalLinks = false,
   onSelect,
   onToggleBypass,
   onMove,
@@ -80,6 +83,7 @@ const SignalChain = ({
                   isSelected={slot.id === selectedId}
                   isAfterBypass={index > 0 && !slotList[index - 1].isOn}
                   isReadOnly={isReadOnly}
+                  isLinked={hasPedalLinks}
                   onSelect={onSelect}
                   onToggleBypass={onToggleBypass}
                   onMove={onMove}

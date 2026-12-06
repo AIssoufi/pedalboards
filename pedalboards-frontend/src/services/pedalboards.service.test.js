@@ -140,6 +140,20 @@ describe('findPluginsByIds', () => {
   });
 });
 
+describe('getPublicBoard', () => {
+  it('reads a public pedalboard by its slug', async () => {
+    await PedalboardService.getPublicBoard('k7mq2x9pa4re');
+
+    expect(new URL(fetchedUrl()).pathname).toMatch(/\/api\/boards\/k7mq2x9pa4re$/);
+  });
+
+  it('keeps a slug edited by hand in one path segment', async () => {
+    await PedalboardService.getPublicBoard('a/b?c');
+
+    expect(fetchedUrl()).toMatch(/\/api\/boards\/a%2Fb%3Fc$/);
+  });
+});
+
 describe('getFacets', () => {
   it('reads the facets of the API', async () => {
     await PedalboardService.getFacets();

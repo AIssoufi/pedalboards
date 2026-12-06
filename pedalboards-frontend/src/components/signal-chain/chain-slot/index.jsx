@@ -1,11 +1,14 @@
+// Dependencies
+import { Link } from 'react-router';
+
 // Components
-import GhostPedal from '../../../../components/ghost-pedal';
+import GhostPedal from '../../ghost-pedal';
 
 // Hooks
 import useFocusAfterMove from './hooks/useFocusAfterMove';
 
 // Constants
-import { GHOST_PEDAL_TONES } from '../../../../components/ghost-pedal/constants';
+import { GHOST_PEDAL_TONES } from '../../ghost-pedal/constants';
 import {
   BYPASS_TEXT,
   EARLIER_ICON_PATH,
@@ -20,9 +23,10 @@ import {
 } from './constants';
 
 // Utils
-import { getPluginTitle } from '../../../../utils/plugin-title';
-import { isNonBlankText } from '../../../../utils/text';
-import { formatPosition } from '../../utils';
+import { buildPluginPathname } from '../../../utils/plugin-pathname';
+import { getPluginTitle } from '../../../utils/plugin-title';
+import { isNonBlankText } from '../../../utils/text';
+import { formatPosition } from '../utils';
 import { buildBypassLabel, pickPedalPicture } from './utils';
 
 // Style
@@ -57,7 +61,7 @@ const renderIcon = path => (
  * Props of {@link ChainSlot}.
  *
  * @typedef {Object} ChainSlotProps
- * @property {import('../../utils').ChainSlot} [slot] - Pedal of the slot and its plugin.
+ * @property {import('../utils').ChainSlot} [slot] - Pedal of the slot and its plugin.
  * @property {number} [index=0] - Place of the pedal in the chain, from 0.
  * @property {number} [count=1] - Number of pedals of the chain, which ends the moves.
  * @property {boolean} [isSelected=false] - Whether the side panel shows this pedal.
@@ -65,6 +69,8 @@ const renderIcon = path => (
  *   the cable that reaches it.
  * @property {boolean} [isReadOnly=false] - Whether the chain is a shared one: its state shows
  *   without a button, and the slot has no move nor remove buttons.
+ * @property {boolean} [isLinked=false] - Whether the pedal links to the page of its plugin, rather
+ *   than selecting it. The slot then renders inside a router.
  * @property {(id: string) => void} [onSelect] - Called with the id of the plugin when the pedal is
  *   clicked.
  * @property {(id: string) => void} [onToggleBypass] - Called with the id when the pill is clicked.
@@ -75,7 +81,7 @@ const renderIcon = path => (
 
 /**
  * Slot of a pedal in the signal chain: its place and its state, ON or BYPASS, the pedal, which
- * selects it, and the buttons that move it along the chain or take it out. A bypassed pedal is
+ * selects it or links to its plugin, and the buttons that move it along the chain or take it out. A bypassed pedal is
  * faded. A move button at an end of the chain stays focusable but does nothing, and a move keeps
  * the focus on its button.
  *
@@ -88,6 +94,7 @@ const ChainSlot = ({
   isSelected = false,
   isAfterBypass = false,
   isReadOnly = false,
+  isLinked = false,
   onSelect,
   onToggleBypass,
   onMove,
@@ -113,6 +120,26 @@ const ChainSlot = ({
     call(onMove, { id, offset });
   };
 
+  const pedal = (
+    <>
+      <span className="chain-slot-picture">
+        {/* The title under it names the pedal */}
+        {picture
+          ? <img src={picture.url} alt="" width={picture.width} height={picture.height} loading="lazy" />
+          : (
+            <GhostPedal
+              className="chain-slot-drawn"
+              tone={GHOST_PEDAL_TONES.STRONG}
+              knobCount={Math.min(plugin?.controlPorts?.length ?? 0, MAX_DRAWN_KNOB_COUNT)}
+              label={isNonBlankText(plugin?.brand) ? plugin.brand : ''}
+              name={title}
+            />
+          )}
+      </span>
+      <span className="chain-slot-title">{title}</span>
+    </>
+  );
+
   return (
     <li className={slotClassName}>
       <div className="chain-slot-top">
@@ -130,23 +157,13 @@ const ChainSlot = ({
             </button>
           )}
       </div>
-      <button type="button" className="chain-slot-pedal" aria-pressed={isSelected} onClick={() => call(onSelect, id)}>
-        <span className="chain-slot-picture">
-          {/* The title under it names the pedal */}
-          {picture
-            ? <img src={picture.url} alt="" width={picture.width} height={picture.height} loading="lazy" />
-            : (
-              <GhostPedal
-                className="chain-slot-drawn"
-                tone={GHOST_PEDAL_TONES.STRONG}
-                knobCount={Math.min(plugin?.controlPorts?.length ?? 0, MAX_DRAWN_KNOB_COUNT)}
-                label={isNonBlankText(plugin?.brand) ? plugin.brand : ''}
-                name={title}
-              />
-            )}
-        </span>
-        <span className="chain-slot-title">{title}</span>
-      </button>
+      {isLinked
+        ? <Link className="chain-slot-pedal" to={buildPluginPathname(id)}>{pedal}</Link>
+        : (
+          <button type="button" className="chain-slot-pedal" aria-pressed={isSelected} onClick={() => call(onSelect, id)}>
+            {pedal}
+          </button>
+        )}
       {!isReadOnly && (
         <div className="chain-slot-actions">
           <button

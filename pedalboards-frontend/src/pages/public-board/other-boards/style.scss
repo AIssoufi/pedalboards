@@ -1,0 +1,46 @@
+.other-boards {
+  padding: 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.other-boards-title {
+  margin: 0 0 14px;
+  color: var(--pb-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.other-boards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-boards-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.other-boards-link {
+  color: var(--pb-text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--pb-accent-text);
+  }
+}
+
+.other-boards-count {
+  color: var(--pb-muted);
+  font-size: 13px;
+}

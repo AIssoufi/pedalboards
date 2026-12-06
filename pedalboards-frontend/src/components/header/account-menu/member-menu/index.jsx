@@ -23,7 +23,8 @@ import {
 import { MEMBER_ROLES } from '../../../../redux/account/constants';
 
 // Utils
-import { getMenuItems, toInitials } from '../utils';
+import { getMenuItems } from '../utils';
+import { toInitials } from '../../../../utils/initials';
 
 /**
  * Props of {@link MemberMenu}.

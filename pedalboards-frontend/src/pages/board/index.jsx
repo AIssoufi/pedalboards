@@ -10,10 +10,10 @@ import BoardHead from './board-head';
 import BoardRack from './board-rack';
 import ExportDialog from './export-dialog';
 import SavePrompt from './save-prompt';
-import SaveToast from './save-toast';
+import BoardToast from '../../components/board-toast';
 import SelectedPedal from './selected-pedal';
 import ShareDialog from './share-dialog';
-import SignalChain from './signal-chain';
+import SignalChain from '../../components/signal-chain';
 
 // Hooks
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
@@ -36,7 +36,7 @@ import {
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { BOARD_PATHNAME } from '../../constants/routes';
-import { REMOVE_BUTTON_CLASS } from './signal-chain/chain-slot/constants';
+import { REMOVE_BUTTON_CLASS } from '../../components/signal-chain/chain-slot/constants';
 import {
   BOARD_DIALOGS,
   EMPTY_OWN_TEXT,
@@ -44,10 +44,12 @@ import {
   LOAD_ERROR_TEXT,
   LOADING_TEXT,
   PAGE_NAME,
+  FAILED_OUTCOMES,
   REMOVE_MISSING_TEXT,
   SAVE_OUTCOMES,
   SAVED_OUTCOMES,
-  SHARED_PAGE_NAME
+  SHARED_PAGE_NAME,
+  TOAST_CONTENTS
 } from './constants';
 
 // Utils
@@ -57,8 +59,9 @@ import { buildPageTitle } from '../../utils/page-title';
 import { pickFocusAfterRemoval } from '../../utils/removal-focus';
 import { writeStoredValue } from '../../utils/stored-value';
 import {
-  buildBoardExport, buildChainSummary, buildMissingNote, toBoardFileName, toChainSlots
+  buildBoardExport, buildChainSummary, buildMissingNote, toBoardFileName
 } from './utils';
+import { toChainSlots } from '../../components/signal-chain/utils';
 
 // Style
 import './style.scss';
@@ -249,7 +252,13 @@ const BoardPage = () => {
           onClose={() => setOpenDialog(null)}
         />
       )}
-      <SaveToast notice={notice} boardName={ownBoard.name} onDismiss={() => setNotice(null)} />
+      <BoardToast
+        notice={notice}
+        boardName={ownBoard.name}
+        contents={TOAST_CONTENTS}
+        failedOutcomes={FAILED_OUTCOMES}
+        onDismiss={() => setNotice(null)}
+      />
     </div>
   );
 };

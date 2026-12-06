@@ -29,12 +29,6 @@ export const ROLE_LABELS = Object.freeze({
   [MEMBER_ROLES.OWNER]: 'Owner'
 });
 
-/** Text of the avatar of a member whose name and address hold no letter to show. */
-export const FALLBACK_INITIALS = '?';
-
-/** Most letters that the avatar shows: the first of the first two words of the name. */
-export const MAX_INITIALS = 2;
-
 /** Side of the icons of the menu, in pixels. */
 export const MENU_ICON_SIZE = 16;
 

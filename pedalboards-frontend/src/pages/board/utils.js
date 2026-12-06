@@ -17,46 +17,9 @@ import { getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
 
 /**
- * Pedal of the chain as the page shows it: its plugin, as the API gives it, and its state.
- *
- * @typedef {Object} ChainSlot
- * @property {string} id - Id of the plugin.
- * @property {boolean} isOn - Whether the pedal is on: false when it is bypassed.
- * @property {Object} plugin - Plugin of the pedal.
- */
-
-/** Digits of a position of the chain, such as 01. */
-const POSITION_DIGITS = 2;
-
-/**
- * Pairs the pedals of the chain with their plugins, leaving out those whose plugin the API has not
- * given: still loading, or unknown.
- *
- * @param {Object} params
- * @param {Array<import('../../redux/board/utils').BoardPedal>} params.pedals - Pedals of the chain.
- * @param {Array<Object>} params.plugins - Plugins that the API gave, in any order.
- * @returns {ChainSlot[]} The pedals to show, in the order of the chain.
- */
-export const toChainSlots = ({ pedals, plugins }) => {
-  const pluginsById = new Map(plugins.map(plugin => [plugin._id, plugin]));
-
-  return pedals
-    .filter(({ id }) => pluginsById.has(id))
-    .map(({ id, isOn }) => ({ id, isOn, plugin: pluginsById.get(id) }));
-};
-
-/**
- * Formats a place of the chain as the design numbers the pedals.
- *
- * @param {number} index - Index of the pedal, from 0.
- * @returns {string} Such as "01" for the first pedal.
- */
-export const formatPosition = index => String(index + 1).padStart(POSITION_DIGITS, '0');
-
-/**
  * Builds the sentence under the name of the board, which counts its pedals.
  *
- * @param {ChainSlot[]} slots - Pedals of the chain.
+ * @param {import('../../components/signal-chain/utils').ChainSlot[]} slots - Pedals of the chain.
  * @returns {string} Such as "4 pedals in the chain, 1 bypassed".
  */
 export const buildChainSummary = (slots) => {
@@ -108,7 +71,7 @@ export const toBoardFileName = (name) => {
  *
  * @param {Object} params
  * @param {unknown} params.name - Name of the board.
- * @param {ChainSlot[]} params.slots - Pedals of the chain.
+ * @param {import('../../components/signal-chain/utils').ChainSlot[]} params.slots - Pedals of the chain.
  * @returns {string} The JSON, indented.
  */
 export const buildBoardExport = ({ name, slots }) => {

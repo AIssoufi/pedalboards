@@ -105,6 +105,18 @@ class PedalboardsService {
   async getPlugin(id) {
     return RequestHelper.get(this.pluginUrl(id));
   }
+
+  /**
+   * Reads a public pedalboard by the slug of its page, with the display name of its author and
+   * their other public boards. A private, deleted or unknown board rejects with a 404.
+   *
+   * @param {string} slug - Slug of the page, such as 'k7mq2x9pa4re', encoded in the path.
+   * @returns {Promise<*>} The answer of the API, `{ data: { slug, name, description, pedals,
+   *   updatedAt, author, otherBoards } }`.
+   */
+  async getPublicBoard(slug) {
+    return RequestHelper.get(`${this.url}/api/boards/${encodeURIComponent(slug)}`);
+  }
 }
 
 export default new PedalboardsService();

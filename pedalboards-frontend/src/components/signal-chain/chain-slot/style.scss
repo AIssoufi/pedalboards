@@ -1,4 +1,4 @@
-@use '../../../../styles/controls';
+@use '../../../styles/controls';
 
 $slot-width: 200px;
 $slot-radius: 18px;
@@ -101,6 +101,7 @@ button.chain-slot-state {
   border: 0;
   border-radius: var(--pb-radius-control);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 

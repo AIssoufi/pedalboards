@@ -1,6 +1,7 @@
 // Dependencies
 import { createRef } from 'react';
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 // Components
 import SignalChain from '.';
@@ -54,6 +55,13 @@ describe('SignalChain', () => {
 
     expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /click to bypass/ })).toBeNull();
+  });
+
+  it('links each pedal to the page of its plugin on demand', () => {
+    render(<SignalChain slots={SLOTS} isReadOnly hasPedalLinks />, { wrapper: MemoryRouter });
+
+    const links = within(screen.getByRole('list', { name: PEDALS_LABEL })).getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual(SLOTS.map(({ id }) => `/plugin/${id}`));
   });
 
   it('shows its message under the pedals, and gives its region to the ref', () => {

@@ -9,6 +9,12 @@ export const PRIVATE_TEXT = 'Private';
 export const PUBLIC_HINT = 'Anyone with the link can see it. Click to make it private.';
 export const PRIVATE_HINT = 'Only you can see it. Click to publish it.';
 
+/** Text of the link to the page of a public pedalboard. */
+export const PUBLIC_PAGE_TEXT = 'Public page';
+
+/** Side of the globe of that link, in pixels. */
+export const GLOBE_ICON_SIZE = 15;
+
 /** Starts the name of the delete button, which the name of the pedalboard ends. */
 export const DELETE_LABEL_START = 'Delete';
 
@@ -18,5 +24,5 @@ export const DELETE_ICON_PATH = 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h
 /** Side of the bin, in pixels. */
 export const DELETE_ICON_SIZE = 15;
 
-/** Box of the bin. */
-export const DELETE_ICON_VIEW_BOX = '0 0 24 24';
+/** Box of the icons of the card: the globe and the bin. */
+export const ICON_VIEW_BOX = '0 0 24 24';

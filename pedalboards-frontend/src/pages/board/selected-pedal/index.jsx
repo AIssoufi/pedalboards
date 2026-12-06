@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 
 // Constants
-import { BYPASS_TEXT, ON_TEXT } from '../signal-chain/chain-slot/constants';
+import { BYPASS_TEXT, ON_TEXT } from '../../../components/signal-chain/chain-slot/constants';
 import {
   META_SEPARATOR, NO_SELECTION_TEXT, OPEN_CONTROLS_TEXT, PANEL_HEADING, POSITION_LABEL, STATE_LABEL
 } from './constants';
@@ -13,7 +13,7 @@ import { toPluginCategories } from '../../../utils/plugin-categories';
 import { buildPluginPathname } from '../../../utils/plugin-pathname';
 import { getPluginTitle } from '../../../utils/plugin-title';
 import { isNonBlankText } from '../../../utils/text';
-import { formatPosition } from '../utils';
+import { formatPosition } from '../../../components/signal-chain/utils';
 
 // Style
 import './style.scss';
@@ -22,7 +22,7 @@ import './style.scss';
  * Props of {@link SelectedPedal}.
  *
  * @typedef {Object} SelectedPedalProps
- * @property {import('../utils').ChainSlot | null} [slot=null] - Pedal that the visitor selected in
+ * @property {import('../../../components/signal-chain/utils').ChainSlot | null} [slot=null] - Pedal that the visitor selected in
  *   the chain, none before a click.
  * @property {number} [index=0] - Place of the pedal in the chain, from 0.
  */

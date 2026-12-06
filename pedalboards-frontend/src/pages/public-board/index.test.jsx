@@ -1,0 +1,408 @@
+// Dependencies
+import {
+  act, fireEvent, render, screen, within
+} from '@testing-library/react';
+import { Provider } from 'react-redux';
+import {
+  MemoryRouter, Route, Routes, useLocation
+} from 'react-router';
+
+// Redux
+import setupStore from '../../redux/store';
+
+// Components
+import PublicBoard from '.';
+
+// Constants
+import { ACCOUNT_STATUS } from '../../redux/account/constants';
+import { PEDALS_LABEL } from '../../components/signal-chain/constants';
+import { TITLE_TEXT as NOT_FOUND_TITLE } from '../not-found/constants';
+import {
+  LINK_FAILED_TEXT, LOAD_ERROR_TEXT, PEDALS_ERROR_TEXT
+} from './constants';
+
+// Utils
+import { jsonResponse } from '../../test-utils/fetch';
+
+const MEMBER = {
+  id: 'member-1', email: 'sam@example.com', name: 'Sam', image: null, role: 'member'
+};
+const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
+const SIGNED_OUT = { status: ACCOUNT_STATUS.SIGNED_OUT, member: null };
+const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }];
+const RIG = {
+  slug: 'k7mq2x9pa4re',
+  name: 'Funky wah rig',
+  description: 'A gate to keep the noise down,\nthen the distortion for the solos.',
+  pedals: CHAIN,
+  updatedAt: '2026-12-03T10:00:00.000Z',
+  author: { name: 'Léa Martin' },
+  otherBoards: [{ slug: 'p3xq8m2ka7rt', name: 'Phase lead', pedalCount: 2 }]
+};
+const PHASE_LEAD = {
+  ...RIG, slug: 'p3xq8m2ka7rt', name: 'Phase lead', description: '', otherBoards: [{ slug: 'k7mq2x9pa4re', name: 'Funky wah rig', pedalCount: 2 }]
+};
+const PLUGINS = [
+  { _id: 'abgate', label: 'abGate', brand: 'Antanas' },
+  { _id: 'rkr-distortion', label: 'Distortion', brand: 'Rakarrack' }
+];
+const COPIED_BOARD = {
+  id: 'board-9', name: 'Funky wah rig', pedals: CHAIN, description: '', isPublic: false, slug: 'm4ty7wq2zz8k'
+};
+
+// Lets the answers of the requests started so far reach the page
+const flushAnswers = () => act(async () => {});
+
+/**
+ * Answers each request by its method and path, as the API would: the two boards and their
+ * plugins by default.
+ *
+ * @param {Record<string, Object | Function>} [routes] - Other answers by `METHOD /path`, or
+ *   functions that build one from the request.
+ */
+const answerRoutes = (routes = {}) => {
+  const defaults = {
+    'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { data: RIG } }),
+    'GET /api/boards/p3xq8m2ka7rt': jsonResponse({ body: { data: PHASE_LEAD } }),
+    'GET /api/plugins': jsonResponse({ body: { data: PLUGINS } })
+  };
+  vi.spyOn(window, 'fetch').mockImplementation(async (url, init) => {
+    const { pathname } = new URL(url, 'http://localhost');
+    const key = `${init?.method ?? 'GET'} ${pathname}`;
+    const route = routes[key] ?? defaults[key];
+    if (!route) throw new TypeError(`No answer for ${key}`);
+    return typeof route === 'function' ? route(init) : route;
+  });
+};
+
+/**
+ * Lists the requests sent, by method and path.
+ *
+ * @returns {string[]} Such as `POST /api/me/boards`.
+ */
+const sentRequests = () => window.fetch.mock.calls
+  .map(([url, init]) => `${init?.method ?? 'GET'} ${new URL(url, 'http://localhost').pathname}`);
+
+/**
+ * Gives the page a clipboard, which jsdom has not.
+ *
+ * @param {(text: string) => Promise<void>} writeText - Copy of the clipboard.
+ */
+const stubClipboard = (writeText) => {
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+};
+
+describe('PublicBoard', () => {
+  let location;
+  let store;
+
+  // Keeps the location shown for the assertions
+  const LocationSpy = () => {
+    location = useLocation();
+    return null;
+  };
+
+  /**
+   * Renders the page of a board for a visitor.
+   *
+   * @param {Object} [params]
+   * @param {Object} [params.account] - Session of the visitor, signed out by default.
+   * @param {string} [params.path] - Path of the page.
+   */
+  const renderPage = async ({ account = SIGNED_OUT, path = '/b/k7mq2x9pa4re' } = {}) => {
+    store = setupStore({ preloadedState: { account } });
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[path]}>
+          <LocationSpy />
+          <Routes>
+            <Route path="/b/:slug" element={<PublicBoard />} />
+            <Route path="/plugin/:id" element={<p>Plugin</p>} />
+            <Route path="/me/boards" element={<p>My pedalboards</p>} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+    await flushAnswers();
+  };
+
+  const getChain = () => screen.getByRole('list', { name: PEDALS_LABEL });
+  const toastText = () => document.querySelector('.board-toast-text')?.textContent ?? '';
+
+  afterEach(() => {
+    delete navigator.clipboard;
+    vi.restoreAllMocks();
+  });
+
+  describe('a public board', () => {
+    it('shows its name, its author, its chain read only and its description', async () => {
+      answerRoutes();
+      await renderPage();
+
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Funky wah rig');
+      expect(screen.getByRole('heading', { level: 1 }).getAttribute('tabindex')).toBe('-1');
+      expect(document.querySelector('.board-author-text').textContent).toMatch(/^by Léa Martin, 2 pedals, updated /);
+      expect(document.querySelector('.board-author-avatar').textContent).toBe('LM');
+      expect(within(getChain()).getAllByRole('link').map(link => link.getAttribute('href')))
+        .toEqual(['/plugin/abgate', '/plugin/rkr-distortion']);
+      expect(within(getChain()).queryByRole('button')).toBeNull();
+      expect(screen.getByRole('region', { name: 'About this board' }).textContent).toContain('then the distortion');
+      expect(screen.getByText('Shared pedalboard', { selector: '.public-board-eyebrow' })).toBeDefined();
+    });
+
+    it('names the page in the tab, and gives its canonical address', async () => {
+      answerRoutes();
+      await renderPage();
+
+      expect(document.title).toBe('Funky wah rig - Pedalboards');
+      expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://pedalboards.issoufi.fr/b/k7mq2x9pa4re');
+    });
+
+    it('leads from the breadcrumb back to the catalogue', async () => {
+      answerRoutes();
+      await renderPage();
+
+      const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+      expect(within(trail).getByRole('link', { name: 'Catalogue' }).getAttribute('href')).toBe('/plugins');
+      expect(within(trail).getByText('Shared pedalboard').getAttribute('aria-current')).toBe('page');
+    });
+
+    it('opens the page of a plugin from its pedal', async () => {
+      answerRoutes();
+      await renderPage();
+
+      fireEvent.click(within(getChain()).getByRole('link', { name: 'abGate' }));
+
+      expect(location.pathname).toBe('/plugin/abgate');
+    });
+
+    it('opens another board of the author, which it reads', async () => {
+      answerRoutes();
+      await renderPage();
+
+      const panel = screen.getByRole('complementary', { name: 'Other boards by Léa' });
+      fireEvent.click(within(panel).getByRole('link', { name: 'Phase lead' }));
+      await flushAnswers();
+
+      expect(location.pathname).toBe('/b/p3xq8m2ka7rt');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Phase lead');
+      expect(screen.queryByRole('region', { name: 'About this board' })).toBeNull();
+    });
+
+    it('names no author without a display name, and never their address', async () => {
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { data: { ...RIG, author: { name: '' }, description: '  ' } } })
+      });
+      await renderPage();
+
+      expect(document.querySelector('.board-author-text').textContent).toMatch(/^2 pedals, updated /);
+      expect(document.querySelector('.board-author-avatar')).toBeNull();
+      expect(screen.getByRole('complementary', { name: 'Other boards by this member' })).toBeDefined();
+      expect(screen.queryByRole('region', { name: 'About this board' })).toBeNull();
+    });
+
+    it('says when the board has no pedal', async () => {
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { data: { ...RIG, pedals: [], otherBoards: [] } } })
+      });
+      await renderPage();
+
+      expect(screen.getByText('This pedalboard has no pedal.')).toBeDefined();
+      expect(screen.queryByRole('complementary')).toBeNull();
+    });
+
+    it('counts the pedals that the catalogue no longer holds', async () => {
+      answerRoutes({ 'GET /api/plugins': jsonResponse({ body: { data: [PLUGINS[0]] } }) });
+      await renderPage();
+
+      expect(within(getChain()).getAllByRole('link')).toHaveLength(1);
+      expect(screen.getByText('1 pedal of this board is not in the catalogue.')).toBeDefined();
+    });
+
+    it('says when its pedals could not be read', async () => {
+      answerRoutes({ 'GET /api/plugins': jsonResponse({ body: { msg: 'down' }, status: 503 }) });
+      await renderPage();
+
+      expect(screen.getByText(PEDALS_ERROR_TEXT).getAttribute('role')).toBe('alert');
+    });
+  });
+
+  describe('a board that cannot be shown', () => {
+    it('shows the missing page for a private, deleted or unknown board', async () => {
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'not found' }, status: 404 }) });
+      await renderPage();
+
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(NOT_FOUND_TITLE);
+      expect(screen.queryByText('Funky wah rig')).toBeNull();
+    });
+
+    it('shows a loading text and a stand-in heading while the board is read', async () => {
+      vi.spyOn(window, 'fetch').mockReturnValue(new Promise(() => {}));
+      await renderPage();
+
+      expect(screen.getByText('Loading the pedalboard').getAttribute('role')).toBe('status');
+      expect(screen.getByRole('heading', { level: 1 }).className).toBe('visually-hidden');
+      expect(document.title).toBe('Shared pedalboard - Pedalboards');
+    });
+
+    it('reads the board again after a failure', async () => {
+      let isDown = true;
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': () => (isDown
+          ? jsonResponse({ body: { msg: 'down' }, status: 503 })
+          : jsonResponse({ body: { data: RIG } }))
+      });
+      await renderPage();
+
+      expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+      isDown = false;
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await flushAnswers();
+
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Funky wah rig');
+    });
+  });
+
+  describe('the link of the page', () => {
+    it('copies the address of the page, then says so', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      stubClipboard(writeText);
+      answerRoutes();
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy the link' }));
+      await flushAnswers();
+
+      expect(writeText).toHaveBeenCalledWith('https://pedalboards.issoufi.fr/b/k7mq2x9pa4re');
+      expect(screen.getByRole('button', { name: 'Link copied' })).toBeDefined();
+      expect(screen.getByText('The link of the board is copied.').getAttribute('role')).toBe('status');
+    });
+
+    it.each([
+      ['refuses the copy', () => stubClipboard(vi.fn().mockRejectedValue(new Error('Denied')))],
+      ['has no clipboard', () => {}]
+    ])('asks to copy the address by hand when the browser %s', async (_, setUp) => {
+      setUp();
+      answerRoutes();
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy the link' }));
+      await flushAnswers();
+
+      expect(screen.getByText(LINK_FAILED_TEXT).getAttribute('role')).toBe('alert');
+      expect(screen.getByRole('button', { name: 'Copy the link' })).toBeDefined();
+    });
+
+    it('copies the link of each board anew', async () => {
+      stubClipboard(vi.fn().mockResolvedValue(undefined));
+      answerRoutes();
+      await renderPage();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy the link' }));
+      await flushAnswers();
+      fireEvent.click(screen.getByRole('link', { name: 'Phase lead' }));
+      await flushAnswers();
+
+      expect(screen.getByRole('button', { name: 'Copy the link' })).toBeDefined();
+    });
+  });
+
+  describe('a copy to the account', () => {
+    it('asks a signed-out visitor to sign in, then come back to the board', async () => {
+      answerRoutes();
+      await renderPage({ account: SIGNED_OUT });
+
+      expect(screen.getByRole('link', { name: 'Sign in to copy it' }).getAttribute('href')).toBe('/signin?next=%2Fb%2Fk7mq2x9pa4re');
+      expect(screen.queryByRole('button', { name: 'Copy to my pedalboards' })).toBeNull();
+    });
+
+    it('reads the session of a visitor not asked yet', async () => {
+      answerRoutes({ 'GET /api/auth/get-session': jsonResponse({ body: null }) });
+      await renderPage({ account: { status: ACCOUNT_STATUS.UNKNOWN, member: null } });
+
+      expect(sentRequests()).toContain('GET /api/auth/get-session');
+      expect(screen.getByRole('link', { name: 'Sign in to copy it' })).toBeDefined();
+    });
+
+    it('copies the board of a signed-in member, then links their pedalboards', async () => {
+      answerRoutes({ 'POST /api/me/boards': jsonResponse({ body: { data: COPIED_BOARD }, status: 201 }) });
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+
+      expect(screen.getByRole('button', { name: 'Copying…' })).toBeDefined();
+      await flushAnswers();
+      expect(JSON.parse(window.fetch.mock.calls.find(([, init]) => init?.method === 'POST')[1].body))
+        .toEqual({ name: 'Funky wah rig', pedals: CHAIN });
+      expect(screen.getByRole('button', { name: 'Copied' }).getAttribute('aria-disabled')).toBe('true');
+      expect(toastText()).toBe('Funky wah rig is now in your pedalboards. Open');
+
+      fireEvent.click(screen.getByRole('link', { name: 'Open' }));
+
+      expect(location.pathname).toBe('/me/boards');
+    });
+
+    it('copies the board once', async () => {
+      answerRoutes({ 'POST /api/me/boards': jsonResponse({ body: { data: COPIED_BOARD }, status: 201 }) });
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+      await flushAnswers();
+      fireEvent.click(screen.getByRole('button', { name: 'Copied' }));
+      await flushAnswers();
+
+      expect(sentRequests().filter(request => request.startsWith('POST'))).toHaveLength(1);
+    });
+
+    it('offers to copy another board of the author after a copy', async () => {
+      answerRoutes({ 'POST /api/me/boards': jsonResponse({ body: { data: COPIED_BOARD }, status: 201 }) });
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+      await flushAnswers();
+      fireEvent.click(screen.getByRole('link', { name: 'Phase lead' }));
+      await flushAnswers();
+
+      expect(screen.getByRole('button', { name: 'Copy to my pedalboards' })).toBeDefined();
+    });
+
+    it('says when the account of the member is full', async () => {
+      answerRoutes({ 'POST /api/me/boards': jsonResponse({ body: { msg: 'full' }, status: 409 }) });
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+      await flushAnswers();
+
+      expect(document.querySelector('.board-toast-failed')).not.toBeNull();
+      expect(toastText()).toBe('Your account holds 100 pedalboards: delete one to copy this one. My pedalboards');
+      expect(screen.getByRole('button', { name: 'Copy to my pedalboards' })).toBeDefined();
+    });
+
+    it('asks a member whose session ended to sign in again', async () => {
+      answerRoutes({
+        'POST /api/me/boards': jsonResponse({ body: { msg: 'sign in' }, status: 401 }),
+        'GET /api/auth/get-session': jsonResponse({ body: null })
+      });
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+      await flushAnswers();
+
+      expect(toastText()).toBe('Your session has ended: sign in again to copy this board. Sign in');
+      expect(within(document.querySelector('.board-toast')).getByRole('link', { name: 'Sign in' }).getAttribute('href'))
+        .toBe('/signin?next=%2Fb%2Fk7mq2x9pa4re');
+      expect(screen.getByRole('link', { name: 'Sign in to copy it' })).toBeDefined();
+    });
+
+    it('says when the account could not be reached', async () => {
+      answerRoutes();
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Copy to my pedalboards' }));
+      await flushAnswers();
+
+      expect(toastText()).toBe('Could not copy to your account. Check your connection and try again.');
+    });
+  });
+});

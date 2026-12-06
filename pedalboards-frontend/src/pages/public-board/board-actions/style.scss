@@ -1,0 +1,34 @@
+@use '../../../styles/controls';
+
+$action-height: 46px;
+
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+}
+
+.board-actions-link {
+  @include controls.secondary-button;
+
+  gap: 8px;
+  height: $action-height;
+}
+
+.board-actions-copy {
+  @include controls.primary-button;
+
+  gap: 8px;
+  height: $action-height;
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}

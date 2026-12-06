@@ -19,7 +19,7 @@ import BoardPage from '.';
 // Constants
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
-import { CHAIN_LABEL, PEDALS_LABEL } from './signal-chain/constants';
+import { CHAIN_LABEL, PEDALS_LABEL } from '../../components/signal-chain/constants';
 import { NAME_LABEL } from './board-head/constants';
 import {
   EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, LOAD_ERROR_TEXT, REMOVE_MISSING_TEXT
@@ -240,7 +240,7 @@ describe('BoardPage', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
 
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(document.querySelector('.save-toast')).toBeNull();
+      expect(document.querySelector('.board-toast')).toBeNull();
     });
 
     it('keeps the board in this browser, which the button and a toast tell', async () => {
@@ -251,7 +251,7 @@ describe('BoardPage', () => {
 
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined();
-      expect(document.querySelector('.save-toast-text').textContent).toBe('Funky wah rig saved in this browser');
+      expect(document.querySelector('.board-toast-text').textContent).toBe('Funky wah rig saved in this browser');
       expect(storedBoard()).toEqual({ ...BOARD, accountId: null });
     });
 
@@ -264,7 +264,7 @@ describe('BoardPage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
       fireEvent.click(screen.getByRole('button', { name: 'Keep it in this browser' }));
 
-      expect(document.querySelector('.save-toast-failed')).not.toBeNull();
+      expect(document.querySelector('.board-toast-failed')).not.toBeNull();
       expect(screen.getByRole('button', { name: 'Save board' })).toBeDefined();
     });
 
@@ -280,7 +280,7 @@ describe('BoardPage', () => {
       await flushAnswers();
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByRole('button', { name: 'Saved' })).toBeDefined();
-      expect(document.querySelector('.save-toast-text').textContent).toBe('Funky wah rig saved to your account. My pedalboards');
+      expect(document.querySelector('.board-toast-text').textContent).toBe('Funky wah rig saved to your account. My pedalboards');
       expect(screen.getByRole('link', { name: 'My pedalboards' }).getAttribute('href')).toBe('/me/boards');
       expect(window.fetch).toHaveBeenCalledWith('/api/me/boards', expect.objectContaining({ method: 'POST' }));
       expect(storedBoard().accountId).toBe('board-1');
@@ -293,9 +293,33 @@ describe('BoardPage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
       await flushAnswers();
 
-      expect(document.querySelector('.save-toast-failed .save-toast-text').textContent)
+      expect(document.querySelector('.board-toast-failed .board-toast-text').textContent)
         .toBe('Your account holds 100 pedalboards: delete one to save this one. My pedalboards');
       expect(screen.getByRole('button', { name: 'Save board' })).toBeDefined();
+      expect(storedBoard()).toEqual(BOARD);
+    });
+
+    it('says when the session of the member ended, with a link back to the builder', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue(jsonAnswer({ body: { msg: 'signed out' }, status: 401 }));
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+      await flushAnswers();
+
+      expect(document.querySelector('.board-toast-failed .board-toast-text').textContent)
+        .toBe('Your session has ended: sign in again to save this board. Sign in');
+      expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/signin?next=%2Fboard');
+    });
+
+    it('says when the account could not be reached', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue(jsonAnswer({ body: { msg: 'down' }, status: 500 }));
+      await renderPage({ account: SIGNED_IN });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save board' }));
+      await flushAnswers();
+
+      expect(document.querySelector('.board-toast-failed .board-toast-text').textContent)
+        .toBe('Could not save to your account. Check your connection and try again.');
       expect(storedBoard()).toEqual(BOARD);
     });
 
@@ -395,7 +419,7 @@ describe('BoardPage', () => {
         accountId: null
       });
       expect(screen.getByRole('textbox', { name: NAME_LABEL }).value).toBe('Shared rig');
-      expect(document.querySelector('.save-toast-text').textContent).toBe('Shared rig is now your pedalboard');
+      expect(document.querySelector('.board-toast-text').textContent).toBe('Shared rig is now your pedalboard');
       expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'My pedalboard' }));
     });
 

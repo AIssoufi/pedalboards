@@ -4,7 +4,7 @@ $toast-margin: 16px;
 $dismiss-size: 36px;
 $toast-layer: 20;
 
-.save-toast-region {
+.board-toast-region {
   position: fixed;
   bottom: $toast-bottom;
   left: 50%;
@@ -14,7 +14,7 @@ $toast-layer: 20;
   transform: translateX(-50%);
 }
 
-.save-toast {
+.board-toast {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -26,30 +26,30 @@ $toast-layer: 20;
   box-shadow: var(--pb-shadow-pop);
 }
 
-.save-toast-failed {
+.board-toast-failed {
   color: var(--pb-error-text);
   border-color: var(--pb-error-line);
 }
 
-.save-toast-tick {
+.board-toast-tick {
   flex: none;
   fill: none;
   stroke: var(--pb-accent-text);
   stroke-width: 2.4;
 }
 
-.save-toast-text strong {
+.board-toast-text strong {
   font-weight: 600;
 }
 
-.save-toast-link {
+.board-toast-link {
   color: var(--pb-accent-text);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.save-toast-dismiss {
+.board-toast-dismiss {
   display: grid;
   flex: none;
   place-items: center;
