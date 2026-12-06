@@ -1,7 +1,7 @@
 // Constants
 import { LINE_ICONS } from '../../line-icon/constants';
 import {
-  MY_PLUGINS_PATH, NEW_PLUGIN_PATH, PLUGINS_PATH, PROPOSE_PLUGIN_PATH
+  MEMBERS_PATH, MY_PLUGINS_PATH, NEW_PLUGIN_PATH, PLUGINS_PATH, PROPOSE_PLUGIN_PATH, REVIEW_QUEUE_PATH
 } from '../../../utils/admin-paths/constants';
 
 /** Name of the app, beside the LED of the logo */
@@ -20,16 +20,24 @@ export const MENU_ID = 'admin-menu';
 /**
  * Space of the owner: the badge beside the name, which tells the admin from the site, the name of
  * the navigation landmark, and the pages it links to. `end` keeps the plugins link from staying
- * current on the form that adds a plugin, whose address starts with its own.
+ * current on the form that adds a plugin, whose address starts with its own; the review queue stays
+ * current on the review of a proposal. `showsPendingCount` adds the count of the proposals waiting.
  */
 export const OWNER_SPACE = Object.freeze({
   badge: ADMIN_BADGE,
   navigationLabel: 'Admin',
   links: [
     { to: PLUGINS_PATH, text: 'Plugins', iconPath: LINE_ICONS.list, end: true },
+    {
+      to: REVIEW_QUEUE_PATH, text: 'Review queue', iconPath: LINE_ICONS.review, end: false, showsPendingCount: true
+    },
+    { to: MEMBERS_PATH, text: 'Members', iconPath: LINE_ICONS.members, end: true },
     { to: NEW_PLUGIN_PATH, text: 'Add a plugin', iconPath: LINE_ICONS.plus, end: true }
   ]
 });
+
+/** End of the name of the count of the review queue, for screen readers: "3 waiting" */
+export const PENDING_COUNT_SUFFIX = ' waiting';
 
 /** Space of a member or an author, who propose plugins (#297) */
 export const AUTHOR_SPACE = Object.freeze({

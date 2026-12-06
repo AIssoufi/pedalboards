@@ -6,6 +6,7 @@ import LineIcon from './line-icon';
 import ConfirmDialog from './confirm-dialog';
 import DeletePluginDialog from './delete-plugin-dialog';
 import PluginForm from './plugin-form';
+import StatusPill from './status-pill';
 import Toast from './toast';
 
 export {
@@ -17,5 +18,6 @@ export {
   PluginForm,
   RequestError,
   RoleRoute,
+  StatusPill,
   Toast
 };

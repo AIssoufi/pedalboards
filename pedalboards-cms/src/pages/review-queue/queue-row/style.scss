@@ -1,0 +1,100 @@
+// The picture, the texts, then the checks, the status and the link on one row; the side goes under
+// the texts on a phone
+.queue-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  @media (max-width: 860px) {
+    grid-template-columns: 56px minmax(0, 1fr);
+
+    .queue-row-side {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+}
+
+.queue-row-picture {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: var(--pb-inset);
+  border-radius: var(--pb-radius-field);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.queue-row-pedal {
+  width: 60%;
+}
+
+.queue-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+// The kind, as a quiet tag beside the title
+.queue-row-kind {
+  padding: 2px 8px;
+  color: var(--pb-text-2);
+  background-color: var(--pb-control);
+  border-radius: var(--pb-radius-tag);
+  font-size: 12px;
+}
+
+.queue-row-meta {
+  margin: 6px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}
+
+.queue-row-side {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+
+.queue-row-checks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pb-text-2);
+  font-size: 13px;
+
+  // A check to look at stands out in the color of the accent
+  &[data-fine='false'] {
+    color: var(--pb-accent-text);
+  }
+}
+
+.queue-row-link {
+  color: var(--pb-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

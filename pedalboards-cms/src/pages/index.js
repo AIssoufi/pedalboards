@@ -5,6 +5,7 @@ import MyPlugins from './my-plugins';
 import Plugins from './plugins';
 import ProposeChanges from './propose-changes';
 import ProposePlugin from './propose-plugin';
+import ReviewQueue from './review-queue';
 
 export {
   AddPlugin,
@@ -13,5 +14,6 @@ export {
   MyPlugins,
   Plugins,
   ProposeChanges,
-  ProposePlugin
+  ProposePlugin,
+  ReviewQueue
 };

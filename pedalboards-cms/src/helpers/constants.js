@@ -13,9 +13,17 @@ const DEFAULT_METHOD = 'GET';
 /** Origin that a relative address of a request reads against, outside of a browser */
 const FALLBACK_ORIGIN = 'http://localhost';
 
+/** Headers of a request whose body is JSON */
+const JSON_HEADERS = Object.freeze({ 'Content-Type': 'application/json' });
+
+/** Method of a JSON request sent without one */
+const DEFAULT_JSON_METHOD = 'POST';
+
 export {
+  DEFAULT_JSON_METHOD,
   DEFAULT_METHOD,
   FALLBACK_ORIGIN,
+  JSON_HEADERS,
   NETWORK_ERROR_MESSAGE,
   RESPONSE_ERROR_MESSAGE,
   UNREACHABLE_STATUSES

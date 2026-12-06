@@ -9,10 +9,11 @@ import ThemeButton from 'pedalboards-frontend/src/components/theme-button';
 
 // Hooks
 import useMenu from './hooks/useMenu';
+import usePendingCount from './hooks/usePendingCount';
 
 // Constants
 import {
-  AUTHOR_SPACE, BRAND_NAME, MENU_BUTTON_TEXT, MENU_ID, OWNER_SPACE, VIEW_SITE_TEXT
+  AUTHOR_SPACE, BRAND_NAME, MENU_BUTTON_TEXT, MENU_ID, OWNER_SPACE, PENDING_COUNT_SUFFIX, VIEW_SITE_TEXT
 } from './constants';
 import { LINE_ICONS } from '../../line-icon/constants';
 
@@ -31,8 +32,9 @@ import './style.scss';
 /**
  * Side bar of every page of the admin: the logo, the links to the pages of the space of the member
  * and to the site, then who is signed in, the sign-out button and the theme button. The owner gets
- * the space of the catalogue; a member or an author gets the author space. On a phone it becomes a
- * bar at the top, whose menu button shows the rest.
+ * the space of the catalogue, with the count of the proposals waiting beside the review queue; a
+ * member or an author gets the author space. On a phone it becomes a bar at the top, whose menu
+ * button shows the rest.
  *
  * @param {SidebarProps} props
  * @returns {import('react').ReactElement} The side bar.
@@ -40,7 +42,9 @@ import './style.scss';
 const Sidebar = ({ member = null }) => {
   const { isOpen, toggle } = useMenu();
   const siteUrl = Env.get('frontend');
-  const { badge, navigationLabel, links } = isOwner(member) ? OWNER_SPACE : AUTHOR_SPACE;
+  const isOwnerSpace = isOwner(member);
+  const { badge, navigationLabel, links } = isOwnerSpace ? OWNER_SPACE : AUTHOR_SPACE;
+  const pendingCount = usePendingCount({ isEnabled: isOwnerSpace });
 
   return (
     <aside className="sidebar">
@@ -64,11 +68,17 @@ const Sidebar = ({ member = null }) => {
       <div id={MENU_ID} className="sidebar-menu" data-open={isOpen}>
         <nav className="sidebar-nav" aria-label={navigationLabel}>
           {links.map(({
-            to, text, iconPath, end
+            to, text, iconPath, end, showsPendingCount
           }) => (
             <NavLink key={to} to={to} end={end} className="sidebar-link">
               <LineIcon path={iconPath} />
               {text}
+              {showsPendingCount && pendingCount > 0 && (
+                <span className="sidebar-count">
+                  {pendingCount}
+                  <span className="visually-hidden">{PENDING_COUNT_SUFFIX}</span>
+                </span>
+              )}
             </NavLink>
           ))}
           <a href={siteUrl} className="sidebar-link">

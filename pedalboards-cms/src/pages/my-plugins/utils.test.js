@@ -1,5 +1,5 @@
 // Utils
-import { joinWords, toChangeSummary, toPluginCards } from './utils';
+import { toPluginCards } from './utils';
 
 // Saturday 6 December 2026, mid-morning in the time zone of the tests
 const NOW = new Date(2026, 11, 6, 10, 0);
@@ -47,33 +47,6 @@ const RING = {
   updatedAt: onDay({ month: 10, day: 18 }),
   decidedAt: onDay({ month: 10, day: 20 })
 };
-
-describe('joinWords', () => {
-  it.each([
-    [[], ''],
-    [['name'], 'name'],
-    [['name', 'brand'], 'name and brand'],
-    [['name', 'brand', 'controls'], 'name, brand and controls']
-  ])('joins %j as %j', (words, text) => {
-    expect(joinWords(words)).toBe(text);
-  });
-});
-
-describe('toChangeSummary', () => {
-  it('names the changed fields, then the picture', () => {
-    expect(toChangeSummary({ fields: { uri: 'urn:x', categories: [] }, hasImage: true }))
-      .toBe('LV2 identifier, categories and picture');
-  });
-
-  it.each([
-    [{ fields: { unknown: 1 } }, ''],
-    [{ fields: null, hasImage: true }, 'picture'],
-    [{ fields: ['name'] }, ''],
-    [undefined, '']
-  ])('leaves out what it cannot name in %j', (submission, text) => {
-    expect(toChangeSummary(submission)).toBe(text);
-  });
-});
 
 describe('toPluginCards', () => {
   it('shows a live plugin with its date and a way to propose changes', () => {

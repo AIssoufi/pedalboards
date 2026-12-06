@@ -5,7 +5,8 @@ import {
   put,
   readErrorMessage,
   readRequestFailure,
-  remove
+  remove,
+  sendJson
 } from './request.helper';
 
 const URL = 'http://localhost:8080/api/plugin/gate';
@@ -168,6 +169,48 @@ describe('RequestHelper', () => {
     const errors = await Promise.all(requests.map(sent => sent.catch(caught => caught)));
 
     expect(errors.map(error => error.message)).toEqual(requests.map(() => 'The request failed'));
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('sendJson', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the body as JSON, with the method given', async () => {
+    respondWith({ status: 200, body: { msg: 'member updated' } });
+
+    await expect(sendJson({ url: URL, method: 'PATCH', json: { role: 'author' } })).resolves.toEqual({ msg: 'member updated' });
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{"role":"author"}'
+    });
+  });
+
+  it('posts an empty object by default', async () => {
+    respondWith({ status: 200, body: {} });
+
+    await sendJson({ url: URL });
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, expect.objectContaining({ method: 'POST', body: '{}' }));
+  });
+
+  it('rejects the message of a refusal, with its status', async () => {
+    respondWith({ status: 409, body: { msg: 'this proposal is not waiting for a decision' } });
+
+    const error = await sendJson({ url: URL, json: { decision: 'approve' } }).catch(caught => caught);
+
+    expect(error.message).toBe('this proposal is not waiting for a decision');
+    expect(error.status).toBe(409);
+    expect(error.requestLine).toEqual({ method: 'POST', path: '/api/plugin/gate' });
+  });
+
+  it.each([undefined, null, {}])('refuses to send without an address (%j)', async (params) => {
+    await expect(sendJson(params)).rejects.toThrow('The request failed');
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });

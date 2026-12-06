@@ -4,7 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 
 // Components
 import {
-  AddPlugin, EditPlugin, EditProposal, MyPlugins, Plugins, ProposeChanges, ProposePlugin
+  AddPlugin, EditPlugin, EditProposal, MyPlugins, Plugins, ProposeChanges, ProposePlugin, ReviewQueue
 } from '../pages';
 import AdminLayout from './admin-layout';
 import RoleRoute from './role-route';
@@ -17,7 +17,8 @@ import {
   NEW_PLUGIN_PATH,
   PLUGINS_PATH,
   PROPOSE_CHANGES_ROUTE,
-  PROPOSE_PLUGIN_PATH
+  PROPOSE_PLUGIN_PATH,
+  REVIEW_QUEUE_PATH
 } from '../utils/admin-paths/constants';
 
 // Utils
@@ -37,6 +38,7 @@ const ROUTES = [{
     { path: PLUGINS_PATH, element: <RoleRoute canOpen={isOwner}><Plugins /></RoleRoute> },
     { path: NEW_PLUGIN_PATH, element: <RoleRoute canOpen={isOwner}><AddPlugin /></RoleRoute> },
     { path: EDIT_PLUGIN_ROUTE, element: <RoleRoute canOpen={isOwner}><EditPlugin /></RoleRoute> },
+    { path: REVIEW_QUEUE_PATH, element: <RoleRoute canOpen={isOwner}><ReviewQueue /></RoleRoute> },
     { path: MY_PLUGINS_PATH, element: <RoleRoute canOpen={usesAuthorSpace}><MyPlugins /></RoleRoute> },
     { path: PROPOSE_PLUGIN_PATH, element: <RoleRoute canOpen={usesAuthorSpace}><ProposePlugin /></RoleRoute> },
     { path: PROPOSE_CHANGES_ROUTE, element: <RoleRoute canOpen={usesAuthorSpace}><ProposeChanges /></RoleRoute> },

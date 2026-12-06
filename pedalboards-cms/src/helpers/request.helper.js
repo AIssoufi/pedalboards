@@ -3,8 +3,10 @@ import { isNonEmptyText } from '../utils/text';
 
 // Constants
 import {
+  DEFAULT_JSON_METHOD,
   DEFAULT_METHOD,
   FALLBACK_ORIGIN,
+  JSON_HEADERS,
   NETWORK_ERROR_MESSAGE,
   RESPONSE_ERROR_MESSAGE,
   UNREACHABLE_STATUSES
@@ -150,6 +152,20 @@ const put = (params) => {
 const remove = url => request({ url, options: { method: 'DELETE' } });
 
 /**
+ * Sends a JSON body to the service, such as a decision on a proposal or a change of a member.
+ * @param {Object|null} [params]
+ * @param {string|URL} [params.url] address of the resource
+ * @param {string} [params.method='POST'] method, such as PATCH
+ * @param {unknown} [params.json] body, written as JSON
+ * @returns {Promise<Object>} the JSON body of the response
+ */
+const sendJson = (params) => {
+  const { url, method = DEFAULT_JSON_METHOD, json } = params || {};
+
+  return request({ url, options: { method, headers: JSON_HEADERS, body: JSON.stringify(json ?? {}) } });
+};
+
+/**
  * Gives the message to show for a failed request.
  * @param {Error} [error] error of the request
  * @returns {string} its message, or a generic one when it has none
@@ -197,5 +213,6 @@ export {
   put,
   readErrorMessage,
   readRequestFailure,
-  remove
+  remove,
+  sendJson
 };

@@ -1,0 +1,43 @@
+// A dot and a word, in the color of the tone
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--pb-radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &[data-tone='accent'] {
+    color: var(--pb-accent-text);
+    background-color: var(--pb-accent-tint);
+  }
+
+  &[data-tone='info'] {
+    color: var(--pb-info);
+    background-color: var(--pb-info-bg);
+  }
+
+  &[data-tone='ok'] {
+    color: var(--pb-ok);
+    background-color: var(--pb-ok-bg);
+  }
+
+  &[data-tone='danger'] {
+    color: var(--pb-danger-text);
+    background-color: var(--pb-danger-bg);
+  }
+
+  &[data-tone='neutral'] {
+    color: var(--pb-text-2);
+    background-color: var(--pb-control);
+  }
+}
+
+.status-pill-dot {
+  width: 6px;
+  height: 6px;
+  background-color: currentcolor;
+  border-radius: 50%;
+}
