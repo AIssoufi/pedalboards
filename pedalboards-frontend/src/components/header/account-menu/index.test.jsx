@@ -82,7 +82,7 @@ it('keeps the page to come back to on the sign-in page', () => {
 
 it('shows the menu of the member signed in, with the admin for the owner', async () => {
   answerFetches({ user: { ...LEA, role: 'owner' }, session: {} });
-  renderAccountMenu({ props: { adminUrl: 'https://admin.example/plugins' } });
+  renderAccountMenu({ props: { adminOrigin: 'https://admin.example' } });
 
   fireEvent.click(await screen.findByRole('button', { name: 'Account menu of Léa Martin' }));
 

@@ -23,8 +23,9 @@ import './style.scss';
  * Props of {@link AccountMenu}.
  *
  * @typedef {Object} AccountMenuProps
- * @property {string|null} [adminUrl=null] - Address of the admin, which the owner sees in the
- *   menu; null where the admin is not deployed.
+ * @property {string|null} [adminOrigin=null] - Address of the admin, whose pages the menu opens:
+ *   the admin for the owner, the author space for a member or an author; empty or null where the
+ *   admin is not deployed.
  */
 
 /**
@@ -35,7 +36,7 @@ import './style.scss';
  *
  * @param {AccountMenuProps} props
  */
-const AccountMenu = ({ adminUrl = null }) => {
+const AccountMenu = ({ adminOrigin = null }) => {
   const dispatch = useDispatch();
   const { status, member } = useSelector(selectAccount);
   const location = useLocation();
@@ -64,7 +65,7 @@ const AccountMenu = ({ adminUrl = null }) => {
   if (status === ACCOUNT_STATUS.SIGNED_IN) {
     return (
       <div className="account-area">
-        <MemberMenu member={member} adminUrl={adminUrl} onSignOut={signOut} />
+        <MemberMenu member={member} adminOrigin={adminOrigin} onSignOut={signOut} />
       </div>
     );
   }

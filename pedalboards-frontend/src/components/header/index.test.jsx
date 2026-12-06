@@ -9,7 +9,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import setupStore from '../../redux/store';
 
 // Constants
-import { ADMIN_PANEL_PATH, MENU_PANEL_ID } from './constants';
+import { MENU_PANEL_ID } from './constants';
 
 const CMS_URL = 'http://localhost:3002';
 const CATALOGUE_LABEL = 'Catalogue';
@@ -142,7 +142,7 @@ describe('account', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Account menu of Issoufi ADAM' }));
 
-    expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(`${CMS_URL}${ADMIN_PANEL_PATH}`);
+    expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(`${CMS_URL}/plugins`);
   });
 
   it('leaves the admin out of the menu of the owner when the CMS has no address', async () => {

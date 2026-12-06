@@ -3,9 +3,6 @@ import {
   BOARD_PATHNAME, COMPARE_PATHNAME, PLUGIN_DETAILS_PATHNAME, PLUGINS_PATHNAME
 } from '../../constants/routes';
 
-/** Page of the CMS where the admin panel starts: the list of the plugins. */
-export const ADMIN_PANEL_PATH = '/plugins';
-
 /** Name of the main navigation, which tells it apart from the pagination. */
 export const MAIN_NAV_LABEL = 'Main';
 

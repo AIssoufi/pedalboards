@@ -32,8 +32,9 @@ import { toInitials } from '../../../../utils/initials';
  * @typedef {Object} MemberMenuProps
  * @property {import('../../../../redux/account/utils').Member} [member] - Member signed in.
  *   Nothing shows without one.
- * @property {string|null} [adminUrl=null] - Address of the admin, which the owner sees in the
- *   menu; null where the admin is not deployed.
+ * @property {string|null} [adminOrigin=null] - Address of the admin, whose pages the menu opens:
+ *   the admin for the owner, the author space for a member or an author; empty or null where the
+ *   admin is not deployed.
  * @property {() => Promise<boolean>} [onSignOut] - Ends the session, and tells whether it ended.
  */
 
@@ -45,7 +46,7 @@ import { toInitials } from '../../../../utils/initials';
  *
  * @param {MemberMenuProps} props
  */
-const MemberMenu = ({ member, adminUrl = null, onSignOut }) => {
+const MemberMenu = ({ member, adminOrigin = null, onSignOut }) => {
   const {
     isOpen, buttonRef, menuRef, onButtonClick, onButtonKeyDown, onMenuKeyDown, close
   } = useMenu();
@@ -55,7 +56,7 @@ const MemberMenu = ({ member, adminUrl = null, onSignOut }) => {
 
   const { name, email, role } = member;
   const isOwner = role === MEMBER_ROLES.OWNER;
-  const items = getMenuItems({ role, adminUrl });
+  const items = getMenuItems({ role, adminOrigin });
 
   const signOut = async () => {
     setHasSignOutFailed(false);

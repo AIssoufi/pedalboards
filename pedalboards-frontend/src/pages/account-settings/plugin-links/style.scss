@@ -1,0 +1,24 @@
+@use '../../../styles/controls';
+
+// The form of a proposal as the main action, then the author space beside it, as in the design
+.plugin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.plugin-links-propose {
+  @include controls.primary-button;
+
+  gap: 8px;
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+  }
+}
+
+.plugin-links-mine {
+  @include controls.secondary-button;
+}

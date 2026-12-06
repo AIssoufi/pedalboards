@@ -3,6 +3,7 @@ import { ACCOUNT_SETTINGS_PATHNAME, MY_BOARDS_PATHNAME, PLUGINS_PATHNAME } from 
 import { MEMBER_ROLES } from '../../../redux/account/constants';
 import { HEART_PATH } from '../../heart-icon/constants';
 import { FAVOURITES_ONLY_VALUE, FAVOURITES_PARAM } from '../../../utils/catalogue-query/constants';
+import { ADMIN_PATHS } from '../../../utils/admin-href/constants';
 
 /** Text of the link to the sign-in page, shown to a visitor who is signed out. */
 export const SIGN_IN_LABEL = 'Sign in';
@@ -44,8 +45,8 @@ export const CHEVRON_PATH = 'm6 9 6 6 6-6';
 /** Pedalboard of the My pedalboards item, from the design: a board and three footswitches. */
 export const BOARDS_ICON_PATH = 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM7 11v2M12 11v2M17 11v2';
 
-/** Plug of the Admin item, from the design. */
-export const ADMIN_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
+/** Plug of the My plugins and Admin items, from the design. */
+export const PLUG_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
 
 /** Gear of the Account settings item, from the design: its hub, then its teeth. */
 export const SETTINGS_ICON_PATH = 'M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
@@ -63,8 +64,8 @@ export const SIGN_OUT_ICON_PATH = 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 
 export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOURITES_ONLY_VALUE}`;
 
 /**
- * Item of the menu: a page of the site (`to`) or of another site (`isExternal`, such as the
- * admin), shown to the members of `roles`, or to everyone without it.
+ * Item of the menu: a page of the site (`to`) or of the admin (`isExternal`, at `adminPath`),
+ * shown to the members of `roles`, or to everyone without it.
  *
  * @typedef {Object} AccountMenuItem
  * @property {string} id - Key of the item.
@@ -72,13 +73,15 @@ export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOUR
  * @property {string} iconPath - Path of its icon, in MENU_ICON_VIEW_BOX.
  * @property {string} [to] - Page of the site it opens.
  * @property {boolean} [isExternal] - Whether it opens the admin, whose address the build gives.
+ * @property {string} [adminPath] - Page of the admin it opens, one of ADMIN_PATHS.
  * @property {string[]} [roles] - Roles that see it.
  */
 
 /**
  * Items of the menu, in their order, before Sign out. Each page of the accounts adds its item
- * when it ships, so that no item leads to a missing page: My plugins (#297), before Admin, and
- * Review queue (#298), after it.
+ * when it ships, so that no item leads to a missing page: Review queue (#298) comes after Admin.
+ * My plugins opens the author space of the admin, for an author: a member proposes a plugin from
+ * the account settings.
  *
  * @type {ReadonlyArray<AccountMenuItem>}
  */
@@ -90,7 +93,20 @@ export const MENU_ITEMS = Object.freeze([
     id: 'favourites', label: 'Favourites', iconPath: HEART_PATH, to: FAVOURITES_HREF
   },
   {
-    id: 'admin', label: 'Admin', iconPath: ADMIN_ICON_PATH, isExternal: true, roles: [MEMBER_ROLES.OWNER]
+    id: 'my-plugins',
+    label: 'My plugins',
+    iconPath: PLUG_ICON_PATH,
+    isExternal: true,
+    adminPath: ADMIN_PATHS.MY_PLUGINS,
+    roles: [MEMBER_ROLES.AUTHOR]
+  },
+  {
+    id: 'admin',
+    label: 'Admin',
+    iconPath: PLUG_ICON_PATH,
+    isExternal: true,
+    adminPath: ADMIN_PATHS.PLUGINS,
+    roles: [MEMBER_ROLES.OWNER]
   },
   {
     id: 'settings', label: 'Account settings', iconPath: SETTINGS_ICON_PATH, to: ACCOUNT_SETTINGS_PATHNAME
