@@ -215,6 +215,18 @@ export const SIGN_IN_LINK_LIFETIME_SECONDS = 15 * 60;
 /** Path, under the base path of Better Auth, that sends a sign-in link */
 export const SIGN_IN_LINK_PATH = '/sign-in/magic-link';
 
+/** Path, under the base path of Better Auth, of the link of a sign-in email */
+export const SIGN_IN_LINK_VERIFY_PATH = '/magic-link/verify';
+
+/**
+ * Code of a sign-in refused to a suspended member, which the sign-in page reads in its `error`
+ * parameter to tell them why (decision P2 of docs/design/accounts/README.md)
+ */
+export const ACCOUNT_SUSPENDED_CODE = 'ACCOUNT_SUSPENDED';
+
+/** Query parameter of the sign-in page that names why a sign-in failed, as Better Auth sets it */
+export const SIGN_IN_ERROR_PARAM = 'error';
+
 /** Sign-in links that one IP address may ask for: 10 an hour */
 export const SIGN_IN_LINK_IP_LIMIT = Object.freeze({ window: 60 * 60, max: 10 });
 

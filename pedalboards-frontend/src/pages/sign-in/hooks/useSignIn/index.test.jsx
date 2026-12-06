@@ -203,10 +203,13 @@ describe('requestLink', () => {
     expect(window.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('clears the message that the page showed at first', async () => {
+  it.each([
+    ['an expired link', MESSAGES.LINK_EXPIRED],
+    ['a suspended account', MESSAGES.ACCOUNT_SUSPENDED]
+  ])('clears the message of %s that the page showed at first', async (description, message) => {
     answerFetches({ body: { status: true } });
-    const result = renderSignIn({ initialError: MESSAGES.LINK_EXPIRED });
-    expect(result.current.error).toBe(MESSAGES.LINK_EXPIRED);
+    const result = renderSignIn({ initialError: message });
+    expect(result.current.error).toBe(message);
 
     await act(() => result.current.requestLink('lea@example.com'));
 

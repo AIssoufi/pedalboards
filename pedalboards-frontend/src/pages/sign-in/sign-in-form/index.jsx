@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  useEffect, useId, useRef, useState
+  Fragment, useEffect, useId, useRef, useState
 } from 'react';
 import { Link } from 'react-router';
 
@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 import ProviderIcon from '../../../components/provider-icon';
 
 // Constants
+import { CONTACT_EMAIL_HREF } from '../../../constants/owner';
 import { PRIVACY_PATHNAME, TERMS_PATHNAME } from '../../../constants/routes';
 import { LINK_REQUEST, MESSAGES } from '../constants';
 import {
@@ -28,6 +29,7 @@ import {
 
 // Utils
 import { isEmailAddress } from '../utils';
+import { splitContactAddress } from './utils';
 
 // Style
 import './style.scss';
@@ -93,7 +95,13 @@ const SignInForm = ({
         <h2 className="sign-in-card-heading">{FORM_HEADING}</h2>
         <p className="sign-in-card-intro">{FORM_INTRO}</p>
       </div>
-      {error && <p className="sign-in-error" role="alert">{error}</p>}
+      {error && (
+        <p className="sign-in-error" role="alert">
+          {splitContactAddress(error).map(({ text, isContactAddress, start }) => (isContactAddress
+            ? <a key={start} href={CONTACT_EMAIL_HREF}>{text}</a>
+            : <Fragment key={start}>{text}</Fragment>))}
+        </p>
+      )}
       {PROVIDER_BUTTONS.map(({ provider, label, busyLabel }) => (
         <button
           key={provider}

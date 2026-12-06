@@ -1,3 +1,6 @@
+// Constants
+import { CONTACT_EMAIL } from '../../constants/owner';
+
 /** Name of the page, in the title of the tab. */
 export const PAGE_NAME = 'Sign in';
 
@@ -34,11 +37,16 @@ export const ERROR_PARAM = 'error';
 /** Errors of a sign-in link that expired or was used, as the API names them. */
 export const LINK_ERRORS = Object.freeze(['INVALID_TOKEN', 'EXPIRED_TOKEN']);
 
+/** Error of a sign-in refused to a suspended member, by link, GitHub or Google, as the API names it. */
+export const SUSPENDED_ERROR = 'ACCOUNT_SUSPENDED';
+
 /** Messages shown when a sign-in cannot go on. */
 export const MESSAGES = Object.freeze({
   INVALID_EMAIL: 'Enter a valid email address, like name@example.com.',
   LINK_EXPIRED: 'This sign-in link has expired or was already used. Ask for a new one below.',
   SIGN_IN_FAILED: 'The sign-in did not go through. Try again, or choose another way below.',
+  // Decision P2 of the accounts package, `docs/design/accounts/README.md`
+  ACCOUNT_SUSPENDED: `This account is suspended. To know why or to ask for it back, write to ${CONTACT_EMAIL}.`,
   CHECK_FAILED: 'We could not check that you are a person. Reload the page and try again.',
   TOO_MANY_LINKS: 'Too many sign-in links were asked. Wait a few minutes, then try again.',
   UNAVAILABLE: 'Signing in is not available right now. Try again later.',

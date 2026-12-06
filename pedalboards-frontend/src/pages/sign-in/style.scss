@@ -125,6 +125,13 @@ $narrow-max-width: 599px;
   border-radius: var(--pb-radius-control);
   font-size: 14px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+  }
 }
 
 // A button of the card that waits for a request: it stays in the tab order, its click ignored

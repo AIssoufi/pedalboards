@@ -171,7 +171,12 @@ it('sends nothing for an address that is not one', async () => {
 
 it.each([
   ['a link that expired', 'INVALID_TOKEN', 'This sign-in link has expired or was already used. Ask for a new one below.'],
-  ['a sign-in that failed', 'access_denied', 'The sign-in did not go through. Try again, or choose another way below.']
+  ['a sign-in that failed', 'access_denied', 'The sign-in did not go through. Try again, or choose another way below.'],
+  [
+    'a suspended account',
+    'ACCOUNT_SUSPENDED',
+    'This account is suspended. To know why or to ask for it back, write to contact@issoufi.fr.'
+  ]
 ])('explains %s', (description, error, message) => {
   renderPage({ url: `/signin?next=%2Fboard&error=${error}` });
 

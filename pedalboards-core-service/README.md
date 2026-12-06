@@ -212,6 +212,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   role or the deletion stays. The local API writes them to the console of `wrangler dev`.
 - **Linked methods**: GitHub, Google and the link lead to one account when they give the same
   address, and only when the provider has verified it.
+- **Suspension**: a suspended member opens no new session. The link of an email and the return
+  from GitHub or Google send them back to the sign-in page with `?error=ACCOUNT_SUSPENDED`, which
+  the page explains; a request answers `403` with that code.
 - **Roles**: `member` for any account, `author` and `owner` given on the server only. A route
   checks its role with `createRoleCheck` after `createSessionCheck`
   ([`src/session.js`](src/session.js)): `401` without a session, `403` for another role or a

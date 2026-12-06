@@ -38,6 +38,15 @@ describe('readSignInError', () => {
     expect(readSignInError(error)).toBe(MESSAGES.LINK_EXPIRED);
   });
 
+  it('tells a suspended member why and whom to write to', () => {
+    expect(readSignInError('ACCOUNT_SUSPENDED')).toBe(MESSAGES.ACCOUNT_SUSPENDED);
+    expect(MESSAGES.ACCOUNT_SUSPENDED).toBe('This account is suspended. To know why or to ask for it back, write to contact@issoufi.fr.');
+  });
+
+  it.each(['account_suspended', ' ACCOUNT_SUSPENDED', 'THIS_ACCOUNT_IS_SUSPENDED'])('reads %j as another failure', (error) => {
+    expect(readSignInError(error)).toBe(MESSAGES.SIGN_IN_FAILED);
+  });
+
   it.each(['access_denied', 'state_mismatch', 'please_restart_the_process'])('says that %s failed', (error) => {
     expect(readSignInError(error)).toBe(MESSAGES.SIGN_IN_FAILED);
   });
