@@ -57,7 +57,7 @@ export const createLocalMemberCheck = ({ db, member }) => async (req, res, next)
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins and the accounts.
- * @param {R2Bucket} params.images - Bucket of the plugin images.
+ * @param {R2Bucket} params.images - Bucket of the plugin images and of the proposed pictures.
  * @param {string} params.publicOrigin - Origin of the image addresses, such as `http://localhost:8080`.
  * @param {string} [params.role] - Role of the fixed member, from `LOCAL_ROLE`: the owner by default.
  * @returns {import('express').Express} The app, ready to listen.
@@ -67,7 +67,7 @@ export const createLocalApp = ({ db, images, publicOrigin, role }) => {
 	const checkSession = createLocalMemberCheck({ db, member });
 	const checkOwner = [createOriginCheck(LOCAL_ORIGINS), checkSession, createRoleCheck([ROLES.owner])];
 	return createApp(
-		createMeRouter({ db, auth: null, origins: LOCAL_ORIGINS, checkSession }),
+		createMeRouter({ db, images, auth: null, origins: LOCAL_ORIGINS, checkSession }),
 		createAdminRouter({ db, images, checkOwner, publicOrigin }),
 		createReadRouter(db),
 		createImageRouter(images)

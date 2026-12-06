@@ -13,7 +13,7 @@ import { MAX_BOARD_NAME_LENGTH, MAX_BOARDS_PER_MEMBER, MESSAGES } from '../const
 import { createAuthRouter } from './auth.js';
 import { createMeRouter } from './me.js';
 
-const { DB: db } = env;
+const { DB: db, IMAGES: images } = env;
 
 // Port of the test server, apart from those of the other test files
 const BOARDS_SERVER_PORT = 9010;
@@ -39,7 +39,7 @@ const auth = createAuth({
 	}
 });
 
-createApp(createAuthRouter(auth), createMeRouter({ db, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }))
+createApp(createAuthRouter(auth), createMeRouter({ db, images, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }))
 	.listen(BOARDS_SERVER_PORT);
 
 /**

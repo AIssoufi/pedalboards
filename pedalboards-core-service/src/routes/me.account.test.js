@@ -14,7 +14,7 @@ import { MESSAGES } from '../constants.js';
 import { createAuthRouter } from './auth.js';
 import { createMeRouter } from './me.js';
 
-const { DB: db } = env;
+const { DB: db, IMAGES: images } = env;
 
 // Port of the test server, apart from those of the other test files
 const ACCOUNT_SERVER_PORT = 9011;
@@ -48,7 +48,7 @@ const auth = createAuth({
 	}
 });
 
-createApp(createAuthRouter(auth), createMeRouter({ db, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }))
+createApp(createAuthRouter(auth), createMeRouter({ db, images, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }))
 	.listen(ACCOUNT_SERVER_PORT);
 
 /**

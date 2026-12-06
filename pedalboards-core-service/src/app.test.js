@@ -24,6 +24,9 @@ const failingRouter = Router()
 	.get('/conflict', () => {
 		throw new ConflictError('Plugin id taken');
 	})
+	.get('/open-proposal', () => {
+		throw new ConflictError('Open proposal of abgate', { reply: MESSAGES.submissionOpen });
+	})
 	.get(['/ping', '/admin/ping'], (req, res) => {
 		res.json({});
 	});
@@ -73,6 +76,17 @@ describe('createApp', () => {
 
 		expect(status).toBe(409);
 		expect(JSON.parse(text)).toEqual({ msg: MESSAGES.pluginExists });
+		expect(logError).not.toHaveBeenCalled();
+	});
+
+	it('answers another conflict with 409 and its own reply', async () => {
+		const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const { status, text } = await callServer({ port: FAILING_ROUTE_PORT, path: '/open-proposal' });
+
+		expect(status).toBe(409);
+		expect(JSON.parse(text)).toEqual({ msg: MESSAGES.submissionOpen });
+		expect(text).not.toContain('abgate');
 		expect(logError).not.toHaveBeenCalled();
 	});
 

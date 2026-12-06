@@ -14,7 +14,7 @@ import { createRoleCheck, createSessionCheck } from '../session.js';
 import { createAuthRouter } from './auth.js';
 import { createMeRouter } from './me.js';
 
-const { DB: db } = env;
+const { DB: db, IMAGES: images } = env;
 
 // Ports of the test servers, apart from those of the other test files
 const AUTH_SERVER_PORT = 9007;
@@ -55,10 +55,10 @@ ownerRouter.get('/test/owner-only', createSessionCheck(auth), createRoleCheck(['
 	res.json({ role: res.locals.member.role });
 });
 
-const app = createApp(createAuthRouter(auth), createMeRouter({ db, auth, origins }), ownerRouter);
+const app = createApp(createAuthRouter(auth), createMeRouter({ db, images, auth, origins }), ownerRouter);
 app.listen(AUTH_SERVER_PORT);
 
-createApp(createAuthRouter(null), createMeRouter({ db, auth: null, origins })).listen(UNCONFIGURED_SERVER_PORT);
+createApp(createAuthRouter(null), createMeRouter({ db, images, auth: null, origins })).listen(UNCONFIGURED_SERVER_PORT);
 
 createApp(createAuthRouter(createAuth({ db, settings: { ...settings, turnstileSecret: TURNSTILE_SECRET } })))
 	.listen(TURNSTILE_SERVER_PORT);

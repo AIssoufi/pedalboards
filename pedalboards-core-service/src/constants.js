@@ -309,6 +309,57 @@ export const SITE_NAME = 'Pedalboards';
 /** Longest description of a link preview, in characters, past which it is cut at a word */
 export const MAX_PREVIEW_DESCRIPTION_LENGTH = 200;
 
+/** Route, under ME_ROUTE, of the plugins that the member proposes (#297) */
+export const SUBMISSIONS_ROUTE = '/submissions';
+
+/** Roles that may propose plugins: any member, whose first approved proposal makes them an author */
+export const PROPOSER_ROLES = Object.freeze([ROLES.member, ROLES.author]);
+
+/** Kinds of a proposal: a new plugin, or changes to a plugin of its author */
+export const SUBMISSION_KINDS = Object.freeze({ new: 'new', update: 'update' });
+
+/** Statuses of a proposal, as the submissions table keeps them */
+export const SUBMISSION_STATUSES = Object.freeze({
+	pending: 'pending',
+	changesRequested: 'changes_requested',
+	approved: 'approved',
+	rejected: 'rejected'
+});
+
+/** Statuses of a proposal that its author may still change, send again or withdraw */
+export const OPEN_SUBMISSION_STATUSES = Object.freeze([SUBMISSION_STATUSES.pending, SUBMISSION_STATUSES.changesRequested]);
+
+/**
+ * Most proposals that a member keeps in review or answered without approval, with their pictures:
+ * deleting a rejected one makes room
+ */
+export const MAX_KEPT_SUBMISSIONS = 10;
+
+/** Prefix of the keys of the proposed pictures in the R2 bucket, which no public route serves */
+export const SUBMISSION_IMAGE_KEY_PREFIX = 'submissions/';
+
+/** Longest text of a proposed plugin, in characters, by field, the description aside */
+export const MAX_PROPOSED_TEXT_LENGTHS = Object.freeze({
+	name: 60,
+	label: 40,
+	brand: 40,
+	version: 30,
+	uri: 300,
+	authorName: 60,
+	authorAvatarUrl: 300,
+	category: 30,
+	controlName: 40
+});
+
+/** Longest description of a proposed plugin, in characters */
+export const MAX_PROPOSED_DESCRIPTION_LENGTH = 2000;
+
+/** Most categories of a proposed plugin */
+export const MAX_PROPOSED_CATEGORIES = 8;
+
+/** Most controls of a proposed plugin */
+export const MAX_PROPOSED_CONTROLS = 64;
+
 /** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
@@ -344,6 +395,14 @@ export const MESSAGES = {
 	favouriteAdded: 'favourite added',
 	favouriteRemoved: 'favourite removed',
 	favouritesImported: 'favourites imported',
+	submissionsFound: 'plugins and proposals of the member',
+	submissionCreated: 'proposal sent for review',
+	submissionUpdated: 'proposal sent again for review',
+	submissionDeleted: 'proposal deleted',
+	submissionNotFound: 'proposal not found',
+	submissionOpen: 'a proposal for this plugin is already in review',
+	submissionClosed: 'this proposal can no longer change',
+	pluginOfAnotherMember: 'you can only propose changes to your own plugins',
 	limitReached: 'this account holds as many as it can',
 	signInToContinue: 'sign in to continue',
 	roleRequired: 'your account cannot do this',

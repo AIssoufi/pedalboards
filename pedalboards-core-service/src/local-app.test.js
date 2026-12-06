@@ -68,6 +68,15 @@ describe('createLocalApp', () => {
 		expect((await account.json()).data).toMatchObject({ id: LOCAL_MEMBERS.member.id, role: ROLES.member });
 	});
 
+	it('lets the member propose plugins, and keeps the owner from it', async () => {
+		const member = await callServer({ port: LOCAL_MEMBER_SERVER_PORT, path: '/me/submissions' });
+		const owner = await callServer({ port: LOCAL_SERVER_PORT, path: '/me/submissions' });
+
+		expect(member.status).toBe(200);
+		expect((await member.json()).data).toEqual({ plugins: [], submissions: [] });
+		expect(owner.status).toBe(403);
+	});
+
 	it('refuses a change from a page of another site', async () => {
 		const response = await callServer({
 			port: LOCAL_SERVER_PORT, method: 'DELETE', path: `/admin/plugins/${ID}`, headers: { Origin: 'https://other.example' }

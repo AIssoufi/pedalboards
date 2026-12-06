@@ -65,6 +65,9 @@ export const updateDisplayName = async ({ db, userId, name, now = new Date() }) 
  *   Their sessions, on each device.
  * @property {Array<Object>} boards - Their pedalboards, as the boards routes give them.
  * @property {Array<{ pluginId: string, createdAt: string }>} favourites - Their favourite plugins.
+ * @property {Array<{ id: string, name: string }>} plugins - The plugins credited to them.
+ * @property {Array<Object>} submissions - Every plugin they proposed, approved or not, with the
+ *   proposed fields and the answer of the owner; the pictures stay out of the file.
  */
 
 /**
@@ -80,12 +83,18 @@ export const updateDisplayName = async ({ db, userId, name, now = new Date() }) 
  */
 export const exportAccount = async ({ db, userId }) => {
 	try {
-		const [{ results: users }, { results: methods }, { results: sessions }, { results: favourites }] = await db.batch([
+		const [
+			{ results: users }, { results: methods }, { results: sessions }, { results: favourites }, { results: plugins },
+			{ results: submissions }
+		] = await db.batch([
 			db.prepare('SELECT name, email, emailVerified, image, role, createdAt, updatedAt FROM users WHERE id = ?').bind(userId),
 			db.prepare('SELECT providerId, accountId, createdAt FROM accounts WHERE userId = ? ORDER BY createdAt, id').bind(userId),
 			db.prepare(`SELECT createdAt, expiresAt, ipAddress, userAgent FROM sessions
 				WHERE userId = ? ORDER BY createdAt, id`).bind(userId),
-			db.prepare('SELECT pluginId, createdAt FROM favourites WHERE userId = ? ORDER BY createdAt, pluginId').bind(userId)
+			db.prepare('SELECT pluginId, createdAt FROM favourites WHERE userId = ? ORDER BY createdAt, pluginId').bind(userId),
+			db.prepare('SELECT id, name FROM plugins WHERE memberId = ? ORDER BY name COLLATE NOCASE, id').bind(userId),
+			db.prepare(`SELECT kind, pluginId, fields, imageKey, status, note, createdAt, updatedAt, decidedAt FROM submissions
+				WHERE authorId = ? ORDER BY createdAt, id`).bind(userId)
 		]);
 		const [user] = users;
 		if (!user) {
@@ -100,7 +109,11 @@ export const exportAccount = async ({ db, userId }) => {
 				...session, ipAddress: session.ipAddress ?? null, userAgent: session.userAgent ?? null
 			})),
 			boards: await listBoards({ db, userId }),
-			favourites
+			favourites,
+			plugins,
+			submissions: submissions.map(({ fields, imageKey, note, decidedAt, ...submission }) => ({
+				...submission, fields: JSON.parse(fields), hasImage: imageKey !== null, note: note ?? null, decidedAt: decidedAt ?? null
+			}))
 		};
 	} catch (error) {
 		if (error instanceof DatabaseError) {
@@ -112,9 +125,10 @@ export const exportAccount = async ({ db, userId }) => {
 
 /**
  * Deletes the account of a member at once: its sessions, its GitHub and Google accounts, its
- * pedalboards and its favourites go with it (the foreign keys of migrations 0004 and 0005), and so
- * do the sign-in links and the linking sign-ins in progress, and the count of the sign-in emails
- * sent to their address. All of it goes in one transaction, or nothing does.
+ * pedalboards, its favourites and its proposals go with it (the foreign keys of migrations 0004 to
+ * 0006), and so do the sign-in links and the linking sign-ins in progress, and the count of the
+ * sign-in emails sent to their address. All of it goes in one transaction, or nothing does. Their
+ * approved plugins stay, credited to a former member; the route deletes the proposed pictures.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the accounts.
