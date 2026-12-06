@@ -88,6 +88,7 @@ const BoardCard = ({
   const hint = isPublic ? PUBLIC_HINT : PRIVATE_HINT;
   const isPageShown = isPublic && !isHidden;
   const publicPathname = isPageShown ? buildPublicBoardPathname(board?.slug) : null;
+  const meta = buildBoardMeta({ board: board ?? {}, now: now ?? new Date() });
 
   return (
     <li className="board-card">
@@ -96,7 +97,7 @@ const BoardCard = ({
         <div className="board-card-top">
           <div className="board-card-titles">
             <h2 id={titleId} className="board-card-name" title={name}>{name}</h2>
-            <p className="board-card-meta">{buildBoardMeta({ board: board ?? {}, now: now ?? new Date() })}</p>
+            <p className="board-card-meta" title={meta}>{meta}</p>
           </div>
           {isHidden ? (
             <span className="board-card-hidden">
