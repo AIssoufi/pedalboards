@@ -1,6 +1,9 @@
 // Queries of the pedalboards of the members (migrations/0005_create_boards_and_favourites.sql).
-// Each one names the member, so that no member reads or changes the boards of another.
-import { BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER } from '../constants.js';
+// Each one names the member, so that no member reads or changes the boards of another, except the
+// read of a public board, which anyone may make by its slug.
+import {
+	BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER, MAX_OTHER_PUBLIC_BOARDS
+} from '../constants.js';
 import { DatabaseError, LimitReachedError } from '../errors.js';
 
 /** Columns of a pedalboard that the API gives, in their order */
@@ -21,6 +24,30 @@ const CHANGEABLE_COLUMNS = { name: 'name', pedals: 'pedals', description: 'descr
  * @property {string} slug - Random slug of its public page.
  * @property {string} createdAt - ISO date of its creation.
  * @property {string} updatedAt - ISO date of its last change.
+ */
+
+/**
+ * Another public pedalboard of the same author, as the page of a public board links it.
+ *
+ * @typedef {Object} OtherPublicBoard
+ * @property {string} slug - Slug of its public page.
+ * @property {string} name - Name.
+ * @property {number} pedalCount - Number of pedals of its chain.
+ */
+
+/**
+ * A public pedalboard, as its page shows it to anyone: neither its id nor anything of its author
+ * but the display name.
+ *
+ * @typedef {Object} PublicBoard
+ * @property {string} slug - Slug of its page.
+ * @property {string} name - Name.
+ * @property {string} description - Description, perhaps empty.
+ * @property {Array<{ id: string, isOn: boolean }>} pedals - Chain, in order.
+ * @property {string} updatedAt - ISO date of its last change.
+ * @property {{ name: string }} author - Display name of its author, empty when they set none.
+ * @property {OtherPublicBoard[]} otherBoards - Up to MAX_OTHER_PUBLIC_BOARDS other public boards
+ *   of the author, the last changed first.
  */
 
 /**
@@ -222,5 +249,43 @@ export const importBoards = async ({ db, userId, boards, now = new Date() }) => 
 	} catch (error) {
 		if (error instanceof LimitReachedError) throw error;
 		throw new DatabaseError('The pedalboards could not be imported', { cause: error });
+	}
+};
+
+/**
+ * Reads a public pedalboard by the slug of its page, with the display name of its author and their
+ * other public boards. A private board, a deleted one and the boards of a suspended member read as
+ * none alike, so that the answer tells nothing of them.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {string} params.slug - Slug of the page, already checked by isBoardSlug.
+ * @returns {Promise<PublicBoard|null>} The pedalboard, or null when no public board has this slug.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const findPublicBoard = async ({ db, slug }) => {
+	try {
+		const row = await db.prepare(`SELECT boards.id, boards.userId, boards.name, boards.pedals, boards.description,
+			boards.updatedAt, users.name AS authorName
+			FROM boards JOIN users ON users.id = boards.userId
+			WHERE boards.slug = ? AND boards.isPublic = 1 AND users.status = 'active'`)
+			.bind(slug)
+			.first();
+		if (!row) return null;
+		const { results } = await db.prepare(`SELECT slug, name, json_array_length(pedals) AS pedalCount FROM boards
+			WHERE userId = ? AND isPublic = 1 AND id != ? ORDER BY updatedAt DESC, id LIMIT ?`)
+			.bind(row.userId, row.id, MAX_OTHER_PUBLIC_BOARDS)
+			.all();
+		return {
+			slug,
+			name: row.name,
+			description: row.description,
+			pedals: JSON.parse(row.pedals),
+			updatedAt: row.updatedAt,
+			author: { name: row.authorName ?? '' },
+			otherBoards: results.map(({ slug: otherSlug, name, pedalCount }) => ({ slug: otherSlug, name, pedalCount }))
+		};
+	} catch (error) {
+		throw new DatabaseError('The public pedalboard could not be read', { cause: error });
 	}
 };

@@ -3,10 +3,12 @@
 The REST API of the plugins: Express 5 running in a Cloudflare Worker, on a D1 database and an R2
 bucket of pictures. The deployed Worker serves the read routes to everyone, the sign-in and the
 account of the members, and the admin routes to the owner signed in with Cloudflare Access, on
-`pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*` (decision records
+`pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*`. It also serves the pages
+of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link previews (decision records
 [0005](../docs/decisions/0005-cloudflare-pages-and-d1-worker.md),
-[0014](../docs/decisions/0014-put-the-admin-online.md) and
-[0017](../docs/decisions/0017-member-accounts-and-plugin-authors.md)).
+[0014](../docs/decisions/0014-put-the-admin-online.md),
+[0017](../docs/decisions/0017-member-accounts-and-plugin-authors.md) and
+[0018](../docs/decisions/0018-link-previews-of-the-public-pedalboards.md)).
 
 ## Read routes
 
@@ -21,6 +23,7 @@ account of the members, and the admin routes to the owner signed in with Cloudfl
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
 | `GET /api/facets` | `{ msg, data: { brands, categories } }`: each brand and each category, as `{ name, count }`, with its number of plugins |
 | `GET /api/images/:id` | The image that the admin uploaded for a plugin, with its type, or a `404` |
+| `GET /api/boards/:slug` | `{ msg, data: { slug, name, description, pedals, updatedAt, author: { name }, otherBoards } }`: a public pedalboard, with the display name of its author and up to 6 of their other public boards as `{ slug, name, pedalCount }`, or a `404` |
 
 - `page` and `pagesize` fall back to 1 and 10 unless they are integers of at least 1, and
   `pagesize` stops at 100.
@@ -44,8 +47,27 @@ account of the members, and the admin routes to the owner signed in with Cloudfl
 - `GET /api/facets` sorts each list by name whatever the case of ASCII letters, merges the names
   that only differ by that case, and leaves out the empty ones. Its counts are those of the
   facets: `count` plugins answer `brand=<name>`.
+- `GET /api/boards/:slug` answers the same `404` to a private pedalboard, a deleted one, one of
+  a suspended member and a slug that the API cannot draw, so that it tells nothing of them. It
+  gives neither the id of the board nor anything of its author but the display name, empty when
+  they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
   fails, `500` otherwise, and a JSON `404` for an unknown route.
+
+## Pages of the public pedalboards
+
+Robots that build link previews read the HTML of a page without running its scripts. So the Worker
+also serves `pedalboards.issoufi.fr/b/*`
+([decision 0018](../docs/decisions/0018-link-previews-of-the-public-pedalboards.md)): it reads the
+page of the site at `/`, which its routes do not cover, from Cloudflare Pages, and writes the
+title, the description and the Open Graph tags of the board into it with `HTMLRewriter`. The site
+then draws the page as for any other address.
+
+- A path without a public board, `/b/<slug>` of a private one included, keeps the page of the site
+  with a `404`, which robots leave out.
+- The page keeps the headers of the site, its security headers among them, without its `ETag`.
+- When D1 fails, the page of the site goes as it is, and the site reads the board itself.
+- The local API has no such page: `pnpm dev` of the site serves `/b/*` itself.
 
 ## Admin routes
 

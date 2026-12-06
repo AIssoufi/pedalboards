@@ -1,16 +1,19 @@
 import { Router } from 'express';
 
 import { MESSAGES, ORDER_PARAMETER, PLUGIN_ID_PARAMETER } from '../constants.js';
+import { findPublicBoard } from '../db/boards.js';
 import { countPlugins, findPluginById, findPluginFacets, findPluginPage } from '../db/plugins.js';
+import { isBoardSlug } from '../utils/board-input.js';
 import { parseFilters, parseSearchText } from '../utils/filters.js';
 import { parseFacetFilters, parsePluginIds } from '../utils/plugin-facets.js';
 import { parsePluginOrder } from '../utils/plugin-order.js';
 import { countPages, parsePagination } from '../utils/pagination.js';
 
 /**
- * Builds the router of the read routes, the only ones that the deployed Worker serves.
+ * Builds the router of the read routes, which anyone may call: the plugins, and the public
+ * pedalboards.
  *
- * @param {D1Database} db - Database of the plugins.
+ * @param {D1Database} db - Database of the plugins and the accounts.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
 export const createReadRouter = db => {
@@ -54,6 +57,20 @@ export const createReadRouter = db => {
 			return;
 		}
 		res.json({ msg: MESSAGES.pluginFound, data: plugin });
+	});
+
+	// A public pedalboard, by the slug of its page. A private board, a deleted one, a board of a
+	// suspended member and a slug that createBoardSlug cannot draw answer the same 404. No cache
+	// keeps it, so that a board made private leaves at once
+	router.get('/boards/:slug', async (req, res) => {
+		const { slug } = req.params;
+		const board = isBoardSlug(slug) ? await findPublicBoard({ db, slug }) : null;
+		res.set('Cache-Control', 'no-store');
+		if (!board) {
+			res.status(404).json({ msg: MESSAGES.boardNotFound });
+			return;
+		}
+		res.json({ msg: MESSAGES.boardFound, data: board });
 	});
 
 	return router;
