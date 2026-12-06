@@ -12,12 +12,14 @@ site is deployed. The conventions that contributors and coding agents follow are
   Worker with `wrangler dev` on port 8080, with no Cloudflare account.
 - It serves the read routes to everyone (`GET /api/plugins`, `GET /api/plugins/count`,
   `GET /api/plugin/:id`, `GET /api/facets` and `GET /api/images/:id`), and the admin routes,
-  under `/api/admin`, to the owner signed in with Cloudflare Access only. Locally, their Access
-  variables are empty, so they answer `401`.
-- `pnpm start:core-service:local` serves a local API instead, whose admin routes take a fixed
-  identity, on a local D1 and an R2 bucket that wrangler simulates. The development server of
-  the CMS passes its `/api` requests to it, since the admin routes send no CORS header. The
-  [README](../pedalboards-core-service/README.md) of the API describes both.
+  under `/api/admin`, to the owner signed in on the site only. Locally, the sign-in has no
+  secret, so they answer `401`.
+- `pnpm start:core-service:local` serves a local API instead, whose admin and account routes take
+  a fixed member, the owner by default, on a local D1 and an R2 bucket that wrangler simulates.
+  Add `--var LOCAL_ROLE:author` or `--var LOCAL_ROLE:member` to its command to open the admin as
+  someone else. The development server of the CMS passes its `/api` requests to it, since the
+  admin routes send no CORS header. The [README](../pedalboards-core-service/README.md) of the API
+  describes both.
 - The migrations, in `pedalboards-core-service/migrations`, create the `plugins` table and fill it
   with the records of `data/plugins.json`. After a change to that file, run
   `pnpm db:seed:generate` in `pedalboards-core-service` to write the seed migration again, and
@@ -110,8 +112,9 @@ store:
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
   migrations fill. `pnpm run build` bundles the Worker into `dist` without publishing it, and
-  `pnpm run check:bundle` fails when that bundle lacks the token check of Cloudflare Access, or
-  holds the code of the local API, whose fixed identity opens the admin routes.
+  `pnpm run check:bundle` fails when that bundle lacks the role check of the admin routes or the
+  session and origin checks, or holds the code of the local API, whose fixed member opens the
+  admin routes.
 - The `pnpm run check:bundle` of the frontend fails when the scripts of its build hold
   development-only code, such as the state checks of Redux Toolkit, when its stylesheets hold a
   `data:` URL, which the Content Security Policy refuses, or when its `_headers` file lacks a
@@ -152,7 +155,7 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
 | --- | --- | --- | --- |
 | Frontend | Pages project `pedalboards` | the repository root, `pnpm --filter pedalboards-frontend build` | [`wrangler.jsonc`](../wrangler.jsonc) |
 | API | Worker `pedalboards-api` on `pedalboards.issoufi.fr/api/*`, `admin.pedalboards.issoufi.fr/api/*` and the pages of the public pedalboards, `pedalboards.issoufi.fr/b/*`, D1 database `pedalboards`, R2 bucket `pedalboards-images` | `pedalboards-core-service`, `pnpm run deploy` | [`pedalboards-core-service/wrangler.jsonc`](../pedalboards-core-service/wrangler.jsonc) |
-| Admin | Pages project `pedalboards-admin` on `admin.pedalboards.issoufi.fr`, behind Cloudflare Access | `pedalboards-cms`, `pnpm install --frozen-lockfile && pnpm run build` | [`pedalboards-cms/wrangler.jsonc`](../pedalboards-cms/wrangler.jsonc) |
+| Admin | Pages project `pedalboards-admin` on `admin.pedalboards.issoufi.fr`, which takes the session of the site | `pedalboards-cms`, `pnpm install --frozen-lockfile && pnpm run build` | [`pedalboards-cms/wrangler.jsonc`](../pedalboards-cms/wrangler.jsonc) |
 
 - Cloudflare builds and deploys all three on each push to `master`, through its GitHub
   connection: Pages for the frontend and the admin, Workers Builds for the API. Nothing in
@@ -164,9 +167,8 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   deployments, on `*.pages.dev`, call it across origins, which the CORS headers of the Worker
   allow. The Preview variables of the Pages settings did not reach the build.
 - `.env.production` sets `VITE_BACKEND` to the admin, which only the account menu of the owner
-  links, once the API tells the site that the member signed in is the owner. The admin and the
-  admin routes of the API answer the owner signed in with Cloudflare Access only
-  ([Online admin](#online-admin)).
+  links, once the API tells the site that the member signed in is the owner. The admin routes of
+  the API answer the owner signed in on the site only ([Online admin](#online-admin)).
 - [`pedalboards-frontend/public/_headers`](../pedalboards-frontend/public/_headers) sets the
   headers that Pages sends with the site: `Strict-Transport-Security`, `X-Frame-Options`, a
   `Permissions-Policy`, a `Content-Security-Policy` that blocks what it does not allow and logs
@@ -197,23 +199,16 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
 
 ## Online admin
 
-[Decision record 0014](decisions/0014-put-the-admin-online.md) puts the admin online, behind
-Cloudflare Access. The owner applies these settings in the Cloudflare dashboard: the repository
-holds no Cloudflare token, no email address and no secret.
+[Decision record 0014](decisions/0014-put-the-admin-online.md) put the admin online, behind
+Cloudflare Access. Since [decision record 0017](decisions/0017-member-accounts-and-plugin-authors.md)
+([#297](https://github.com/AIssoufi/pedalboards/issues/297)), the owner signs in on the site, whose
+session the admin shares, and the admin routes of the API check the `owner` role. The owner applies
+these settings in the Cloudflare dashboard: the repository holds no Cloudflare token, no email
+address and no secret.
 
 ### Cloudflare settings
 
-1. **Zero Trust.** In the dashboard, open Zero Trust and pick the free plan. The team name you
-   choose gives the team domain, `<team>.cloudflareaccess.com`. In Settings, Authentication, keep
-   the One-time PIN login method: Cloudflare emails a code to sign in.
-2. **Access application.** In Access, Applications, add a Self-hosted application:
-   - name: `Pedalboards admin`, session duration: 24 hours;
-   - first public hostname: subdomain `admin.pedalboards`, domain `issoufi.fr`, no path;
-   - second public hostname: subdomain `pedalboards`, domain `issoufi.fr`, path `api/admin`;
-   - one policy, `Owner`: action Allow, include the Emails selector with your address only.
-
-   Then copy the Application Audience (AUD) Tag of the application, from its overview.
-3. **Pictures bucket.** R2 must first be enabled on the account, once: in Storage & databases,
+1. **Pictures bucket.** R2 must first be enabled on the account, once: in Storage & databases,
    R2 Object Storage, click Add R2 subscription to my account. Nothing is due while the usage
    stays within the free monthly limits: 10 GB stored, 1 million writes and 10 million reads.
    Until then, wrangler answers `Please enable R2 through the Cloudflare Dashboard. [code: 10042]`.
@@ -227,12 +222,7 @@ holds no Cloudflare token, no email address and no secret.
    pnpm --filter pedalboards-core-service exec wrangler r2 bucket lifecycle add pedalboards-images deleted-pictures deleted/ --expire-days 7
    ```
 
-4. **Values for the Worker.** Give the agent the team domain and the audience tag. They are not
-   secrets: they go to `ACCESS_TEAM_DOMAIN` and `ACCESS_AUDIENCE`, among the `vars` of
-   `pedalboards-core-service/wrangler.jsonc`. While one of them is empty, every admin route
-   answers `401`. Step 3 comes before the first deploy with the bucket binding: Workers Builds
-   fails to deploy a Worker bound to a bucket that does not exist.
-5. **Pages project of the admin.** In Workers & Pages, create a Pages project from the GitHub
+2. **Pages project of the admin.** In Workers & Pages, create a Pages project from the GitHub
    repository, with these build settings:
    - project name `pedalboards-admin`, production branch `master`;
    - framework preset None, root directory `pedalboards-cms`. Pages then reads
@@ -245,23 +235,22 @@ holds no Cloudflare token, no email address and no secret.
      from `pedalboards-cms/.nvmrc`, a link to the `.nvmrc` of the root. Without it, the first build
      ran on Node.js 22.
 
-   The first deploy serves the admin on `pedalboards-admin.pages.dev` and each preview on a
-   subdomain of it: add both to the Access application of step 2 right away, as two more public
-   hostnames, domain `pedalboards-admin.pages.dev`, subdomain empty then `*`. Then add the custom
-   domain `admin.pedalboards.issoufi.fr`, which the application already covers, so that its first
-   visit shows the login of Access.
+   The first deploy serves the admin on `pedalboards-admin.pages.dev`. Then add the custom domain
+   `admin.pedalboards.issoufi.fr`, whose `/api/*` the Worker serves. The admin of `pages.dev` and
+   of its previews finds no API there, and the session cookie of the site does not reach it: it
+   opens no page.
 
-To check steps 1, 2 and 5, ask for an admin route and an admin page without signing in: Access
-answers each with a redirect to its login page, never with the API nor the admin.
+To check the admin routes, ask for one without a session: the API answers `401`, and the
+admin page loads, then leaves for the sign-in of the site.
 
 ```bash
-curl -sI https://pedalboards.issoufi.fr/api/admin/plugins | head -3
+curl -s https://pedalboards.issoufi.fr/api/admin/me
 curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
-curl -sI https://pedalboards-admin.pages.dev/plugins | head -3
 ```
 
-Then sign in on https://admin.pedalboards.issoufi.fr: the side bar shows your email. Edit a
-plugin, save, and open its page on the site with the On the site link: it shows the change.
+Then open https://admin.pedalboards.issoufi.fr and sign in on the site: the side bar shows your
+name, or your email until you set one. Edit a plugin, save, and open its page on the site with the
+On the site link: it shows the change.
 
 ### Undo a change
 
@@ -394,11 +383,11 @@ this role.
 
 ### Leaving Cloudflare Access
 
-Once the admin signs in through the site
-([#297](https://github.com/AIssoufi/pedalboards/issues/297)), delete the two Access applications of
-the admin, in Zero Trust, Access, Applications: `Pedalboards admin` and `Pedalboards admin icon`.
-Then an admin page without a session shows the sign-in of the site, rather than the login of
-Access:
+The admin signs in through the site since
+[#297](https://github.com/AIssoufi/pedalboards/issues/297): first give your account the `owner`
+role (above), then delete the two Access applications of the admin, in Zero Trust, Access,
+Applications: `Pedalboards admin` and `Pedalboards admin icon`. Then an admin page without a
+session shows the sign-in of the site, rather than the login of Access:
 
 ```bash
 curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3

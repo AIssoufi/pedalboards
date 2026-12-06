@@ -8,11 +8,11 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 - `pedalboards-frontend`: the store, Vite and React, with Redux Toolkit. Cloudflare Pages
   deploys it from `master` to https://pedalboards.issoufi.fr.
 - `pedalboards-cms`: the admin panel, Vite and React, without Redux. Cloudflare Pages deploys it
-  from `master` to https://admin.pedalboards.issoufi.fr, behind Cloudflare Access
-  ([decision 0014](docs/decisions/0014-put-the-admin-online.md)).
+  from `master` to https://admin.pedalboards.issoufi.fr, where the owner signs in on the site
+  ([decision 0017](docs/decisions/0017-member-accounts-and-plugin-authors.md)).
 - `pedalboards-core-service`: the API, Express 5 in a Cloudflare Worker on D1 and R2. The
-  deployed Worker serves the read routes, and the admin routes behind Cloudflare Access;
-  `start:local` serves them under a fixed local identity.
+  deployed Worker serves the read routes, the account routes behind the session of the site, and
+  the admin routes behind the owner role; `start:local` serves them under a fixed local member.
 - `tools/`: the commitlint rule, the hook script and the dev server check, tested with
   `node --test`. A workspace package so that it holds its own ESLint, as each app does.
 - `docs/decisions/`: the decision records; `docs/evolution.md`: the measured steps of the stack.
