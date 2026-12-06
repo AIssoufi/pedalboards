@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  useEffect, useMemo, useRef, useState
+  useCallback, useEffect, useMemo, useRef, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useNavigate } from 'react-router';
@@ -10,13 +10,15 @@ import ConfirmDialog from '../../components/confirm-dialog';
 import BoardCard from './board-card';
 import EmptyBoards from './empty-boards';
 import ImportBanner from './import-banner';
+import SignBoardDialog from './sign-board-dialog';
 
 // Hooks
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
+import useBoardSigning from './hooks/useBoardSigning';
 import useMemberBoards from './hooks/useMemberBoards';
 
 // Redux
-import { loadAccount, selectAccount } from '../../redux/account/slice';
+import { loadAccount, memberRenamed, selectAccount } from '../../redux/account/slice';
 import { linkBoardToAccount, replaceBoard, selectBoard } from '../../redux/board/slice';
 
 // Constants
@@ -63,17 +65,19 @@ const DELETE_BUTTON_SELECTOR = '.board-card-delete';
 /**
  * My pedalboards, `/me/boards`: the pedalboards kept in the account of the signed-in member, each
  * on a card that opens it in the builder, makes it public or private, or deletes it after an
- * alert dialog. A banner offers to add the board that the browser keeps, when the account lacks
- * it, and opening a board asks first when the builder holds changes that the account lacks. A
+ * alert dialog. A member without a display name is offered to sign a board before it goes public.
+ * A banner offers to add the board that the browser keeps, when the account lacks it, and opening
+ * a board asks first when the builder holds changes that the account lacks. A
  * signed-out visitor goes to the sign-in page, which comes back here. Must be rendered inside a
  * router and inside the Redux store.
  */
 const MyBoards = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { status: accountStatus } = useSelector(selectAccount);
+  const { status: accountStatus, member } = useSelector(selectAccount);
   const browserBoard = useSelector(selectBoard);
   const isSignedIn = accountStatus === ACCOUNT_STATUS.SIGNED_IN;
+  const hasDisplayName = member?.hasDisplayName === true;
   const {
     status, boards, busyIds, reload, toggleVisibility, removeBoard, importBoard
   } = useMemberBoards({ isEnabled: isSignedIn });
@@ -93,6 +97,20 @@ const MyBoards = () => {
   const [pendingOpen, setPendingOpen] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const handleToggle = async (board) => {
+    setError('');
+    const isDone = await toggleVisibility(board);
+    if (isDone === null) return;
+    if (!isDone) {
+      setError(MESSAGES.VISIBILITY_FAILED);
+      return;
+    }
+    setMessage(`${toShownBoardName(board.name)} ${board.isPublic ? MESSAGES.MADE_PRIVATE : MESSAGES.MADE_PUBLIC}`);
+  };
+
+  const handleRenamed = useCallback(name => dispatch(memberRenamed(name)), [dispatch]);
+  const boardSigning = useBoardSigning({ onRenamed: handleRenamed, onSigned: handleToggle });
 
   const isReady = status === LIST_STATUSES.READY;
   const browserBoardName = toShownBoardName(browserBoard.name);
@@ -129,15 +147,14 @@ const MyBoards = () => {
     openInBuilder(board);
   };
 
-  const handleToggle = async (board) => {
-    setError('');
-    const isDone = await toggleVisibility(board);
-    if (isDone === null) return;
-    if (!isDone) {
-      setError(MESSAGES.VISIBILITY_FAILED);
+  // A board goes public at once, unless it would show no author: the member may sign it first
+  const requestToggle = (board) => {
+    const isGoingPublicUnsigned = !board.isPublic && !hasDisplayName;
+    if (isGoingPublicUnsigned) {
+      boardSigning.open(board);
       return;
     }
-    setMessage(`${toShownBoardName(board.name)} ${board.isPublic ? MESSAGES.MADE_PRIVATE : MESSAGES.MADE_PUBLIC}`);
+    handleToggle(board);
   };
 
   const confirmDelete = async () => {
@@ -196,7 +213,7 @@ const MyBoards = () => {
             now={now}
             isBusy={busyIds.includes(board.id)}
             onOpen={requestOpen}
-            onToggleVisibility={handleToggle}
+            onToggleVisibility={requestToggle}
             onDelete={target => setDeletion({ board: target, isBusy: false, error: '' })}
           />
         ))}
@@ -245,6 +262,16 @@ const MyBoards = () => {
           error={deletion.error}
           onConfirm={confirmDelete}
           onCancel={() => setDeletion(null)}
+        />
+      )}
+      {boardSigning.signing && (
+        <SignBoardDialog
+          name={boardSigning.signing.name}
+          isBusy={boardSigning.signing.isBusy}
+          error={boardSigning.signing.error}
+          onNameChange={boardSigning.changeName}
+          onConfirm={boardSigning.confirm}
+          onCancel={boardSigning.cancel}
         />
       )}
       {pendingOpen && (

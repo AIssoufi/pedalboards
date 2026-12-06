@@ -1,17 +1,3 @@
-// Constants
-import { INVALID_STATUS, MESSAGES } from './constants';
-
-/**
- * Gives the message of a name that the API did not save.
- *
- * @param {{ status?: number } | undefined} error - Error of the request, a `RequestError`.
- * @returns {string} The message: the name was refused, or the request failed.
- * @example
- * toSaveErrorMessage({ status: 400 }); // 'This name cannot be used. …'
- * toSaveErrorMessage(undefined); // 'Could not save the name. …'
- */
-export const toSaveErrorMessage = error => (error?.status === INVALID_STATUS ? MESSAGES.NAME_REFUSED : MESSAGES.SAVE_FAILED);
-
 /**
  * Gives the name that the avatar shows the initials of: the display name being typed, or the
  * start of the address while it is blank.

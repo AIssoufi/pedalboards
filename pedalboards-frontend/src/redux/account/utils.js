@@ -8,6 +8,8 @@ const ROLE_LIST = Object.values(MEMBER_ROLES);
  *
  * @typedef {Object} Member
  * @property {string} name - Display name, the start of the address when the account has none.
+ * @property {boolean} hasDisplayName - Whether the account has a display name of its own, which
+ *   its public pedalboards show.
  * @property {string} email - Email address.
  * @property {string} role - One of MEMBER_ROLES.
  */
@@ -28,9 +30,9 @@ const isFilledText = value => typeof value === 'string' && value.trim() !== '';
  *   suspended account. An unknown role reads as a plain member.
  * @example
  * toMember({ name: 'Léa Martin', email: 'lea@example.com', role: 'owner' });
- * // { name: 'Léa Martin', email: 'lea@example.com', role: 'owner' }
+ * // { name: 'Léa Martin', hasDisplayName: true, email: 'lea@example.com', role: 'owner' }
  * toMember({ name: '', email: 'lea@example.com', role: 'admin' });
- * // { name: 'lea', email: 'lea@example.com', role: 'member' }
+ * // { name: 'lea', hasDisplayName: false, email: 'lea@example.com', role: 'member' }
  */
 const toMember = (user) => {
   const isUsableUser = isFilledText(user?.email) && user.status !== SUSPENDED_STATUS;
@@ -38,10 +40,13 @@ const toMember = (user) => {
 
   const email = user.email.trim();
   const [addressStart] = email.split('@');
-  const name = isFilledText(user.name) ? user.name.trim() : addressStart;
+  const hasDisplayName = isFilledText(user.name);
+  const name = hasDisplayName ? user.name.trim() : addressStart;
   const role = ROLE_LIST.includes(user.role) ? user.role : MEMBER_ROLES.MEMBER;
 
-  return { name, email, role };
+  return {
+    name, hasDisplayName, email, role
+  };
 };
 
 export { toMember };

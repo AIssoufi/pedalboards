@@ -6,7 +6,9 @@ describe('toMember', () => {
       id: 'u1', name: ' Léa Martin ', email: 'lea@example.com', role: 'owner', image: 'https://x/y.png'
     };
 
-    expect(toMember(user)).toEqual({ name: 'Léa Martin', email: 'lea@example.com', role: 'owner' });
+    expect(toMember(user)).toEqual({
+      name: 'Léa Martin', hasDisplayName: true, email: 'lea@example.com', role: 'owner'
+    });
   });
 
   it.each([
@@ -14,8 +16,11 @@ describe('toMember', () => {
     ['a name of spaces', '   '],
     ['no name', undefined],
     ['a name that is not a text', 42]
-  ])('names the member after the start of the address for %s', (description, name) => {
-    expect(toMember({ name, email: 'lea.martin@example.com', role: 'member' }).name).toBe('lea.martin');
+  ])('names the member after the start of the address for %s, and tells that the account has no name', (description, name) => {
+    const member = toMember({ name, email: 'lea.martin@example.com', role: 'member' });
+
+    expect(member.name).toBe('lea.martin');
+    expect(member.hasDisplayName).toBe(false);
   });
 
   it.each(['admin', '', undefined, null, 3])('reads the unknown role %j as a plain member', (role) => {
