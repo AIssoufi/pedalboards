@@ -71,6 +71,9 @@ These win over the rest of this brief and over the screenshots.
     a sanction, marked as a suspension is. The label "Hidden by the owner" takes the place of the
     Private / Public pill, at its size. The name of every card keeps one line, cut with an
     ellipsis when it is too long, and shows whole on hover.
+  - C5, the line under the name on My pedalboards: on every card, the line of the pedal count and
+    the last change ("No pedal, updated today") keeps one line too, cut with an ellipsis as the
+    name, and shows whole on hover.
 
 ## What is in the package
 

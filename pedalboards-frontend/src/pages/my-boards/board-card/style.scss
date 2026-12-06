@@ -55,10 +55,14 @@ $action-height: 40px;
   text-overflow: ellipsis;
 }
 
+// One line too, cut with an ellipsis beside a wide label, as the name (decision C5)
 .board-card-meta {
   margin: 3px 0 0;
+  overflow: hidden;
   color: var(--pb-subtle);
   font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .board-card-visibility {

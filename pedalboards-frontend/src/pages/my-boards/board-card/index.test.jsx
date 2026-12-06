@@ -55,6 +55,12 @@ describe('BoardCard', () => {
     expect(screen.getByRole('heading', { level: 2, name }).getAttribute('title')).toBe(name);
   });
 
+  it('gives the whole line under the name on hover, as it is cut to one line too', () => {
+    renderCard();
+
+    expect(screen.getByText('2 pedals, updated 2 days ago').getAttribute('title')).toBe('2 pedals, updated 2 days ago');
+  });
+
   it('tells a public board, and what its pill does', () => {
     renderCard();
 
@@ -121,7 +127,7 @@ describe('BoardCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete My pedalboard' }));
 
     expect(screen.getByRole('heading', { name: 'My pedalboard' }).getAttribute('title')).toBe('My pedalboard');
-    expect(screen.getByText('No pedal')).toBeDefined();
+    expect(screen.getByText('No pedal').getAttribute('title')).toBe('No pedal');
   });
 
   describe('a board that the owner hid', () => {
