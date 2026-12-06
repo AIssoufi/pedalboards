@@ -6,8 +6,11 @@ import {
   COPIED_TEXT,
   COPY_FAILED_TEXT,
   COPY_OUTCOMES,
+  HIDING_ERRORS,
+  INVALID_STATUS,
   MISSING_TEXT_END,
   MY_BOARDS_TEXT,
+  NOT_FOUND_STATUS,
   OPEN_TEXT,
   SESSION_ENDED_TEXT,
   SIGN_IN_TEXT,
@@ -32,6 +35,10 @@ import { isNonBlankText } from '../../utils/text';
  * @property {string} authorName - Display name of its author, blank when they set none.
  * @property {Array<{ slug: string, name: string, pedalCount: number }>} otherBoards - The other
  *   public boards of the author.
+ * @property {boolean} isHidden - Whether the owner hid it, as the owner reads it; false for anyone
+ *   else, who never reads a hidden board.
+ * @property {string} hiddenReason - Why the owner hid it, blank when it is not hidden.
+ * @property {boolean} isOwnBoard - Whether it is a board of the owner, as the owner reads it.
  */
 
 /**
@@ -80,7 +87,10 @@ export const toPublicBoard = (data) => {
       slug: board.slug,
       name: toText(board.name),
       pedalCount: toPedalCount(board.pedalCount)
-    }))
+    })),
+    isHidden: data.isHidden === true,
+    hiddenReason: data.isHidden === true ? toText(data.hiddenReason).trim() : '',
+    isOwnBoard: data.isOwnBoard === true
   };
 };
 
@@ -126,4 +136,20 @@ export const buildToastContents = (pathname) => {
 export const buildMissingNote = (count) => {
   const verb = count === 1 ? 'is' : 'are';
   return `${countWords({ count, word: 'pedal' })} of this board ${verb} ${MISSING_TEXT_END}`;
+};
+
+/**
+ * Gives the error of a hiding or of a showing of a board that did not go through.
+ *
+ * @param {Object} params
+ * @param {{ status?: number } | null | undefined} params.error - Error of the request.
+ * @param {boolean} params.isHiding - Whether the owner hid the board, rather than showed it again.
+ * @returns {string} The error: the board is gone, the reason was refused, or the request failed.
+ * @example
+ * toHidingErrorMessage({ error: { status: 404 }, isHiding: true }); // 'This board is no longer public: …'
+ */
+export const toHidingErrorMessage = ({ error, isHiding }) => {
+  if (error?.status === NOT_FOUND_STATUS) return HIDING_ERRORS.GONE;
+  if (isHiding && error?.status === INVALID_STATUS) return HIDING_ERRORS.REASON_REFUSED;
+  return isHiding ? HIDING_ERRORS.HIDE_FAILED : HIDING_ERRORS.SHOW_FAILED;
 };

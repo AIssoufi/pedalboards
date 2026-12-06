@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_DECISION_NOTE_LENGTH, MAX_MEMBER_QUERY_LENGTH } from '../constants.js';
+import { MAX_DECISION_NOTE_LENGTH, MAX_HIDING_REASON_LENGTH, MAX_MEMBER_QUERY_LENGTH } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import {
-	readDecision, readMemberChange, readMemberQuery, readQueueStatus
+	readBoardHiding, readDecision, readMemberChange, readMemberQuery, readQueueStatus
 } from './review-input.js';
 
 const UPDATED_AT = '2026-12-06T10:00:00.000Z';
@@ -111,5 +111,37 @@ describe('readMemberChange', () => {
 		['an inherited column', { toString: 'x' }]
 	])('refuses %s', (label, change) => {
 		expect(() => readMemberChange(change)).toThrow(InvalidInputError);
+	});
+});
+
+describe('readBoardHiding', () => {
+	it('reads the hiding of a board with its reason, trimmed, over several lines', () => {
+		expect(readBoardHiding({ isHidden: true, reason: '  Spam.\nAgain.  ' })).toEqual({ isHidden: true, reason: 'Spam.\nAgain.' });
+	});
+
+	it('reads showing a board again without a reason, and drops any reason sent', () => {
+		expect(readBoardHiding({ isHidden: false, reason: 'ignored' })).toEqual({ isHidden: false });
+	});
+
+	it(`takes a reason of ${MAX_HIDING_REASON_LENGTH} characters, an emoji as one`, () => {
+		const reason = '🎸'.repeat(MAX_HIDING_REASON_LENGTH);
+
+		expect(readBoardHiding({ isHidden: true, reason }).reason).toBe(reason);
+	});
+
+	it.each([
+		['no reason', { isHidden: true }],
+		['an empty reason', { isHidden: true, reason: '' }],
+		['a reason of spaces', { isHidden: true, reason: ' \n ' }],
+		['a reason that is not a text', { isHidden: true, reason: ['Spam'] }],
+		['a reason too long', { isHidden: true, reason: 'x'.repeat(MAX_HIDING_REASON_LENGTH + 1) }],
+		['a reason with a control character', { isHidden: true, reason: `Spam${String.fromCharCode(7)}` }],
+		['no isHidden', { reason: 'Spam' }],
+		['an isHidden written as text', { isHidden: 'false' }],
+		['an isHidden of 1', { isHidden: 1, reason: 'Spam' }],
+		['null', null],
+		['no body', undefined]
+	])('refuses %s', (label, body) => {
+		expect(() => readBoardHiding(body)).toThrow(InvalidInputError);
 	});
 });

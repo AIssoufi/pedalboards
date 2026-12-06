@@ -29,6 +29,13 @@ const MEMBER = {
 };
 const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
 const SIGNED_OUT = { status: ACCOUNT_STATUS.SIGNED_OUT, member: null };
+const OWNER = {
+  status: ACCOUNT_STATUS.SIGNED_IN,
+  member: {
+    name: 'Issoufi ADAM', hasDisplayName: true, email: 'owner@example.com', role: 'owner'
+  }
+};
+const REASON = 'Its name insults another member.';
 const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }];
 const RIG = {
   slug: 'k7mq2x9pa4re',
@@ -403,6 +410,146 @@ describe('PublicBoard', () => {
       await flushAnswers();
 
       expect(toastText()).toBe('Could not copy to your account. Check your connection and try again.');
+    });
+  });
+
+  describe('the owner', () => {
+    // The board as the owner reads it: shown, hidden with the reason, or one of their own
+    const OWNER_RIG = { ...RIG, isHidden: false, hiddenReason: '', isOwnBoard: false };
+    const HIDDEN_RIG = { ...OWNER_RIG, isHidden: true, hiddenReason: REASON };
+
+    /**
+     * Gives the body of the change of the board sent to the API.
+     *
+     * @returns {unknown} The parsed body.
+     */
+    const sentHiding = () => {
+      const [, init] = window.fetch.mock.calls.find(([url, request]) => request?.method === 'PATCH' && url.startsWith('/api/admin/boards/'));
+      return JSON.parse(init.body);
+    };
+
+    it('reads the board on the route of the owner, and offers to hide it', async () => {
+      answerRoutes({ 'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: OWNER_RIG } }) });
+      await renderPage({ account: OWNER });
+
+      const region = screen.getByRole('region', { name: 'Owner controls' });
+
+      expect(sentRequests()).toContain('GET /api/admin/boards/k7mq2x9pa4re');
+      expect(sentRequests()).not.toContain('GET /api/boards/k7mq2x9pa4re');
+      expect(within(region).getByRole('button', { name: 'Hide this board' })).toBeDefined();
+      expect(screen.getByRole('heading', { level: 1, name: 'Funky wah rig' })).toBeDefined();
+    });
+
+    it('hides the board with a required reason, then shows the banner and gives it the focus', async () => {
+      answerRoutes({
+        'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: OWNER_RIG } }),
+        'PATCH /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: HIDDEN_RIG } })
+      });
+      await renderPage({ account: OWNER });
+      const hideButton = screen.getByRole('button', { name: 'Hide this board' });
+      hideButton.focus();
+
+      fireEvent.click(hideButton);
+      const dialog = screen.getByRole('alertdialog', { name: 'Hide this board?' });
+      const confirm = within(dialog).getByRole('button', { name: 'Hide this board' });
+
+      expect(confirm.getAttribute('aria-disabled')).toBe('true');
+
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Reason, sent to the author' }), { target: { value: `  ${REASON} ` } });
+      fireEvent.click(confirm);
+      await flushAnswers();
+
+      expect(sentHiding()).toEqual({ isHidden: true, reason: REASON });
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.getByRole('region', { name: 'Owner controls' }).textContent).toContain(`Hidden from the public: ${REASON}`);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show it again' }));
+      expect(screen.getAllByRole('status').map(region => region.textContent))
+        .toContain('The board is hidden from the public. Its author gets an email with your reason.');
+    });
+
+    it('keeps the window open with the reason of a failure, and leaves the board shown', async () => {
+      answerRoutes({
+        'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: OWNER_RIG } }),
+        'PATCH /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'down' }, status: 503 })
+      });
+      await renderPage({ account: OWNER });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hide this board' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Reason, sent to the author' }), { target: { value: REASON } });
+      fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Hide this board' }));
+      await flushAnswers();
+
+      expect(within(screen.getByRole('alertdialog')).getByRole('alert').textContent)
+        .toBe('Could not hide the board. Check your connection and try again.');
+      expect(screen.getByRole('textbox').value).toBe(REASON);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Hide this board' })).toBeDefined();
+    });
+
+    it('sees a hidden board that anyone else misses, and shows it again', async () => {
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'pedalboard not found' }, status: 404 }),
+        'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: HIDDEN_RIG } }),
+        'PATCH /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: OWNER_RIG } })
+      });
+      await renderPage({ account: OWNER });
+
+      expect(screen.getByRole('region', { name: 'Owner controls' }).textContent).toContain(`Hidden from the public: ${REASON}`);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show it again' }));
+      await flushAnswers();
+
+      expect(sentHiding()).toEqual({ isHidden: false });
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Hide this board' }));
+      expect(screen.getAllByRole('status').map(region => region.textContent)).toContain('The board is public again. Its author gets an email.');
+    });
+
+    it('reads out a failed showing, and keeps the banner', async () => {
+      answerRoutes({
+        'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: HIDDEN_RIG } }),
+        'PATCH /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'pedalboard not found' }, status: 404 })
+      });
+      await renderPage({ account: OWNER });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show it again' }));
+      await flushAnswers();
+
+      expect(within(screen.getByRole('region', { name: 'Owner controls' })).getByRole('alert').textContent)
+        .toBe('This board is no longer public: its author made it private or deleted it.');
+      expect(screen.getByRole('button', { name: 'Show it again' })).toBeDefined();
+    });
+
+    it('waits for the session before telling a missing board, which may be one that the owner hid', async () => {
+      answerRoutes({
+        'GET /api/auth/get-session': jsonResponse({ body: { user: { ...OWNER.member, status: 'active' }, session: {} } }),
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'pedalboard not found' }, status: 404 }),
+        'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: HIDDEN_RIG } })
+      });
+      await renderPage({ account: { status: ACCOUNT_STATUS.UNKNOWN, member: null } });
+      await flushAnswers();
+
+      expect(screen.queryByRole('heading', { name: NOT_FOUND_TITLE })).toBeNull();
+      expect(screen.getByRole('heading', { level: 1, name: 'Funky wah rig' })).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Show it again' })).toBeDefined();
+    });
+
+    it('offers nothing on a board of their own, which they make private instead', async () => {
+      answerRoutes({ 'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: { ...OWNER_RIG, isOwnBoard: true } } }) });
+      await renderPage({ account: OWNER });
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Funky wah rig' })).toBeDefined();
+      expect(screen.queryByRole('region', { name: 'Owner controls' })).toBeNull();
+    });
+
+    it('offers nothing to a member, who never reads the route of the owner', async () => {
+      answerRoutes();
+      await renderPage({ account: SIGNED_IN });
+
+      expect(screen.queryByRole('region', { name: 'Owner controls' })).toBeNull();
+      expect(sentRequests()).not.toContain('GET /api/admin/boards/k7mq2x9pa4re');
     });
   });
 });

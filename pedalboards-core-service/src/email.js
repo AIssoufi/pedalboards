@@ -1,14 +1,17 @@
 // Emails of the accounts, sent by Resend (decision 0017): the sign-in link, a decision on a
-// proposal, the author role granted and the account deleted. Each one is short and plain, in the
-// colors of the site, with a text version, and holds no image: it reads the same with the images
-// of the mail app off.
+// proposal, the author role granted, a public pedalboard hidden or shown again, and the account
+// deleted. Each one is short and plain, in the colors of the site, with a text version, and holds
+// no image: it reads the same with the images of the mail app off.
 import {
 	ADMIN_MY_PLUGINS_PATH,
 	ADMIN_PROPOSAL_PATH,
+	BOARD_PAGE_PATH_START,
+	CONTACT_ADDRESS,
 	DECISIONS,
 	EMAIL_COLORS,
 	EMAIL_FONTS,
 	RESEND_API_URL,
+	SITE_MY_BOARDS_PATH,
 	SITE_NAME,
 	SITE_PLUGIN_PATH
 } from './constants.js';
@@ -286,6 +289,47 @@ export const toAuthorRoleEmail = ({ to, adminOrigin }) => renderEmail({
 	heading: 'You are a plugin author',
 	paragraphs: ['The owner made you a plugin author: you can propose plugins, and changes to your own plugins.'],
 	action: { text: 'Open your plugins', url: toAddress({ origin: adminOrigin, path: ADMIN_MY_PLUGINS_PATH }) }
+});
+
+/**
+ * Writes the email that tells the author of a public pedalboard that the owner hid it, with their
+ * reason and the address to appeal (decision E2 of docs/design/accounts/README.md).
+ *
+ * @param {Object} params
+ * @param {string} params.to - Address of the author.
+ * @param {string} params.boardName - Name of the board.
+ * @param {string} params.reason - Why the owner hid it.
+ * @param {string} [params.siteOrigin] - Origin of the site.
+ * @returns {Email} The email.
+ */
+export const toBoardHiddenEmail = ({ to, boardName, reason, siteOrigin }) => renderEmail({
+	to,
+	subject: `Your pedalboard ${boardName} is hidden`,
+	heading: `The owner hid ${boardName}`,
+	paragraphs: [
+		'Its public page no longer shows to anyone: its link answers that the page is not found. The board stays in your account.',
+		`Their reason is below. To appeal, write to ${CONTACT_ADDRESS}.`
+	],
+	note: reason,
+	action: { text: 'Open your pedalboards', url: toAddress({ origin: siteOrigin, path: SITE_MY_BOARDS_PATH }) }
+});
+
+/**
+ * Writes the email that tells the author of a hidden pedalboard that the owner showed it again.
+ *
+ * @param {Object} params
+ * @param {string} params.to - Address of the author.
+ * @param {string} params.boardName - Name of the board.
+ * @param {string} params.slug - Slug of its public page.
+ * @param {string} [params.siteOrigin] - Origin of the site.
+ * @returns {Email} The email.
+ */
+export const toBoardShownEmail = ({ to, boardName, slug, siteOrigin }) => renderEmail({
+	to,
+	subject: `Your pedalboard ${boardName} is public again`,
+	heading: `${boardName} is public again`,
+	paragraphs: ['The owner showed your pedalboard again: its link works for everyone.'],
+	action: { text: 'See it on the site', url: toAddress({ origin: siteOrigin, path: `${BOARD_PAGE_PATH_START}${slug}` }) }
 });
 
 /**

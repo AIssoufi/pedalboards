@@ -1,10 +1,10 @@
 // Constants
-import { COPY_OUTCOMES } from './constants';
+import { COPY_OUTCOMES, HIDING_ERRORS } from './constants';
 
 // Utils
 import { RequestError } from '../../helpers/request.helper';
 import {
-  buildMissingNote, buildToastContents, toFailedCopyOutcome, toPublicBoard
+  buildMissingNote, buildToastContents, toFailedCopyOutcome, toHidingErrorMessage, toPublicBoard
 } from './utils';
 
 const ANSWER = {
@@ -26,8 +26,32 @@ describe('toPublicBoard', () => {
       pedals: ANSWER.pedals,
       updatedAt: '2026-12-03T10:00:00.000Z',
       authorName: 'Léa Martin',
-      otherBoards: [{ slug: 'p3xq8m2ka7rt', name: 'Phase lead', pedalCount: 2 }]
+      otherBoards: [{ slug: 'p3xq8m2ka7rt', name: 'Phase lead', pedalCount: 2 }],
+      isHidden: false,
+      hiddenReason: '',
+      isOwnBoard: false
     });
+  });
+
+  it('reads whether the owner hid the board and why, and whether it is theirs', () => {
+    const board = toPublicBoard({
+      ...ANSWER, isHidden: true, hiddenReason: ' Spam. ', isOwnBoard: false
+    });
+
+    expect(board).toMatchObject({ isHidden: true, hiddenReason: 'Spam.', isOwnBoard: false });
+    expect(toPublicBoard({ ...ANSWER, isOwnBoard: true }).isOwnBoard).toBe(true);
+  });
+
+  it.each([
+    ['a shown board with a reason', { isHidden: false, hiddenReason: 'Spam.' }],
+    ['an isHidden written as text', { isHidden: 'true', hiddenReason: 'Spam.' }],
+    ['an isOwnBoard written as text', { isOwnBoard: 'true' }]
+  ])('reads %s as a shown board of another member', (description, fields) => {
+    expect(toPublicBoard({ ...ANSWER, ...fields })).toMatchObject({ isHidden: false, hiddenReason: '', isOwnBoard: false });
+  });
+
+  it('gives a blank reason when a hidden board has none', () => {
+    expect(toPublicBoard({ ...ANSWER, isHidden: true, hiddenReason: 42 }).hiddenReason).toBe('');
   });
 
   it('gives blank texts and empty lists in place of missing or malformed fields', () => {
@@ -38,7 +62,10 @@ describe('toPublicBoard', () => {
       pedals: [],
       updatedAt: '',
       authorName: '',
-      otherBoards: []
+      otherBoards: [],
+      isHidden: false,
+      hiddenReason: '',
+      isOwnBoard: false
     });
   });
 
@@ -108,5 +135,20 @@ describe('buildMissingNote', () => {
     [2, '2 pedals of this board are not in the catalogue.']
   ])('counts %i missing pedals', (count, note) => {
     expect(buildMissingNote(count)).toBe(note);
+  });
+});
+
+describe('toHidingErrorMessage', () => {
+  it.each([
+    ['a board gone while hiding it', { status: 404 }, true, HIDING_ERRORS.GONE],
+    ['a board gone while showing it', { status: 404 }, false, HIDING_ERRORS.GONE],
+    ['a refused reason', { status: 400 }, true, HIDING_ERRORS.REASON_REFUSED],
+    ['a refused showing', { status: 400 }, false, HIDING_ERRORS.SHOW_FAILED],
+    ['a failed hiding', { status: 503 }, true, HIDING_ERRORS.HIDE_FAILED],
+    ['a failed showing', {}, false, HIDING_ERRORS.SHOW_FAILED],
+    ['no error', undefined, true, HIDING_ERRORS.HIDE_FAILED],
+    ['a null error', null, false, HIDING_ERRORS.SHOW_FAILED]
+  ])('tells %s', (description, error, isHiding, message) => {
+    expect(toHidingErrorMessage({ error, isHiding })).toBe(message);
   });
 });

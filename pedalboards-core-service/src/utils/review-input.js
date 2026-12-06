@@ -1,8 +1,14 @@
-// Reading of what the owner sends to the review and members routes of the admin (#298): the tab of
-// the queue, a decision with its note, a search of the members and a change of a member. Each
-// reader throws an InvalidInputError, which the API answers with a 400.
+// Reading of what the owner sends to the review, members and hidden boards routes of the admin
+// (#298, #334): the tab of the queue, a decision with its note, a search of the members, a change
+// of a member and the hiding of a board with its reason. Each reader throws an InvalidInputError,
+// which the API answers with a 400.
 import {
-	DECISIONS, DECISIONS_WITH_NOTE, MAX_DECISION_NOTE_LENGTH, MAX_MEMBER_QUERY_LENGTH, SUBMISSION_STATUSES
+	DECISIONS,
+	DECISIONS_WITH_NOTE,
+	MAX_DECISION_NOTE_LENGTH,
+	MAX_HIDING_REASON_LENGTH,
+	MAX_MEMBER_QUERY_LENGTH,
+	SUBMISSION_STATUSES
 } from '../constants.js';
 import { isMemberChange } from '../db/members.js';
 import { InvalidInputError } from '../errors.js';
@@ -125,4 +131,40 @@ export const readMemberChange = (body) => {
 		throw new InvalidInputError('A change sets either a role, member or author, or a status, active or suspended');
 	}
 	return body;
+};
+
+/**
+ * Reads the reason for hiding a pedalboard, which its author reads.
+ *
+ * @param {unknown} value - The reason sent.
+ * @returns {string} The reason, trimmed.
+ * @throws {InvalidInputError} When it is missing, empty, too long or holds a control character.
+ */
+const readHidingReason = (value) => {
+	const reason = typeof value === 'string' ? value.trim() : '';
+	if (reason === '') {
+		throw new InvalidInputError('Hiding a pedalboard needs a reason for its author');
+	}
+	if (countCharacters(reason) > MAX_HIDING_REASON_LENGTH) {
+		throw new InvalidInputError(`A reason holds up to ${MAX_HIDING_REASON_LENGTH} characters`);
+	}
+	if (NOTE_CONTROL_CHARACTERS.test(reason)) {
+		throw new InvalidInputError('A reason holds no control character');
+	}
+	return reason;
+};
+
+/**
+ * Reads a change of a public pedalboard: hide it, with a reason, or show it again.
+ *
+ * @param {unknown} body - JSON body of the request, `{ isHidden, reason }`.
+ * @returns {import('../db/boards.js').BoardHiding} The change, without a reason to show it again.
+ * @throws {InvalidInputError} When `isHidden` is not a boolean, or hiding it lacks a valid reason.
+ */
+export const readBoardHiding = (body) => {
+	const { isHidden, reason } = body ?? {};
+	if (typeof isHidden !== 'boolean') {
+		throw new InvalidInputError('A change of a pedalboard sets isHidden, true or false');
+	}
+	return isHidden ? { isHidden, reason: readHidingReason(reason) } : { isHidden };
 };

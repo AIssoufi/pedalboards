@@ -9,6 +9,8 @@ import {
 	renderEmail,
 	toAccountDeletedEmail,
 	toAuthorRoleEmail,
+	toBoardHiddenEmail,
+	toBoardShownEmail,
 	toDecisionEmail,
 	toSignInEmail
 } from './email.js';
@@ -177,6 +179,46 @@ describe('toAuthorRoleEmail', () => {
 
 		expect(email.subject).toBe('You can now propose plugins on Pedalboards');
 		expect(email.text).toContain('Open your plugins: https://admin.pedalboards.issoufi.fr/my-plugins');
+	});
+});
+
+describe('toBoardHiddenEmail', () => {
+	const REASON = 'Its name insults <another> member.\nPlease rename it.';
+
+	it('tells that the board is hidden, quotes the reason, and gives the address to appeal', () => {
+		const email = toBoardHiddenEmail({ to: 'lea@accounts.test', boardName: 'Funky wah rig', reason: REASON, siteOrigin: SITE });
+
+		expect(email.to).toBe('lea@accounts.test');
+		expect(email.subject).toBe('Your pedalboard Funky wah rig is hidden');
+		expect(email.text).toContain('The owner hid Funky wah rig');
+		expect(email.text).toContain('its link answers that the page is not found');
+		expect(email.text).toContain('To appeal, write to contact@issoufi.fr.');
+		expect(email.text).toContain('> Its name insults <another> member.\n> Please rename it.');
+		expect(email.text).toContain('Open your pedalboards: https://pedalboards.issoufi.fr/me/boards');
+		expect(email.html).toContain('Its name insults &lt;another&gt; member.<br>Please rename it.');
+	});
+
+	it('escapes the name of the board, and leaves the button out without the origin of the site', () => {
+		const email = toBoardHiddenEmail({ to: 'lea@accounts.test', boardName: '<b>Rig</b>', reason: 'Spam.' });
+
+		expect(email.html).toContain('The owner hid &lt;b&gt;Rig&lt;/b&gt;');
+		expect(email.html).not.toContain('<a ');
+	});
+});
+
+describe('toBoardShownEmail', () => {
+	it('tells that the board is public again, with its link', () => {
+		const email = toBoardShownEmail({ to: 'lea@accounts.test', boardName: 'Funky wah rig', slug: 'k7mq2x9pa4re', siteOrigin: SITE });
+
+		expect(email.subject).toBe('Your pedalboard Funky wah rig is public again');
+		expect(email.text).toContain('Funky wah rig is public again');
+		expect(email.text).toContain('See it on the site: https://pedalboards.issoufi.fr/b/k7mq2x9pa4re');
+	});
+
+	it('leaves the button out without the origin of the site', () => {
+		const email = toBoardShownEmail({ to: 'lea@accounts.test', boardName: 'Rig', slug: 'k7mq2x9pa4re' });
+
+		expect(email.html).not.toContain('<a ');
 	});
 });
 

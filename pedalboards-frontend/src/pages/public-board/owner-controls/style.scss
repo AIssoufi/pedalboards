@@ -1,0 +1,83 @@
+@use '../../../styles/controls';
+
+// Phone layout, where the button goes under the text, across the banner
+$narrow-max-width: 599px;
+
+// Narrowest text beside the button, below which the button wraps under it
+$text-min-width: 280px;
+
+.owner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 16px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.owner-controls-hidden {
+  background-color: var(--pb-error-bg);
+  border-color: var(--pb-error-line);
+}
+
+.owner-controls-text {
+  flex: 1 1 $text-min-width;
+  margin: 0;
+  color: var(--pb-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.owner-controls-label {
+  color: var(--pb-error-text);
+  font-weight: 600;
+}
+
+.owner-controls-hide {
+  @include controls.button-base;
+
+  flex: none;
+  padding: 0 16px;
+  color: var(--pb-error-text);
+  background-color: transparent;
+  border: 1px solid var(--pb-error);
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--pb-error-bg);
+  }
+}
+
+.owner-controls-show {
+  @include controls.secondary-button;
+
+  flex: none;
+  font-weight: 600;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.owner-controls-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--pb-error-text);
+  font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (max-width: $narrow-max-width) {
+  .owner-controls-hide,
+  .owner-controls-show {
+    flex: 1 1 100%;
+  }
+}

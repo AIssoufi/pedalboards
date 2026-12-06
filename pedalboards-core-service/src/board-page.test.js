@@ -10,6 +10,7 @@ const USER_ID = 'board-page-member';
 const DATE = '2026-12-03T10:00:00.000Z';
 const PUBLIC_SLUG = 'k7mq2x9pa4re';
 const PRIVATE_SLUG = 'p4re9xk7mq2a';
+const HIDDEN_SLUG = 'h4re9xk7mq2a';
 const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }];
 
 // The head of the page of the site, as Pages serves it for any address
@@ -72,7 +73,10 @@ beforeEach(async () => {
 		...[['public', PUBLIC_SLUG, 1], ['private', PRIVATE_SLUG, 0]].map(([id, slug, isPublic]) => db
 			.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt)
 				VALUES (?, ?, 'Funky wah rig', ?, '', ?, ?, ?, ?)`)
-			.bind(`board-page-${id}`, USER_ID, JSON.stringify(CHAIN), isPublic, slug, DATE, DATE))
+			.bind(`board-page-${id}`, USER_ID, JSON.stringify(CHAIN), isPublic, slug, DATE, DATE)),
+		db.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt, hiddenAt, hiddenReason)
+			VALUES ('board-page-hidden', ?, 'Hidden rig', ?, '', 1, ?, ?, ?, ?, 'Spam.')`)
+			.bind(USER_ID, JSON.stringify(CHAIN), HIDDEN_SLUG, DATE, DATE, DATE)
 	]);
 });
 
@@ -154,6 +158,7 @@ describe('serveBoardPage', () => {
 
 	it.each([
 		['a private board', `/b/${PRIVATE_SLUG}`],
+		['a board that the owner hid', `/b/${HIDDEN_SLUG}`],
 		['an unknown slug', '/b/unknownunkno'],
 		['a slug that createBoardSlug cannot draw', '/b/K7MQ2X9PA4RE'],
 		['a path without a slug', '/b/'],

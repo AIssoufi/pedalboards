@@ -380,8 +380,9 @@ export const MAX_DECISION_NOTE_LENGTH = 1000;
 export const MAX_DECISION_BODY = '8kb';
 
 /**
- * Actions of the log of the owner (migrations/0007_create_admin_log.sql): the decisions on the
- * proposals, then the changes of the role and the status of a member
+ * Actions of the log of the owner (migrations/0007_create_admin_log.sql and
+ * 0008_hide_boards.sql): the decisions on the proposals, the changes of the role and the status of
+ * a member, then a public pedalboard hidden and shown again
  */
 export const LOG_ACTIONS = Object.freeze({
 	approve: DECISIONS.approve,
@@ -390,7 +391,9 @@ export const LOG_ACTIONS = Object.freeze({
 	makeAuthor: 'make_author',
 	removeAuthor: 'remove_author',
 	suspend: 'suspend',
-	restore: 'restore'
+	restore: 'restore',
+	hideBoard: 'hide_board',
+	showBoard: 'show_board'
 });
 
 /** Route, under ADMIN_ROUTE, of the proposals that the owner reviews */
@@ -410,6 +413,18 @@ export const MAX_MEMBER_QUERY_LENGTH = 100;
 
 /** Largest body of a change of a member: a role or a status */
 export const MAX_MEMBER_BODY = '1kb';
+
+/** Route, under ADMIN_ROUTE, of the public pedalboards that the owner hides (#334) */
+export const HIDDEN_BOARDS_ROUTE = '/boards';
+
+/** Longest reason of the owner for hiding a pedalboard, in characters, which its author reads */
+export const MAX_HIDING_REASON_LENGTH = 500;
+
+/** Largest body of a change of a hidden pedalboard: whether it is hidden, and the reason */
+export const MAX_HIDING_BODY = '8kb';
+
+/** Address where a member appeals a decision of the owner, as the legal pages of the site give it */
+export const CONTACT_ADDRESS = 'contact@issoufi.fr';
 
 /** Address of the API of Resend, which sends the emails of the accounts (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
@@ -436,6 +451,9 @@ export const EMAIL_FONTS = Object.freeze({
 
 /** Page of a plugin on the site, before its id */
 export const SITE_PLUGIN_PATH = '/plugin';
+
+/** Page of the site that lists the pedalboards of the signed-in member */
+export const SITE_MY_BOARDS_PATH = '/me/boards';
 
 /** Author space of the admin: the plugins and the proposals of a member */
 export const ADMIN_MY_PLUGINS_PATH = '/my-plugins';
@@ -471,6 +489,11 @@ export const MESSAGES = {
 	boardDeleted: 'pedalboard deleted',
 	boardNotFound: 'pedalboard not found',
 	boardsImported: 'pedalboards imported',
+	boardHiddenByOwner: 'the owner hid this pedalboard: its visibility cannot change',
+	boardOfOwnerFound: 'pedalboard, as the owner sees it',
+	boardHidden: 'pedalboard hidden',
+	boardShown: 'pedalboard shown again',
+	ownBoardUnchanged: 'make your own pedalboard private instead',
 	favouritesFound: 'favourites of the member',
 	favouriteAdded: 'favourite added',
 	favouriteRemoved: 'favourite removed',

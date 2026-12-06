@@ -12,11 +12,14 @@ import SignalChain from '../../components/signal-chain';
 import NotFound from '../not-found';
 import BoardActions from './board-actions';
 import BoardAuthor from './board-author';
+import HideBoardDialog from './hide-board-dialog';
 import OtherBoards from './other-boards';
+import OwnerControls from './owner-controls';
 
 // Hooks
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 import useBoardCopy from './hooks/useBoardCopy';
+import useBoardHiding from './hooks/useBoardHiding';
 import usePublicBoard from './hooks/usePublicBoard';
 
 // Redux
@@ -24,7 +27,7 @@ import { loadAccount, selectAccount } from '../../redux/account/slice';
 
 // Constants
 import { PUBLIC_BOARD_PATHNAME } from '../../constants/routes';
-import { ACCOUNT_STATUS } from '../../redux/account/constants';
+import { ACCOUNT_STATUS, MEMBER_ROLES } from '../../redux/account/constants';
 import {
   ABOUT_TITLE,
   BOARD_STATUSES,
@@ -65,18 +68,28 @@ const PLACEHOLDER_HEADING = <h1 className="visually-hidden" tabIndex={-1}>{PAGE_
 // No pedal to read before the board is read
 const NO_IDS = Object.freeze([]);
 
+// Steps of the session before it is known, during which a missing board may still be the owner's
+const PENDING_ACCOUNT_STATUSES = Object.freeze([ACCOUNT_STATUS.UNKNOWN, ACCOUNT_STATUS.LOADING]);
+
 /**
  * Page of a public pedalboard, `/b/:slug`, for anyone with its link: its name, its author, its
  * chain read only, whose pedals link to their plugins, its description and the other public boards
  * of its author. The link of the page copies in one click; a signed-in member copies the board to
  * their account, and a signed-out visitor is asked to sign in first. A private, deleted or unknown
- * board shows the missing page. Must be rendered inside a router and inside the Redux store.
+ * board shows the missing page, as does a board that the owner hid, to anyone but the owner. The
+ * owner may hide the board of another member with a reason, or show it again (decision P8 of the
+ * accounts design). Must be rendered inside a router and inside the Redux store.
  */
 const PublicBoard = () => {
   const { slug = '' } = useParams();
   const dispatch = useDispatch();
-  const { status: accountStatus } = useSelector(selectAccount);
-  const { status, board, reload } = usePublicBoard(slug);
+  const { status: accountStatus, member } = useSelector(selectAccount);
+  const isOwner = accountStatus === ACCOUNT_STATUS.SIGNED_IN && member?.role === MEMBER_ROLES.OWNER;
+  const isAccountPending = PENDING_ACCOUNT_STATUSES.includes(accountStatus);
+  const {
+    status, board, reload, replaceBoard, isOwnerView
+  } = usePublicBoard({ slug, isOwner });
+  const hiding = useBoardHiding({ slug, onChanged: replaceBoard });
   const { copy, isCopying } = useBoardCopy();
   const pedalIds = useMemo(() => (board ? board.pedals.map(({ id }) => id) : NO_IDS), [board]);
   const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(pedalIds);
@@ -96,7 +109,9 @@ const PublicBoard = () => {
     if (accountStatus === ACCOUNT_STATUS.UNKNOWN) dispatch(loadAccount());
   }, [accountStatus, dispatch]);
 
-  if (status === BOARD_STATUSES.NOT_FOUND) return <NotFound />;
+  // A board missing for anyone may be one that the owner hid: the page waits for the session
+  const isMissing = status === BOARD_STATUSES.NOT_FOUND;
+  if (isMissing && !isAccountPending) return <NotFound />;
 
   const copyLink = async () => {
     try {
@@ -132,9 +147,22 @@ const PublicBoard = () => {
   const renderBoard = () => {
     const slots = toChainSlots({ pedals: board.pedals, plugins });
     const hasDescription = isNonBlankText(board.description);
+    const hasOwnerControls = isOwnerView && !board.isOwnBoard;
 
     return (
       <>
+        {hasOwnerControls && (
+          <OwnerControls
+            isHidden={board.isHidden}
+            reason={board.hiddenReason}
+            isShowing={hiding.isShowing}
+            error={hiding.showError}
+            message={hiding.message}
+            changeCount={hiding.changeCount}
+            onHide={hiding.openDialog}
+            onShow={hiding.show}
+          />
+        )}
         <div className="public-board-head">
           <div className="public-board-title">
             <p className="public-board-eyebrow">{PAGE_NAME}</p>
@@ -203,6 +231,16 @@ const PublicBoard = () => {
         failedOutcomes={FAILED_COPY_OUTCOMES}
         onDismiss={() => setNotice(null)}
       />
+      {hiding.dialog && (
+        <HideBoardDialog
+          reason={hiding.dialog.reason}
+          isBusy={hiding.dialog.isBusy}
+          error={hiding.dialog.error}
+          onReasonChange={hiding.changeReason}
+          onConfirm={hiding.hide}
+          onCancel={hiding.cancel}
+        />
+      )}
     </div>
   );
 };

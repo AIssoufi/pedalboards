@@ -9,6 +9,14 @@ export const PRIVATE_TEXT = 'Private';
 export const PUBLIC_HINT = 'Anyone with the link can see it. Click to make it private.';
 export const PRIVATE_HINT = 'Only you can see it. Click to publish it.';
 
+/**
+ * Texts of a board that the owner hid, in place of its pill: decision P8 of the accounts package,
+ * `docs/design/accounts/README.md`
+ */
+export const HIDDEN_TEXT = 'Hidden by the owner';
+export const HIDDEN_REASON_LABEL = 'Reason:';
+export const APPEAL_TEXT_START = 'To appeal, write to';
+
 /** Text of the link to the page of a public pedalboard. */
 export const PUBLIC_PAGE_TEXT = 'Public page';
 

@@ -33,6 +33,12 @@ export const MEMBER_EXPORT_PATH = `${MEMBER_API_PATH}/export`;
  */
 export const REVIEW_COUNTS_PATH = '/api/admin/submissions/counts';
 
+/**
+ * Start of the routes of the public pedalboards that the owner hides, which they call with their
+ * session on the origin of the site, from the page of a board.
+ */
+export const HIDDEN_BOARDS_PATH = '/api/admin/boards';
+
 /** Word that the request to delete the account repeats, as the member typed it to confirm. */
 export const DELETE_CONFIRMATION = 'DELETE';
 
