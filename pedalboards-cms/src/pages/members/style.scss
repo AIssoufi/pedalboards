@@ -1,0 +1,126 @@
+// The head, the card of the table, then the note, one below the other
+.members-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.members-header h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.members-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.members-lede {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.members-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+// The search and the count above the table, in one card
+.members-card {
+  overflow: hidden;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  // The rows of the last answer fade while the next one loads
+  &[aria-busy='true'] tbody {
+    opacity: 0.6;
+  }
+}
+
+.members-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.members-count {
+  color: var(--pb-text-2);
+  font-size: 14px;
+}
+
+// The table scrolls sideways on a narrow screen
+.members-scroll {
+  overflow-x: auto;
+
+  // Fixed columns, which keep their place from one search to the next
+  table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  col:nth-child(1) {
+    width: 30%;
+  }
+
+  col:nth-child(2) {
+    width: 13%;
+  }
+
+  col:nth-child(3),
+  col:nth-child(4) {
+    width: 8%;
+  }
+
+  col:nth-child(5) {
+    width: 12%;
+  }
+
+  thead th {
+    padding: 10px 16px;
+    color: var(--pb-muted);
+    border-top: 1px solid var(--pb-line);
+    font-family: var(--pb-font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  // The actions stay at the end of each row
+  thead th:last-child {
+    text-align: right;
+  }
+}
+
+.members-empty {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--pb-muted);
+  text-align: center;
+  border-top: 1px solid var(--pb-line);
+}
+
+.members-footer {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}

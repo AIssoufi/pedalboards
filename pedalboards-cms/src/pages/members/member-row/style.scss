@@ -1,0 +1,85 @@
+$avatar-size: 34px;
+
+.member-row {
+  th,
+  td {
+    padding: 12px 16px;
+    vertical-align: middle;
+    border-top: 1px solid var(--pb-line);
+    font-size: 14px;
+    text-align: left;
+  }
+
+  // A row whose change waits for its answer fades
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+.member-row-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  // A long name or email wraps inside its fixed column
+  > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.member-row-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  color: var(--pb-accent-text);
+  background-color: var(--pb-control);
+  border-radius: 50%;
+  font-family: var(--pb-font-display);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-row-name {
+  display: block;
+  font-weight: 600;
+}
+
+.member-row-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--pb-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.member-row-count {
+  font-family: var(--pb-font-mono);
+}
+
+.member-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.member-row-you {
+  color: var(--pb-muted);
+}
+
+.member-row-action {
+  min-height: 34px;
+  font-size: 13px;
+  white-space: nowrap;
+
+  &[data-danger='true'] {
+    color: var(--pb-danger-text);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}

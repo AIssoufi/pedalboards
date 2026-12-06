@@ -62,3 +62,9 @@ export const SEARCH_INPUT_SELECTOR = 'input[type="search"]';
 
 /** Status of the list while a page without rows loads, read by screen readers */
 export const LOADING_TEXT = 'Loading the plugins…';
+
+/** Accessible name of the search field */
+export const SEARCH_LABEL = 'Search the plugins';
+
+/** Hint of the search field, which tells the fields it reads */
+export const SEARCH_PLACEHOLDER = 'Search by name, brand or id';

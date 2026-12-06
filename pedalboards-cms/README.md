@@ -1,9 +1,9 @@
 # pedalboards-cms
 
-The admin app of the plugins: the owner creates, edits and deletes them, with their image, and
-members propose theirs in the author space. React 19 and
-the data router of React Router 8, built with Vite and tested with Vitest (decision records
-[0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
+The admin app of the plugins: the owner creates, edits and deletes them, with their image,
+reviews the proposals of the members and manages the members, and members propose theirs in the
+author space. React 19 and the data router of React Router 8, built with Vite and tested with
+Vitest (decision records [0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
 [0016](../docs/decisions/0016-data-router-in-the-admin.md)). Cloudflare Pages deploys it from
 `master` to https://admin.pedalboards.issoufi.fr, where the owner signs in on the site
 ([decision record](../docs/decisions/0017-member-accounts-and-plugin-authors.md)). Locally, it
@@ -61,12 +61,15 @@ button shows the rest.
 | `/plugins` | The counts of the catalogue and the state of the API, then the plugins, 10 a page |
 | `/plugins/new` | The form that creates a plugin, with two sample controls and a required picture |
 | `/plugins/:id/edit` | The same form, filled with the plugin, with an optional picture |
+| `/review` | The proposals of the members by status, with their checks and where each stands |
+| `/review/:submissionId` | A proposal beside the site, its checks, its author and the decision |
+| `/members` | The members, their role, boards, plugins and status, and the actions on them |
 | `/my-plugins` | The plugins of a member or an author and their proposals, with where each stands |
 | `/my-plugins/new` | The form that proposes a plugin, with a required picture |
 | `/my-plugins/:id/changes` | The form that proposes changes to a live plugin of the member |
 | `/my-plugins/proposals/:submissionId` | An open proposal, which the member fixes and sends again |
 
-The first four routes are the space of the owner, the others the author space. Each space leads
+The first six routes are the space of the owner, the others the author space. Each space leads
 the other roles to its first page: `/plugins` for the owner, `/my-plugins` for anyone else.
 
 The search of the list finds a text in the title, the name, the brand or the id of the plugins. It
@@ -108,6 +111,27 @@ the API keeps only the fields that changed. A proposal that the owner sent back 
 above the form. Once sent, the form leads back to `/my-plugins` with a toast. The address of the
 changes to a plugin whose update is already open leads to that proposal, since a plugin has one
 open proposal at most. The picture of a proposal comes from the API, to the member alone.
+
+### Review and members
+
+The side bar of the owner shows beside "Review queue" the count of the proposals waiting, read
+from `GET /api/admin/submissions/counts` on each change of page and after each decision.
+`/review` lists the proposals of one status, "Pending" first, with a tab and a count for each
+status in the address, such as `/review?status=approved`. A row shows the picture, the kind of
+proposal, its author, when it was sent or answered and how many automatic checks fail.
+
+`/review/:submissionId` shows what the proposal changes beside the site, field by field and
+control by control, or every field of a new plugin; its automatic checks in sentences; its picture
+and its author. The owner approves and publishes it, asks for changes or rejects it: the last two
+need a note, which the author reads. The decision names the version reviewed: when the author sent
+a new one meanwhile, the page offers to load it again. Once saved, the card leads to the next
+proposal waiting. An answered proposal shows the decision and its note. A suspended author first
+needs to be restored on `/members`.
+
+`/members` lists the members whose name or email holds the search, the owner first, with their
+role, their boards, the plugins credited to them and their status. The owner makes a member an
+author or removes that role, suspends a member or restores them; each change shows in its row
+and in a toast. The row of the owner has no action.
 
 ### Loading and errors
 
