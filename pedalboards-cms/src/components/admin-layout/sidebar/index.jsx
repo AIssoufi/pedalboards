@@ -87,7 +87,7 @@ const Sidebar = ({ member = null }) => {
           </a>
         </nav>
         <div className="sidebar-footer">
-          <MemberCard member={member} />
+          <MemberCard member={member} siteUrl={siteUrl} />
           <div className="sidebar-actions">
             <SignOutButton className="sidebar-sign-out" />
             <ThemeButton />
