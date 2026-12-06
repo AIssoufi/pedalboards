@@ -27,7 +27,6 @@ export const CHECK_ICON_PATH = 'M5 12.5l4.5 4.5L19 7.5';
 export const CHECK_ICON_SIZE = 20;
 export const CHECK_ICON_VIEW_BOX = '0 0 24 24';
 
-
 /** Name of the request for a sign-in link, beside those of the providers. */
 export const LINK_REQUEST = 'link';
 
@@ -67,19 +66,3 @@ export const STATUSES = Object.freeze({
  * space. The API checks it again.
  */
 export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-
-/**
- * Script of Cloudflare Turnstile, which checks that the request for a sign-in link comes from a
- * person. The page renders the widget itself, once the script has loaded.
- */
-export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-/**
- * Settings of the widget: it runs when asked, on each request for a link. The site key sets the
- * Invisible mode, which shows nothing; were the key moved to the Managed mode, the widget would
- * still show only when a person must answer.
- */
-export const TURNSTILE_OPTIONS = Object.freeze({ execution: 'execute', appearance: 'interaction-only' });
-
-/** Longest wait for a token of Turnstile, in milliseconds, before the page gives up. */
-export const TURNSTILE_TOKEN_TIMEOUT_MS = 30000;

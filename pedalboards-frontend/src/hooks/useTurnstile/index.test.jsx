@@ -5,9 +5,9 @@ import { act, render } from '@testing-library/react';
 import useTurnstile from '.';
 
 // Utils
-import { loadTurnstile } from '../../utils';
+import { loadTurnstile } from '../../utils/turnstile';
 
-vi.mock('../../utils', async importOriginal => ({
+vi.mock('../../utils/turnstile', async importOriginal => ({
   ...(await importOriginal()),
   loadTurnstile: vi.fn()
 }));

@@ -10,7 +10,7 @@ import SignInForm from './sign-in-form';
 
 // Hooks
 import useSignIn from './hooks/useSignIn';
-import useTurnstile from './hooks/useTurnstile';
+import useTurnstile from '../../hooks/useTurnstile';
 
 // Redux
 import { loadAccount, selectAccount } from '../../redux/account/slice';
