@@ -48,6 +48,12 @@ export const BOARDS_ICON_PATH = 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0
 /** Plug of the My plugins and Admin items, from the design. */
 export const PLUG_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
 
+/** Ticked box of the Review queue item, from the design. */
+export const REVIEW_ICON_PATH = 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11';
+
+/** What the badge of the Review queue item counts, for screen readers. */
+export const PENDING_COUNT_LABEL = 'waiting';
+
 /** Gear of the Account settings item, from the design: its hub, then its teeth. */
 export const SETTINGS_ICON_PATH = 'M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
   + 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21'
@@ -75,13 +81,14 @@ export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOUR
  * @property {boolean} [isExternal] - Whether it opens the admin, whose address the build gives.
  * @property {string} [adminPath] - Page of the admin it opens, one of ADMIN_PATHS.
  * @property {string[]} [roles] - Roles that see it.
+ * @property {boolean} [showsPendingCount] - Whether its badge shows the proposals waiting for the
+ *   decision of the owner.
  */
 
 /**
- * Items of the menu, in their order, before Sign out. Each page of the accounts adds its item
- * when it ships, so that no item leads to a missing page: Review queue (#298) comes after Admin.
- * My plugins opens the author space of the admin, for an author: a member proposes a plugin from
- * the account settings.
+ * Items of the menu, in their order, before Sign out. My plugins opens the author space of the
+ * admin, for an author: a member proposes a plugin from the account settings. Review queue opens
+ * the proposals that wait for the owner, with their count.
  *
  * @type {ReadonlyArray<AccountMenuItem>}
  */
@@ -107,6 +114,15 @@ export const MENU_ITEMS = Object.freeze([
     isExternal: true,
     adminPath: ADMIN_PATHS.PLUGINS,
     roles: [MEMBER_ROLES.OWNER]
+  },
+  {
+    id: 'review',
+    label: 'Review queue',
+    iconPath: REVIEW_ICON_PATH,
+    isExternal: true,
+    adminPath: ADMIN_PATHS.REVIEW_QUEUE,
+    roles: [MEMBER_ROLES.OWNER],
+    showsPendingCount: true
   },
   {
     id: 'settings', label: 'Account settings', iconPath: SETTINGS_ICON_PATH, to: ACCOUNT_SETTINGS_PATHNAME

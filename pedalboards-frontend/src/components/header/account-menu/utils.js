@@ -52,3 +52,19 @@ export const getNextIndex = ({ index, count, key }) => {
       return null;
   }
 };
+
+/**
+ * Reads the count of the proposals waiting for a decision, from the counts of the review queue.
+ *
+ * @param {unknown} counts - Counts of each status, as the API gives them.
+ * @returns {number} The proposals waiting, or 0 when the counts hold no whole number from 1.
+ * @example
+ * toPendingCount({ pending: 3, approved: 12 }); // 3
+ * toPendingCount(undefined); // 0
+ */
+export const toPendingCount = (counts) => {
+  const pending = counts?.pending;
+  const isCount = Number.isInteger(pending) && pending > 0;
+
+  return isCount ? pending : 0;
+};

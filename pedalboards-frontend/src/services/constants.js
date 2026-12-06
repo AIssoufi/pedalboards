@@ -27,6 +27,12 @@ export const MEMBER_API_PATH = '/api/me';
  */
 export const MEMBER_EXPORT_PATH = `${MEMBER_API_PATH}/export`;
 
+/**
+ * Route of the count of the proposals of each status, which the owner reads with their session on
+ * the origin of the site: the review queue item of their menu shows the ones waiting.
+ */
+export const REVIEW_COUNTS_PATH = '/api/admin/submissions/counts';
+
 /** Word that the request to delete the account repeats, as the member typed it to confirm. */
 export const DELETE_CONFIRMATION = 'DELETE';
 

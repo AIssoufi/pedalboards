@@ -190,6 +190,17 @@ $badge-radius: 6px;
   }
 }
 
+// The count of the Review queue item, at the end of its line, as the badges of the navigation
+.account-menu-count {
+  margin-left: auto;
+  padding: 1px 7px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-tag);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+}
+
 .account-menu-separator {
   height: 1px;
   margin: 4px 0;

@@ -2,7 +2,8 @@
 import { Link, useLocation } from 'react-router';
 
 // Utils
-import { buildBadgeLinkName, formatBadgeCount, getCurrentState } from './utils';
+import { getCurrentState } from './utils';
+import { buildBadgeLinkName, formatBadgeCount } from '../../../utils/badge-count';
 
 // Style
 import './style.scss';

@@ -33,6 +33,29 @@ it('opens another site in the same tab', () => {
   expect(item.getAttribute('target')).toBeNull();
 });
 
+it('shows a count in a badge, which its name reads', () => {
+  renderLink({ label: 'Review queue', href: 'https://admin.example/review', count: 3 });
+
+  const item = screen.getByRole('menuitem', { name: 'Review queue (3 waiting)' });
+  const badge = item.querySelector('.account-menu-count');
+  expect(badge.textContent).toBe('3');
+  expect(badge.getAttribute('aria-hidden')).toBe('true');
+});
+
+it('shows 99+ past 99 waiting', () => {
+  renderLink({ label: 'Review queue', href: 'https://admin.example/review', count: 120 });
+
+  expect(screen.getByRole('menuitem', { name: 'Review queue (99+ waiting)' }).textContent).toBe('Review queue99+');
+});
+
+it.each([0, -1, 2.5, '3', null])('shows no badge for the count %j', (count) => {
+  renderLink({ label: 'Review queue', to: '/review', count });
+
+  const item = screen.getByRole('menuitem', { name: 'Review queue' });
+  expect(item.querySelector('.account-menu-count')).toBeNull();
+  expect(item.getAttribute('aria-label')).toBeNull();
+});
+
 it('tells the menu when it is followed', () => {
   const onSelect = vi.fn();
   renderLink({ label: 'Favourites', to: '/plugins', onSelect });
