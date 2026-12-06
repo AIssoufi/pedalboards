@@ -167,6 +167,24 @@ export const CORS_HEADERS = {
 	'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization'
 };
 
+/** Headers of every API response: no MIME sniffing, and no cache unless a read route allows it */
+export const API_HEADERS = Object.freeze({
+	'X-Content-Type-Options': 'nosniff',
+	'Cache-Control': 'no-store'
+});
+
+/**
+ * Cache of a successful read of the catalogue: one minute, so that a browser spares D1 without
+ * showing stale plugins for long
+ */
+export const READ_CACHE_CONTROL = 'public, max-age=60';
+
+/**
+ * Paths of the read router whose successful answers a browser may cache: the catalogue. A public
+ * pedalboard is left out, so that a board made private or hidden leaves at once
+ */
+export const CACHED_READ_PATHS = Object.freeze(['/plugins', '/plugin', '/facets']);
+
 /** Route, under /api, of the admin, which the owner alone may call (decision 0017) */
 export const ADMIN_ROUTE = '/admin';
 
