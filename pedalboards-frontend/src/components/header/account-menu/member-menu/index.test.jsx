@@ -4,6 +4,9 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
+// Services
+import { ReviewService } from '../../../../services';
+
 // Components
 import MemberMenu from '.';
 
@@ -26,6 +29,10 @@ const getButton = name => screen.getByRole('button', { name: `Account menu of ${
 const getItemNames = () => within(screen.getByRole('menu', { name: 'Account' }))
   .getAllByRole('menuitem')
   .map(item => item.textContent);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 it('shows nothing without a member', () => {
   renderMenu();
@@ -60,15 +67,44 @@ it('shows the name, the address and the role, then the items of a member and Sig
   expect(screen.getByRole('separator')).toBeDefined();
 });
 
-it('gives the owner amber initials and the admin', () => {
+it('gives the owner amber initials, the admin and the review queue with the proposals waiting', async () => {
+  const getCounts = vi.spyOn(ReviewService, 'getCounts').mockResolvedValue({ pending: 3, approved: 12 });
   renderMenu({ member: OWNER, adminOrigin: ADMIN_ORIGIN });
 
-  fireEvent.click(getButton('Issoufi ADAM'));
+  expect(getCounts).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(getButton('Issoufi ADAM'));
+  });
 
   expect(getButton('Issoufi ADAM').querySelector('.account-avatar').classList.contains('owner')).toBe(true);
   expect(screen.getByText('Owner')).toBeDefined();
-  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Account settings', 'Sign out']);
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Review queue3', 'Account settings', 'Sign out']);
   expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe('https://admin.pedalboards.issoufi.fr/plugins');
+  expect(screen.getByRole('menuitem', { name: 'Review queue (3 waiting)' }).getAttribute('href'))
+    .toBe('https://admin.pedalboards.issoufi.fr/review');
+  expect(getCounts).toHaveBeenCalledTimes(1);
+});
+
+it('shows the review queue without a count when the API refuses it', async () => {
+  vi.spyOn(ReviewService, 'getCounts').mockRejectedValue(Object.assign(new Error('Forbidden'), { status: 403 }));
+  renderMenu({ member: OWNER, adminOrigin: ADMIN_ORIGIN });
+
+  await act(async () => {
+    fireEvent.click(getButton('Issoufi ADAM'));
+  });
+
+  expect(screen.getByRole('menuitem', { name: 'Review queue' }).querySelector('.account-menu-count')).toBeNull();
+});
+
+it('never asks the count of the review queue for another role', async () => {
+  const getCounts = vi.spyOn(ReviewService, 'getCounts');
+  renderMenu({ member: { ...LEA, role: 'author' }, adminOrigin: ADMIN_ORIGIN });
+
+  await act(async () => {
+    fireEvent.click(getButton('Léa Martin'));
+  });
+
+  expect(getCounts).not.toHaveBeenCalled();
 });
 
 it('names the role of a plugin author, and opens their plugins in the admin', () => {

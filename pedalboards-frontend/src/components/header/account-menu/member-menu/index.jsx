@@ -7,6 +7,7 @@ import MenuLink from '../menu-link';
 
 // Hooks
 import useMenu from '../hooks/useMenu';
+import usePendingReviewCount from '../hooks/usePendingReviewCount';
 
 // Constants
 import {
@@ -51,11 +52,13 @@ const MemberMenu = ({ member, adminOrigin = null, onSignOut }) => {
     isOpen, buttonRef, menuRef, onButtonClick, onButtonKeyDown, onMenuKeyDown, close
   } = useMenu();
   const [hasSignOutFailed, setHasSignOutFailed] = useState(false);
+  const isOwner = member?.role === MEMBER_ROLES.OWNER;
+  // Read again each time the owner opens the menu
+  const pendingCount = usePendingReviewCount({ isEnabled: isOpen && isOwner });
 
   if (!member) return null;
 
   const { name, email, role } = member;
-  const isOwner = role === MEMBER_ROLES.OWNER;
   const items = getMenuItems({ role, adminOrigin });
 
   const signOut = async () => {
@@ -106,7 +109,7 @@ const MemberMenu = ({ member, adminOrigin = null, onSignOut }) => {
             onKeyDown={onMenuKeyDown}
           >
             {items.map(({
-              id, label, iconPath, to, href
+              id, label, iconPath, to, href, showsPendingCount
             }) => (
               <MenuLink
                 key={id}
@@ -114,6 +117,7 @@ const MemberMenu = ({ member, adminOrigin = null, onSignOut }) => {
                 iconPath={iconPath}
                 to={to}
                 href={href}
+                count={showsPendingCount ? pendingCount : undefined}
                 onSelect={close}
               />
             ))}

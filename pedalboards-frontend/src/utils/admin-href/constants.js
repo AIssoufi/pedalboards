@@ -5,7 +5,9 @@ export const ADMIN_PATHS = Object.freeze({
   /** Author space: the plugins and the proposals of a member. */
   MY_PLUGINS: '/my-plugins',
   /** Form that proposes a plugin. */
-  PROPOSE_PLUGIN: '/my-plugins/new'
+  PROPOSE_PLUGIN: '/my-plugins/new',
+  /** Proposals of the members, which wait for the decision of the owner. */
+  REVIEW_QUEUE: '/review'
 });
 
 /** Slashes at the end of an address, which a path would double. */

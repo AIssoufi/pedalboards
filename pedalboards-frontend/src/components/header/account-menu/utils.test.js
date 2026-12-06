@@ -1,15 +1,19 @@
-import { getMenuItems, getNextIndex } from './utils';
+import { getMenuItems, getNextIndex, toPendingCount } from './utils';
 
 const ADMIN_ORIGIN = 'https://admin.pedalboards.issoufi.fr';
 
 describe('getMenuItems', () => {
   const idsOf = items => items.map(({ id }) => id);
 
-  it('gives the owner the admin, with its address', () => {
+  it('gives the owner the admin and the review queue with its count, with their address', () => {
     const items = getMenuItems({ role: 'owner', adminOrigin: ADMIN_ORIGIN });
 
-    expect(idsOf(items)).toEqual(['boards', 'favourites', 'admin', 'settings']);
+    expect(idsOf(items)).toEqual(['boards', 'favourites', 'admin', 'review', 'settings']);
     expect(items.find(item => item.id === 'admin').href).toBe('https://admin.pedalboards.issoufi.fr/plugins');
+    expect(items.find(item => item.id === 'review')).toMatchObject({
+      label: 'Review queue', href: 'https://admin.pedalboards.issoufi.fr/review', showsPendingCount: true
+    });
+    expect(items.filter(item => item.showsPendingCount).length).toBe(1);
   });
 
   it('gives an author their plugins in the author space of the admin', () => {
@@ -38,6 +42,23 @@ describe('getMenuItems', () => {
 
   it('opens My pedalboards, the favourites in the catalogue, then the account settings', () => {
     expect(getMenuItems().map(item => item.to)).toEqual(['/me/boards', '/plugins?favourites=only', '/me/settings']);
+  });
+});
+
+describe('toPendingCount', () => {
+  it.each([
+    [{ pending: 3, approved: 12 }, 3],
+    [{ pending: 1 }, 1],
+    [{ pending: 0 }, 0],
+    [{ pending: -2 }, 0],
+    [{ pending: 2.5 }, 0],
+    [{ pending: '3' }, 0],
+    [{}, 0],
+    [null, 0],
+    [undefined, 0],
+    ['3', 0]
+  ])('reads %j as %j waiting', (counts, count) => {
+    expect(toPendingCount(counts)).toBe(count);
   });
 });
 
