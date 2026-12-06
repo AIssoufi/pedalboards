@@ -27,13 +27,33 @@ const SUBMISSION_IMAGE_PATH_END = '/image';
 
 const MISSING_SUBMISSION_ID_MESSAGE = 'The proposal has no id';
 
+/** Path of the review queue of the owner */
+const REVIEW_API_PATH = '/api/admin/submissions';
+
+/** End of the path of the counts of the review queue */
+const REVIEW_COUNTS_PATH_END = '/counts';
+
+/** End of the path of the decision on a proposal */
+const DECISION_PATH_END = '/decision';
+
+/** Path of the members, for the owner */
+const MEMBERS_API_PATH = '/api/admin/members';
+
+/** Message of a change asked for a member without an id, shown to the user */
+const MISSING_MEMBER_ID_MESSAGE = 'The member has no id';
+
 export {
   ADMIN_PLUGINS_PATH,
   DEFAULT_PAGE,
+  DECISION_PATH_END,
   DEFAULT_PAGE_SIZE,
   DOT_SEGMENTS,
+  MEMBERS_API_PATH,
+  MISSING_MEMBER_ID_MESSAGE,
   MISSING_PLUGIN_ID_MESSAGE,
   MISSING_SUBMISSION_ID_MESSAGE,
+  REVIEW_API_PATH,
+  REVIEW_COUNTS_PATH_END,
   SIGN_OUT_API_PATH,
   SIGNED_IN_MEMBER_PATH,
   SUBMISSION_IMAGE_PATH_END,

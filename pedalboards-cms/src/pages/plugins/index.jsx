@@ -4,11 +4,10 @@ import { Link } from 'react-router';
 
 // Components
 import {
-  ApiUnreachable, DeletePluginDialog, LineIcon, RequestError, Toast
+  ApiUnreachable, DeletePluginDialog, LineIcon, RequestError, SearchField, Toast
 } from '../../components';
 import EmptyList from './empty-list';
 import PluginTable from './plugin-table';
-import SearchField from './search-field';
 import StatTiles from './stat-tiles';
 import TablePagination from './table-pagination';
 
@@ -22,7 +21,7 @@ import usePluginList from './hooks/usePluginList';
 import { LINE_ICONS } from '../../components/line-icon/constants';
 import { NEW_PLUGIN_PATH } from '../../utils/admin-paths/constants';
 import {
-  ADD_PLUGIN_TEXT, LIST_LABEL, PAGE_EYEBROW, PAGE_TITLE, SEARCH_INPUT_SELECTOR
+  ADD_PLUGIN_TEXT, LIST_LABEL, PAGE_EYEBROW, PAGE_TITLE, SEARCH_INPUT_SELECTOR, SEARCH_LABEL, SEARCH_PLACEHOLDER
 } from './constants';
 
 // Utils
@@ -134,7 +133,7 @@ const Plugins = () => {
         aria-busy={isLoading}
       >
         <div className="plugin-list-toolbar">
-          <SearchField value={text} onSearch={search} />
+          <SearchField label={SEARCH_LABEL} placeholder={SEARCH_PLACEHOLDER} value={text} onSearch={search} />
           <p className="plugin-list-count" role="status">{listStatus}</p>
         </div>
         <PluginTable

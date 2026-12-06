@@ -1,0 +1,80 @@
+// The breadcrumb, the head, then the two columns
+.review-proposal-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.review-proposal-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--pb-muted);
+  font-size: 14px;
+
+  a {
+    color: var(--pb-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--pb-text);
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current='page'] {
+    color: var(--pb-text);
+  }
+}
+
+.review-proposal-header h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.review-proposal-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.review-proposal-lede {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.review-proposal-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+// The proposal on the left, its picture, its author and the decision on the right; one column on
+// a narrow screen
+.review-proposal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  align-items: start;
+  gap: 24px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.review-proposal-main,
+.review-proposal-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}

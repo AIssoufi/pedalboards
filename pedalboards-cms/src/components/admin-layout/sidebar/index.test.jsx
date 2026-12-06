@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
 // Utils
-import { render } from '../../../test-utils';
+import { flushPromises, render } from '../../../test-utils';
 
 // Components
 import Sidebar from '.';
@@ -61,6 +61,8 @@ describe('Sidebar', () => {
     expect(container.querySelector('nav').getAttribute('aria-label')).toBe('Admin');
     expect(readLinks(container)).toEqual([
       { text: 'Plugins', href: '/plugins' },
+      { text: 'Review queue', href: '/review' },
+      { text: 'Members', href: '/members' },
       { text: 'Add a plugin', href: '/plugins/new' },
       { text: 'View the site', href: 'http://localhost:3001' }
     ]);
@@ -69,11 +71,59 @@ describe('Sidebar', () => {
   it.each([
     ['/plugins', ['Plugins']],
     ['/plugins/new', ['Add a plugin']],
-    ['/plugins/gate/edit', []]
+    ['/plugins/gate/edit', []],
+    ['/review', ['Review queue']],
+    ['/review/4b0c', ['Review queue']],
+    ['/members', ['Members']]
   ])('marks the link of the page %s as current', (path, currentLinks) => {
     const { container } = renderSidebarAt(path);
 
     expect(readCurrentLinks(container)).toEqual(currentLinks);
+  });
+
+  describe('count of the review queue', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('shows the count of the proposals waiting beside the review queue', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue({
+        ok: true, status: 200, json: () => Promise.resolve({ data: { pending: 3, approved: 5 } })
+      });
+
+      const { container } = renderSidebarAt('/plugins');
+      await flushPromises();
+
+      expect(container.querySelector('.sidebar-count').textContent).toBe('3 waiting');
+      expect(container.querySelector('a[href="/review"]').textContent).toBe('Review queue3 waiting');
+    });
+
+    it('shows no count when no proposal waits', async () => {
+      vi.spyOn(window, 'fetch').mockResolvedValue({
+        ok: true, status: 200, json: () => Promise.resolve({ data: { pending: 0, approved: 5 } })
+      });
+
+      const { container } = renderSidebarAt('/plugins');
+      await flushPromises();
+
+      expect(window.fetch).toHaveBeenCalled();
+      expect(container.querySelector('.sidebar-count')).toBeNull();
+    });
+
+    it('shows no count when the API gives no answer', async () => {
+      const { container } = renderSidebarAt('/plugins');
+      await flushPromises();
+
+      expect(container.querySelector('.sidebar-count')).toBeNull();
+    });
+
+    it('asks no count for an author', () => {
+      const fetchSpy = vi.spyOn(window, 'fetch');
+
+      renderSidebarAt('/my-plugins', AUTHOR);
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

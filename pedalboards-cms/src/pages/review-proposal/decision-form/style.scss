@@ -1,0 +1,110 @@
+// A card of the side column: the choices, the note, then the button
+.decision-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 12px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+// Each choice in a box, outlined in amber once chosen
+.decision-form-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--pb-line-control);
+  border-radius: var(--pb-radius-field);
+  cursor: pointer;
+  font-size: 14px;
+
+  input {
+    margin: 0;
+    accent-color: var(--pb-accent);
+  }
+
+  &:has(input:checked) {
+    background-color: var(--pb-accent-tint-soft);
+    border-color: var(--pb-accent);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--pb-focus);
+    outline-offset: 2px;
+  }
+}
+
+.decision-form-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    color: var(--pb-text-2);
+    font-size: 13px;
+  }
+
+  textarea[aria-invalid='true'] {
+    border-color: var(--pb-danger);
+  }
+}
+
+.decision-form-error {
+  margin: 0;
+  color: var(--pb-danger-text);
+  font-size: 13px;
+}
+
+.decision-form-notice {
+  margin: 0;
+  color: var(--pb-text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.decision-form-submit {
+  min-height: 46px;
+  font-size: 15px;
+
+  // Rejecting is drawn in the color of danger
+  &[data-tone='danger'] {
+    color: var(--pb-on-danger);
+    background-color: var(--pb-danger);
+    border-color: var(--pb-danger);
+
+    &:hover {
+      color: var(--pb-on-danger);
+      background-color: var(--pb-danger);
+    }
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}

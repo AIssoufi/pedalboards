@@ -1,5 +1,5 @@
 // Constants
-import { MY_PLUGINS_PATH, PLUGINS_PATH } from './constants';
+import { MY_PLUGINS_PATH, PLUGINS_PATH, REVIEW_QUEUE_PATH } from './constants';
 
 /**
  * Tells whether a value can name a plugin or a proposal in an address.
@@ -59,4 +59,21 @@ export const toEditProposalPath = id => {
   }
 
   return `${MY_PLUGINS_PATH}/proposals/${encodeURIComponent(id)}`;
+};
+
+/**
+ * Gives the address of the review of a proposal.
+ *
+ * @param {unknown} id - Id of the proposal.
+ * @returns {string} The address, with the id encoded as one path step, or the review queue for an
+ * unusable id.
+ * @example
+ * toReviewProposalPath('4b0c'); // '/review/4b0c'
+ */
+export const toReviewProposalPath = id => {
+  if (!isUsableId(id)) {
+    return REVIEW_QUEUE_PATH;
+  }
+
+  return `${REVIEW_QUEUE_PATH}/${encodeURIComponent(id)}`;
 };

@@ -18,3 +18,12 @@ export const PROPOSE_CHANGES_ROUTE = '/my-plugins/:id/changes';
 
 /** Route of the form that corrects a proposal and sends it again */
 export const EDIT_PROPOSAL_ROUTE = '/my-plugins/proposals/:submissionId';
+
+/** Review queue of the owner, whose tab the `status` of the query names */
+export const REVIEW_QUEUE_PATH = '/review';
+
+/** Route of the review of one proposal */
+export const REVIEW_PROPOSAL_ROUTE = '/review/:submissionId';
+
+/** Members page of the owner */
+export const MEMBERS_PATH = '/members';

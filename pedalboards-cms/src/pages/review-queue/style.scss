@@ -1,0 +1,56 @@
+// The head, the tabs and the rows, one below the other
+.review-queue-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.review-queue-header h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.review-queue-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.review-queue-lede {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.review-queue-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.review-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-queue-empty {
+  margin: 0;
+  padding: 32px 24px;
+  color: var(--pb-muted);
+  text-align: center;
+  background-color: var(--pb-surface);
+  border: 1px dashed var(--pb-line-strong);
+  border-radius: var(--pb-radius-card);
+}

@@ -5,8 +5,6 @@ import { SubmissionService } from '../../services';
 import {
   ACTION_TEXTS,
   CARD_STATUSES,
-  CHANGED_FIELD_WORDS,
-  PICTURE_WORD,
   STATUS_ORDER,
   SUBMISSION_CARD_STATUSES,
   SUBMISSION_KINDS,
@@ -17,6 +15,7 @@ import {
 import { getPluginTitle } from 'pedalboards-frontend/src/utils/plugin-title';
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 import { toEditProposalPath, toProposeChangesPath } from '../../utils/admin-paths';
+import { toChangeSummary } from '../../utils/change-summary';
 import { pickPictureUrl } from '../../utils/plugin-picture-url';
 import { formatDay, formatRelativeDay } from '../../utils/relative-day';
 
@@ -87,32 +86,6 @@ const isOpen = submission => SUBMISSION_CARD_STATUSES[submission.status] !== CAR
  * @returns {boolean} Whether it is.
  */
 const isOpenUpdate = submission => submission.kind === SUBMISSION_KINDS.update && isOpen(submission);
-
-/**
- * Joins words as a sentence lists them.
- *
- * @param {string[]} words - Words, such as `['name', 'description', 'controls']`.
- * @returns {string} The list, such as `name, description and controls`.
- */
-export const joinWords = (words) => {
-  if (words.length <= 1) return words.join('');
-
-  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
-};
-
-/**
- * Names what an update changes: its fields, then its picture.
- *
- * @param {Partial<Submission>} submission - Proposal.
- * @returns {string} The list, such as `description and controls`, or an empty text.
- */
-export const toChangeSummary = (submission) => {
-  const fields = isPlainObject(submission?.fields) ? Object.keys(submission.fields) : [];
-  const words = fields.map(field => CHANGED_FIELD_WORDS[field]).filter(Boolean);
-  if (submission?.hasImage === true) words.push(PICTURE_WORD);
-
-  return joinWords(words);
-};
 
 /**
  * Tells since when a plugin is live.

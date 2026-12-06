@@ -1,0 +1,41 @@
+// A card of the side column: the title and the status on one line, then the date and the note
+.decision-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  p {
+    margin: 0;
+    color: var(--pb-text-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+.decision-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+// The note, set apart by a line on its left
+.decision-summary-note {
+  padding-left: 12px;
+  border-left: 2px solid var(--pb-line-strong);
+}
+
+.decision-summary-note-author {
+  color: var(--pb-text);
+  font-weight: 600;
+}

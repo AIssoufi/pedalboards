@@ -1,5 +1,7 @@
 // Utils
-import { toEditPluginPath, toEditProposalPath, toProposeChangesPath } from '.';
+import {
+  toEditPluginPath, toEditProposalPath, toProposeChangesPath, toReviewProposalPath
+} from '.';
 
 describe('toEditPluginPath', () => {
   it('gives the edit address of a plugin', () => {
@@ -41,5 +43,16 @@ describe('toEditProposalPath', () => {
 
   it.each(['', undefined, {}])('falls back to the author space for %j', id => {
     expect(toEditProposalPath(id)).toBe('/my-plugins');
+  });
+});
+
+describe('toReviewProposalPath', () => {
+  it('gives the review of a proposal, its id encoded', () => {
+    expect(toReviewProposalPath('4b0c')).toBe('/review/4b0c');
+    expect(toReviewProposalPath('a/b')).toBe('/review/a%2Fb');
+  });
+
+  it.each(['', '  ', undefined, null, 42])('falls back to the review queue for %j', id => {
+    expect(toReviewProposalPath(id)).toBe('/review');
   });
 });
