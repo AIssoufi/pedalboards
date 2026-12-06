@@ -2,11 +2,20 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-	BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER, MAX_OTHER_PUBLIC_BOARDS
+	BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER, MAX_OTHER_PUBLIC_BOARDS, MESSAGES
 } from '../constants.js';
-import { DatabaseError, LimitReachedError } from '../errors.js';
+import { ConflictError, DatabaseError, LimitReachedError } from '../errors.js';
 import {
-	createBoard, createBoardSlug, deleteBoard, findPublicBoard, importBoards, listBoards, updateBoard
+	changeBoardHiding,
+	createBoard,
+	createBoardSlug,
+	deleteBoard,
+	findBoardForOwner,
+	findPublicBoard,
+	HIDING_OUTCOMES,
+	importBoards,
+	listBoards,
+	updateBoard
 } from './boards.js';
 
 const { DB: db } = env;
@@ -36,6 +45,36 @@ const failingDb = {
  */
 const minutesLater = minutes => new Date(Date.parse(CREATED_AT) + minutes * 60 * 1000);
 
+/**
+ * Stores a pedalboard as the migrations keep it.
+ *
+ * @param {Object} params
+ * @param {string} params.id - Id of the board.
+ * @param {string} [params.userId] - Id of its member, the first one by default.
+ * @param {string} params.slug - Slug of its page.
+ * @param {boolean} [params.isPublic] - Whether its page is public; true by default.
+ * @param {number} [params.minutes] - Minutes after CREATED_AT of its last change; 1 by default.
+ * @param {Array<{ id: string, isOn: boolean }>} [params.pedals] - Its chain; CHAIN by default.
+ * @param {string | null} [params.hiddenReason] - Why the owner hid it; shown by default.
+ * @returns {Promise<D1Result>} The insert.
+ */
+const storeBoard = ({ id, userId = USER_ID, slug, isPublic = true, minutes = 1, pedals = CHAIN, hiddenReason = null }) => db
+	.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt, hiddenAt, hiddenReason)
+		VALUES (?, ?, ?, ?, 'A gate, then a filter.', ?, ?, ?, ?, ?, ?)`)
+	.bind(
+		id,
+		userId,
+		`Rig ${id}`,
+		JSON.stringify(pedals),
+		isPublic ? 1 : 0,
+		slug,
+		CREATED_AT,
+		minutesLater(minutes).toISOString(),
+		hiddenReason === null ? null : CREATED_AT,
+		hiddenReason ?? ''
+	)
+	.run();
+
 beforeEach(async () => {
 	await db.batch([USER_ID, OTHER_USER_ID].map(id => db.prepare(`INSERT INTO users (id, name, email, emailVerified, createdAt, updatedAt)
 		VALUES (?, 'Léa', ?, 1, ?, ?)`).bind(id, `${id}@db-boards.test`, CREATED_AT, CREATED_AT)));
@@ -64,7 +103,9 @@ describe('createBoard', () => {
 			id: expect.stringMatching(/^[0-9a-f-]{36}$/),
 			slug: expect.stringMatching(new RegExp(`^[${BOARD_SLUG_ALPHABET}]{${BOARD_SLUG_LENGTH}}$`)),
 			createdAt: minutesLater(1).toISOString(),
-			updatedAt: minutesLater(1).toISOString()
+			updatedAt: minutesLater(1).toISOString(),
+			isHidden: false,
+			hiddenReason: ''
 		});
 		expect(await listBoards({ db, userId: USER_ID })).toEqual([board]);
 	});
@@ -94,6 +135,18 @@ describe('listBoards', () => {
 
 	it('gives no pedalboard to a member who has none', async () => {
 		expect(await listBoards({ db, userId: USER_ID })).toEqual([]);
+	});
+
+	it('tells which pedalboards the owner hid, and why', async () => {
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', minutes: 2, hiddenReason: 'Its name insults a member.' });
+		await storeBoard({ id: 'shown', slug: 'shownshownsh', minutes: 1 });
+
+		const boards = await listBoards({ db, userId: USER_ID });
+
+		expect(boards.map(({ id, isPublic, isHidden, hiddenReason }) => ({ id, isPublic, isHidden, hiddenReason }))).toEqual([
+			{ id: 'hidden', isPublic: true, isHidden: true, hiddenReason: 'Its name insults a member.' },
+			{ id: 'shown', isPublic: true, isHidden: false, hiddenReason: '' }
+		]);
 	});
 
 	it('wraps a failure of D1', async () => {
@@ -135,8 +188,30 @@ describe('updateBoard', () => {
 		}
 	);
 
+	it('refuses to change the visibility of a board that the owner hid, and changes the rest', async () => {
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', hiddenReason: 'Spam.' });
+
+		await expect(updateBoard({ db, userId: USER_ID, id: 'hidden', changes: { isPublic: false } }))
+			.rejects.toThrow(expect.objectContaining({ name: 'ConflictError', reply: MESSAGES.boardHiddenByOwner }));
+		await expect(updateBoard({ db, userId: USER_ID, id: 'hidden', changes: { name: 'Clean rig', isPublic: true } }))
+			.rejects.toThrow(ConflictError);
+		const renamed = await updateBoard({ db, userId: USER_ID, id: 'hidden', changes: { name: 'Clean rig' } });
+
+		expect(renamed).toMatchObject({
+			name: 'Clean rig', isPublic: true, isHidden: true, hiddenReason: 'Spam.'
+		});
+	});
+
+	it('answers none for the visibility of a board of another member, hidden or not', async () => {
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', hiddenReason: 'Spam.' });
+
+		expect(await updateBoard({ db, userId: OTHER_USER_ID, id: 'hidden', changes: { isPublic: false } })).toBeNull();
+		expect(await updateBoard({ db, userId: USER_ID, id: 'no-such-board', changes: { isPublic: false } })).toBeNull();
+	});
+
 	it('wraps a failure of D1', async () => {
 		await expect(updateBoard({ db: failingDb, userId: USER_ID, id: 'x', changes: { name: 'Rig' } })).rejects.toThrow(DatabaseError);
+		await expect(updateBoard({ db: failingDb, userId: USER_ID, id: 'x', changes: { isPublic: true } })).rejects.toThrow(DatabaseError);
 	});
 });
 
@@ -216,23 +291,6 @@ describe('importBoards', () => {
 });
 
 describe('findPublicBoard', () => {
-	/**
-	 * Stores a pedalboard as the migration keeps it.
-	 *
-	 * @param {Object} params
-	 * @param {string} params.id - Id of the board.
-	 * @param {string} [params.userId] - Id of its member, the first one by default.
-	 * @param {string} params.slug - Slug of its page.
-	 * @param {boolean} [params.isPublic] - Whether its page is public; true by default.
-	 * @param {number} [params.minutes] - Minutes after CREATED_AT of its last change; 1 by default.
-	 * @param {Array<{ id: string, isOn: boolean }>} [params.pedals] - Its chain; CHAIN by default.
-	 */
-	const storeBoard = ({ id, userId = USER_ID, slug, isPublic = true, minutes = 1, pedals = CHAIN }) => db
-		.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt)
-			VALUES (?, ?, ?, ?, 'A gate, then a filter.', ?, ?, ?, ?)`)
-		.bind(id, userId, `Rig ${id}`, JSON.stringify(pedals), isPublic ? 1 : 0, slug, CREATED_AT, minutesLater(minutes).toISOString())
-		.run();
-
 	it('gives the board, the display name of its author and their other public boards, the last changed first', async () => {
 		await storeBoard({ id: 'shown', slug: 'shownshownsh', minutes: 2 });
 		await storeBoard({ id: 'older', slug: 'olderolderol', minutes: 1, pedals: [CHAIN[0]] });
@@ -273,6 +331,14 @@ describe('findPublicBoard', () => {
 		expect((await findPublicBoard({ db, slug: 'shownshownsh' })).author).toEqual({ name: '' });
 	});
 
+	it('reads a board that the owner hid as none, and leaves it out of the other boards', async () => {
+		await storeBoard({ id: 'shown', slug: 'shownshownsh' });
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', minutes: 2, hiddenReason: 'Spam.' });
+
+		expect(await findPublicBoard({ db, slug: 'hiddenhidden' })).toBeNull();
+		expect((await findPublicBoard({ db, slug: 'shownshownsh' })).otherBoards).toEqual([]);
+	});
+
 	it('reads a private board, an unknown slug and a board of a suspended member as none', async () => {
 		await storeBoard({ id: 'private', slug: 'privateprivt', isPublic: false });
 		await storeBoard({ id: 'suspended', userId: OTHER_USER_ID, slug: 'suspendedsus' });
@@ -285,5 +351,119 @@ describe('findPublicBoard', () => {
 
 	it('throws a DatabaseError when D1 fails', async () => {
 		await expect(findPublicBoard({ db: failingDb, slug: 'shownshownsh' })).rejects.toThrow(DatabaseError);
+	});
+});
+
+describe('hiding a public board', () => {
+	const OWNER_ID = 'boards-owner';
+	const REASON = 'Its name insults another member.';
+
+	/**
+	 * Lists the rows of the log about a board, in order.
+	 *
+	 * @param {string} boardId - Id of the board.
+	 * @returns {Promise<Object[]>} The action, the owner and the member of each row.
+	 */
+	const readBoardLog = async (boardId) => {
+		const { results } = await db.prepare('SELECT action, actorId, memberId FROM admin_log WHERE boardId = ? ORDER BY createdAt, rowid')
+			.bind(boardId)
+			.all();
+		return results;
+	};
+
+	beforeEach(async () => {
+		await db.prepare(`INSERT INTO users (id, name, email, emailVerified, createdAt, updatedAt, role)
+			VALUES (?, 'Issoufi ADAM', ?, 1, ?, ?, 'owner')`).bind(OWNER_ID, `${OWNER_ID}@db-boards.test`, CREATED_AT, CREATED_AT).run();
+		await storeBoard({ id: 'shown', slug: 'shownshownsh' });
+	});
+
+	afterEach(async () => {
+		await db.prepare('DELETE FROM users WHERE id = ?').bind(OWNER_ID).run();
+	});
+
+	it('hides a public board with the reason, and its row in the log, then shows it again', async () => {
+		const hidden = await changeBoardHiding({
+			db, slug: 'shownshownsh', hiding: { isHidden: true, reason: REASON }, actorId: OWNER_ID, now: minutesLater(5)
+		});
+
+		expect(hidden).toEqual({
+			outcome: HIDING_OUTCOMES.changed,
+			board: { name: 'Rig shown', slug: 'shownshownsh', authorEmail: `${USER_ID}@db-boards.test` }
+		});
+		expect(await findPublicBoard({ db, slug: 'shownshownsh' })).toBeNull();
+		expect(await findBoardForOwner({ db, slug: 'shownshownsh', ownerId: OWNER_ID })).toMatchObject({
+			name: 'Rig shown', isHidden: true, hiddenReason: REASON, isOwnBoard: false
+		});
+		const [listed] = await listBoards({ db, userId: USER_ID });
+		expect(listed).toMatchObject({ isPublic: true, isHidden: true, hiddenReason: REASON, updatedAt: minutesLater(1).toISOString() });
+
+		const shown = await changeBoardHiding({ db, slug: 'shownshownsh', hiding: { isHidden: false }, actorId: OWNER_ID, now: minutesLater(6) });
+
+		expect(shown.outcome).toBe(HIDING_OUTCOMES.changed);
+		expect(await findPublicBoard({ db, slug: 'shownshownsh' })).toMatchObject({ name: 'Rig shown' });
+		expect((await listBoards({ db, userId: USER_ID }))[0]).toMatchObject({ isHidden: false, hiddenReason: '' });
+		expect(await readBoardLog('shown')).toEqual([
+			{ action: 'hide_board', actorId: OWNER_ID, memberId: USER_ID },
+			{ action: 'show_board', actorId: OWNER_ID, memberId: USER_ID }
+		]);
+	});
+
+	it('changes nothing, and logs nothing, when the board already is as asked', async () => {
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', hiddenReason: 'Spam.' });
+
+		const hideAgain = await changeBoardHiding({ db, slug: 'hiddenhidden', hiding: { isHidden: true, reason: REASON }, actorId: OWNER_ID });
+		const showAgain = await changeBoardHiding({ db, slug: 'shownshownsh', hiding: { isHidden: false }, actorId: OWNER_ID });
+
+		expect([hideAgain.outcome, showAgain.outcome]).toEqual([HIDING_OUTCOMES.unchanged, HIDING_OUTCOMES.unchanged]);
+		expect((await findBoardForOwner({ db, slug: 'hiddenhidden', ownerId: OWNER_ID })).hiddenReason).toBe('Spam.');
+		expect(await readBoardLog('hidden')).toEqual([]);
+		expect(await readBoardLog('shown')).toEqual([]);
+	});
+
+	it('finds no private board, no unknown slug and no board of a suspended member', async () => {
+		await storeBoard({ id: 'private', slug: 'privateprivt', isPublic: false });
+		await storeBoard({ id: 'suspended', userId: OTHER_USER_ID, slug: 'suspendedsus' });
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(OTHER_USER_ID).run();
+		const hiding = { isHidden: true, reason: REASON };
+
+		for (const slug of ['privateprivt', 'suspendedsus', 'unknownunkno']) {
+			expect(await changeBoardHiding({ db, slug, hiding, actorId: OWNER_ID })).toEqual({ outcome: HIDING_OUTCOMES.notFound, board: null });
+			expect(await findBoardForOwner({ db, slug, ownerId: OWNER_ID })).toBeNull();
+		}
+	});
+
+	it('never hides a board of the owner, which tells it is theirs', async () => {
+		await storeBoard({ id: 'own', userId: OWNER_ID, slug: 'ownboardowns' });
+
+		const { outcome } = await changeBoardHiding({ db, slug: 'ownboardowns', hiding: { isHidden: true, reason: REASON }, actorId: OWNER_ID });
+
+		expect(outcome).toBe(HIDING_OUTCOMES.ownBoard);
+		expect(await findBoardForOwner({ db, slug: 'ownboardowns', ownerId: OWNER_ID })).toMatchObject({ isHidden: false, isOwnBoard: true });
+		expect(await readBoardLog('own')).toEqual([]);
+	});
+
+	it('gives the owner the other boards that the public sees, never the hidden ones', async () => {
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', hiddenReason: 'Spam.' });
+		await storeBoard({ id: 'other', slug: 'otherotherot', minutes: 2 });
+
+		const board = await findBoardForOwner({ db, slug: 'hiddenhidden', ownerId: OWNER_ID });
+
+		expect(board.otherBoards.map(({ slug }) => slug)).toEqual(['otherotherot', 'shownshownsh']);
+	});
+
+	it('forgets the board in the log once its author deletes it', async () => {
+		await changeBoardHiding({ db, slug: 'shownshownsh', hiding: { isHidden: true, reason: REASON }, actorId: OWNER_ID });
+		const { results: before } = await db.prepare("SELECT id FROM admin_log WHERE boardId = 'shown'").all();
+
+		expect(await deleteBoard({ db, userId: USER_ID, id: 'shown' })).toBe(true);
+
+		const row = await db.prepare('SELECT action, boardId FROM admin_log WHERE id = ?').bind(before[0].id).first();
+		expect(row).toEqual({ action: 'hide_board', boardId: null });
+	});
+
+	it('throws a DatabaseError when D1 fails', async () => {
+		await expect(changeBoardHiding({ db: failingDb, slug: 'shownshownsh', hiding: { isHidden: false }, actorId: OWNER_ID }))
+			.rejects.toThrow(DatabaseError);
+		await expect(findBoardForOwner({ db: failingDb, slug: 'shownshownsh', ownerId: OWNER_ID })).rejects.toThrow(DatabaseError);
 	});
 });

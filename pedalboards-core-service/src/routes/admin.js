@@ -12,6 +12,7 @@ import { ConflictError, InvalidInputError } from '../errors.js';
 import { savePluginImage, setPluginImageAside, toImageUrl } from '../storage/images.js';
 import { parseMultipartForm } from '../utils/multipart.js';
 import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plugin-form.js';
+import { createHiddenBoardsRouter } from './hidden-boards.js';
 import { createMembersRouter } from './members.js';
 import { createReviewRouter } from './review.js';
 
@@ -22,7 +23,8 @@ import { createReviewRouter } from './review.js';
  * - `PUT /plugins/:id`: changes the fields that the form gives, and the image when it has one;
  * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window;
  * - `/submissions`: the review of the proposals (routes/review.js);
- * - `/members`: the members (routes/members.js).
+ * - `/members`: the members (routes/members.js);
+ * - `/boards`: the public pedalboards that the owner hides (routes/hidden-boards.js).
  *
  * The checks run first, on every path under `/admin`, the unknown ones included, so a request of
  * anyone but the owner learns nothing of the routes.
@@ -35,8 +37,8 @@ import { createReviewRouter } from './review.js';
  * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
  * @param {string} [params.siteOrigin] - Origin of the site in the emails; the public origin by default.
  * @param {string} [params.adminOrigin] - Origin of the admin in the emails.
- * @param {import('../email.js').Notify} [params.notify] - Sender of the emails of the review and of
- *   the roles; none by default.
+ * @param {import('../email.js').Notify} [params.notify] - Sender of the emails of the review, of
+ *   the roles and of the hidden boards; none by default.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
 export const createAdminRouter = ({
@@ -50,7 +52,8 @@ export const createAdminRouter = ({
 		createReviewRouter({
 			db, images, publicOrigin, siteOrigin, adminOrigin, notify
 		}),
-		createMembersRouter({ db, adminOrigin, notify })
+		createMembersRouter({ db, adminOrigin, notify }),
+		createHiddenBoardsRouter({ db, siteOrigin, notify })
 	);
 
 	router.get(`${ADMIN_ROUTE}/me`, (req, res) => {

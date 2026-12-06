@@ -47,8 +47,9 @@ of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link preview
 - `GET /api/facets` sorts each list by name whatever the case of ASCII letters, merges the names
   that only differ by that case, and leaves out the empty ones. Its counts are those of the
   facets: `count` plugins answer `brand=<name>`.
-- `GET /api/boards/:slug` answers the same `404` to a private pedalboard, a deleted one, one of
-  a suspended member and a slug that the API cannot draw, so that it tells nothing of them. It
+- `GET /api/boards/:slug` answers the same `404` to a private pedalboard, a deleted one, one that
+  the owner hid, one of a suspended member and a slug that the API cannot draw, so that it tells
+  nothing of them. The other boards of the author leave out the hidden ones too. It
   gives neither the id of the board nor anything of its author but the display name, empty when
   they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
@@ -87,6 +88,8 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 | `POST /api/admin/submissions/:id/decision` | JSON `{ decision, note, updatedAt }`: `approve`, `ask_changes` or `reject`, the note required for the last two, and the `updatedAt` of the version reviewed. `{ msg, data: { submission, nextId } }`; a `409` when the proposal is no longer pending, the author sent a new version, the author is suspended, or the plugin changed |
 | `GET /api/admin/members?query=` | `{ msg, data: { members, total } }`: the members whose name or address holds the search, the owner first, then by sign-up, 200 at most, each with `boardCount` and `pluginCount` |
 | `PATCH /api/admin/members/:id` | JSON `{ role }` (`member` or `author`) or `{ status }` (`active` or `suspended`): `{ msg, data }`, a `403` for the owner, or a `404` |
+| `GET /api/admin/boards/:slug` | `{ msg, data }`: a public pedalboard as `GET /api/boards/:slug` gives it, hidden or not, with `isHidden`, `hiddenReason` and `isOwnBoard`, or a `404` |
+| `PATCH /api/admin/boards/:slug` | JSON `{ isHidden: true, reason }` (the reason required, 500 characters at most) or `{ isHidden: false }`: `{ msg, data }`, a `403` for a board of the owner, or a `404` |
 
 - The form fields are `name` (required to create, it gives the id: `MDA Overdrive` becomes
   `mda-overdrive`), `label`, `brand`, `description`, `uri`, `version`, `pedalboardCount`,
@@ -114,9 +117,22 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 - The open proposals of a suspended member are paused: they leave the queue and its counts, and a
   decision on them answers `409` until the owner restores the account. Suspending a member also
   ends their sessions.
-- The `admin_log` table keeps every decision and every change of a role or a status, with the
-  owner, the member, the proposal and the plugin, but no note. Triggers refuse to change or delete
-  a row; deleting an account only forgets the member in it.
+- The `admin_log` table keeps every decision, every change of a role or a status, and every
+  public board hidden or shown again, with the owner, the member, the proposal, the plugin and the
+  board, but no note and no reason. Triggers refuse to change or delete a row; deleting an account
+  or a board only forgets it in the log.
+
+### Hidden boards
+
+- The owner hides a public pedalboard from its page on the site (#334, decision P8 of the
+  [accounts design](../docs/design/accounts/README.md)). It then answers `404` to everyone else,
+  its link preview included, and leaves the other boards of its author. The reason stays on the
+  board, which keeps its visibility: showing it again makes it public as it was.
+- Its author still lists it, with `isHidden` and the reason, and may rename or delete it, but its
+  visibility answers `409` until the owner shows it again.
+- Hiding and showing again each write a row of the log and send the author an email: the reason
+  and the address to appeal, or the link of the board. A change to the state that the board
+  already has sends nothing. The owner never hides one of their own boards: they make it private.
 
 ### Sign-in
 
@@ -165,9 +181,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 | `PATCH /api/me` | Changes the display name, from a JSON body `{ name }` of 1 to 50 characters: `{ msg, data }` |
 | `DELETE /api/me` | Deletes the account at once, from a JSON body `{ confirmation: 'DELETE' }`: its sessions, sign-in methods, pedalboards, favourites and proposals with their pictures go with it, and the session cookie is cleared; its approved plugins stay, credited to a former member. `{ msg }`, a `400` without the word, or a `403` for the owner |
 | `GET /api/me/export` | A copy of the data of the member, as a file `pedalboards-data.json`: `{ msg, data: { exportedAt, profile, signInMethods, sessions, boards, favourites, plugins, submissions } }`, without any token nor picture |
-| `GET /api/me/boards` | `{ msg, data }`: the pedalboards of the member, the last changed first, each `{ id, name, pedals, description, isPublic, slug, createdAt, updatedAt }` |
+| `GET /api/me/boards` | `{ msg, data }`: the pedalboards of the member, the last changed first, each `{ id, name, pedals, description, isPublic, slug, createdAt, updatedAt, isHidden, hiddenReason }` |
 | `POST /api/me/boards` | Saves a pedalboard from `{ name, pedals, description?, isPublic? }`, private by default: `201` and `{ msg, data }` |
-| `PATCH /api/me/boards/:boardId` | Changes any of `name`, `pedals`, `description` and `isPublic`: `{ msg, data }`, or a `404` for a pedalboard of another member |
+| `PATCH /api/me/boards/:boardId` | Changes any of `name`, `pedals`, `description` and `isPublic`: `{ msg, data }`, a `404` for a pedalboard of another member, or a `409` for the visibility of a board that the owner hid |
 | `DELETE /api/me/boards/:boardId` | Deletes a pedalboard, and its public page with it: `{ msg }`, or a `404` |
 | `POST /api/me/boards/import` | Adds the pedalboards kept in the browser, `{ boards: [{ name, pedals }] }` (1 to 20), private, apart from those the account holds with the same name and chain: `{ msg, data: { added, boards } }` |
 | `GET /api/me/favourites` | `{ msg, data }`: the ids of the favourite plugins, the oldest first |
