@@ -122,6 +122,17 @@ const signInByLink = async email => {
 const readMe = cookie => callServer({ port: AUTH_SERVER_PORT, path: '/me', headers: { ...IP_HEADER, Cookie: cookie } });
 
 /**
+ * Lists the GitHub and Google accounts of the signed-in member, as the account settings read them.
+ *
+ * @param {string} cookie - Cookie header.
+ * @returns {Promise<Array<{ providerId: string, providerLogin?: string | null }>>} The accounts.
+ */
+const listAccounts = async (cookie) => {
+	const response = await callServer({ port: AUTH_SERVER_PORT, path: '/auth/list-accounts', headers: { ...IP_HEADER, Cookie: cookie } });
+	return response.json();
+};
+
+/**
  * Changes the display name of the signed-in member.
  *
  * @param {Object} params
@@ -196,12 +207,13 @@ const signInWithProvider = async ({ provider, answers, callbackURL = '/me/boards
  * @param {Object} params
  * @param {string} params.email - Primary address of the account.
  * @param {boolean} [params.verified] - Whether GitHub verified it.
+ * @param {string} [params.login] - Login of the account, `lea` by default.
  * @returns {Record<string, unknown>} The answers, by address.
  */
-const toGitHubAnswers = ({ email, verified = true }) => ({
+const toGitHubAnswers = ({ email, verified = true, login = 'lea' }) => ({
 	'https://github.com/login/oauth/access_token': { access_token: 'gho_test', token_type: 'bearer', scope: 'read:user,user:email' },
 	'https://api.github.com/user': {
-		id: 4242, login: 'lea', name: 'Léa Martin', email: null, avatar_url: 'https://avatars.githubusercontent.com/u/4242'
+		id: 4242, login, name: 'Léa Martin', email: null, avatar_url: 'https://avatars.githubusercontent.com/u/4242'
 	},
 	'https://api.github.com/user/emails': [{ email, primary: true, verified }]
 });
@@ -401,6 +413,65 @@ describe('sign-in with GitHub and Google', () => {
 		expect(new URL(again.headers.get('Location'), SITE_ORIGIN).href).toBe(`${SITE_ORIGIN}/me/settings#sign-in-methods`);
 		expect(second).not.toBe(first);
 		expect((await (await readMe(second)).json()).data).toMatchObject({ email, signInMethod: 'github' });
+	});
+
+	it('keeps the GitHub login of the account, which the list of the sign-in methods gives', async () => {
+		const email = toTestEmail('github-login');
+
+		const returned = await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email, login: 'leamartin' }) });
+		vi.restoreAllMocks();
+
+		expect(await listAccounts(toCookieHeader(returned))).toEqual([
+			expect.objectContaining({ providerId: 'github', accountId: '4242', providerLogin: 'leamartin' })
+		]);
+	});
+
+	it('keeps the Google address of the account', async () => {
+		const email = toTestEmail('google-address');
+
+		const returned = await signInWithProvider({ provider: 'google', answers: await toGoogleAnswers(email) });
+		vi.restoreAllMocks();
+
+		expect(await listAccounts(toCookieHeader(returned))).toEqual([
+			expect.objectContaining({ providerId: 'google', providerLogin: email })
+		]);
+	});
+
+	it('follows a renamed GitHub login, and fills an account linked before it was kept, at the next sign-in', async () => {
+		const email = toTestEmail('github-renamed');
+		await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email }) });
+		vi.restoreAllMocks();
+		await db.prepare("UPDATE accounts SET providerLogin = NULL WHERE providerId = 'github'").run();
+
+		const again = await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email, login: 'lea-martin' }) });
+		vi.restoreAllMocks();
+
+		expect(await listAccounts(toCookieHeader(again))).toEqual([expect.objectContaining({ providerLogin: 'lea-martin' })]);
+	});
+
+	it('keeps the GitHub login of an account that a member connects from their settings', async () => {
+		const email = toTestEmail('github-connect');
+		const session = await signInByLink(email);
+		const started = await sendJson({
+			port: AUTH_SERVER_PORT,
+			path: '/auth/link-social',
+			json: { provider: 'github', callbackURL: '/me/settings#sign-in-methods' },
+			headers: { ...IP_HEADER, Cookie: session }
+		});
+		const { url } = await started.json();
+		const state = new URL(url).searchParams.get('state');
+		answerProviders(toGitHubAnswers({ email, login: 'leamartin' }));
+
+		const returned = await openUrl({
+			url: `${SITE_ORIGIN}/api/auth/callback/github?code=test-code&state=${state}`,
+			cookie: toCookieHeader(started, session)
+		});
+		vi.restoreAllMocks();
+
+		expect(new URL(returned.headers.get('Location'), SITE_ORIGIN).href).toBe(`${SITE_ORIGIN}/me/settings#sign-in-methods`);
+		expect(await listAccounts(session)).toEqual([
+			expect.objectContaining({ providerId: 'github', providerLogin: 'leamartin' })
+		]);
 	});
 
 	it('joins a verified GitHub address to the account that has it', async () => {

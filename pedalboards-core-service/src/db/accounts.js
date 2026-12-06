@@ -59,8 +59,9 @@ export const updateDisplayName = async ({ db, userId, name, now = new Date() }) 
  * @typedef {Object} AccountExport
  * @property {{ name: string, email: string, emailVerified: boolean, image: string | null, role: string, createdAt: string, updatedAt: string }} profile
  *   Their account.
- * @property {Array<{ provider: string, providerAccountId: string, createdAt: string }>} signInMethods
- *   Their GitHub and Google accounts; the sign-in link to their address needs none.
+ * @property {Array<{ provider: string, providerAccountId: string, providerLogin: string | null, createdAt: string }>} signInMethods
+ *   Their GitHub and Google accounts, with their login or address there (null when linked before it
+ *   was kept); the sign-in link to their address needs none.
  * @property {Array<{ createdAt: string, expiresAt: string, ipAddress: string | null, userAgent: string | null }>} sessions
  *   Their sessions, on each device.
  * @property {Array<Object>} boards - Their pedalboards, as the boards routes give them.
@@ -88,7 +89,8 @@ export const exportAccount = async ({ db, userId }) => {
 			{ results: submissions }
 		] = await db.batch([
 			db.prepare('SELECT name, email, emailVerified, image, role, createdAt, updatedAt FROM users WHERE id = ?').bind(userId),
-			db.prepare('SELECT providerId, accountId, createdAt FROM accounts WHERE userId = ? ORDER BY createdAt, id').bind(userId),
+			db.prepare(`SELECT providerId, accountId, providerLogin, createdAt FROM accounts
+				WHERE userId = ? ORDER BY createdAt, id`).bind(userId),
 			db.prepare(`SELECT createdAt, expiresAt, ipAddress, userAgent FROM sessions
 				WHERE userId = ? ORDER BY createdAt, id`).bind(userId),
 			db.prepare('SELECT pluginId, createdAt FROM favourites WHERE userId = ? ORDER BY createdAt, pluginId').bind(userId),
@@ -102,8 +104,8 @@ export const exportAccount = async ({ db, userId }) => {
 		}
 		return {
 			profile: { ...user, emailVerified: Boolean(user.emailVerified), image: user.image ?? null },
-			signInMethods: methods.map(({ providerId, accountId, createdAt }) => ({
-				provider: providerId, providerAccountId: accountId, createdAt
+			signInMethods: methods.map(({ providerId, accountId, providerLogin, createdAt }) => ({
+				provider: providerId, providerAccountId: accountId, providerLogin: providerLogin ?? null, createdAt
 			})),
 			sessions: sessions.map(session => ({
 				...session, ipAddress: session.ipAddress ?? null, userAgent: session.userAgent ?? null

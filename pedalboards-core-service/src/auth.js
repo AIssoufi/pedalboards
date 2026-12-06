@@ -7,7 +7,8 @@ import { captcha, magicLink } from 'better-auth/plugins';
 
 import {
 	ACCOUNT_STATUSES, ACCOUNT_SUSPENDED_CODE, AUTH_COOKIE_PREFIX, AUTH_IP_LIMIT, AUTH_PATH, CLIENT_IP_HEADER,
-	MESSAGES, MIN_AUTH_SECRET_LENGTH, OAUTH_CALLBACK_PATH, PROVIDER_SIGN_IN_METHODS, ROLES, SESSION_COOKIE_NAME,
+	GITHUB_LOGIN_KEY, MESSAGES, MIN_AUTH_SECRET_LENGTH, OAUTH_CALLBACK_PATH, PROVIDER_LOGIN_FIELD,
+	PROVIDER_LOGIN_MAX_LENGTH, PROVIDER_SIGN_IN_METHODS, ROLES, SESSION_COOKIE_NAME,
 	SESSION_LIFETIME_SECONDS, SESSION_RENEWAL_SECONDS, SIGN_IN_ERROR_PARAM, SIGN_IN_LINK_IP_LIMIT,
 	SIGN_IN_LINK_LIFETIME_SECONDS, SIGN_IN_LINK_PATH, SIGN_IN_LINK_VERIFY_PATH, SIGN_IN_METHODS
 } from './constants.js';
@@ -67,15 +68,70 @@ export const isOAuthClientConfigured = ({ clientId, clientSecret } = {}) => (
 );
 
 /**
- * Gives the OAuth providers whose settings are complete.
+ * Reads the name of an account at its provider, as the account settings show it.
+ *
+ * @param {unknown} value - The GitHub login or the Google address, as the provider gives it.
+ * @returns {string | undefined} The name, trimmed and cut to PROVIDER_LOGIN_MAX_LENGTH characters,
+ *   or undefined without one, which keeps the name already stored.
+ * @example
+ * toProviderLogin(' leamartin ');
+ * // 'leamartin'
+ */
+export const toProviderLogin = (value) => {
+	if (!isFilledText(value)) {
+		return undefined;
+	}
+	return value.trim().slice(0, PROVIDER_LOGIN_MAX_LENGTH);
+};
+
+/**
+ * Keeps the login of a GitHub profile in the user info that Better Auth builds from it, which
+ * leaves the login out, so that toGitHubAccountFields can store it.
+ *
+ * @param {unknown} profile - Profile of the account, as `GET https://api.github.com/user` gives it.
+ * @returns {Record<string, string | undefined>} The login, under GITHUB_LOGIN_KEY.
+ */
+export const mapGitHubProfile = profile => ({ [GITHUB_LOGIN_KEY]: toProviderLogin(profile?.login) });
+
+/**
+ * Gives the columns of a GitHub account to store as it is linked or signs in: its login.
+ *
+ * @param {unknown} userInfo - User info that Better Auth built, with the login of mapGitHubProfile.
+ * @returns {Record<string, string | undefined>} The login, under PROVIDER_LOGIN_FIELD.
+ */
+export const toGitHubAccountFields = userInfo => ({ [PROVIDER_LOGIN_FIELD]: toProviderLogin(userInfo?.[GITHUB_LOGIN_KEY]) });
+
+/**
+ * Gives the columns of a Google account to store as it is linked or signs in: its address.
+ *
+ * @param {unknown} userInfo - User info that Better Auth built from the ID token of Google.
+ * @returns {Record<string, string | undefined>} The address, under PROVIDER_LOGIN_FIELD.
+ */
+export const toGoogleAccountFields = userInfo => ({ [PROVIDER_LOGIN_FIELD]: toProviderLogin(userInfo?.email) });
+
+/**
+ * Gives the OAuth providers whose settings are complete. Each one keeps the name of the account
+ * at the provider, which the account settings show.
  *
  * @param {Pick<AuthSettings, 'github' | 'google'>} settings - Settings of the sign-in.
  * @returns {object} The social providers of Better Auth, empty when none is set.
  */
 export const toSocialProviders = ({ github, google }) => ({
-	...(isOAuthClientConfigured(github) && { github: { clientId: github.clientId, clientSecret: github.clientSecret } }),
+	...(isOAuthClientConfigured(github) && {
+		github: {
+			clientId: github.clientId,
+			clientSecret: github.clientSecret,
+			mapProfileToUser: mapGitHubProfile,
+			getAccountFields: (tokens, userInfo) => toGitHubAccountFields(userInfo)
+		}
+	}),
 	...(isOAuthClientConfigured(google) && {
-		google: { clientId: google.clientId, clientSecret: google.clientSecret, prompt: 'select_account' }
+		google: {
+			clientId: google.clientId,
+			clientSecret: google.clientSecret,
+			prompt: 'select_account',
+			getAccountFields: (tokens, userInfo) => toGoogleAccountFields(userInfo)
+		}
 	})
 });
 
@@ -206,11 +262,14 @@ export const createAuth = ({ db, settings }) => {
 		},
 		// The OAuth tokens are kept encrypted, and an address joins an existing account only when the
 		// provider has verified it. A member may disconnect their last GitHub or Google account: the
-		// sign-in link to their address always stays, and needs none
+		// sign-in link to their address always stays, and needs none. The name of each account at its
+		// provider comes from the provider only (getAccountFields): no route of Better Auth takes it
+		// from a request
 		account: {
 			modelName: 'accounts',
 			encryptOAuthTokens: true,
-			accountLinking: { enabled: true, allowUnlinkingAll: true }
+			accountLinking: { enabled: true, allowUnlinkingAll: true },
+			additionalFields: { [PROVIDER_LOGIN_FIELD]: { type: 'string', required: false } }
 		},
 		verification: { modelName: 'verifications' },
 		rateLimit: {

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { SITE_ORIGIN, TEST_AUTH_SECRET } from '../test/accounts.js';
 import {
-	createAuth, isAuthConfigured, isOAuthClientConfigured, toSignInMethod, toSocialProviders, toSuspensionRefusal
+	createAuth, isAuthConfigured, isOAuthClientConfigured, mapGitHubProfile, toGitHubAccountFields, toGoogleAccountFields,
+	toProviderLogin, toSignInMethod, toSocialProviders, toSuspensionRefusal
 } from './auth.js';
 
 const { DB: db } = env;
@@ -59,6 +60,70 @@ describe('toSocialProviders', () => {
 
 	it('asks Google to let the visitor pick an account', () => {
 		expect(toSocialProviders({ google: CLIENT }).google.prompt).toBe('select_account');
+	});
+
+	it('keeps the GitHub login and the Google address of each account', () => {
+		const { github, google } = toSocialProviders({ github: CLIENT, google: CLIENT });
+		const userInfo = { ...github.mapProfileToUser({ id: 4242, login: 'leamartin' }), email: 'lea@example.com' };
+
+		expect(github.getAccountFields({}, userInfo)).toEqual({ providerLogin: 'leamartin' });
+		expect(google.getAccountFields({}, { email: 'lea.martin@example.com' })).toEqual({ providerLogin: 'lea.martin@example.com' });
+	});
+});
+
+describe('toProviderLogin', () => {
+	it('trims the name of an account', () => {
+		expect(toProviderLogin(' leamartin ')).toBe('leamartin');
+	});
+
+	it('cuts a name of more than 320 characters', () => {
+		expect(toProviderLogin(`${'a'.repeat(330)}@example.com`)).toHaveLength(320);
+	});
+
+	it.each([['no name', undefined], ['null', null], ['a blank name', '  '], ['a number', 4242], ['an object', { login: 'lea' }]])(
+		'gives nothing for %s, which keeps the stored name',
+		(label, value) => {
+			expect(toProviderLogin(value)).toBeUndefined();
+		}
+	);
+});
+
+describe('mapGitHubProfile', () => {
+	it('carries the login of the profile', () => {
+		expect(mapGitHubProfile({ id: 4242, login: 'leamartin', name: 'Léa Martin' })).toEqual({ githubLogin: 'leamartin' });
+	});
+
+	it('sets nothing on the user but the login', () => {
+		expect(Object.keys(mapGitHubProfile({ login: 'lea', role: 'owner', status: 'active' }))).toEqual(['githubLogin']);
+	});
+
+	it.each([['without a login', { id: 4242 }], ['without a profile', undefined]])('carries no login %s', (label, profile) => {
+		expect(mapGitHubProfile(profile)).toEqual({ githubLogin: undefined });
+	});
+});
+
+describe('toGitHubAccountFields', () => {
+	it('stores the login', () => {
+		expect(toGitHubAccountFields({ githubLogin: 'leamartin', email: 'lea@example.com' })).toEqual({ providerLogin: 'leamartin' });
+	});
+
+	it.each([['without a login', { email: 'lea@example.com' }], ['without user info', undefined]])(
+		'stores nothing %s',
+		(label, userInfo) => {
+			expect(toGitHubAccountFields(userInfo)).toEqual({ providerLogin: undefined });
+		}
+	);
+});
+
+describe('toGoogleAccountFields', () => {
+	it('stores the address', () => {
+		expect(toGoogleAccountFields({ email: 'lea.martin@example.com', name: 'Léa' })).toEqual({
+			providerLogin: 'lea.martin@example.com'
+		});
+	});
+
+	it.each([['without an address', { name: 'Léa' }], ['without user info', undefined]])('stores nothing %s', (label, userInfo) => {
+		expect(toGoogleAccountFields(userInfo)).toEqual({ providerLogin: undefined });
 	});
 });
 
