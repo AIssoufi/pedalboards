@@ -28,16 +28,16 @@ export const PLUGIN_COLUMNS = [
 export const WORKER_BUNDLE_URL = new URL('../dist/index.js', import.meta.url);
 
 /**
- * Code of the local entry, whose fixed identity opens the admin routes without Access: none of it
- * may ship in the deployed Worker
+ * Code of the local entry, whose fixed member opens the admin and account routes without a
+ * sign-in: none of it may ship in the deployed Worker
  */
-export const LOCAL_ONLY_MARKERS = ['createLocalApp', 'useLocalIdentity', 'owner of the local API'];
+export const LOCAL_ONLY_MARKERS = ['createLocalApp', 'createLocalMemberCheck', '@local.test'];
 
 /**
- * Code of the identity check of Cloudflare Access, which the deployed Worker must hold, since it
- * ships the admin routes (decision 0014)
+ * Code of the role check, which the deployed Worker must hold, since it ships the admin routes of
+ * the owner (decision 0017)
  */
-export const ACCESS_CHECK_MARKERS = ['createAccessCheck', 'Cf-Access-Jwt-Assertion', '/cdn-cgi/access/certs'];
+export const ROLE_CHECK_MARKERS = ['createRoleCheck', 'your account cannot do this'];
 
 /**
  * Code of the session and origin checks of the account routes, which the deployed Worker must hold,

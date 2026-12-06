@@ -24,12 +24,8 @@
 	// The pictures that the admin uploads; a lifecycle rule removes those under deleted/ after 7 days
 	"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "pedalboards-images" }],
 	"vars": {
-		// The team and the application of Cloudflare Access, which are not secrets (decision 0014). While
-		// one of them is empty, every admin route answers 401
-		"ACCESS_TEAM_DOMAIN": "bold-morning-5e7b.cloudflareaccess.com",
-		"ACCESS_AUDIENCE": "6bd9c3a8ff1acd4ef50c6aacb6b51f3243785c4e5ae3f720741b89d3dda7b2ca",
-		// Origin of the picture addresses, which the site shows: never the admin host, which Access closes.
-		// Also the origin of the sign-in of the members (decision 0017)
+		// Origin of the picture addresses, which the site shows: never the admin host. Also the origin
+		// of the sign-in of the members and of the owner (decision 0017)
 		"PUBLIC_ORIGIN": "https://pedalboards.issoufi.fr",
 		// The admin, whose pages may change an account, and the domain of the session cookie, which the
 		// site and the admin share
@@ -64,8 +60,9 @@
 			],
 			// Simulated by wrangler on disk, under .wrangler/state
 			"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "pedalboards-images-local" }],
-			// The picture addresses point at the local API, which serves them
-			"vars": { "PUBLIC_ORIGIN": "http://localhost:8080" }
+			// The picture addresses point at the local API, which serves them. LOCAL_ROLE is the role of
+			// the fixed member that calls the admin and account routes: owner, author or member
+			"vars": { "PUBLIC_ORIGIN": "http://localhost:8080", "LOCAL_ROLE": "owner" }
 		}
 	}
 }

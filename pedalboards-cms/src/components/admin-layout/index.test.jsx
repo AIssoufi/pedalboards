@@ -1,37 +1,100 @@
 // Dependencies
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { fireEvent } from '@testing-library/react';
 
 // Services
-import { PedalboardService } from '../../services';
+import { MemberService } from '../../services';
 
 // Utils
-import { render } from '../../test-utils';
+import { flushPromises, render } from '../../test-utils';
+import { leaveAdminFor } from '../../utils/site-sign-in';
 
 // Components
 import AdminLayout from '.';
+
+vi.mock('../../utils/site-sign-in', async importOriginal => ({ ...await importOriginal(), leaveAdminFor: vi.fn() }));
 
 const ROUTES = [{
   element: <AdminLayout />,
   children: [{ path: '/plugins', element: <h1>Page of the route</h1> }]
 }];
 
-describe('AdminLayout', () => {
-  beforeEach(() => {
-    // The card of the owner keeps checking: this test does not wait for it
-    vi.spyOn(PedalboardService, 'getSignedInOwner').mockImplementation(() => new Promise(() => {}));
-  });
+const OWNER = {
+  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'owner'
+};
 
+// Renders the frame on the list of the plugins, once the API answered
+const renderLayout = async () => {
+  const router = createMemoryRouter(ROUTES, { initialEntries: ['/plugins'] });
+  const view = render(<RouterProvider router={router} />);
+  await flushPromises();
+  return view;
+};
+
+describe('AdminLayout', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    leaveAdminFor.mockClear();
   });
 
-  it('shows the side bar, then the page of the route in the main area', () => {
+  it('says that it checks who is signed in, until the API answers', () => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockImplementation(() => new Promise(() => {}));
     const router = createMemoryRouter(ROUTES, { initialEntries: ['/plugins'] });
-    const { container } = render(<RouterProvider router={router} />);
+    const { getByRole, queryByText } = render(<RouterProvider router={router} />);
+
+    expect(getByRole('status').textContent).toBe('Checking who is signed in…');
+    expect(queryByText('Page of the route')).toBeNull();
+  });
+
+  it('shows the side bar of the owner, then the page of the route in the main area', async () => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockResolvedValue({ data: OWNER });
+    const { container } = await renderLayout();
     const [sidebar, main] = container.querySelector('.admin-layout').children;
 
     expect(sidebar.tagName).toBe('ASIDE');
+    expect(sidebar.querySelector('.member-card').textContent).toBe('LMLéa MartinOwner');
     expect(main.tagName).toBe('MAIN');
     expect(main.textContent).toBe('Page of the route');
+  });
+
+  it('sends a person signed out to the sign-in of the site', async () => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockRejectedValue({ status: 401 });
+    const { getByRole, queryByText } = await renderLayout();
+
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('Sign in to open the admin');
+    expect(leaveAdminFor).toHaveBeenCalledWith(expect.objectContaining({ isReplacing: true }));
+    expect(queryByText('Page of the route')).toBeNull();
+  });
+
+  it.each([
+    ['an author', 'author'],
+    ['a member', 'member']
+  ])('keeps %s out of the pages of the owner', async (title, role) => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockResolvedValue({ data: { ...OWNER, role } });
+    const { getByRole, queryByText } = await renderLayout();
+
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('This account cannot open the admin');
+    expect(queryByText('Page of the route')).toBeNull();
+  });
+
+  it('tells a suspended account why it cannot open the admin', async () => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockRejectedValue({ status: 403 });
+    const { getByRole } = await renderLayout();
+
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('This account is suspended');
+  });
+
+  it('offers to ask again when the API gives no answer', async () => {
+    vi.spyOn(MemberService, 'getSignedInMember')
+      .mockRejectedValueOnce({ isNetworkError: true, requestLine: { method: 'GET', path: '/api/me' } })
+      .mockResolvedValueOnce({ data: OWNER });
+    const { getByRole, findByText } = await renderLayout();
+
+    expect(getByRole('alert').textContent).toContain('The admin cannot tell who is signed in.');
+    expect(getByRole('alert').textContent).toContain('GET /api/me failed, no answer');
+
+    fireEvent.click(getByRole('button', { name: 'Try again' }));
+
+    expect(await findByText('Page of the route')).toBeDefined();
   });
 });

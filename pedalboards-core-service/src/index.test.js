@@ -6,7 +6,6 @@ import {
 	MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MAX_PLUGIN_IDS, MESSAGES
 } from './constants.js';
 import { toPluginId } from './utils/plugin-id.js';
-import { signTestToken, toAccessHeader } from '../test/access-tokens.js';
 
 const API_URL = 'https://pedalboards.issoufi.fr/api';
 
@@ -418,29 +417,29 @@ describe('the admin routes', () => {
 		['GET', '/admin/unknown']
 	];
 
-	it.each(ADMIN_ROUTES)('answer %s %s with 401 and no CORS header without a token', async (method, path) => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
+	// A page of the admin, which the browser names in the Origin header of a change
+	const ADMIN_PAGE = { Origin: 'https://admin.pedalboards.issoufi.fr' };
 
-		const { status, headers, body } = await callApi({ path, method });
+	it.each(ADMIN_ROUTES)('answer %s %s with 401 and no CORS header without a session', async (method, path) => {
+		const { status, headers, body } = await callApi({ path, method, headers: ADMIN_PAGE });
 
 		expect(status).toBe(401);
-		expect(body).toEqual({ msg: MESSAGES.signInRequired });
+		expect(body).toEqual({ msg: MESSAGES.signInToContinue });
 		expect(headers.get('Access-Control-Allow-Origin')).toBeNull();
 	});
 
-	it.each(ADMIN_ROUTES)('answer %s %s with 401 to a token that Access did not sign', async (method, path) => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-		const headers = toAccessHeader(await signTestToken());
+	it.each(ADMIN_ROUTES.filter(([method]) => method !== 'GET'))(
+		'answer %s %s with 403 from a page of another site',
+		async (method, path) => {
+			const { status, body } = await callApi({ path, method, headers: { Origin: 'https://other.example' } });
 
-		const { status } = await callApi({ path, method, headers });
-
-		expect(status).toBe(401);
-	});
+			expect(status).toBe(403);
+			expect(body).toEqual({ msg: MESSAGES.otherSiteRefused });
+		}
+	);
 
 	it('keeps the plugin that a refused delete names', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-
-		await callApi({ path: '/admin/plugins/abgate', method: 'DELETE' });
+		await callApi({ path: '/admin/plugins/abgate', method: 'DELETE', headers: ADMIN_PAGE });
 		const { status } = await callApi({ path: '/plugin/abgate' });
 
 		expect(status).toBe(200);

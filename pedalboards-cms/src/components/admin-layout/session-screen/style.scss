@@ -1,0 +1,71 @@
+// Width of the card, and the side and glow of the LED of the logo, as in the side bar
+$card-max-width: 440px;
+$led-size: 10px;
+$led-glow-blur: 10px;
+$led-glow-spread: 2px;
+
+.session-screen {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.session-screen-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $card-max-width;
+  padding: 28px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.session-screen-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.session-screen-led {
+  flex: none;
+  width: $led-size;
+  height: $led-size;
+  background-color: var(--pb-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 $led-glow-blur $led-glow-spread var(--pb-accent-glow);
+}
+
+.session-screen-badge {
+  padding: 2px 7px;
+  color: var(--pb-on-accent);
+  background-color: var(--pb-accent);
+  border-radius: var(--pb-radius-tag);
+  font-family: var(--pb-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.session-screen-title {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 24px;
+}
+
+.session-screen-text {
+  margin: 0;
+  color: var(--pb-text-2);
+  font-size: 15px;
+}

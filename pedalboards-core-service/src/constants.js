@@ -167,7 +167,7 @@ export const CORS_HEADERS = {
 	'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization'
 };
 
-/** Route, under /api, of the admin: Cloudflare Access closes it to visitors (decision 0014) */
+/** Route, under /api, of the admin, which the owner alone may call (decision 0017) */
 export const ADMIN_ROUTE = '/admin';
 
 /** Path of the admin routes, which send no CORS header */
@@ -312,15 +312,6 @@ export const MAX_PREVIEW_DESCRIPTION_LENGTH = 200;
 /** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
-/** Header in which Cloudflare Access gives each request the signed token of the owner */
-export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
-
-/** Algorithms of the tokens of Cloudflare Access: any other one is refused */
-export const ACCESS_TOKEN_ALGORITHMS = ['RS256'];
-
-/** Path, on the team domain of Cloudflare Access, of the public keys that sign its tokens */
-export const ACCESS_CERTS_PATH = '/cdn-cgi/access/certs';
-
 /**
  * Messages of the API responses, in English. The CMS shows the message of an error response as it
  * comes, and no client matches on their wording: match on the status instead.
@@ -337,7 +328,6 @@ export const MESSAGES = {
 	pluginExists: 'a plugin with this name already exists',
 	imageNotFound: 'image not found',
 	ownerFound: 'signed-in owner',
-	signInRequired: 'sign in to change the catalogue',
 	memberFound: 'signed-in member',
 	memberUpdated: 'account updated',
 	memberExported: 'data of the member',

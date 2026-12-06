@@ -2,7 +2,7 @@
 
 The REST API of the plugins: Express 5 running in a Cloudflare Worker, on a D1 database and an R2
 bucket of pictures. The deployed Worker serves the read routes to everyone, the sign-in and the
-account of the members, and the admin routes to the owner signed in with Cloudflare Access, on
+account of the members, and the admin routes to the owner signed in on the site, on
 `pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*`. It also serves the pages
 of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link previews (decision records
 [0005](../docs/decisions/0005-cloudflare-pages-and-d1-worker.md),
@@ -71,12 +71,12 @@ then draws the page as for any other address.
 
 ## Admin routes
 
-The routes of the admin live under `/api/admin`, behind Cloudflare Access
-([decision record](../docs/decisions/0014-put-the-admin-online.md)):
+The routes of the admin live under `/api/admin`, for the owner signed in on the site
+([decision record](../docs/decisions/0017-member-accounts-and-plugin-authors.md)):
 
 | Route | Answer |
 | --- | --- |
-| `GET /api/admin/me` | `{ msg, data: { email } }`: the signed-in owner |
+| `GET /api/admin/me` | `{ msg, data: { id, email, name, image, role } }`: the signed-in owner |
 | `POST /api/admin/plugins` | Creates a plugin from a multipart form: `201` with `{ msg, data }`, or `409` when its id is taken |
 | `PUT /api/admin/plugins/:id` | Changes the fields of the form, and keeps the others: `{ msg, data }`, or a `404` |
 | `DELETE /api/admin/plugins/:id` | Deletes the plugin and sets its image aside: `{ msg }`, or a `404` |
@@ -87,8 +87,7 @@ The routes of the admin live under `/api/admin`, behind Cloudflare Access
   objects).
 - An `image` file, PNG, JPEG, GIF or WebP of at most 5 MiB, goes into the R2 bucket
   `pedalboards-images`, and `screenshotUrl` becomes its address on the public site
-  (`PUBLIC_ORIGIN`), never on the admin host, which Access closes to visitors. A form stops at
-  6 MiB.
+  (`PUBLIC_ORIGIN`), never on the admin host. A form stops at 6 MiB.
 - A bad field answers `400`, as the read routes do.
 - A delete moves the image of the plugin to `deleted/<id>`, where a lifecycle rule of the bucket
   removes it after 7 days: a restore of the database within that window finds it again
@@ -96,18 +95,17 @@ The routes of the admin live under `/api/admin`, behind Cloudflare Access
 
 ### Sign-in
 
-- Access signs the owner in, then passes each request that it lets through with a signed token,
-  in the `Cf-Access-Jwt-Assertion` header. The Worker verifies that token itself
-  ([`src/access.js`](src/access.js)): its RS256 signature against the public keys of the team,
-  its audience tag, its issuer and its expiry. A missing or refused token answers `401`, on every
-  path under `/api/admin`, the unknown ones included.
-- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUDIENCE`, among the `vars` of
-  [`wrangler.jsonc`](wrangler.jsonc), name the team and the application. They are not secrets.
-  While one of them is empty, every admin route answers `401`, and the logs say why.
+- The owner signs in on the site, as every member does ([Accounts of the members](#accounts-of-the-members)):
+  the session cookie reaches the admin host too. Three checks of
+  [`src/worker-app.js`](src/worker-app.js) run in turn on every path under `/api/admin`, the
+  unknown ones included: a change from a page of another site answers `403`, a request without a
+  session `401`, and a member who is not the owner `403`.
+- The `owner` role is given once, by the command of the
+  [checklist](../docs/development.md#the-owner-role), never by a page.
 - The admin routes send no CORS header, since the admin calls them on its own origin. The read
   routes keep `Access-Control-Allow-Origin: *`, with `GET` only.
-- `pnpm check:bundle` fails when the bundle written by `pnpm build` lacks the token check, or
-  holds the code of the local API below. The CI runs it.
+- `pnpm check:bundle` fails when the bundle written by `pnpm build` lacks the role check or the
+  session and origin checks, or holds the code of the local API below. The CI runs it.
 
 ### Local API
 
@@ -121,10 +119,13 @@ pnpm start:local
 - It applies the migrations, then serves the `local` environment of
   [`wrangler.jsonc`](wrangler.jsonc) on port 8080. The development server of the CMS passes it
   the `/api` requests.
-- No Access stands in front of it, so its admin routes take a fixed identity, `owner of the local
-  API`, which the deployed bundle never holds.
-- Its D1 and its R2 bucket live in `.wrangler`, apart from those of `pnpm start`. The admin routes
-  of `pnpm start`, the deployed entry, answer `401`, since its Access variables are empty.
+- It has no sign-in: a fixed member, whose account it creates in the local D1, calls its admin
+  and account routes. `LOCAL_ROLE`, among the `vars` of its environment, gives their role: the
+  owner by default. `pnpm start:local --var LOCAL_ROLE:author` opens the admin as an author, and
+  `--var LOCAL_ROLE:member` as a member. The deployed bundle never holds this member.
+- Its D1 and its R2 bucket live in `.wrangler`, apart from those of `pnpm start`. The admin and
+  account routes of `pnpm start`, the deployed entry, answer `401`, since the sign-in has no secret
+  there.
 
 ## Accounts of the members
 
@@ -205,13 +206,13 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 | Script | What it does |
 | --- | --- |
 | `pnpm start` | Applies the migrations to a local D1, then serves the Worker on port 8080 with `wrangler dev` |
-| `pnpm start:local` | Applies the migrations to the local D1 of the `local` environment, then serves the local API, whose admin routes take a fixed identity, on port 8080 |
+| `pnpm start:local` | Applies the migrations to the local D1 of the `local` environment, then serves the local API, whose admin and account routes take a fixed member, on port 8080 |
 | `pnpm db:migrate:local` | Applies the migrations to the local D1, kept in `.wrangler` |
 | `pnpm db:seed:generate` | Writes `migrations/0002_seed_plugins.sql` from `data/plugins.json` |
 | `pnpm test` | Runs the tests with Vitest in the Workers runtime, against a local D1 filled by the migrations |
 | `pnpm lint` | Lints the service with ESLint, tabs included, and fails on any warning |
 | `pnpm build` | Bundles the Worker into `dist`, as the deployment does, without publishing it |
-| `pnpm check:bundle` | Fails when the bundle lacks the token check of Access or the checks of the account routes, or holds code of the local API |
+| `pnpm check:bundle` | Fails when the bundle lacks the role check of the admin routes or the session and origin checks, or holds code of the local API |
 | `pnpm run deploy` | Applies the migrations to the remote D1, then deploys the Worker (Workers Builds runs it) |
 
 `pnpm deploy`, without `run`, is a built-in command of pnpm, not this script.

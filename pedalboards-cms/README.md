@@ -4,14 +4,16 @@ The admin app of the plugins: it creates, edits and deletes them, with their ima
 the data router of React Router 8, built with Vite and tested with Vitest (decision records
 [0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
 [0016](../docs/decisions/0016-data-router-in-the-admin.md)). Cloudflare Pages deploys it from
-`master` to https://admin.pedalboards.issoufi.fr, behind Cloudflare Access
-([decision record](../docs/decisions/0014-put-the-admin-online.md)). Locally, it runs against
-the local API.
+`master` to https://admin.pedalboards.issoufi.fr, where the owner signs in on the site
+([decision record](../docs/decisions/0017-member-accounts-and-plugin-authors.md)). Locally, it
+runs against the local API.
 
 ## Run it against the local API
 
-1. From the root, start the local API, whose admin routes need no sign-in, on a local D1 and an
-   R2 bucket that wrangler simulates, with no Cloudflare account:
+1. From the root, start the local API, on a local D1 and an R2 bucket that wrangler simulates,
+   with no Cloudflare account. It has no sign-in: a fixed owner calls its admin routes. Add
+   `--var LOCAL_ROLE:author` or `--var LOCAL_ROLE:member` to open the admin as someone else
+   ([README of the API](../pedalboards-core-service/README.md#local-api)).
 
    ```bash
    pnpm start:core-service:local
@@ -34,17 +36,21 @@ the local API.
 ## Pages
 
 Every page shows the side bar: the links to the plugins, to the form that adds one and to the site,
-then who is signed in, the Sign out link of Cloudflare Access and the theme button of the site. On
-a computer it stays in view while the page scrolls. On a phone, the side bar becomes a bar at the
-top, whose Menu button shows the rest.
+then who is signed in, the Sign out button and the theme button of the site. On a computer it stays
+in view while the page scrolls. On a phone, the side bar becomes a bar at the top, whose Menu
+button shows the rest.
 
-- The admin has no sign-in screen of its own: Cloudflare Access shows its login before any page.
-- Who is signed in comes from `GET /api/admin/me`, which reads the token of Access: the initials
-  and the email of the owner, and the role "Owner". The local API answers with its fixed
-  identity, `owner of the local API`.
-- When that request fails, as after the session ended, the card says "Session not confirmed"
-  and offers "Sign in again", which loads the page again through the login of Access.
-- Sign out goes to `/cdn-cgi/access/logout`, which ends the session of Access.
+- The admin has no sign-in screen of its own. It first asks `GET /api/me` who is signed in, with
+  the session cookie of the site, which reaches its host too, and says "Checking who is signed in…"
+  meanwhile.
+- A person signed out leaves at once for the sign-in of the site, `/signin?next=<the admin page>`,
+  which comes back to that page once signed in.
+- An account of another role than the owner, or a suspended one, gets a screen that says why, with
+  a link to the site and Sign out. When the API gives no answer, the screen offers to try again.
+- The card of the side bar shows the initials and the name of the owner, or their email until they
+  set a name, and the role "Owner".
+- Sign out ends the session of the site and of the admin, then opens the site. When the API cannot
+  end it, the admin stays and says so.
 
 | Route | What it shows |
 | --- | --- |

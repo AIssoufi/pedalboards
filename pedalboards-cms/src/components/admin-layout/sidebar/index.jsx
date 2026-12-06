@@ -3,7 +3,8 @@ import { NavLink } from 'react-router';
 
 // Components
 import LineIcon from '../../line-icon';
-import OwnerCard from './owner-card';
+import MemberCard from './member-card';
+import SignOutButton from '../sign-out-button';
 import ThemeButton from 'pedalboards-frontend/src/components/theme-button';
 
 // Hooks
@@ -17,11 +18,10 @@ import {
   MENU_ID,
   NAV_LINKS,
   NAVIGATION_LABEL,
-  SIGN_OUT_TEXT,
   VIEW_SITE_TEXT
 } from './constants';
 import { LINE_ICONS } from '../../line-icon/constants';
-import { PLUGINS_PATH, SIGN_OUT_PATH } from '../../../utils/admin-paths/constants';
+import { PLUGINS_PATH } from '../../../utils/admin-paths/constants';
 
 // Utils
 import { Env } from '../../../utils';
@@ -30,13 +30,19 @@ import { Env } from '../../../utils';
 import './style.scss';
 
 /**
+ * @typedef {Object} SidebarProps
+ * @property {import('./member-card').SignedInMember | null} [member] - The signed-in member.
+ */
+
+/**
  * Side bar of every page of the admin: the logo, the links to its pages and to the site, then who
- * is signed in, the sign-out link and the theme button. On a phone it becomes a bar at the top,
+ * is signed in, the sign-out button and the theme button. On a phone it becomes a bar at the top,
  * whose menu button shows the rest.
  *
+ * @param {SidebarProps} props
  * @returns {import('react').ReactElement} The side bar.
  */
-const Sidebar = () => {
+const Sidebar = ({ member = null }) => {
   const { isOpen, toggle } = useMenu();
   const siteUrl = Env.get('frontend');
 
@@ -73,12 +79,9 @@ const Sidebar = () => {
           </a>
         </nav>
         <div className="sidebar-footer">
-          <OwnerCard />
+          <MemberCard member={member} />
           <div className="sidebar-actions">
-            <a href={SIGN_OUT_PATH} className="sidebar-sign-out">
-              <LineIcon path={LINE_ICONS.signOut} />
-              {SIGN_OUT_TEXT}
-            </a>
+            <SignOutButton className="sidebar-sign-out" />
             <ThemeButton />
           </div>
         </div>

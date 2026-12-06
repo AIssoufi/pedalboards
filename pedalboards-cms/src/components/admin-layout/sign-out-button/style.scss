@@ -1,0 +1,17 @@
+// A button that looks like the links beside it: its parent gives its shape
+.sign-out-button {
+  background-color: transparent;
+  cursor: pointer;
+  font: inherit;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.sign-out-button-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--pb-danger-text);
+  font-size: 13px;
+}

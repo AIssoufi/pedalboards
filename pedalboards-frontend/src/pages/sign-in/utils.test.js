@@ -24,6 +24,13 @@ describe('buildSignInCallbacks', () => {
       errorCallbackURL: '/signin?next=%2Fboard%3Fchain%3Dabgate'
     });
   });
+
+  it('goes back to a page of the admin by its full address', () => {
+    expect(buildSignInCallbacks('https://admin.pedalboards.issoufi.fr/plugins')).toEqual({
+      callbackURL: 'https://admin.pedalboards.issoufi.fr/plugins',
+      errorCallbackURL: '/signin?next=https%3A%2F%2Fadmin.pedalboards.issoufi.fr%2Fplugins'
+    });
+  });
 });
 
 describe('readSignInError', () => {

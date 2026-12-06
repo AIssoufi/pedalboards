@@ -13,6 +13,9 @@ import setupStore from '../../redux/store';
 
 // Utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { leaveForAdmin } from '../../utils/sign-in-link';
+
+vi.mock('../../utils/sign-in-link', async importOriginal => ({ ...await importOriginal(), leaveForAdmin: vi.fn() }));
 
 const SIGNED_OUT = { status: 'signedOut', member: null };
 const LEA = { name: 'Léa Martin', email: 'lea@example.com', role: 'member' };
@@ -99,6 +102,18 @@ it.each([
   const { pathname, search } = router.state.location;
   expect(`${pathname}${search}`).toBe(expected);
   expect(screen.getByText('Other page')).toBeDefined();
+});
+
+it('sends a visitor already signed in back to the admin page that sent them', () => {
+  const adminPage = 'http://localhost:3002/plugins/abgate/edit';
+
+  const router = renderPage({
+    url: `/signin?next=${encodeURIComponent(adminPage)}`, account: { status: 'signedIn', member: LEA }
+  });
+
+  expect(leaveForAdmin).toHaveBeenCalledWith(adminPage);
+  expect(screen.getByRole('status').textContent).toBe('Opening the admin…');
+  expect(router.state.location.pathname).toBe('/signin');
 });
 
 it('sends the link, then says where it went, and goes back to the form to change it', async () => {
