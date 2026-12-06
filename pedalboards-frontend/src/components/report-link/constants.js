@@ -1,11 +1,13 @@
 // Constants
-import { CONTACT_EMAIL } from '../../../constants/owner';
+import { CONTACT_EMAIL } from '../../constants/owner';
+
+/** Text of the link when its page gives none, such as "Report this board". */
+export const DEFAULT_REPORT_TEXT = 'Report';
 
 /**
- * Texts of the report of a public board: decision P1 of the accounts package,
- * `docs/design/accounts/README.md`
+ * Parts of the email of a report, of a public board or of a plugin: decisions P1 and P10 of the
+ * accounts package, `docs/design/accounts/README.md`
  */
-export const REPORT_TEXT = 'Report this board';
 export const REPORT_SUBJECT_START = 'Report: ';
 export const REPORT_QUESTION = 'Why should it be removed?';
 

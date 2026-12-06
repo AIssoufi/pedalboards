@@ -226,6 +226,48 @@ it('shows the loader in place of the details while loading', () => {
   expect(screen.queryByText('Gx Overdrive')).toBeNull();
 });
 
+describe('the report of the plugin', () => {
+  /**
+   * Reads the subject and the body of the email of the report link.
+   *
+   * @returns {{ subject: string | null, body: string | null }} The fields of the email.
+   */
+  const readReport = () => {
+    const href = screen.getByRole('link', { name: 'Report this plugin' }).getAttribute('href');
+    expect(href.startsWith('mailto:contact@issoufi.fr?')).toBe(true);
+    const params = new URLSearchParams(href.split('?')[1]);
+    return { subject: params.get('subject'), body: params.get('body') };
+  };
+
+  it('lets anyone report the plugin to the owner, after its boxes', () => {
+    renderDetails(AUTOFILTER);
+
+    const link = screen.getByRole('link', { name: 'Report this plugin' });
+    const identifier = screen.getByText('http://moddevices.com/plugins/caps/AutoFilter');
+
+    expect(identifier.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(readReport()).toEqual({
+      subject: 'Report: AutoFilter',
+      body: 'https://pedalboards.issoufi.fr/plugin/c-autofilter\r\nWhy should it be removed?'
+    });
+  });
+
+  it('names a plugin without a label by its name, and encodes its id', () => {
+    renderDetails({ ...AUTOFILTER, _id: 'a/b c', label: '' });
+
+    expect(readReport()).toEqual({
+      subject: 'Report: C* AutoFilter',
+      body: 'https://pedalboards.issoufi.fr/plugin/a%2Fb%20c\r\nWhy should it be removed?'
+    });
+  });
+
+  it('keeps the link without an id or a name', () => {
+    renderDetails({});
+
+    expect(readReport().body).toBe('https://pedalboards.issoufi.fr/plugins\r\nWhy should it be removed?');
+  });
+});
+
 it('shows the loader for a truthy isLoading that is not a boolean', () => {
   renderDetails({ isLoading: 'yes' });
 

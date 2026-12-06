@@ -9,14 +9,16 @@ import DetailsBreadcrumb from './details-breadcrumb';
 import InfoBoxes from './info-boxes';
 import PairsWellWith from './pairs-well-with';
 import PluginStage from './plugin-stage';
+import ReportLink from '../report-link';
 
 // Constants
-import { CATEGORIES_LABEL, VERSION_PREFIX } from './constants';
+import { CATEGORIES_LABEL, REPORT_TEXT, VERSION_PREFIX } from './constants';
 
 // Utils
 import { buildCatalogueLink } from '../../utils/catalogue-query';
 import { toPluginCategories } from '../../utils/plugin-categories';
 import { isPluginLabelShown } from '../../utils/plugin-label';
+import { buildPluginPathname } from '../../utils/plugin-pathname';
 import { getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
 import { findSourceUrl, splitDescription } from './utils';
@@ -77,7 +79,7 @@ import './style.scss';
 /**
  * Details of a plugin: the breadcrumb, the pedal on its stage beside its author, title, categories,
  * version, description and actions, then the panel of its controls, the boxes of its identifier
- * and its source, and the plugins that pair well with it. A missing field shows nothing in its
+ * and its source, the link that reports it to the owner, and the plugins that pair well with it. A missing field shows nothing in its
  * place. Shows the loader in their place while `isLoading` is truthy.
  *
  * @param {PedalboardDetailsProps} props - Props of the component.
@@ -96,10 +98,11 @@ const PedalboardDetails = ({
   const paragraphs = splitDescription(description);
   const hasVersion = isNonBlankText(version);
   const hasMeta = categoryList.length > 0 || hasVersion;
+  const title = getPluginTitle({ label, name });
 
   return (
     <div className="pedalboard-details">
-      <DetailsBreadcrumb category={firstCategory} title={getPluginTitle({ label, name })} />
+      <DetailsBreadcrumb category={firstCategory} title={title} />
       <div className="details-main">
         <PluginStage
           key={_id}
@@ -144,6 +147,7 @@ const PedalboardDetails = ({
           />
           <ControlsPanel key={_id} controlPorts={controlPorts} />
           <InfoBoxes uri={uri} sourceUrl={findSourceUrl(description)} pedalboardCount={pedalboardCount} />
+          <ReportLink text={REPORT_TEXT} name={title} pathname={buildPluginPathname(_id)} />
         </div>
       </div>
       <PairsWellWith category={firstCategory} plugins={relatedPlugins} />

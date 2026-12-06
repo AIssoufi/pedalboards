@@ -7,6 +7,9 @@ export const SCREENSHOT_RATIO_PROPERTY = '--screenshot-ratio';
 /** Starts the version of the plugin, such as `v1:9.24-9`. */
 export const VERSION_PREFIX = 'v';
 
+/** Text of the link that reports the plugin: decision P10 of the accounts package */
+export const REPORT_TEXT = 'Report this plugin';
+
 /** Names the list of the categories of the plugin. */
 export const CATEGORIES_LABEL = 'Categories';
 

@@ -1,6 +1,9 @@
 /** Name of the page, in its eyebrow, its breadcrumb and its tab while the board loads. */
 export const PAGE_NAME = 'Shared pedalboard';
 
+/** Text of the link that reports the board: decision P1 of the accounts package */
+export const REPORT_TEXT = 'Report this board';
+
 /** Steps of the reading of the board: being read, read, unknown to the API, or not read. */
 export const BOARD_STATUSES = Object.freeze({
   LOADING: 'loading',
