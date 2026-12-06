@@ -40,6 +40,17 @@ These win over the rest of this brief and over the screenshots.
   - E2: suspending a member or hiding a board sends an email with the reason and the contact
     address to appeal; "Suspend" asks for a required reason. Restoring sends an email too.
     Removing the author role sends none.
+  - P8, hiding a public board: on the shared board page, the signed-in owner gets a "Hide this
+    board" button. It opens the same window as "Suspend", with a required reason. The board then
+    answers 404 to everyone else. The owner still sees it, under the banner "Hidden from the
+    public: <reason>" with a "Show it again" button, which sends the restoration email. On My
+    pedalboards, the author's card reads "Hidden by the owner", without the Public toggle, with
+    the reason and the contact address. Hiding and showing again each send the email of E2 and go
+    in the log of the owner's decisions.
+  - P9, the window of P4: only for a member without a display name, switching a board to Public
+    opens "Sign your public board?": an optional "Display name" field, the line "Without a name,
+    the board shows no author.", then "Make it public" and "Cancel". A member who has a name
+    switches in one click.
 
 ## What is in the package
 
