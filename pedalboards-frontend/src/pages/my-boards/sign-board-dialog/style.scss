@@ -1,0 +1,30 @@
+// Height of the field, as the display name of the settings, and phone layout
+$field-height: 44px;
+$narrow-max-width: 599px;
+
+.sign-board-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--pb-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sign-board-input {
+  height: $field-height;
+  box-sizing: border-box;
+  padding: 0 12px;
+  color: var(--pb-text);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+
+  // 16 px keeps a phone from zooming into the field
+  @media (max-width: $narrow-max-width) {
+    font-size: 16px;
+  }
+}

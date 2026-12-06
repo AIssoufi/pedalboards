@@ -11,6 +11,8 @@ import { AccountService } from '../../services';
 import { RequestError } from '../../helpers/request.helper';
 
 const LEA = { name: 'Léa Martin', email: 'lea@example.com', role: 'member' };
+// The member that the state holds for LEA
+const LEA_MEMBER = { ...LEA, hasDisplayName: true };
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -23,7 +25,7 @@ describe('loadAccount', () => {
 
     await store.dispatch(loadAccount());
 
-    expect(selectAccount(store.getState())).toEqual({ status: 'signedIn', member: LEA });
+    expect(selectAccount(store.getState())).toEqual({ status: 'signedIn', member: LEA_MEMBER });
   });
 
   it.each([
@@ -103,7 +105,19 @@ describe('memberRenamed', () => {
 
     store.dispatch(memberRenamed('  Léa M.  '));
 
-    expect(selectAccount(store.getState()).member).toEqual({ ...LEA, name: 'Léa M.' });
+    expect(selectAccount(store.getState()).member).toEqual({ ...LEA_MEMBER, name: 'Léa M.' });
+  });
+
+  it('tells that a member signed in by link now has a name', async () => {
+    vi.spyOn(AccountService, 'getSession').mockResolvedValue({ user: { ...LEA, name: '', id: 'u1' }, session: {} });
+    const store = setupStore();
+    await store.dispatch(loadAccount());
+
+    expect(selectAccount(store.getState()).member).toEqual({ ...LEA, name: 'lea', hasDisplayName: false });
+
+    store.dispatch(memberRenamed('Léa'));
+
+    expect(selectAccount(store.getState()).member).toEqual({ ...LEA, name: 'Léa', hasDisplayName: true });
   });
 
   it.each([['a blank name', '   '], ['no name', undefined], ['a number', 42]])('keeps the name for %s', async (description, name) => {
@@ -111,7 +125,7 @@ describe('memberRenamed', () => {
 
     store.dispatch(memberRenamed(name));
 
-    expect(selectAccount(store.getState()).member).toEqual(LEA);
+    expect(selectAccount(store.getState()).member).toEqual(LEA_MEMBER);
   });
 
   it('changes nothing when nobody is signed in', () => {

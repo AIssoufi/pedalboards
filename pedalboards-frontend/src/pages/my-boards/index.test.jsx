@@ -22,9 +22,11 @@ import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { jsonResponse } from '../../test-utils/fetch';
 
 const MEMBER = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+  name: 'Léa', hasDisplayName: true, email: 'lea@example.com', role: 'member'
 };
 const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
+// A member signed in by link, who has not chosen a display name yet
+const UNNAMED = { status: ACCOUNT_STATUS.SIGNED_IN, member: { ...MEMBER, name: 'lea', hasDisplayName: false } };
 const SIGNED_OUT = { status: ACCOUNT_STATUS.SIGNED_OUT, member: null };
 const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'c-autofilter', isOn: false }];
 const RIG = {
@@ -185,6 +187,112 @@ describe('MyBoards', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent)).toEqual(['Funky wah rig', 'Crunch']);
     expect(screen.getByRole('status').textContent).toBe('Funky wah rig is now private.');
     expect(screen.getByText('2 boards, 0 public')).toBeDefined();
+  });
+
+  it('makes a pedalboard public in one click for a member with a name', async () => {
+    answerRoutes({
+      'GET /api/me/boards': jsonResponse({ body: { data: [RIG, CRUNCH] } }),
+      'PATCH /api/me/boards/board-2': jsonResponse({ body: { data: { ...CRUNCH, isPublic: true } } })
+    });
+    await renderPage();
+
+    fireEvent.click(within(getCard('Crunch')).getByRole('button', { name: 'Private' }));
+    await flushAnswers();
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(within(getCard('Crunch')).getByRole('button', { name: 'Public' })).toBeDefined();
+    expect(screen.getByRole('status').textContent).toBe('Crunch is now public.');
+  });
+
+  describe('signing a public board, for a member without a name', () => {
+    it('asks first, focusing the name, and keeps the board private on "Cancel"', async () => {
+      answerRoutes({ 'GET /api/me/boards': jsonResponse({ body: { data: [RIG, CRUNCH] } }) });
+      await renderPage({ account: UNNAMED });
+      const pill = within(getCard('Crunch')).getByRole('button', { name: 'Private' });
+      pill.focus();
+
+      fireEvent.click(pill);
+      const dialog = screen.getByRole('alertdialog', { name: 'Sign your public board?' });
+
+      expect(dialog.textContent).toContain('Without a name, the board shows no author.');
+      expect(document.activeElement).toBe(within(dialog).getByRole('textbox', { name: 'Display name' }));
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(document.activeElement).toBe(pill);
+      expect(within(getCard('Crunch')).getByRole('button', { name: 'Private' })).toBeDefined();
+      expect(sentChanges()).toEqual([]);
+    });
+
+    it('saves the typed name, which the account menu shows, then makes the board public', async () => {
+      answerRoutes({
+        'GET /api/me/boards': jsonResponse({ body: { data: [RIG, CRUNCH] } }),
+        'PATCH /api/me': jsonResponse({ body: { data: { name: 'Léa M.' } } }),
+        'PATCH /api/me/boards/board-2': jsonResponse({ body: { data: { ...CRUNCH, isPublic: true } } })
+      });
+      await renderPage({ account: UNNAMED });
+
+      fireEvent.click(within(getCard('Crunch')).getByRole('button', { name: 'Private' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Display name' }), { target: { value: ' Léa M. ' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Make it public' }));
+      await flushAnswers();
+
+      expect(sentChanges()).toEqual(['PATCH /api/me', 'PATCH /api/me/boards/board-2']);
+      expect(JSON.parse(window.fetch.mock.calls.find(([url]) => url === '/api/me')[1].body)).toEqual({ name: 'Léa M.' });
+      expect(store.getState().account.member).toEqual({ ...MEMBER, name: 'Léa M.', hasDisplayName: true });
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(within(getCard('Crunch')).getByRole('button', { name: 'Public' })).toBeDefined();
+      expect(screen.getByRole('status').textContent).toBe('Crunch is now public.');
+    });
+
+    it('makes the board public without a name, on Enter in the field', async () => {
+      answerRoutes({
+        'GET /api/me/boards': jsonResponse({ body: { data: [RIG, CRUNCH] } }),
+        'PATCH /api/me/boards/board-2': jsonResponse({ body: { data: { ...CRUNCH, isPublic: true } } })
+      });
+      await renderPage({ account: UNNAMED });
+
+      fireEvent.click(within(getCard('Crunch')).getByRole('button', { name: 'Private' }));
+      fireEvent.submit(screen.getByRole('textbox', { name: 'Display name' }).closest('form'));
+      await flushAnswers();
+
+      expect(sentChanges()).toEqual(['PATCH /api/me/boards/board-2']);
+      expect(store.getState().account.member.hasDisplayName).toBe(false);
+      expect(within(getCard('Crunch')).getByRole('button', { name: 'Public' })).toBeDefined();
+    });
+
+    it('keeps the window open with the reason of a refused name, and the board private', async () => {
+      answerRoutes({
+        'GET /api/me/boards': jsonResponse({ body: { data: [RIG, CRUNCH] } }),
+        'PATCH /api/me': jsonResponse({ body: { msg: 'invalid name' }, status: 400 })
+      });
+      await renderPage({ account: UNNAMED });
+
+      fireEvent.click(within(getCard('Crunch')).getByRole('button', { name: 'Private' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Display name' }), { target: { value: 'Léa' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Make it public' }));
+      await flushAnswers();
+
+      const dialog = screen.getByRole('alertdialog');
+      expect(within(dialog).getByRole('alert').textContent).toMatch(/^This name cannot be used/);
+      expect(sentChanges()).toEqual(['PATCH /api/me']);
+      expect(within(getCard('Crunch')).getByRole('button', { name: 'Private' })).toBeDefined();
+    });
+
+    it('makes a public board private in one click', async () => {
+      answerRoutes({
+        'GET /api/me/boards': jsonResponse({ body: { data: [RIG] } }),
+        'PATCH /api/me/boards/board-1': jsonResponse({ body: { data: { ...RIG, isPublic: false } } })
+      });
+      await renderPage({ account: UNNAMED });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Public' }));
+      await flushAnswers();
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Private' })).toBeDefined();
+    });
   });
 
   it('reads out a failed change of visibility', async () => {

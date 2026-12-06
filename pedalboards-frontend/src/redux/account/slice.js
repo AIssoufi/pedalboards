@@ -62,7 +62,9 @@ const accountSlice = createSlice({
     memberRenamed: (state, action) => {
       const name = typeof action.payload === 'string' ? action.payload.trim() : '';
       const canRename = state.member !== null && name !== '';
-      if (canRename) state.member.name = name;
+      if (!canRename) return;
+      state.member.name = name;
+      state.member.hasDisplayName = true;
     },
     /**
      * Forgets the member once the API deleted their account, which also ended their session.
