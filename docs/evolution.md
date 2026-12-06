@@ -705,7 +705,8 @@ The admin leaves Cloudflare Access ([#297](https://github.com/AIssoufi/pedalboar
 The owner signs in on the site, as every member does, and the admin takes that session, whose cookie
 reaches its host. Its routes check the origin, the session and the `owner` role, in place of the
 token of Access, and the admin sends a person signed out to the sign-in of the site, which comes
-back to the admin page. The two Access applications go once this is live.
+back to the admin page. The two Access applications were deleted on 6 December 2026, once this
+was live.
 
 Measured on 2026-12-06 on an Apple M3 (8 cores), with Node.js 26.14.0 and pnpm 12.14.0, the
 medians of 3 runs with the package store warm. The bundle is the `dist/index.js` of

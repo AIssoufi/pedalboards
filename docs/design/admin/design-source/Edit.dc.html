@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin, edit a plugin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+.th-dark{--bg:#0C0C0E;--text:#F2F2F3;--accent-text:#FFB224;--hover:#232329;--line-heavy:#4A4A52;--control:#1C1C21;--subtle:#8B8B94;--line-hover:#3A3A42;--shadow-0:rgba(0,0,0,.45);--accent-icon:#FFB224;--hover-option:#26262C;--surface:#141417;--line-strong:#2E2E35;--muted:#A1A1AA;--line:#24242A;--text-2:#D4D4D8;--menu:#1A1A1E;--line-control:#34343C;--shadow-1:rgba(0,0,0,0.55);--line-soft:#1F1F24;--line-2:#2A2A30;--t21:rgba(12,12,14,0);--surface-2:#121215;--ghost:#26262B;--ghost-ink:#6A6A72;--text-4:#B4B4BC;--err-line:#3A2424;--err-bg-2:#141012;--ghost-2:#2C2C31;--subtle-2:#8B8B94;--jack:#8E8E95;--err-text:#FF8A80;--err-chip:#1F1416;--shadow-2:rgba(0,0,0,0.5);--raised:#18181C;--text-3:#C4C4CA;--board:#151518;--inset:#0F0F12;--t38:rgba(5,5,7,0.72);--danger:#FF6B5E;--danger-text:#FF8A80;--danger-bg:#1F1416;--ok:#3DD68C;--ok-bg:rgba(61,214,140,0.12)}
+.th-light{--bg:#F5F4F0;--text:#17171A;--accent-text:#A35F00;--hover:#F1EFEA;--line-heavy:#ADA9A0;--control:#EFEDE8;--subtle:#6E6E76;--line-hover:#C2BEB5;--shadow-0:rgba(60,48,30,0.14);--accent-icon:#C26A00;--hover-option:#F3F1EC;--surface:#FFFFFF;--line-strong:#D9D6CF;--muted:#5E5E66;--line:#E4E2DC;--text-2:#3A3A42;--menu:#FFFFFF;--line-control:#D3D0C8;--shadow-1:rgba(60,48,30,0.14);--line-soft:#ECEAE4;--line-2:#E4E2DC;--t21:rgba(245,244,240,0);--surface-2:#FFFFFF;--ghost:#E7E5DF;--ghost-ink:#A9A59C;--text-4:#4F4F57;--err-line:#F3C9C4;--err-bg-2:#FFF6F5;--ghost-2:#E7E5DF;--subtle-2:#8A867D;--jack:#B5B1A8;--err-text:#B3261E;--err-chip:#FDECEA;--shadow-2:rgba(60,48,30,0.14);--raised:#F7F6F2;--text-3:#45454D;--board:#EEECE6;--inset:#F5F4F0;--t38:rgba(23,23,26,0.4);--danger:#D93A2B;--danger-text:#B3261E;--danger-bg:#FDECEA;--ok:#1E8E57;--ok-bg:rgba(30,142,87,0.10)}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent-text)}
+button,a{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hv-primary:hover{background:#FFC24D !important;border-color:#FFC24D !important}
+.hv-ghost:hover{background:var(--hover) !important;border-color:var(--line-heavy) !important;color:var(--text) !important}
+.hv-nav:hover{background:var(--control) !important;color:var(--text) !important}
+.hv-danger:hover{filter:brightness(1.1)}
+.hv-row:hover{background:var(--raised) !important}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent-icon);outline-offset:2px}
+.fld{width:100%;box-sizing:border-box;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--inset);color:var(--text);font:inherit;font-size:15px;outline:none}
+.fld:hover{border-color:var(--line-heavy)}
+.fld:focus{border-color:#FFB224;box-shadow:0 0 0 3px rgba(255,178,36,.2)}
+</style>
+</helmet>
+<div class="th-{{theme}}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 15px; display: flex; flex-wrap: wrap">
+<aside style="flex: 1 1 240px; max-width: 280px; min-height: 100vh; box-sizing: border-box; border-right: 1px solid var(--line); background: var(--surface-2); padding: 22px 16px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<a href="../Main.dc.html" style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFB224; box-shadow: 0 0 10px 2px rgba(255,178,36,0.6)"></span>Pedalboards</a>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #1A1206; background: #FFB224; border-radius: 6px; padding: 2px 7px">{{spaceLabel}}</span>
+</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{isOwnerRole}}" hint-placeholder-val="{{ true }}">
+<a class="hv-nav" href="Plugins.dc.html" aria-current="{{nav.plugins.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.plugins.bg}}; color: {{nav.plugins.fg}}; font-weight: {{nav.plugins.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.plugins.ic}}"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Plugins<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--subtle)">{{total}}</span></a>
+<a class="hv-nav" href="Review.dc.html" aria-current="{{nav.review.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.review.bg}}; color: {{nav.review.fg}}; font-weight: {{nav.review.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.review.ic}}"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"></path></svg>Review queue<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A1206; background: #FFB224; border-radius: 6px; padding: 1px 7px">{{pendingCount}}</span></a>
+<a class="hv-nav" href="Members.dc.html" aria-current="{{nav.members.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.members.bg}}; color: {{nav.members.fg}}; font-weight: {{nav.members.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.members.ic}}"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"></path></svg>Members</a>
+<a class="hv-nav" href="Edit.dc.html" aria-current="{{nav.add.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.add.bg}}; color: {{nav.add.fg}}; font-weight: {{nav.add.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.add.ic}}"><path d="M12 5v14M5 12h14"></path></svg>Add a plugin</a>
+</sc-if>
+<sc-if value="{{isAuthorRole}}" hint-placeholder-val="{{ false }}">
+<a class="hv-nav" href="MyPlugins.dc.html" aria-current="{{nav.mine.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.mine.bg}}; color: {{nav.mine.fg}}; font-weight: {{nav.mine.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.mine.ic}}"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"></path></svg>My plugins</a>
+<a class="hv-nav" href="Submit.dc.html" aria-current="{{nav.propose.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{nav.propose.bg}}; color: {{nav.propose.fg}}; font-weight: {{nav.propose.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: {{nav.propose.ic}}"><path d="M12 5v14M5 12h14"></path></svg>Propose a plugin</a>
+</sc-if>
+<a class="hv-nav" href="../Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>View the site</a>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<a class="hv-nav" href="../AccountSettings.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface)">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: {{avatarBg}}; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; color: #1A1206">{{initials}}</span>
+<span style="min-width: 0; flex: 1"><span style="display: block; font-weight: 600; font-size: 14px; color: var(--text)">{{userName}}</span><span style="display: block; margin-top: 2px; font-size: 12px; color: var(--subtle)">{{roleLabel}}</span></span>
+</a>
+<div style="display: flex; gap: 8px">
+<a class="hv-ghost" href="../Main.dc.html" style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid var(--line-control); display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-2); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"></path></svg>Sign out</a>
+<button class="hv-ghost" type="button" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; display: grid; place-items: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+</div>
+</div>
+</aside>
+<main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="padding: 32px 40px 0; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Breadcrumb" style="font-size: 14px; color: var(--subtle)"><a href="{{crumbHref}}" style="color: var(--muted)">{{crumbRoot}}</a> <span aria-hidden="true">/</span> <span style="color: var(--text)">{{crumb}}</span></nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 600; letter-spacing: -0.02em">{{title}}</h1>
+<p style="margin: 6px 0 0; color: var(--muted)">{{subtitle}}</p></div>
+<sc-if value="{{dirty}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255,178,36,0.12); color: var(--accent-text); font-size: 13px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 50%; background: #FFB224"></span>Unsaved changes</span></sc-if>
+</div>
+<sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}">
+<div role="note" style="display: flex; gap: 14px; padding: 16px 18px; border: 1px solid rgba(255,178,36,0.45); border-radius: 14px; background: rgba(255,178,36,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--accent-icon)"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"></path></svg>
+<div><p style="margin: 0; font-weight: 600">Changes requested by Issoufi ADAM, 2 days ago</p><p style="margin: 4px 0 0; color: var(--text-2); line-height: 1.5">&#8220;Nice update. Please explain what Wow and Flutter do in the description, and fill in the LV2 identifier of the plugin, then send it again.&#8221;</p></div>
+</div>
+</sc-if>
+<sc-if value="{{conflict}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--err-line); border-radius: 14px; background: var(--err-bg-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--danger)"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01"></path></svg>
+<div><p style="margin: 0; font-weight: 600">This plugin already exists</p><p style="margin: 2px 0 0; font-size: 14px; color: var(--muted)">The name gives the id <code style="font-family: 'JetBrains Mono', monospace; color: var(--err-text)">{{idText}}</code>, which another plugin uses. Change the name, or <a href="Edit.dc.html" style="color: var(--accent-text); text-decoration: underline">edit that plugin</a>.</p></div></div>
+</sc-if>
+<sc-if value="{{showErrSummary}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--err-line); border-radius: 14px; background: var(--err-bg-2); font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--danger)"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01"></path></svg><span>{{errSummary}}</span></div>
+</sc-if>
+</div>
+
+<div style="padding: 20px 40px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<section style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">Identity</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">How the plugin is named and found on the site.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Name <span style="color: var(--accent-text)">*</span></span>
+<input class="fld" value="{{f.name}}" onInput="{{on.name}}" placeholder="MDA Overdrive" style="; border-color: {{err.nameBd}}">
+<sc-if value="{{err.nameOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.name}}</span></sc-if></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Label</span>
+<input class="fld" value="{{f.label}}" onInput="{{on.label}}" placeholder="Short name printed on the pedal" style="; border-color: {{err.labelBd}}"><span style="font-weight: 400; color: var(--subtle)">Leave empty to reuse the name</span>
+<sc-if value="{{err.labelOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.label}}</span></sc-if></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Brand <span style="color: var(--accent-text)">*</span></span>
+<input class="fld" value="{{f.brand}}" onInput="{{on.brand}}" placeholder="CAPS, MDA, TAP..." style="; border-color: {{err.brandBd}}">
+<sc-if value="{{err.brandOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.brand}}</span></sc-if></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Version</span>
+<input class="fld" value="{{f.version}}" onInput="{{on.version}}" placeholder="1:0.0-1" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; border-color: {{err.versionBd}}">
+<sc-if value="{{err.versionOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.version}}</span></sc-if></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--raised); font-size: 13px; color: var(--muted)">
+<span>ID</span><code style="font-family: 'JetBrains Mono', monospace; color: var(--text); background: var(--control); border-radius: 6px; padding: 2px 8px">{{idText}}</code><span>{{idHint}}</span>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>LV2 identifier (URI)</span>
+<input class="fld" value="{{f.uri}}" onInput="{{on.uri}}" placeholder="http://example.org/plugins/my-plugin" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; border-color: {{err.uriBd}}">
+<sc-if value="{{err.uriOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.uri}}</span></sc-if></label>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span id="catlbl">Categories</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--inset)">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="2">
+<span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border-radius: 999px; background: var(--control); color: var(--text); font-weight: 500">{{c.label}}<button type="button" onClick="{{c.remove}}" aria-label="Remove the category {{c.label}}" style="width: 22px; height: 22px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true" style="stroke: var(--muted)"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+</sc-for>
+<input aria-labelledby="catlbl" value="{{catDraft}}" onInput="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="Type a category, then Enter" style="flex: 1; min-width: 180px; height: 30px; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 14px">
+</div>
+<span style="font-weight: 400; color: var(--subtle)">The first one sets the color of the pedal on the site.</span></div>
+</section>
+<section style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">Description and author</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">Shown on the page of the plugin.</p></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Description</span>
+<textarea class="fld" value="{{f.description}}" onInput="{{on.description}}" rows="5" placeholder="What the effect does, how its controls work" style="height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical"></textarea>
+<span style="font-weight: 400; color: var(--subtle); text-align: right">{{descCount}} characters</span></label>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Author</span>
+<input class="fld" value="{{f.author}}" onInput="{{on.author}}" placeholder="Name of the author or team" style="; border-color: {{err.authorBd}}">
+<sc-if value="{{err.authorOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.author}}</span></sc-if></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Author avatar URL</span>
+<input class="fld" value="{{f.avatar}}" onInput="{{on.avatar}}" placeholder="https://..." style="font-family: 'JetBrains Mono', monospace; font-size: 13px; border-color: {{err.avatarBd}}">
+<sc-if value="{{err.avatarOn}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-weight: 400; color: var(--danger-text)">{{err.avatar}}</span></sc-if></label>
+</div>
+</section>
+<section style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">Controls</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">Each control becomes a knob on the page of the plugin.</p></div>
+<div style="overflow-x: auto">
+<div role="table" aria-label="Control ports" style="min-width: 600px; display: flex; flex-direction: column; gap: 8px">
+<div role="row" style="display: grid; grid-template-columns: 28px minmax(0, 2fr) repeat(3, minmax(0, 1fr)) 44px; gap: 8px; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--subtle); letter-spacing: 0.06em; text-transform: uppercase">
+<span role="columnheader">#</span><span role="columnheader">Name</span><span role="columnheader">Default</span><span role="columnheader">Min</span><span role="columnheader">Max</span><span role="columnheader"><span style="position: absolute; left: -9999px">Remove</span></span>
+</div>
+<sc-for list="{{ports}}" as="p" hint-placeholder-count="4">
+<div role="row" style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: 28px minmax(0, 2fr) repeat(3, minmax(0, 1fr)) 44px; gap: 8px; align-items: center">
+<span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--subtle); text-align: center">{{p.n}}</span>
+<input role="cell" class="fld" aria-label="Name of control {{p.n}}" value="{{p.name}}" onInput="{{p.onName}}" placeholder="Name" style="border-color: {{p.nameBd}}">
+<input role="cell" class="fld" inputmode="decimal" aria-label="Default value of control {{p.n}}" value="{{p.def}}" onInput="{{p.onDef}}" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; border-color: {{p.defBd}}">
+<input role="cell" class="fld" inputmode="decimal" aria-label="Minimum of control {{p.n}}" value="{{p.min}}" onInput="{{p.onMin}}" style="font-family: 'JetBrains Mono', monospace; font-size: 13px">
+<input role="cell" class="fld" inputmode="decimal" aria-label="Maximum of control {{p.n}}" value="{{p.max}}" onInput="{{p.onMax}}" style="font-family: 'JetBrains Mono', monospace; font-size: 13px">
+<button role="cell" class="hv-ghost" type="button" onClick="{{p.remove}}" aria-label="Remove control {{p.n}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--danger)"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+<sc-if value="{{p.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0 0 0 36px; font-size: 13px; color: var(--danger-text)">{{p.err}}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{noPorts}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--muted); text-align: center">No control yet. A plugin without controls shows no panel on its page.</p></sc-if>
+<button class="hv-ghost" type="button" onClick="{{addPort}}" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px dashed var(--line-heavy); background: transparent; color: var(--text); font: inherit; font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true" style="stroke: var(--accent-icon)"><path d="M12 5v14M5 12h14"></path></svg>Add a control</button>
+</section>
+</div>
+
+<aside style="flex: 1 1 300px; max-width: 380px; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 18px">
+<section style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden">
+<div style="padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 12px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">Preview</h2><a href="https://pedalboards.issoufi.fr/plugin/c-autofilter" style="font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>On the site</a></div>
+<div style="height: 260px; display: grid; place-items: center; background: var(--stage)"><div style="width: 120px"><dc-import name="Pedal" color="{{pv.color}}" ink="{{pv.ink}}" brand="{{pv.brand}}" knobs="{{pv.knobs}}" name-label="{{pv.name}}" hint-size="120px,192px"></dc-import></div></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">{{pv.name}}</p><p style="margin: 0; font-size: 13px; color: var(--subtle)">{{pv.meta}}</p></div>
+</section>
+<section style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">Pedal picture{{imgReq}}</h2>
+<label style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 14px; border: 2px dashed {{imgBd}}; border-radius: 14px; background: rgba(255,178,36,0.04); text-align: center; cursor: pointer">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--accent-icon)"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+<span style="font-weight: 600">{{imgTitle}}</span>
+<span style="font-size: 13px; color: var(--subtle)">PNG, JPEG, GIF or WebP, 5 MiB at most. Click or drop a file.</span>
+<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange="{{onImage}}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+</label>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">{{imgHint}}</p>
+</section>
+<sc-if value="{{ownerEdit}}" hint-placeholder-val="{{ true }}">
+<a class="hv-ghost" href="StateDelete.dc.html" style="height: 44px; border-radius: 10px; border: 1px solid var(--err-line); color: var(--danger-text); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--danger)"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Delete this plugin</a>
+</sc-if>
+</aside>
+</div>
+
+<div style="position: sticky; bottom: 0; margin-top: auto; border-top: 1px solid var(--line); background: var(--surface-2); padding: 14px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; z-index: 5">
+<p style="margin: 0; font-size: 14px; color: var(--muted)">{{footNote}}</p>
+<div style="display: flex; gap: 8px">
+<a class="hv-ghost" href="Plugins.dc.html" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); display: flex; align-items: center">Cancel</a>
+<button class="hv-primary" type="button" onClick="{{save}}" style="height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">{{saveLabel}}</button>
+</div>
+</div>
+</main>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; right: 24px; bottom: 88px; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 14px; border: 1px solid var(--line-control); background: var(--control); box-shadow: 0 20px 40px var(--shadow-2)">
+<span style="width: 28px; height: 28px; border-radius: 50%; background: var(--ok-bg); display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.6" aria-hidden="true" style="stroke: var(--ok)"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span>{{toastText}}</span>
+<a href="Plugins.dc.html" style="font-size: 14px; color: var(--accent-text); padding: 0 6px">Back to the list</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","dark","light"],"default":"auto"},"role":{"editor":"enum","options":["owner","author"],"default":"owner"},"scenario":{"editor":"enum","options":["edit","add","errors","saved","changes"],"default":"edit"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const sc = (p && p.scenario) || 'edit';
+    const edit = sc === 'edit' || sc === 'saved' || sc === 'changes';
+    const AF = { name: 'AutoFilter', label: 'AutoFilter', brand: 'CAPS', version: '1:9.24-9', uri: 'http://moddevices.com/plugins/caps/AutoFilter', author: 'MOD Team', avatar: '', description: 'A versatile selection of filters of varying character in band and lowpass configuration. The cutoff frequency can be modulated by both the input signal envelope and by a fractal oscillator. The default settings provide some sort of an automatic wah effect.' };
+    const AFP = [['Mode', 0, 0, 1], ['Filter', 1, 0, 1], ['Frequency', 2500, 20, 3400], ['Q', 0.27, 0, 1], ['Depth', 0.81, 0, 1], ['LFO/Envelope', 0.16, 0, 1], ['Rate', 0.26, 0, 1], ['X/Z', 0.35, 0, 1]];
+    const SAMPLE = [['Blend 1', 0.25, 0, 1], ['Blend 2', 0.25, 0, 1]];
+    const toPorts = (a) => a.map(([name, d, mi, ma]) => ({ name, def: String(d), min: String(mi), max: String(ma) }));
+    this.state = edit
+      ? { mode: 'edit', id: 'c-autofilter', f: { ...AF }, cats: ['Filter'], ports: toPorts(AFP), image: null, dirty: false, tried: false, conflict: false, toast: sc === 'saved' ? 'Changes to AutoFilter saved' : null, catDraft: '' }
+      : { mode: 'add', f: { name: '', label: '', brand: '', version: '', uri: '', author: '', avatar: '', description: '' }, cats: [], ports: toPorts(SAMPLE), image: null, dirty: false, tried: false, conflict: false, toast: null, catDraft: '' };
+    if (p && p.role === 'author' && edit) {
+      Object.assign(this.state, { id: 'lm-tape-echo', f: { name: 'LM Tape Echo', label: 'Tape Echo', brand: 'LM Audio', version: '1:1.2-0', uri: '', author: 'Léa Martin', avatar: '', description: 'A tape delay with wow and flutter, a saturation stage and a soft spring on the repeats.' }, cats: ['Delay'], ports: toPorts([['Time', 350, 20, 2000], ['Feedback', 0.45, 0, 1], ['Wow', 0.2, 0, 1], ['Flutter', 0.15, 0, 1], ['Saturation', 0.3, 0, 1], ['Mix', 0.35, 0, 1]]) });
+    }
+    if (sc === 'errors') {
+      Object.assign(this.state, { f: { ...this.state.f, name: 'MDA Overdrive', brand: '', version: '1:0.0-3' }, cats: ['Distortion'], ports: [{ name: 'Drive', def: '0.4', min: '0', max: '1' }, { name: '', def: '1.5', min: '0', max: '1' }], tried: true, conflict: true, dirty: true });
+    }
+    this.state.role = (this.props.role === 'author') ? 'author' : 'owner';
+    if (sc === 'changes') this.state.note = true;
+    let th = this.props.theme;
+    if (!th || th === 'auto') { try { th = window.localStorage.getItem('pb-theme'); } catch (e) {} }
+    this.state = Object.assign({ theme: th === 'light' ? 'light' : 'dark' }, this.state || {});
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState({ ...o, dirty: true, toast: null });
+    const SKIN = { Distortion: ['#B0262C', '#FBE8E8'], Dynamics: ['#4B2C1E', '#F3E9DF'], Filter: ['#E2C54B', '#1E1A08'], Modulator: ['#28408F', '#E8ECFA'], Reverb: ['#DCDCDC', '#1B1B1B'], Spectral: ['#6E3A8F', '#F1E6F8'], Generator: ['#2C2C31', '#EDEDF0'], Delay: ['#1D6A66', '#E4F4F2'], Simulator: ['#A2672B', '#FFF1E2'], Utility: ['#4A4F5A', '#ECEEF2'] };
+    const edit = s.mode === 'edit';
+    const slug = s.f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const num = (v) => v.trim() !== '' && !isNaN(Number(v));
+    const portErr = (p) => {
+      if (!p.name.trim()) return 'Give this control a name.';
+      if (![p.def, p.min, p.max].every(num)) return 'Default, min and max must be numbers.';
+      if (Number(p.min) > Number(p.max)) return 'Min must not be greater than max.';
+      if (Number(p.def) < Number(p.min) || Number(p.def) > Number(p.max)) return 'The default must lie between ' + p.min + ' and ' + p.max + '.';
+      return '';
+    };
+    const fe = { name: !s.f.name.trim() ? 'The name is required: it gives the id of the plugin.' : '', brand: !s.f.brand.trim() ? 'The brand is required.' : '' };
+    const portErrs = s.ports.map(portErr);
+    const nErr = (fe.name ? 1 : 0) + (fe.brand ? 1 : 0) + portErrs.filter(Boolean).length + (!edit && !s.image && s.tried ? 1 : 0);
+    const err = {};
+    ['name', 'label', 'brand', 'version', 'uri', 'author', 'avatar'].forEach((k) => { const m = s.tried ? (fe[k] || '') : ''; err[k] = m; err[k + 'On'] = !!m; err[k + 'Bd'] = m ? 'var(--danger)' : 'var(--line-strong)'; });
+    const on = {};
+    ['name', 'label', 'brand', 'version', 'uri', 'author', 'avatar', 'description'].forEach((k) => { on[k] = (e) => set({ f: { ...s.f, [k]: e.target.value }, conflict: k === 'name' ? false : s.conflict }); });
+    const setPort = (i, k) => (e) => set({ ports: s.ports.map((p, j) => (j === i ? { ...p, [k]: e.target.value } : p)) });
+    const sk = SKIN[s.cats[0]] || ['#2C2C31', '#EDEDF0'];
+    const shownName = s.f.label.trim() || s.f.name.trim() || 'New plugin';
+    const addCat = () => { const v = s.catDraft.trim(); if (v && !s.cats.includes(v)) set({ cats: [...s.cats, v], catDraft: '' }); else set({ catDraft: '' }); };
+    return {
+      theme: this.state.theme, isDark: this.state.theme === 'dark', isLight: this.state.theme === 'light',
+      themeAria: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => { const t = this.state.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('pb-theme', t); } catch (e) {} this.setState({ theme: t }); },
+      isOwnerRole: this.state.role !== 'author', isAuthorRole: this.state.role === 'author',
+      spaceLabel: this.state.role === 'author' ? 'Author' : 'Admin',
+      userName: this.state.role === 'author' ? 'Léa Martin' : 'Issoufi ADAM', initials: this.state.role === 'author' ? 'LM' : 'IA',
+      avatarBg: this.state.role === 'author' ? '#7FB7FF' : '#FFB224', roleLabel: this.state.role === 'author' ? 'Plugin author' : 'Owner',
+      pendingCount: '3', total: '50',
+      nav: (() => { const k = this.state.role === 'author' ? (edit ? 'mine' : 'propose') : (edit ? 'plugins' : 'add'); const o = {}; ['plugins', 'review', 'members', 'add', 'mine', 'propose'].forEach((n) => { const on = n === k; o[n] = { cur: on ? 'page' : 'false', bg: on ? 'var(--control)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)', fw: on ? '600' : '500', ic: on ? 'var(--accent-icon)' : 'var(--muted)' }; }); return o; })(),
+      isEdit: edit, isAdd: !edit, ownerEdit: edit && !(this.state.role === 'author'), showNote: !!s.note && this.state.role === 'author',
+      crumbRoot: this.state.role === 'author' ? 'My plugins' : 'Plugins', crumbHref: this.state.role === 'author' ? 'MyPlugins.dc.html' : 'Plugins.dc.html',
+      crumb: edit ? s.f.name || 'AutoFilter' : 'Add a plugin',
+      title: edit ? 'Edit ' + (s.f.name || 'AutoFilter') : 'Add a plugin',
+      subtitle: this.state.role === 'author' ? (edit ? 'Your changes go live once the owner approves them.' : 'The owner reviews your plugin before it appears in the library.') : (edit ? 'Changes go live on the site as soon as you save.' : 'The plugin appears in the catalogue as soon as you create it.'),
+      dirty: s.dirty, f: s.f, on, err,
+      idText: edit ? s.id : (slug || 'set from the name'),
+      idHint: edit ? 'Set at creation, it cannot change.' : 'Made from the name, it gives the address of the page.',
+      cats: s.cats.map((c) => ({ label: c, remove: () => set({ cats: s.cats.filter((x) => x !== c) }) })),
+      catDraft: s.catDraft, onCatDraft: (e) => this.setState({ catDraft: e.target.value }),
+      onCatKey: (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addCat(); } },
+      descCount: String(s.f.description.length),
+      ports: s.ports.map((p, i) => { const m = s.tried ? portErrs[i] : ''; return { ...p, n: String(i + 1), hasErr: !!m, err: m, nameBd: m && !p.name.trim() ? 'var(--danger)' : 'var(--line-strong)', defBd: m && p.name.trim() ? 'var(--danger)' : 'var(--line-strong)', onName: setPort(i, 'name'), onDef: setPort(i, 'def'), onMin: setPort(i, 'min'), onMax: setPort(i, 'max'), remove: () => set({ ports: s.ports.filter((_, j) => j !== i) }) }; }),
+      noPorts: s.ports.length === 0,
+      addPort: () => set({ ports: [...s.ports, { name: '', def: '0', min: '0', max: '1' }] }),
+      pv: { color: sk[0], ink: sk[1], brand: s.f.brand.trim() || 'BRAND', knobs: Math.max(1, Math.min(4, s.ports.length)), name: shownName, meta: [s.f.brand.trim() || 'No brand yet', s.cats[0] || 'No category'].join(', ') + ', ' + s.ports.length + (s.ports.length === 1 ? ' control' : ' controls') },
+      imgReq: edit ? '' : ' *',
+      imgBd: !edit && s.tried && !s.image ? 'var(--danger)' : 'var(--line-heavy)',
+      imgTitle: s.image ? s.image : (edit ? 'Replace the picture' : 'Add the pedal picture'),
+      imgHint: s.image ? 'Uploaded when you save.' : (edit ? 'Leave it empty to keep the current picture.' : 'Required to create the plugin.'),
+      onImage: (e) => { const f = e.target.files && e.target.files[0]; if (f) set({ image: f.name }); },
+      conflict: s.conflict,
+      showErrSummary: s.tried && nErr > 0 && !s.conflict,
+      errSummary: nErr + (nErr === 1 ? ' field needs' : ' fields need') + ' a fix before saving.',
+      footNote: s.tried && nErr > 0 ? nErr + (nErr === 1 ? ' problem to fix' : ' problems to fix') : (s.dirty ? 'You have unsaved changes.' : (edit ? 'Saved, everything is up to date.' : 'Fields with * are required.')),
+      saveLabel: this.state.role === 'author' ? (edit ? 'Send changes for review' : 'Send for review') : (edit ? 'Save changes' : 'Create plugin'),
+      save: () => { if (nErr > 0) { this.setState({ tried: true }); return; } this.setState({ tried: false, dirty: false, note: false, toast: this.state.role === 'author' ? 'Sent for review. You get an email when the owner answers.' : edit ? 'Changes to ' + (s.f.name || 'AutoFilter') + ' saved' : (s.f.name + ' created') }); },
+      toast: !!s.toast, toastText: s.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

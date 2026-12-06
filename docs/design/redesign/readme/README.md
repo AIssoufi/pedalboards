@@ -1,0 +1,156 @@
+<div align="center">
+
+# Pedalboards
+
+**Find the pedal. Build the board.**
+
+A store of audio plugins where every effect is shown as the pedal it would be on stage:
+browse them, tweak their controls and chain them into your own signal path.
+
+[![CI](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml)
+[![Commit messages](https://github.com/AIssoufi/pedalboards/actions/workflows/commit-messages.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/commit-messages.yml)
+![Node.js 26](https://img.shields.io/badge/node-26-339933?logo=node.js&logoColor=white)
+![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
+![Cloudflare](https://img.shields.io/badge/hosted%20on-Cloudflare-F38020?logo=cloudflare&logoColor=white)
+
+**[Open the live site: pedalboards.issoufi.fr](https://pedalboards.issoufi.fr)**
+
+<img src="docs/images/catalogue-dark.png" alt="The catalogue of Pedalboards in its dark theme: a search bar, category and brand filters, and the plugins shown as effect pedals" width="100%">
+
+</div>
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Run it locally](#run-it-locally)
+- [API](#api)
+- [How the project is built](#how-the-project-is-built)
+- [Author](#author)
+
+## Features
+
+| | |
+| --- | --- |
+| **Search and filters** | Search a plugin by name, brand or category, filter by category and brand, sort the list, and share a filtered view by its URL. |
+| **Interactive controls** | Each plugin page draws every control as a knob with its range and default, and lets you bypass the effect. |
+| **Pedalboard builder** | Chain pedals from the guitar to the amp, reorder or bypass them, then save the board, share it by link or export it as JSON. |
+| **Compare** | Put up to four plugins side by side: brand, author, category, number of controls, version. |
+| **Favourites** | Keep the pedals you like, kept in your browser, no account needed. |
+| **Dark and light** | A dark studio look by default, a light theme one click away, remembered for the next visit. |
+| **Accessible** | Keyboard navigation with a visible focus, and empty, loading and error states announced to screen readers. |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/plugin-detail.png" alt="The page of the AutoFilter plugin: its pedal on a stage, and a panel of eight knobs for its controls"><p align="center"><b>Plugin page</b>, with its controls</p></td>
+    <td width="50%"><img src="docs/images/pedalboard-builder.png" alt="The pedalboard builder: four pedals chained between a guitar input and an amp output"><p align="center"><b>Pedalboard builder</b></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/compare.png" alt="The comparison of four plugins side by side"><p align="center"><b>Compare</b> up to four plugins</p></td>
+    <td width="50%"><img src="docs/images/catalogue-light.png" alt="The catalogue in its light theme"><p align="center"><b>Light theme</b></p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/empty-state.png" alt="The empty state shown when no plugin matches the filters: two unlit pedals around an empty slot, and the active filters with a button to clear them"><p align="center">Designed <b>empty and error states</b></p></td>
+  </tr>
+</table>
+
+## Tech stack
+
+| Part | Tools |
+| --- | --- |
+| Frontend | React 19, Redux Toolkit 2, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
+| API | Express 5 in a Cloudflare Worker, on a Cloudflare D1 database, tested with Vitest 5 in the Workers runtime |
+| CMS | React 16 and Sass on Create React App 2, tested with Jest (not deployed) |
+| Hosting | Cloudflare Pages for the frontend, Cloudflare Workers for the API, one origin |
+| Tooling | Node.js 26, pnpm workspace, GitHub Actions, ESLint 9, commitlint and husky, Dependabot |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  visitor([Visitor]) --> pages["Frontend<br/>React on Cloudflare Pages"]
+  pages -- "/api/*" --> worker["API<br/>Express in a Cloudflare Worker"]
+  worker --> d1[("D1 database<br/>plugins")]
+  pages -. "pedal pictures" .-> mod["MOD Devices API"]
+  cms["CMS<br/>local only"] -. "write routes" .-> local["Local API<br/>start:core-service:local"]
+```
+
+| Folder | What it holds |
+| --- | --- |
+| [`pedalboards-frontend`](pedalboards-frontend) | The web app where visitors browse the plugins ([README](pedalboards-frontend/README.md)) |
+| [`pedalboards-core-service`](pedalboards-core-service) | The REST API of the plugins ([README](pedalboards-core-service/README.md)) |
+| [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, run locally |
+| [`tools`](tools) | The commit message checks and the dev server check |
+| [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions) and the [AI agent workflow](docs/ai-workflow/overview.md) |
+
+## Run it locally
+
+You need **Node.js 26** (`nvm use` reads [`.nvmrc`](.nvmrc)) and **pnpm 10 or later**, which
+switches by itself to the version the project pins.
+
+```bash
+git clone https://github.com/AIssoufi/pedalboards.git
+cd pedalboards
+pnpm install
+pnpm start
+```
+
+| App | Address |
+| --- | --- |
+| Frontend | [localhost:3001](http://localhost:3001) |
+| API | [localhost:8080](http://localhost:8080) |
+| CMS | [localhost:3002](http://localhost:3002) (its dev server does not start on Node.js 26 yet, see [#45](https://github.com/AIssoufi/pedalboards/issues/45)) |
+
+The API runs on a local D1 database that its migrations fill, with no Cloudflare account.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm start` | Starts the API, the frontend and the CMS |
+| `pnpm start:frontend` | Starts the frontend only (also `start:core-service`, `start:cms`) |
+| `pnpm start:core-service:local` | Starts the API with the write routes of the CMS |
+| `pnpm test` | Runs every test suite once |
+| `pnpm lint` | Lints the frontend, the API and the tools |
+| `pnpm build` | Builds the frontend and the CMS |
+
+The [development guide](docs/development.md) explains the workspace, the Node.js version, the
+commit checks, the CI and the deployment in detail.
+
+## API
+
+The deployed API is read only and serves the plugins under `/api`:
+
+| Route | Answer |
+| --- | --- |
+| `GET /api/plugins?page=1&pagesize=10` | A page of plugins sorted by label, with `count`, `currentPage` and `numberPages` |
+| `GET /api/plugins?filterby[brand]=mda` | The same, filtered on `name`, `label`, `brand` or `categories` |
+| `GET /api/plugins/count` | The number of plugins |
+| `GET /api/plugin/:id` | One plugin: brand, author, categories, version, LV2 identifier, controls, pedal picture |
+
+Try it: [pedalboards.issoufi.fr/api/plugin/abgate](https://pedalboards.issoufi.fr/api/plugin/abgate)
+
+## How the project is built
+
+- **From a student project to a maintained app.** Pedalboards started in 2018 in the MIAGE MBDS
+  master at Université Côte d'Azur. Every change of tool or architecture since then is written
+  down with its reason in [`docs/evolution.md`](docs/evolution.md) and the
+  [decision records](docs/decisions).
+- **Maintained by AI coding agents, reviewed by its owner.** Each change starts as a GitHub issue,
+  is built by an agent on its own branch, reviewed for conventions and tested visually at phone
+  and desktop widths, then merged once the CI is green. The
+  [AI agent workflow](docs/ai-workflow/overview.md) describes the whole loop.
+- **Checked on every pull request.** Tests, lint, builds, bundle checks and a dev server check
+  run in the CI; [Conventional Commits](https://www.conventionalcommits.org/) with a
+  `Refs: PEDAL-<n>` trailer link every commit to its issue. The rules are in
+  [`CLAUDE.md`](CLAUDE.md).
+
+## Author
+
+**Issoufi ADAM**, full-stack JavaScript developer:
+[issoufi.fr](https://issoufi.fr) · [GitHub](https://github.com/AIssoufi)
+
+The pedal pictures and the plugin data come from [MOD Devices](https://moddevices.com) and the
+authors of each LV2 plugin.

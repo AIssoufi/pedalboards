@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+.th-dark{--bg:#0C0C0E;--text:#F2F2F3;--accent-text:#FFB224;--hover:#232329;--line-heavy:#4A4A52;--control:#1C1C21;--subtle:#8B8B94;--line-hover:#3A3A42;--shadow-0:rgba(0,0,0,.45);--accent-icon:#FFB224;--hover-option:#26262C;--surface:#141417;--line-strong:#2E2E35;--muted:#A1A1AA;--line:#24242A;--text-2:#D4D4D8;--menu:#1A1A1E;--line-control:#34343C;--shadow-1:rgba(0,0,0,0.55);--line-soft:#1F1F24;--line-2:#2A2A30;--t21:rgba(12,12,14,0);--surface-2:#121215;--ghost:#26262B;--ghost-ink:#6A6A72;--text-4:#B4B4BC;--err-line:#3A2424;--err-bg-2:#141012;--ghost-2:#2C2C31;--subtle-2:#8B8B94;--jack:#8E8E95;--err-text:#FF8A80;--err-chip:#1F1416;--shadow-2:rgba(0,0,0,0.5);--raised:#18181C;--text-3:#C4C4CA;--board:#151518;--inset:#0F0F12;--t38:rgba(5,5,7,0.72)}
+.th-light{--bg:#F5F4F0;--text:#17171A;--accent-text:#A35F00;--hover:#F1EFEA;--line-heavy:#ADA9A0;--control:#EFEDE8;--subtle:#6E6E76;--line-hover:#C2BEB5;--shadow-0:rgba(60,48,30,0.14);--accent-icon:#C26A00;--hover-option:#F3F1EC;--surface:#FFFFFF;--line-strong:#D9D6CF;--muted:#5E5E66;--line:#E4E2DC;--text-2:#3A3A42;--menu:#FFFFFF;--line-control:#D3D0C8;--shadow-1:rgba(60,48,30,0.14);--line-soft:#ECEAE4;--line-2:#E4E2DC;--t21:rgba(245,244,240,0);--surface-2:#FFFFFF;--ghost:#E7E5DF;--ghost-ink:#A9A59C;--text-4:#4F4F57;--err-line:#F3C9C4;--err-bg-2:#FFF6F5;--ghost-2:#E7E5DF;--subtle-2:#8A867D;--jack:#B5B1A8;--err-text:#B3261E;--err-chip:#FDECEA;--shadow-2:rgba(60,48,30,0.14);--raised:#F7F6F2;--text-3:#45454D;--board:#EEECE6;--inset:#F5F4F0;--t38:rgba(23,23,26,0.4)}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent-text)}
+button,a{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hv-primary:hover{background:#FFC24D !important;border-color:#FFC24D !important;color:#1A1206 !important}
+.hv-ghost:hover{background:var(--hover) !important;border-color:var(--line-heavy) !important;color:var(--text) !important}
+.hv-nav:hover{background:var(--control) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="false"]:hover{border-color:var(--subtle) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="true"]:hover{background:#FFC24D !important;border-color:#FFC24D !important}
+.hv-page[aria-current="false"]:hover{background:var(--control) !important;border-color:var(--line-heavy) !important}
+.hv-dyn:hover{box-shadow:0 0 0 3px rgba(255,178,36,.28);filter:brightness(1.12)}
+.hv-card{transition:border-color .15s,transform .15s,box-shadow .15s}
+.hv-card:hover{border-color:var(--line-hover) !important;transform:translateY(-2px);box-shadow:0 16px 32px var(--shadow-0)}
+.hv-pedal:hover{transform:translateY(-3px)}
+input::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent-icon);outline-offset:2px}
+.dd-opt:hover{background:var(--hover-option) !important}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.cb{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:18px;height:18px;border:1.5px solid var(--line-heavy);border-radius:5px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.cb:hover{border-color:var(--subtle)}
+.cb:checked{background:#FFB224;border-color:#FFB224}
+.cb:checked::after{content:"";width:5px;height:9px;border:solid #1A1206;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.sw{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:40px;height:24px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+.sw:checked{background:#FFB224}
+.sw:checked::after{left:19px;background:#1A1206}
+</style>
+</helmet>
+<div class="th-{{theme}}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 15px; display: flex; flex-direction: column">
+<header style="border-bottom: 1px solid var(--line)">
+<div style="max-width: 1360px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #FFB224; box-shadow: 0 0 10px 2px rgba(255,178,36,0.6)"></span>Pedalboards</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px; margin-left: 16px">
+<a class="hv-nav" href="Main.dc.html" style="padding: 10px 14px; border-radius: 10px; color: var(--muted)">Catalogue</a>
+<a class="hv-nav" href="Board.dc.html" style="padding: 10px 14px; border-radius: 10px; color: var(--muted); display: flex; gap: 8px; align-items: center">My pedalboard <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #FFB224; color: #1A1206; border-radius: 6px; padding: 1px 7px">{{boardCount}}</span></a>
+<a class="hv-nav" href="Compare.dc.html" style="padding: 10px 14px; border-radius: 10px; color: var(--muted)">Compare</a>
+</nav>
+<button class="hv-ghost" type="button" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 40px; height: 40px; margin-left: auto; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; display: grid; place-items: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+<sc-if value="{{signedOut}}" hint-placeholder-val="{{ true }}">
+<a class="hv-ghost" href="AccountSignIn.dc.html" style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); background: var(--surface); display: flex; align-items: center; font-weight: 500; font-size: 14px">Sign in</a>
+</sc-if>
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; z-index: 45">
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}"><button type="button" tabindex="-1" aria-label="Close the account menu" onClick="{{toggleAcct}}" style="position: fixed; inset: 0; z-index: -1; background: transparent; border: 0; cursor: default"></button></sc-if>
+<button class="hv-ghost" type="button" onClick="{{toggleAcct}}" aria-haspopup="menu" aria-expanded="{{acctExp}}" aria-label="Account menu of {{userName}}" style="height: 40px; padding: 0 8px 0 4px; border-radius: 999px; border: 1px solid {{acctBd}}; background: var(--surface); display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: {{avatarBg}}; color: #1A1206; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px">{{initials}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Account" style="position: absolute; top: calc(100% + 8px); right: 0; width: 260px; box-sizing: border-box; padding: 6px; border-radius: 14px; border: 1px solid var(--line-control); background: var(--menu); box-shadow: 0 24px 48px var(--shadow-2); display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 10px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px"><p style="margin: 0; font-weight: 600">{{userName}}</p><p style="margin: 2px 0 0; font-size: 12px; color: var(--subtle)">{{userEmail}}</p><span style="display: inline-block; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); background: rgba(255,178,36,0.12); border-radius: 6px; padding: 2px 7px">{{roleLabel}}</span></div>
+<a role="menuitem" class="hv-nav" href="AccountBoards.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><rect x="3" y="7" width="18" height="10" rx="2"></rect><path d="M7 11v2M12 11v2M17 11v2"></path></svg>My pedalboards</a>
+<a role="menuitem" class="hv-nav" href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg>Favourites</a>
+<sc-if value="{{isAuthorOnly}}" hint-placeholder-val="{{ false }}"><a role="menuitem" class="hv-nav" href="admin/MyPlugins.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"></path></svg>My plugins</a></sc-if>
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><a role="menuitem" class="hv-nav" href="admin/Plugins.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"></path></svg>Admin</a><a role="menuitem" class="hv-nav" href="admin/Review.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"></path></svg>Review queue<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A1206; background: #FFB224; border-radius: 6px; padding: 1px 7px">3</span></a></sc-if>
+<a role="menuitem" class="hv-nav" href="AccountSettings.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Account settings</a>
+<div style="height: 1px; background: var(--line); margin: 4px 0"></div>
+<button role="menuitem" class="hv-nav" type="button" onClick="{{signOut}}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"></path></svg>Sign out</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</header>
+<main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 36px 32px 56px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<nav aria-label="Settings" style="flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 24px">
+<p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent-text); letter-spacing: 0.08em; text-transform: uppercase">Your account</p>
+<a class="hv-nav" href="#profile" style="min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--control); display: flex; align-items: center; font-weight: 500">Profile</a>
+<a class="hv-nav" href="#signin" style="min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); display: flex; align-items: center">Sign-in methods</a>
+<a class="hv-nav" href="#plugins" style="min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); display: flex; align-items: center">Plugins</a>
+<a class="hv-nav" href="#data" style="min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); display: flex; align-items: center">Your data</a>
+<a class="hv-nav" href="#delete" style="min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); display: flex; align-items: center">Delete the account</a>
+</nav>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -0.02em">Account settings</h1>
+
+<section id="profile" style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Profile</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">Shown on your public pedalboards and on the plugins you propose.</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+<span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 50%; background: #7FB7FF; color: #1A1206; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">{{initials}}</span>
+<label style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Display name</span><input value="{{name}}" onInput="{{onName}}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--inset); color: var(--text); font: inherit; font-size: 15px; outline: none"></label>
+</div>
+<p style="margin: 0; font-size: 13px; color: var(--subtle)">Your email is never shown to others.</p>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px"><sc-if value="{{nameSaved}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; color: var(--accent-text)">Saved</span></sc-if><button class="hv-primary" type="button" onClick="{{saveName}}" style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">Save</button></div>
+</section>
+
+<section id="signin" style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 18px; gap: 4px">
+<div style="margin-bottom: 10px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Sign-in methods</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">Keep at least one, so you can always get back in.</p></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft)">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--control); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill: var(--text)"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"></path></svg></span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-weight: 600">GitHub</p><p style="margin: 2px 0 0; font-size: 14px; color: var(--muted)">{{ghText}}</p></div>
+<button class="hv-ghost" type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer" onClick="{{toggleGh}}">{{ghLabel}}</button></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft)">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--control); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-7.9z"></path><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"></path><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.4V7H2.1a11 11 0 0 0 0 10l3.7-2.8z"></path><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.8C6.7 7.2 9.1 5.4 12 5.4z"></path></svg></span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-weight: 600">Google</p><p style="margin: 2px 0 0; font-size: 14px; color: var(--muted)">{{googleText}}</p></div>
+<button class="hv-ghost" type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer" onClick="{{toggleGoogle}}">{{googleLabel}}</button></div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft)">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--control); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text)"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-weight: 600">Email link</p><p style="margin: 2px 0 0; font-size: 14px; color: var(--muted)">lea.martin@example.com, verified</p></div>
+<span style="font-size: 13px; color: var(--subtle)">Always on</span></div>
+</section>
+
+<section id="plugins" style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Plugins</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">{{pluginText}}</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a class="hv-primary" href="admin/Submit.dc.html" style="height: 42px; padding: 0 16px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true" style="stroke: #1A1206"><path d="M12 5v14M5 12h14"></path></svg>Propose a plugin</a>
+<sc-if value="{{isAuthorOnly}}" hint-placeholder-val="{{ false }}"><a class="hv-ghost" href="admin/MyPlugins.dc.html" style="height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); display: flex; align-items: center">My plugins</a></sc-if>
+</div>
+</section>
+
+<section id="data" style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Your data</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">What Pedalboards keeps about you: your profile, your sign-in methods, your pedalboards, your favourites and the plugins you proposed.</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button class="hv-ghost" type="button" onClick="{{download}}" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; height: 42px; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text)"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"></path></svg>{{dlLabel}}</button>
+<a href="Privacy.dc.html" style="font-size: 14px; color: var(--muted); text-decoration: underline">How your data is used</a>
+</div>
+</section>
+
+<section id="delete" style="border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 18px; border-color: var(--err-line)">
+<div><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Delete the account</h2><p style="margin: 4px 0 0; font-size: 14px; color: var(--subtle)">Your profile, sign-in methods, pedalboards and favourites are erased. Plugins already in the library stay, credited to "a former member".</p></div>
+<div><button type="button" onClick="{{askDelete}}" style="height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid #FF6B5E; background: transparent; color: var(--err-text); font: inherit; font-weight: 600; cursor: pointer">Delete my account</button></div>
+</section>
+</div>
+</div>
+<sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: var(--t38); display: grid; place-items: center; padding: 24px">
+<div role="alertdialog" aria-modal="true" aria-labelledby="xT" style="width: 100%; max-width: 480px; box-sizing: border-box; padding: 26px; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--surface); display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{notDeleted}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px; align-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: #FF6B5E"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01"></path></svg><h2 id="xT" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Delete your account?</h2></div>
+<p style="margin: 0; color: var(--muted); line-height: 1.5">Your 4 pedalboards, including 2 public ones, and your favourites are erased at once. This cannot be undone. Download your data first if you want to keep a copy.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)"><span>Type DELETE to confirm</span><input value="{{typed}}" onInput="{{onTyped}}" autocomplete="off" style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--inset); color: var(--text); font: inherit; font-size: 15px; outline: none; font-family: 'JetBrains Mono', monospace"></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button class="hv-ghost" type="button" onClick="{{cancelDelete}}" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; height: 44px">Keep my account</button>
+<button type="button" disabled="{{deleteOff}}" onClick="{{doDelete}}" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #FF6B5E; background: #FF6B5E; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Delete for good</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{deleted}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Your account is deleted</h2><p style="margin: 0; color: var(--muted); line-height: 1.5">Your data is erased and you are signed out. Thanks for the music.</p><a class="hv-primary" href="Main.dc.html" style="align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center">Back to the catalogue</a></div></sc-if>
+</div>
+</sc-if>
+</main>
+<footer style="border-top: 1px solid var(--line); margin-top: 24px">
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 14px; color: var(--muted)">
+<span>Pedalboards, made by <a href="https://issoufi.fr/" style="color: var(--text-2)">Issoufi ADAM</a></span>
+<nav aria-label="Footer" style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 20px">
+<a href="Privacy.dc.html" style="color: var(--muted)">Privacy and cookies</a>
+<a href="CookiePrefs.dc.html" style="color: var(--muted)">Cookie settings</a>
+<a href="Terms.dc.html" style="color: var(--muted)">Terms of use</a>
+<a href="https://github.com/AIssoufi/pedalboards" style="color: var(--muted); display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill: var(--muted)"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"></path></svg>Source on GitHub</a>
+</nav>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","dark","light"],"default":"auto"},"account":{"editor":"enum","options":["out","visitor","author","owner"],"default":"visitor"},"scenario":{"editor":"enum","options":["settings","delete"],"default":"settings"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const sc = (p && p.scenario) || '';
+    this.state = { gh: true, deleted: false, name: 'Léa Martin', nameSaved: false, google: false, dl: false, confirm: false, typed: '' };
+    if (sc === 'delete') Object.assign(this.state, { confirm: true, typed: 'DEL' });
+    let th = this.props.theme;
+    if (!th || th === 'auto') { try { th = window.localStorage.getItem('pb-theme'); } catch (e) {} }
+    this.state = Object.assign({ theme: th === 'light' ? 'light' : 'dark' }, this.state || {});
+    this.state = Object.assign({ account: (this.props.account && this.props.account !== 'auto') ? this.props.account : 'visitor', acctOpen: false }, this.state || {});
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+
+    return {
+      boardCount: this.state.account === 'out' ? '2' : '4',
+      signedIn: this.state.account !== 'out', signedOut: this.state.account === 'out',
+      acctOpen: this.state.acctOpen, acctExp: this.state.acctOpen ? 'true' : 'false', acctBd: this.state.acctOpen ? '#FFB224' : 'var(--line-control)',
+      toggleAcct: () => this.setState({ acctOpen: !this.state.acctOpen }),
+      signOut: () => this.setState({ account: 'out', acctOpen: false }),
+      isOwner: this.state.account === 'owner', isAuthorOnly: this.state.account === 'author',
+      userName: this.state.account === 'owner' ? 'Issoufi ADAM' : 'Léa Martin',
+      userEmail: this.state.account === 'owner' ? 'contact@issoufi.fr' : 'lea.martin@example.com',
+      initials: this.state.account === 'owner' ? 'IA' : 'LM',
+      avatarBg: this.state.account === 'owner' ? '#FFB224' : '#7FB7FF',
+      roleLabel: { visitor: 'Member', author: 'Plugin author', owner: 'Owner' }[this.state.account] || '',
+      theme: this.state.theme, isDark: this.state.theme === 'dark', isLight: this.state.theme === 'light',
+      themeAria: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => { const t = this.state.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('pb-theme', t); } catch (e) {} this.setState({ theme: t }); },
+      name: s.name, onName: (e) => set({ name: e.target.value, nameSaved: false }), saveName: () => set({ nameSaved: true }), nameSaved: s.nameSaved,
+      ghText: s.gh ? 'Connected as @leamartin' : 'Not connected', ghLabel: s.gh ? 'Disconnect' : 'Connect', toggleGh: () => set({ gh: !s.gh }),
+      googleText: s.google ? 'Connected as lea.martin@example.com' : 'Not connected', googleLabel: s.google ? 'Disconnect' : 'Connect', toggleGoogle: () => set({ google: !s.google }),
+      pluginText: this.state.account === 'author' ? 'You are the author of 2 plugins. Changes you propose go through a quick review before they go live.' : 'Missing a plugin? Propose it: the owner of the site reviews it before it appears in the library.',
+      download: () => set({ dl: true }), dlLabel: s.dl ? 'Your file is ready: pedalboards-data.json' : 'Download my data (JSON)',
+      confirmOpen: s.confirm, askDelete: () => set({ confirm: true, typed: '' }), cancelDelete: () => set({ confirm: false }),
+      typed: s.typed, onTyped: (e) => set({ typed: e.target.value }), deleteOff: s.typed !== 'DELETE', doDelete: () => set({ deleted: true }), deleted: s.deleted, notDeleted: !s.deleted
+    };
+  }
+}
+</script>
+</body>
+</html>

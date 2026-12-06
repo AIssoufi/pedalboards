@@ -1,6 +1,6 @@
 # Roles
 
-Three kinds of actors work on this repository. Each one decides a different kind of thing.
+These actors work on this repository. Each one decides a different kind of thing.
 
 ## The owner
 
@@ -17,6 +17,17 @@ pattern: [#76](https://github.com/AIssoufi/pedalboards/pull/76) fixed what chang
 screen and was merged, while [#78](https://github.com/AIssoufi/pedalboards/pull/78), the visible
 fixes, waits for the owner, and a comment of the issue asks the owner to choose one language per
 app.
+
+## The designer
+
+The designer, Claude in a design tool, draws the screens that the owner approves. It writes each
+design package in [`docs/design/`](../design/README.md): a brief, the tickets it proposes, the
+screenshots and the mockup files. It does not write the code of the apps.
+
+When the owner settles a question after a package, the designer adds a dated "Decisions since this
+package" section at the top of the package's `README.md`. That section wins over the rest of the
+brief and over the screenshots. The master agent commits each package through an issue and a pull
+request, and turns its decisions into issues.
 
 ## The master agent
 

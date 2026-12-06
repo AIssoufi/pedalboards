@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin, sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+.th-dark{--bg:#0C0C0E;--text:#F2F2F3;--accent-text:#FFB224;--hover:#232329;--line-heavy:#4A4A52;--control:#1C1C21;--subtle:#8B8B94;--line-hover:#3A3A42;--shadow-0:rgba(0,0,0,.45);--accent-icon:#FFB224;--hover-option:#26262C;--surface:#141417;--line-strong:#2E2E35;--muted:#A1A1AA;--line:#24242A;--text-2:#D4D4D8;--menu:#1A1A1E;--line-control:#34343C;--shadow-1:rgba(0,0,0,0.55);--line-soft:#1F1F24;--line-2:#2A2A30;--t21:rgba(12,12,14,0);--surface-2:#121215;--ghost:#26262B;--ghost-ink:#6A6A72;--text-4:#B4B4BC;--err-line:#3A2424;--err-bg-2:#141012;--ghost-2:#2C2C31;--subtle-2:#8B8B94;--jack:#8E8E95;--err-text:#FF8A80;--err-chip:#1F1416;--shadow-2:rgba(0,0,0,0.5);--raised:#18181C;--text-3:#C4C4CA;--board:#151518;--inset:#0F0F12;--t38:rgba(5,5,7,0.72);--danger:#FF6B5E;--danger-text:#FF8A80;--danger-bg:#1F1416;--ok:#3DD68C;--ok-bg:rgba(61,214,140,0.12)}
+.th-light{--bg:#F5F4F0;--text:#17171A;--accent-text:#A35F00;--hover:#F1EFEA;--line-heavy:#ADA9A0;--control:#EFEDE8;--subtle:#6E6E76;--line-hover:#C2BEB5;--shadow-0:rgba(60,48,30,0.14);--accent-icon:#C26A00;--hover-option:#F3F1EC;--surface:#FFFFFF;--line-strong:#D9D6CF;--muted:#5E5E66;--line:#E4E2DC;--text-2:#3A3A42;--menu:#FFFFFF;--line-control:#D3D0C8;--shadow-1:rgba(60,48,30,0.14);--line-soft:#ECEAE4;--line-2:#E4E2DC;--t21:rgba(245,244,240,0);--surface-2:#FFFFFF;--ghost:#E7E5DF;--ghost-ink:#A9A59C;--text-4:#4F4F57;--err-line:#F3C9C4;--err-bg-2:#FFF6F5;--ghost-2:#E7E5DF;--subtle-2:#8A867D;--jack:#B5B1A8;--err-text:#B3261E;--err-chip:#FDECEA;--shadow-2:rgba(60,48,30,0.14);--raised:#F7F6F2;--text-3:#45454D;--board:#EEECE6;--inset:#F5F4F0;--t38:rgba(23,23,26,0.4);--danger:#D93A2B;--danger-text:#B3261E;--danger-bg:#FDECEA;--ok:#1E8E57;--ok-bg:rgba(30,142,87,0.10)}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent-text)}
+button,a{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hv-primary:hover{background:#FFC24D !important;border-color:#FFC24D !important}
+.hv-ghost:hover{background:var(--hover) !important;border-color:var(--line-heavy) !important;color:var(--text) !important}
+.hv-nav:hover{background:var(--control) !important;color:var(--text) !important}
+.hv-danger:hover{filter:brightness(1.1)}
+.hv-row:hover{background:var(--raised) !important}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent-icon);outline-offset:2px}
+.fld{width:100%;box-sizing:border-box;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--inset);color:var(--text);font:inherit;font-size:15px;outline:none}
+.fld:hover{border-color:var(--line-heavy)}
+.fld:focus{border-color:#FFB224;box-shadow:0 0 0 3px rgba(255,178,36,.2)}
+</style>
+</helmet>
+<div class="th-{{theme}}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 15px; display: flex; flex-wrap: wrap">
+<section aria-hidden="true" style="flex: 1 1 480px; min-height: 360px; box-sizing: border-box; padding: 40px; border-right: 1px solid var(--line); background: radial-gradient(circle at 50% 55%, rgba(255,178,36,0.12), rgba(12,12,14,0) 60%), var(--surface-2); display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<div style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFB224; box-shadow: 0 0 10px 2px rgba(255,178,36,0.6)"></span>Pedalboards</div>
+<div style="display: flex; justify-content: center; align-items: center">
+<div style="width: 96px; transform: rotate(-6deg) translateY(10px)"><dc-import name="Pedal" color="#B0262C" ink="#FBE8E8" brand="Rakarrack" knobs="3" name-label="Distortion" hint-size="96px,154px"></dc-import></div>
+<div style="width: 34px; height: 3px; background: #FFB224"></div>
+<div style="width: 120px"><dc-import name="Pedal" color="#E2C54B" ink="#1E1A08" brand="CAPS" knobs="4" name-label="AutoFilter" hint-size="120px,192px"></dc-import></div>
+<div style="width: 34px; height: 3px; background: #FFB224"></div>
+<div style="width: 96px; transform: rotate(6deg) translateY(10px)"><dc-import name="Pedal" color="#28408F" ink="#E8ECFA" brand="FOMP" knobs="4" name-label="CS Chorus 1" hint-size="96px,154px"></dc-import></div>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; max-width: 420px">Backstage, where the pedals are added, tuned and retired.</p>
+</section>
+<main style="flex: 1 1 440px; display: grid; place-items: center; padding: 40px 24px; box-sizing: border-box">
+<form onSubmit="{{submit}}" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<p style="margin: 0 0 10px; display: inline-flex; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #1A1206; background: #FFB224; border-radius: 6px; padding: 2px 8px">Admin</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.02em">Sign in</h1>
+<p style="margin: 8px 0 0; color: var(--muted); line-height: 1.5">Manage the plugins of pedalboards.issoufi.fr. Only the owner of the site can sign in.</p>
+</div>
+<sc-if value="{{bad}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--err-line); border-radius: 12px; background: var(--err-bg-2); font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--danger)"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.01"></path></svg><span>{{badText}}</span></div>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)">Email
+<input class="fld" type="email" autocomplete="username" value="{{email}}" onInput="{{onEmail}}" placeholder="you@example.com" style="border-color: {{emailBd}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-2)">Password
+<span style="position: relative; display: block"><input class="fld" type="{{pwType}}" autocomplete="current-password" value="{{pw}}" onInput="{{onPw}}" style="padding-right: 84px; border-color: {{pwBd}}">
+<button type="button" onClick="{{togglePw}}" aria-pressed="{{pwShown}}" style="position: absolute; right: 4px; top: 4px; height: 36px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer">{{pwToggle}}</button></span></label>
+<button class="hv-primary" type="submit" style="height: 48px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">{{submitLabel}}</button>
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}"><a class="hv-ghost" href="Plugins.dc.html" style="height: 44px; border-radius: 10px; border: 1px solid var(--line-control); display: flex; align-items: center; justify-content: center">Open the plugins</a></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px">
+<a href="https://pedalboards.issoufi.fr" style="color: var(--muted); display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Back to the site</a>
+<button class="hv-ghost" type="button" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; display: grid; place-items: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+</div>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","dark","light"],"default":"auto"},"scenario":{"editor":"enum","options":["empty","error"],"default":"empty"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const sc = (p && p.scenario) || 'empty';
+    this.state = { email: '', pw: '', shown: false, tried: false, wrong: false, ok: false };
+    if (sc === 'error') Object.assign(this.state, { email: 'contact@issoufi.fr', pw: 'wrongpass', tried: true, wrong: true });
+    let th = this.props.theme;
+    if (!th || th === 'auto') { try { th = window.localStorage.getItem('pb-theme'); } catch (e) {} }
+    this.state = Object.assign({ theme: th === 'light' ? 'light' : 'dark' }, this.state || {});
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const missing = !s.email.trim() || !s.pw;
+    const bad = s.tried && (missing || s.wrong);
+    return {
+      theme: this.state.theme, isDark: this.state.theme === 'dark', isLight: this.state.theme === 'light',
+      themeAria: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => { const t = this.state.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('pb-theme', t); } catch (e) {} this.setState({ theme: t }); },
+      email: s.email, pw: s.pw,
+      onEmail: (e) => set({ email: e.target.value, wrong: false }), onPw: (e) => set({ pw: e.target.value, wrong: false }),
+      pwType: s.shown ? 'text' : 'password', pwToggle: s.shown ? 'Hide' : 'Show', pwShown: s.shown ? 'true' : 'false', togglePw: () => set({ shown: !s.shown }),
+      bad, badText: missing ? 'Enter your email and your password.' : 'Wrong email or password. Try again.',
+      emailBd: bad && (!s.email.trim() || s.wrong) ? 'var(--danger)' : 'var(--line-strong)',
+      pwBd: bad ? 'var(--danger)' : 'var(--line-strong)',
+      submit: (e) => { e.preventDefault(); if (!s.email.trim() || !s.pw) { set({ tried: true }); return; } set({ tried: false, ok: true }); },
+      submitLabel: s.ok ? 'Signed in' : 'Sign in', signedIn: s.ok
+    };
+  }
+}
+</script>
+</body>
+</html>

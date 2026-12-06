@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pedal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; container-type: inline-size; font-family: 'Space Grotesk', system-ui, sans-serif">
+<div style="width: 100%; aspect-ratio: 5 / 8; box-sizing: border-box; border-radius: 9cqw; background: {{color}}; color: {{ink}}; position: relative; display: flex; flex-direction: column; align-items: center; padding: 11cqw 8cqw 9cqw; gap: 8cqw; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -10cqw 18cqw rgba(0,0,0,0.32), 0 10cqw 18cqw rgba(0,0,0,0.55)">
+<div style="position: absolute; left: -4cqw; top: 30%; width: 5cqw; height: 14cqw; border-radius: 2cqw; background: #8E8E95"></div>
+<div style="position: absolute; right: -4cqw; top: 30%; width: 5cqw; height: 14cqw; border-radius: 2cqw; background: #8E8E95"></div>
+<div style="display: flex; gap: 5cqw; justify-content: center; min-height: 20cqw">
+<sc-for list="{{knobList}}" as="k" hint-placeholder-count="3">
+<div style="width: 18cqw; height: 18cqw; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4A4A52, #111114 70%); box-shadow: 0 2cqw 3cqw rgba(0,0,0,0.5); position: relative">
+<div style="position: absolute; left: 50%; top: 10%; width: 1.6cqw; height: 6cqw; margin-left: -0.8cqw; border-radius: 1cqw; background: #F2F2F3"></div>
+</div>
+</sc-for>
+</div>
+<div style="border: 1.4cqw solid {{ink}}; border-radius: 4cqw; padding: 2cqw 6cqw; font-size: 10cqw; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap">{{brand}}</div>
+<div style="width: 5cqw; height: 5cqw; border-radius: 50%; background: {{ledColor}}; box-shadow: {{ledGlow}}"></div>
+<div style="width: 24cqw; height: 24cqw; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F4F4F6, #9A9AA2 60%, #5B5B62); box-shadow: 0 2cqw 4cqw rgba(0,0,0,0.5)"></div>
+<div style="margin-top: auto; font-size: 9cqw; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{name}}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"color":{"editor":null,"default":"#E2C54B"},"ink":{"editor":null,"default":"#1E1A08"},"brand":{"editor":null,"default":"CAPS"},"nameLabel":{"editor":null,"default":"AutoFilter"},"knobs":{"editor":null,"default":3},"on":{"editor":null,"default":true},"$preview":{"width":200,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = this.props.knobs ?? 3;
+    const on = this.props.on ?? true;
+    return {
+      color: this.props.color ?? '#E2C54B',
+      ink: this.props.ink ?? '#1E1A08',
+      brand: this.props.brand ?? 'CAPS',
+      name: this.props.nameLabel ?? 'AutoFilter',
+      knobList: Array.from({ length: n }, (_, i) => ({ i })),
+      ledColor: on ? '#FF4D3D' : '#4A1A17',
+      ledGlow: on ? '0 0 6px 2px rgba(255,77,61,0.7)' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>
