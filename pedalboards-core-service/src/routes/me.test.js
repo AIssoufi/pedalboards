@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MAX_DISPLAY_NAME_LENGTH } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
-import { readDisplayName } from './me.js';
+import { checkDeleteConfirmation, readDisplayName } from './me.js';
 
 describe('readDisplayName', () => {
 	it('keeps a name without its surrounding spaces', () => {
@@ -28,5 +28,22 @@ describe('readDisplayName', () => {
 		['a null body', null]
 	])('refuses %s', (label, body) => {
 		expect(() => readDisplayName(body)).toThrow(InvalidInputError);
+	});
+});
+
+describe('checkDeleteConfirmation', () => {
+	it('lets the word DELETE through', () => {
+		expect(() => checkDeleteConfirmation({ confirmation: 'DELETE' })).not.toThrow();
+	});
+
+	it.each([
+		['the word in lower case', { confirmation: 'delete' }],
+		['the word with spaces', { confirmation: ' DELETE ' }],
+		['the word in a list', { confirmation: ['DELETE'] }],
+		['an empty body', {}],
+		['a null body', null],
+		['no body', undefined]
+	])('refuses %s', (label, body) => {
+		expect(() => checkDeleteConfirmation(body)).toThrow(InvalidInputError);
 	});
 });

@@ -163,8 +163,13 @@ export const createAuth = ({ db, settings }) => {
 			updateAge: SESSION_RENEWAL_SECONDS
 		},
 		// The OAuth tokens are kept encrypted, and an address joins an existing account only when the
-		// provider has verified it
-		account: { modelName: 'accounts', encryptOAuthTokens: true, accountLinking: { enabled: true } },
+		// provider has verified it. A member may disconnect their last GitHub or Google account: the
+		// sign-in link to their address always stays, and needs none
+		account: {
+			modelName: 'accounts',
+			encryptOAuthTokens: true,
+			accountLinking: { enabled: true, allowUnlinkingAll: true }
+		},
 		verification: { modelName: 'verifications' },
 		rateLimit: {
 			enabled: true,
