@@ -29,10 +29,10 @@ it('titles the tab and the page, whose heading takes the focus of a new route', 
 it('dates the last change, for the reader and the machine', () => {
   renderPage();
 
-  const date = screen.getByText('5 December 2026');
+  const date = screen.getByText('6 December 2026');
 
   expect(date.tagName).toBe('TIME');
-  expect(date.getAttribute('datetime')).toBe('2026-12-05');
+  expect(date.getAttribute('datetime')).toBe('2026-12-06');
 });
 
 it('lists its seven sections, each linked from the list of the page', () => {
@@ -74,7 +74,8 @@ it('names the providers and the authority to complain to', () => {
   const share = screen.getByRole('region', { name: 'Who else sees it' });
   const addendum = within(share).getByRole('link', { name: 'Turnstile Privacy Addendum' });
 
-  expect(within(share).getByText(/Resend sends the sign-in links/)).toBeDefined();
+  expect(within(share).getByText(/Resend sends the emails of your account: the sign-in links, the decisions on your proposals/))
+    .toBeDefined();
   expect(addendum.getAttribute('href'))
     .toBe('https://www.cloudflare.com/turnstile-privacy-policy/');
   expect(screen.getByRole('link', { name: 'cnil.fr' }).getAttribute('href')).toBe('https://www.cnil.fr/');
@@ -87,6 +88,8 @@ it('gives each duration, and asks no consent for audience measurement', () => {
 
   expect(within(keep).getByText(/30 days after your last visit/)).toBeDefined();
   expect(within(keep).getByText(/stay in the catalogue, credited to a former member/)).toBeDefined();
+  expect(within(keep).getByText(/A last email confirms the deletion/)).toBeDefined();
+  expect(within(keep).getByText(/our email provider keeps the emails it sends 30 days/)).toBeDefined();
   expect(within(keep).getByText(/Technical logs are kept 7 days/)).toBeDefined();
   expect(screen.getByRole('table')).toBeDefined();
   expect(screen.queryByText(/cookie settings|only if you agree/i)).toBeNull();
