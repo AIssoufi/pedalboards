@@ -80,6 +80,13 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 | `POST /api/admin/plugins` | Creates a plugin from a multipart form: `201` with `{ msg, data }`, or `409` when its id is taken |
 | `PUT /api/admin/plugins/:id` | Changes the fields of the form, and keeps the others: `{ msg, data }`, or a `404` |
 | `DELETE /api/admin/plugins/:id` | Deletes the plugin and sets its image aside: `{ msg }`, or a `404` |
+| `GET /api/admin/submissions?status=` | `{ msg, data: { counts, submissions } }`: the count of each status, and the proposals of one status, `pending` by default (the oldest first) or `changes_requested`, `approved` or `rejected` (the last answer first), 50 at most. Each item is `{ submission, plugin, checks }`: the proposal with its `author`, the plugin that holds its id, and the automatic checks of an open proposal |
+| `GET /api/admin/submissions/counts` | `{ msg, data }`: the count of each status alone, which the menus show |
+| `GET /api/admin/submissions/:id` | `{ msg, data: { submission, plugin, checks, nextId } }`: one proposal, its author with their `pluginCount`, and the next one in the queue, or a `404` |
+| `GET /api/admin/submissions/:id/image` | The proposed picture, with `Cache-Control: private, no-store`, or a `404` |
+| `POST /api/admin/submissions/:id/decision` | JSON `{ decision, note, updatedAt }`: `approve`, `ask_changes` or `reject`, the note required for the last two, and the `updatedAt` of the version reviewed. `{ msg, data: { submission, nextId } }`; a `409` when the proposal is no longer pending, the author sent a new version, the author is suspended, or the plugin changed |
+| `GET /api/admin/members?query=` | `{ msg, data: { members, total } }`: the members whose name or address holds the search, the owner first, then by sign-up, 200 at most, each with `boardCount` and `pluginCount` |
+| `PATCH /api/admin/members/:id` | JSON `{ role }` (`member` or `author`) or `{ status }` (`active` or `suspended`): `{ msg, data }`, a `403` for the owner, or a `404` |
 
 - The form fields are `name` (required to create, it gives the id: `MDA Overdrive` becomes
   `mda-overdrive`), `label`, `brand`, `description`, `uri`, `version`, `pedalboardCount`,
@@ -92,6 +99,24 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 - A delete moves the image of the plugin to `deleted/<id>`, where a lifecycle rule of the bucket
   removes it after 7 days: a restore of the database within that window finds it again
   ([Undo a change](../docs/development.md#undo-a-change)).
+
+### Review and members
+
+- The automatic checks of an open proposal look at what the site holds at review time: the
+  controls (a name, and a default between min and max), the id (free for a new plugin, still on
+  the site for changes), for changes the member credited with the plugin, and the type and size of
+  the proposed picture. Each check is `pass`, `fail` or `none`; the admin writes its sentence.
+- Approving copies the proposed picture under the plugin first, then writes, in one D1 batch, the
+  proposal, the plugin credited to its author, the `author` role on a first approval, and their
+  rows of the log. When the batch fails, or meets a change made in between (a plugin that took the
+  id, a plugin credited to someone else, a new version of the proposal), the former picture comes
+  back and nothing else changes. Then the private picture goes.
+- The open proposals of a suspended member are paused: they leave the queue and its counts, and a
+  decision on them answers `409` until the owner restores the account. Suspending a member also
+  ends their sessions.
+- The `admin_log` table keeps every decision and every change of a role or a status, with the
+  owner, the member, the proposal and the plugin, but no note. Triggers refuse to change or delete
+  a row; deleting an account only forgets the member in it.
 
 ### Sign-in
 
@@ -215,6 +240,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 - [`migrations/0006_create_submissions.sql`](migrations/0006_create_submissions.sql) creates the
   `submissions` table of the proposals, deleted with the account, and adds `plugins.memberId`, the
   member credited with a plugin, which goes back to `NULL` when they delete their account.
+- [`migrations/0007_create_admin_log.sql`](migrations/0007_create_admin_log.sql) creates the
+  `admin_log` table, append-only, of the decisions on the proposals and the changes of the
+  members.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once.
 

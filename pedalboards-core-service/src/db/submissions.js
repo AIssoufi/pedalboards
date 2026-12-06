@@ -45,7 +45,7 @@ const UNIQUE_CONSTRAINT_MESSAGE = 'UNIQUE constraint failed';
  * @param {Record<string, unknown>} row - Row, whose fields are a JSON text.
  * @returns {Submission} The proposal.
  */
-const toSubmission = row => ({
+export const toSubmission = row => ({
 	id: row.id,
 	kind: row.kind,
 	pluginId: row.pluginId,

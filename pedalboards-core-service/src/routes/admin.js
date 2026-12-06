@@ -1,7 +1,7 @@
-// Routes of the admin, on D1 with the images in R2: who the owner is, and the create, update and
-// delete of a plugin. Every one of them sits behind the checks that the entry gives: the origin, the
-// session and the owner role in the deployed Worker (decision 0017), a fixed member in the local
-// entry.
+// Routes of the admin, on D1 with the images in R2: who the owner is, the create, update and
+// delete of a plugin, the review of the proposals and the members (#298). Every one of them sits
+// behind the checks that the entry gives: the origin, the session and the owner role in the
+// deployed Worker (decision 0017), a fixed member in the local entry.
 import { Router } from 'express';
 
 import { ADMIN_ROUTE, MESSAGES } from '../constants.js';
@@ -11,13 +11,17 @@ import { ConflictError, InvalidInputError } from '../errors.js';
 import { savePluginImage, setPluginImageAside, toImageUrl } from '../storage/images.js';
 import { parseMultipartForm } from '../utils/multipart.js';
 import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plugin-form.js';
+import { createMembersRouter } from './members.js';
+import { createReviewRouter } from './review.js';
 
 /**
  * Builds the router of the admin routes, under `/api/admin`:
  * - `GET /me`: the signed-in owner;
  * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file;
  * - `PUT /plugins/:id`: changes the fields that the form gives, and the image when it has one;
- * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window.
+ * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window;
+ * - `/submissions`: the review of the proposals (routes/review.js);
+ * - `/members`: the members (routes/members.js).
  *
  * The checks run first, on every path under `/admin`, the unknown ones included, so a request of
  * anyone but the owner learns nothing of the routes.
@@ -35,6 +39,7 @@ export const createAdminRouter = ({ db, images, checkOwner, publicOrigin }) => {
 	const toUploadedImageUrl = id => toImageUrl({ origin: publicOrigin, id, version: Date.now() });
 
 	router.use(ADMIN_ROUTE, checkOwner);
+	router.use(createReviewRouter({ db, images, publicOrigin }), createMembersRouter({ db }));
 
 	router.get(`${ADMIN_ROUTE}/me`, (req, res) => {
 		res.json({ msg: MESSAGES.ownerFound, data: res.locals.member });
