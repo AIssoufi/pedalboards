@@ -25,13 +25,14 @@ import {
   ERROR_PARAM,
   EYEBROW_TEXT,
   HEADING_LINES,
+  LEAVING_FOR_ADMIN_TEXT,
   PAGE_NAME
 } from './constants';
 
 // Utils
 import { Env } from '../../utils';
 import { buildPageTitle } from '../../utils/page-title';
-import { readNextPath } from '../../utils/sign-in-link';
+import { isAdminAddress, leaveForAdmin, readNextPath } from '../../utils/sign-in-link';
 import { readSignInError } from './utils';
 
 // Style
@@ -75,16 +76,25 @@ const SignIn = () => {
     initialError: readSignInError(new URLSearchParams(search).get(ERROR_PARAM))
   });
 
+  const isSignedIn = status === ACCOUNT_STATUS.SIGNED_IN;
+  // The admin sends the owner and the authors here, then takes them back once signed in
+  const isLeavingForAdmin = isSignedIn && isAdminAddress(nextPath);
+
   useEffect(() => {
     if (status === ACCOUNT_STATUS.UNKNOWN) dispatch(loadAccount());
   }, [dispatch, status]);
+
+  useEffect(() => {
+    if (isLeavingForAdmin) leaveForAdmin(nextPath);
+  }, [isLeavingForAdmin, nextPath]);
 
   const handleChangeEmail = () => {
     setReturnedEmail(sentTo ?? '');
     changeEmail();
   };
 
-  if (status === ACCOUNT_STATUS.SIGNED_IN) return <Navigate to={nextPath} replace />;
+  if (isLeavingForAdmin) return <p role="status">{LEAVING_FOR_ADMIN_TEXT}</p>;
+  if (isSignedIn) return <Navigate to={nextPath} replace />;
 
   return (
     <div className="sign-in-page">

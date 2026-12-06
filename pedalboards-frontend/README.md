@@ -46,7 +46,7 @@ settings, so `.env.production` holds the values of every Pages deployment.
 | Variable            | What it holds                        | Development             |
 |---------------------|--------------------------------------|-------------------------|
 | `VITE_CORE_SERVICE` | Address of the API, empty for the origin of the site | `http://localhost:8080` |
-| `VITE_BACKEND`      | Address of the CMS, which the account menu of the owner opens; empty to leave it out | `http://localhost:3002` |
+| `VITE_BACKEND`      | Address of the CMS, which the account menu of the owner opens, and whose pages the sign-in page goes back to; empty to leave it out | `http://localhost:3002` |
 | `VITE_TURNSTILE_SITE_KEY` | Public key of the Turnstile check of the sign-in page; empty to run none | `1x00000000000000000000BB`, a test key that always passes |
 
 - The code reads them with `Env.get('core_service')`, `Env.get('backend')` and

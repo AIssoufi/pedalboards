@@ -4,6 +4,9 @@ export const PAGE_NAME = 'Sign in';
 /** Short line above the heading. */
 export const EYEBROW_TEXT = 'Your account';
 
+/** Text of the page while a visitor already signed in leaves for the admin, which sent them here */
+export const LEAVING_FOR_ADMIN_TEXT = 'Opening the admin…';
+
 /** Lines of the heading, each on its own line on wide screens. */
 export const HEADING_LINES = Object.freeze(['Your boards,', 'on every stage.']);
 

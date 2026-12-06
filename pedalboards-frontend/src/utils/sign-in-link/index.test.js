@@ -1,4 +1,9 @@
-import { buildSignInHref, buildSignInHrefFrom, readNextPath } from '.';
+import {
+  buildSignInHref, buildSignInHrefFrom, isAdminAddress, readNextPath
+} from '.';
+
+// The admin of the tests, as .env.test names it
+const ADMIN_PAGE = 'http://localhost:3002/plugins/abgate/edit';
 
 describe('readNextPath', () => {
   it.each([
@@ -28,6 +33,32 @@ describe('readNextPath', () => {
 
   it('keeps a page whose name starts like the sign-in page', () => {
     expect(readNextPath('?next=%2Fsignintro')).toBe('/signintro');
+  });
+
+  it('keeps a page of the admin, which shares the session', () => {
+    expect(readNextPath(`?next=${encodeURIComponent(ADMIN_PAGE)}`)).toBe(ADMIN_PAGE);
+  });
+});
+
+describe('isAdminAddress', () => {
+  it.each([ADMIN_PAGE, 'http://localhost:3002', 'http://localhost:3002/plugins?page=2'])('accepts %j', (value) => {
+    expect(isAdminAddress(value)).toBe(true);
+  });
+
+  it.each([
+    'https://localhost:3002/plugins',
+    'http://localhost:3001/plugins',
+    'http://localhost:30022/plugins',
+    'http://localhost.other.site:3002/plugins',
+    'javascript:alert(1)',
+    '/plugins',
+    `http://localhost:3002/${'a'.repeat(2000)}`,
+    '',
+    undefined,
+    null,
+    42
+  ])('refuses %j', (value) => {
+    expect(isAdminAddress(value)).toBe(false);
   });
 });
 
