@@ -1,0 +1,107 @@
+// A card of the main column, its title and count on one line above the table
+.change-table {
+  padding: 20px 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  thead th {
+    padding: 0 0 10px;
+    color: var(--pb-muted);
+    border-bottom: 1px solid var(--pb-line);
+    font-family: var(--pb-font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  // The column of the names, narrower than the values
+  thead th:first-child {
+    width: 24%;
+  }
+
+  tbody th,
+  tbody td {
+    padding: 12px 12px 12px 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--pb-line-soft);
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody th {
+    color: var(--pb-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  tbody td:last-child {
+    padding-right: 0;
+  }
+}
+
+.change-table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.change-table-count {
+  color: var(--pb-muted);
+  font-size: 13px;
+}
+
+// Each value in a tinted box: the former one struck through, the proposed one in the color of a
+// passing check
+.change-table-now,
+.change-table-proposed {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--pb-radius-field);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.change-table-now {
+  color: var(--pb-muted);
+  background-color: var(--pb-danger-bg);
+  text-decoration: line-through;
+}
+
+.change-table-proposed {
+  color: var(--pb-text);
+  background-color: var(--pb-ok-bg);
+}
+
+// A new plugin has nothing on the site: its values need no tint
+table[data-kind='new'] .change-table-proposed {
+  padding: 0;
+  background-color: transparent;
+}
+
+.change-table-empty {
+  margin: 12px 0 0;
+  color: var(--pb-muted);
+}

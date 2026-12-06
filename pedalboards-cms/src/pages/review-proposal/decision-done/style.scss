@@ -1,0 +1,36 @@
+// A card of the side column, its title in the color of the outcome
+.decision-done {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  h2 {
+    margin: 0;
+    color: var(--pb-ok);
+    font-size: 18px;
+    font-weight: 600;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: var(--pb-text-2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  &[data-decision='ask_changes'] h2 {
+    color: var(--pb-info);
+  }
+
+  &[data-decision='reject'] h2 {
+    color: var(--pb-danger-text);
+  }
+}

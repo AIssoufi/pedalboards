@@ -61,8 +61,25 @@ describe('usePendingCount', () => {
     expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('asks nothing when it is not enabled', () => {
+  it('loads it again after a decision, on the same page', async () => {
+    answerCounts();
+    const { result } = renderAt({ isEnabled: true });
+    await waitFor(() => expect(result.current).toBe(3));
+
+    answerCounts({ pending: 2 });
+    act(() => {
+      window.dispatchEvent(new Event('pedalboards:review-decided'));
+    });
+
+    await waitFor(() => expect(result.current).toBe(2));
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks nothing when it is not enabled, even after a decision', () => {
     const { result } = renderAt({ isEnabled: false });
+    act(() => {
+      window.dispatchEvent(new Event('pedalboards:review-decided'));
+    });
 
     expect(result.current).toBe(0);
     expect(globalThis.fetch).not.toHaveBeenCalled();

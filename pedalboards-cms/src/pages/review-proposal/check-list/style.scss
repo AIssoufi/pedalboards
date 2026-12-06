@@ -1,0 +1,47 @@
+// A card of the main column, its lines one below the other
+.check-list {
+  padding: 20px 22px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-card);
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// The icon in the color of the status, the text in the color of the page
+.check-list-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+
+  &[data-status='pass'] .line-icon {
+    color: var(--pb-ok);
+  }
+
+  &[data-status='fail'] {
+    color: var(--pb-accent-text);
+  }
+
+  &[data-status='none'] {
+    color: var(--pb-muted);
+  }
+}
+
+.check-list-empty {
+  margin: 12px 0 0;
+  color: var(--pb-muted);
+}

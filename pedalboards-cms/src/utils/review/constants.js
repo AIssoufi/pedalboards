@@ -34,6 +34,12 @@ export const PROPOSAL_KIND_LABELS = Object.freeze({
 /** Statuses of an automatic check, as the API names them: `none` has nothing to check */
 export const CHECK_STATUSES = Object.freeze({ pass: 'pass', fail: 'fail', none: 'none' });
 
+/**
+ * Event of the window that a saved decision sends, so that the count of the proposals waiting
+ * loads again without a change of page
+ */
+export const REVIEW_DECIDED_EVENT = 'pedalboards:review-decided';
+
 /** Start of the title of an update, before the name of its plugin */
 export const UPDATE_TITLE_START = 'Changes to ';
 

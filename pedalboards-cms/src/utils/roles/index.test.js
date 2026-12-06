@@ -1,5 +1,7 @@
 // Utils
-import { isOwner, toHomePath, usesAuthorSpace } from '.';
+import {
+  isOwner, toHomePath, toRoleText, usesAuthorSpace
+} from '.';
 
 const OWNER = { id: 'member-1', role: 'owner' };
 const AUTHOR = { id: 'member-2', role: 'author' };
@@ -33,4 +35,17 @@ describe('toHomePath', () => {
   it.each([AUTHOR, MEMBER, null])('sends %j to their own plugins', member => {
     expect(toHomePath(member)).toBe('/my-plugins');
   });
+});
+
+describe('toRoleText', () => {
+  it.each([['owner', 'Owner'], ['author', 'Plugin author'], ['member', 'Member']])('names the role %s', (role, text) => {
+    expect(toRoleText(role)).toBe(text);
+  });
+
+  it.each([['an unknown role', 'admin'], ['no role', undefined], ['a property of objects', 'toString'], ['a number', 1]])(
+    'gives an empty text for %s',
+    (title, role) => {
+      expect(toRoleText(role)).toBe('');
+    }
+  );
 });

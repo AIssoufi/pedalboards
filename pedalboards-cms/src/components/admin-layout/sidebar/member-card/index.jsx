@@ -6,7 +6,9 @@ import { LINE_ICONS } from '../../../line-icon/constants';
 import { NO_NAME_TEXT } from './constants';
 
 // Utils
-import { readCardName, toInitials, toRoleText } from './utils';
+import { readCardName } from './utils';
+import { toInitials } from '../../../../utils/initials';
+import { toRoleText } from '../../../../utils/roles';
 
 // Style
 import './style.scss';
