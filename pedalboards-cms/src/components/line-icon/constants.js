@@ -10,6 +10,8 @@ export const LINE_ICONS = Object.freeze({
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
   /** A plus: add a plugin */
   plus: 'M12 5v14M5 12h14',
+  /** A plug, for the plugins of an author */
+  plug: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4',
   /** An arrow out of a box: a link that leaves the admin */
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   /** An arrow out of a door: sign out */

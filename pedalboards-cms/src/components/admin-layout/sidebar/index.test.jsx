@@ -12,11 +12,15 @@ const OWNER = {
   id: 'member-1', email: 'ada@example.com', name: '', role: 'owner'
 };
 
-const ROUTES = [{ path: '*', element: <Sidebar member={OWNER} /> }];
+const AUTHOR = {
+  id: 'member-2', email: 'lea@example.com', name: 'Léa Martin', role: 'author'
+};
 
-// Renders the side bar on a page, and gives a function that moves it to another page
-const renderSidebarAt = path => {
-  const router = createMemoryRouter(ROUTES, { initialEntries: [path] });
+// Renders the side bar of a member, the owner by default, on a page, and gives a function that
+// moves it to another page
+const renderSidebarAt = (path, member = OWNER) => {
+  const routes = [{ path: '*', element: <Sidebar member={member} /> }];
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
   const view = render(<RouterProvider router={router} />);
   const goTo = nextPath => act(() => router.navigate(nextPath));
 
@@ -68,6 +72,33 @@ describe('Sidebar', () => {
     ['/plugins/gate/edit', []]
   ])('marks the link of the page %s as current', (path, currentLinks) => {
     const { container } = renderSidebarAt(path);
+
+    expect(readCurrentLinks(container)).toEqual(currentLinks);
+  });
+
+  it.each([
+    ['an author', AUTHOR],
+    ['a member', { ...AUTHOR, role: 'member' }]
+  ])('gives %s the author space', (title, member) => {
+    const { container } = renderSidebarAt('/my-plugins', member);
+    const brand = container.querySelector('.sidebar-brand');
+
+    expect(brand.textContent).toBe('PedalboardsAuthor');
+    expect(brand.getAttribute('href')).toBe('/my-plugins');
+    expect(container.querySelector('nav').getAttribute('aria-label')).toBe('Author space');
+    expect(readLinks(container)).toEqual([
+      { text: 'My plugins', href: '/my-plugins' },
+      { text: 'Propose a plugin', href: '/my-plugins/new' },
+      { text: 'View the site', href: 'http://localhost:3001' }
+    ]);
+  });
+
+  it.each([
+    ['/my-plugins', ['My plugins']],
+    ['/my-plugins/new', ['Propose a plugin']],
+    ['/my-plugins/proposals/4b0c', []]
+  ])('marks the link of the author page %s as current', (path, currentLinks) => {
+    const { container } = renderSidebarAt(path, AUTHOR);
 
     expect(readCurrentLinks(container)).toEqual(currentLinks);
   });

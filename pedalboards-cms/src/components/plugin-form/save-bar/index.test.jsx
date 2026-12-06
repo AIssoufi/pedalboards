@@ -52,4 +52,17 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: 'Save changes' }).getAttribute('aria-disabled'))
       .toBe('false');
   });
+
+  it('takes the text of the button and the address of Cancel of another space', () => {
+    renderBar({ isNew: true, submitText: 'Send for review', cancelTo: '/my-plugins' });
+
+    expect(screen.getByRole('button', { name: 'Send for review' }).getAttribute('type')).toBe('submit');
+    expect(screen.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe('/my-plugins');
+  });
+
+  it.each(['', null, 3])('keeps the default text of the button for %p', submitText => {
+    renderBar({ isNew: true, submitText });
+
+    expect(screen.getByRole('button', { name: 'Create plugin' })).toBeTruthy();
+  });
 });

@@ -1,0 +1,24 @@
+// The title, then the state of the loading, its error, or why the form cannot open
+.author-page-status {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+.author-page-status-loading,
+.author-page-status-missing {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.author-page-status-missing a {
+  color: var(--pb-accent-text);
+}

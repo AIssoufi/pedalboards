@@ -1,5 +1,5 @@
 // Dependencies
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, RouterProvider, useOutletContext } from 'react-router';
 import { fireEvent } from '@testing-library/react';
 
 // Services
@@ -14,9 +14,16 @@ import AdminLayout from '.';
 
 vi.mock('../../utils/site-sign-in', async importOriginal => ({ ...await importOriginal(), leaveAdminFor: vi.fn() }));
 
+// Page that shows the role of the member that the frame gives its outlet
+const RoutePage = () => {
+  const { member } = useOutletContext();
+
+  return <h1>{member.role === 'owner' ? 'Page of the route' : `Page of the route for ${member.role}`}</h1>;
+};
+
 const ROUTES = [{
   element: <AdminLayout />,
-  children: [{ path: '/plugins', element: <h1>Page of the route</h1> }]
+  children: [{ path: '/plugins', element: <RoutePage /> }]
 }];
 
 const OWNER = {
@@ -69,12 +76,20 @@ describe('AdminLayout', () => {
   it.each([
     ['an author', 'author'],
     ['a member', 'member']
-  ])('keeps %s out of the pages of the owner', async (title, role) => {
+  ])('gives %s the author space, with the member in the outlet', async (title, role) => {
     vi.spyOn(MemberService, 'getSignedInMember').mockResolvedValue({ data: { ...OWNER, role } });
+    const { container } = await renderLayout();
+
+    expect(container.querySelector('.sidebar-badge').textContent).toBe('Author');
+    expect(container.querySelector('.admin-main').textContent).toBe(`Page of the route for ${role}`);
+  });
+
+  it('keeps an account of an unknown role out', async () => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockResolvedValue({ data: { ...OWNER, role: 'reviewer' } });
     const { getByRole, queryByText } = await renderLayout();
 
     expect(getByRole('heading', { level: 1 }).textContent).toBe('This account cannot open the admin');
-    expect(queryByText('Page of the route')).toBeNull();
+    expect(queryByText(/Page of the route/)).toBeNull();
   });
 
   it('tells a suspended account why it cannot open the admin', async () => {

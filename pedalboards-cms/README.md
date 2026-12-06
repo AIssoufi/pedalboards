@@ -1,6 +1,7 @@
 # pedalboards-cms
 
-The admin app of the plugins: it creates, edits and deletes them, with their image. React 19 and
+The admin app of the plugins: the owner creates, edits and deletes them, with their image, and
+members propose theirs in the author space. React 19 and
 the data router of React Router 8, built with Vite and tested with Vitest (decision records
 [0015](../docs/decisions/0015-the-admin-on-vite-and-react-19.md) and
 [0016](../docs/decisions/0016-data-router-in-the-admin.md)). Cloudflare Pages deploys it from
@@ -35,7 +36,7 @@ runs against the local API.
 
 ## Pages
 
-Every page shows the side bar: the links to the plugins, to the form that adds one and to the site,
+Every page shows the side bar: the links to the pages of the space of the member and to the site,
 then who is signed in, the Sign out button and the theme button of the site. On a computer it stays
 in view while the page scrolls. On a phone, the side bar becomes a bar at the top, whose Menu
 button shows the rest.
@@ -45,10 +46,13 @@ button shows the rest.
   meanwhile.
 - A person signed out leaves at once for the sign-in of the site, `/signin?next=<the admin page>`,
   which comes back to that page once signed in.
-- An account of another role than the owner, or a suspended one, gets a screen that says why, with
-  a link to the site and Sign out. When the API gives no answer, the screen offers to try again.
-- The card of the side bar shows the initials and the name of the owner, or their email until they
-  set a name, and the role "Owner".
+- The owner gets the space of the catalogue, under the badge "Admin". A member or an author gets
+  the author space, under the badge "Author" ([decision
+  record](../docs/decisions/0017-member-accounts-and-plugin-authors.md)). An account of another
+  role, or a suspended one, gets a screen that says why, with a link to the site and Sign out.
+  When the API gives no answer, the screen offers to try again.
+- The card of the side bar shows the initials and the name of the member, or their email until
+  they set a name, and their role: "Owner", "Plugin author" or "Member".
 - Sign out ends the session of the site and of the admin, then opens the site. When the API cannot
   end it, the admin stays and says so.
 
@@ -57,6 +61,13 @@ button shows the rest.
 | `/plugins` | The counts of the catalogue and the state of the API, then the plugins, 10 a page |
 | `/plugins/new` | The form that creates a plugin, with two sample controls and a required picture |
 | `/plugins/:id/edit` | The same form, filled with the plugin, with an optional picture |
+| `/my-plugins` | The plugins of a member or an author and their proposals, with where each stands |
+| `/my-plugins/new` | The form that proposes a plugin, with a required picture |
+| `/my-plugins/:id/changes` | The form that proposes changes to a live plugin of the member |
+| `/my-plugins/proposals/:submissionId` | An open proposal, which the member fixes and sends again |
+
+The first four routes are the space of the owner, the others the author space. Each space leads
+the other roles to its first page: `/plugins` for the owner, `/my-plugins` for anyone else.
 
 The search of the list finds a text in the title, the name, the brand or the id of the plugins. It
 searches as you type and keeps the search and the page in the address, such as
@@ -76,8 +87,29 @@ name that gives the id of another plugin says so, with a link to its form. While
 an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
-Any other address leads to `/plugins`. Saved without a new picture, an edited plugin keeps its
-own, as it keeps the fields of its author that the form does not show.
+Any other address leads to the first page of the space of the member. Saved without a new
+picture, an edited plugin keeps its own, as it keeps the fields of its author that the form does
+not show.
+
+### Author space
+
+`/my-plugins` reads `GET /api/me/submissions` and shows a card for each live plugin of the member,
+with its open update if it has one, then a card for each other proposal: the ones that wait for
+the member first, the rejected ones last. A card shows the picture, the status ("Live", "In
+review", "Changes requested" or "Rejected"), where it stands, such as "Live since 14 November.
+Update sent 2 days ago: description.", and the note of the owner. Its actions open the page of a
+live plugin on the site, propose changes, view a proposal or fix it and send it again, and
+withdraw a proposal in review or delete a rejected one, after a dialog. A member without a plugin
+gets an invitation to propose one.
+
+The form of a proposal is the form of the plugin, without the delete. It sends a new plugin, whose
+id follows its name until the owner approves it, or the changes to a live plugin, whose id stays;
+the API keeps only the fields that changed. A proposal that the owner sent back shows their note
+above the form. Once sent, the form leads back to `/my-plugins` with a toast. The address of the
+changes to a plugin whose update is already open leads to that proposal, since a plugin has one
+open proposal at most. The picture of a proposal comes from the API, to the member alone.
+
+### Loading and errors
 
 While a page of the list without rows loads, grey rows hold the place of the plugins and the
 count says it loads. When the API gives no answer, or a gateway answers 502, 503 or 504, the
@@ -90,7 +122,7 @@ name of the plugin takes the focus. Any other failed request shows the message o
 The CMS shares the design of the site: its fonts, the tokens of
 [`tokens.css`](../pedalboards-frontend/src/styles/tokens.css), its theme button and its favicon,
 with the dark and the light theme that the site keeps in `localStorage`. It adds the colors of
-the delete actions, the errors and the confirmations in
+the delete actions, the errors, the confirmations and the proposals sent back for changes in
 [`src/styles/tokens-admin.css`](src/styles/tokens-admin.css).
 
 ## Scripts

@@ -48,13 +48,16 @@ describe('toFailedSession', () => {
 });
 
 describe('canOpenAdmin', () => {
-  it('lets the owner in', () => {
-    expect(canOpenAdmin(LEA)).toBe(true);
+  it.each([
+    ['the owner', LEA],
+    ['an author', { ...LEA, role: 'author' }],
+    ['a member', { ...LEA, role: 'member' }]
+  ])('lets %s in', (title, member) => {
+    expect(canOpenAdmin(member)).toBe(true);
   });
 
   it.each([
-    ['an author', { ...LEA, role: 'author' }],
-    ['a member', { ...LEA, role: 'member' }],
+    ['an unknown role', { ...LEA, role: 'admin' }],
     ['no member', null],
     ['a member without a role', {}]
   ])('keeps %s out', (title, member) => {

@@ -12,19 +12,13 @@ import useMenu from './hooks/useMenu';
 
 // Constants
 import {
-  ADMIN_BADGE,
-  BRAND_NAME,
-  MENU_BUTTON_TEXT,
-  MENU_ID,
-  NAV_LINKS,
-  NAVIGATION_LABEL,
-  VIEW_SITE_TEXT
+  AUTHOR_SPACE, BRAND_NAME, MENU_BUTTON_TEXT, MENU_ID, OWNER_SPACE, VIEW_SITE_TEXT
 } from './constants';
 import { LINE_ICONS } from '../../line-icon/constants';
-import { PLUGINS_PATH } from '../../../utils/admin-paths/constants';
 
 // Utils
 import { Env } from '../../../utils';
+import { isOwner, toHomePath } from '../../../utils/roles';
 
 // Style
 import './style.scss';
@@ -35,9 +29,10 @@ import './style.scss';
  */
 
 /**
- * Side bar of every page of the admin: the logo, the links to its pages and to the site, then who
- * is signed in, the sign-out button and the theme button. On a phone it becomes a bar at the top,
- * whose menu button shows the rest.
+ * Side bar of every page of the admin: the logo, the links to the pages of the space of the member
+ * and to the site, then who is signed in, the sign-out button and the theme button. The owner gets
+ * the space of the catalogue; a member or an author gets the author space. On a phone it becomes a
+ * bar at the top, whose menu button shows the rest.
  *
  * @param {SidebarProps} props
  * @returns {import('react').ReactElement} The side bar.
@@ -45,14 +40,15 @@ import './style.scss';
 const Sidebar = ({ member = null }) => {
   const { isOpen, toggle } = useMenu();
   const siteUrl = Env.get('frontend');
+  const { badge, navigationLabel, links } = isOwner(member) ? OWNER_SPACE : AUTHOR_SPACE;
 
   return (
     <aside className="sidebar">
       <div className="sidebar-top">
-        <NavLink to={PLUGINS_PATH} className="sidebar-brand">
+        <NavLink to={toHomePath(member)} className="sidebar-brand">
           <span className="sidebar-brand-led" aria-hidden="true" />
           {BRAND_NAME}
-          <span className="sidebar-badge">{ADMIN_BADGE}</span>
+          <span className="sidebar-badge">{badge}</span>
         </NavLink>
         <button
           type="button"
@@ -66,8 +62,10 @@ const Sidebar = ({ member = null }) => {
         </button>
       </div>
       <div id={MENU_ID} className="sidebar-menu" data-open={isOpen}>
-        <nav className="sidebar-nav" aria-label={NAVIGATION_LABEL}>
-          {NAV_LINKS.map(({ to, text, iconPath, end }) => (
+        <nav className="sidebar-nav" aria-label={navigationLabel}>
+          {links.map(({
+            to, text, iconPath, end
+          }) => (
             <NavLink key={to} to={to} end={end} className="sidebar-link">
               <LineIcon path={iconPath} />
               {text}
