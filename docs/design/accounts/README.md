@@ -62,6 +62,10 @@ These win over the rest of this brief and over the screenshots.
     else will find no page at its link. Its author gets an email with your reason and the address
     to appeal.", the field "Reason, sent to the author", then "Hide this board" and "Cancel".
     "Suspend" in the admin follows it, with "Reason, sent to the member".
+  - C4, a hidden board on My pedalboards: the red of the error tokens stays, as a hidden board is
+    a sanction, marked as a suspension is. The label "Hidden by the owner" takes the place of the
+    Private / Public pill, at its size. The name of every card keeps one line, cut with an
+    ellipsis when it is too long, and shows whole on hover.
 
 ## What is in the package
 

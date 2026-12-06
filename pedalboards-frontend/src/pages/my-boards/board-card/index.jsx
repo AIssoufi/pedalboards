@@ -95,7 +95,7 @@ const BoardCard = ({
       <div className="board-card-body">
         <div className="board-card-top">
           <div className="board-card-titles">
-            <h2 id={titleId} className="board-card-name">{name}</h2>
+            <h2 id={titleId} className="board-card-name" title={name}>{name}</h2>
             <p className="board-card-meta">{buildBoardMeta({ board: board ?? {}, now: now ?? new Date() })}</p>
           </div>
           {isHidden ? (
