@@ -9,6 +9,7 @@
 	// and those of the admin host, so that the admin calls the API on its own origin (decision 0014)
 	"routes": [
 		{ "pattern": "pedalboards.issoufi.fr/api/*", "zone_name": "issoufi.fr" },
+		{ "pattern": "pedalboards.issoufi.fr/b/*", "zone_name": "issoufi.fr" },
 		{ "pattern": "admin.pedalboards.issoufi.fr/api/*", "zone_name": "issoufi.fr" }
 	],
 	"workers_dev": false,

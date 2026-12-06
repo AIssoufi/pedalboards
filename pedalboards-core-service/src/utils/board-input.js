@@ -2,6 +2,8 @@
 // returns the value that the database keeps, or throws an InvalidInputError that the API answers
 // with a 400.
 import {
+	BOARD_SLUG_ALPHABET,
+	BOARD_SLUG_LENGTH,
 	MAX_BOARD_DESCRIPTION_LENGTH,
 	MAX_BOARD_NAME_LENGTH,
 	MAX_BOARD_PEDALS,
@@ -16,6 +18,9 @@ const CONTROL_CHARACTERS = /\p{Cc}/u;
 
 /** Control characters other than the line break, which a description may not hold */
 const CONTROL_CHARACTERS_BUT_LINE_BREAK = /(?!\n)\p{Cc}/u;
+
+/** A slug of a public page: BOARD_SLUG_LENGTH letters of BOARD_SLUG_ALPHABET, and nothing else */
+const BOARD_SLUG_PATTERN = new RegExp(`^[${BOARD_SLUG_ALPHABET}]{${BOARD_SLUG_LENGTH}}$`);
 
 /** Fields of a pedalboard that a change may hold */
 const CHANGEABLE_FIELDS = ['name', 'pedals', 'description', 'isPublic'];
@@ -39,6 +44,15 @@ export const isPluginId = value => {
 	const isText = typeof value === 'string' && value.trim() !== '';
 	return isText && value.length <= MAX_PLUGIN_ID_LENGTH && !CONTROL_CHARACTERS.test(value);
 };
+
+/**
+ * Tells whether a value can be the slug of the public page of a pedalboard, as createBoardSlug
+ * draws them, so that no other text reaches the database.
+ *
+ * @param {unknown} value - Value to check, such as a parameter of the path.
+ * @returns {boolean} Whether it is such a slug.
+ */
+export const isBoardSlug = value => typeof value === 'string' && BOARD_SLUG_PATTERN.test(value);
 
 /**
  * Reads the name of a pedalboard: 1 to 60 characters once its surrounding spaces are removed,

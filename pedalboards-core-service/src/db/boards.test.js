@@ -1,9 +1,13 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER } from '../constants.js';
+import {
+	BOARD_SLUG_ALPHABET, BOARD_SLUG_LENGTH, MAX_BOARDS_PER_MEMBER, MAX_OTHER_PUBLIC_BOARDS
+} from '../constants.js';
 import { DatabaseError, LimitReachedError } from '../errors.js';
-import { createBoard, createBoardSlug, deleteBoard, importBoards, listBoards, updateBoard } from './boards.js';
+import {
+	createBoard, createBoardSlug, deleteBoard, findPublicBoard, importBoards, listBoards, updateBoard
+} from './boards.js';
 
 const { DB: db } = env;
 
@@ -208,5 +212,78 @@ describe('importBoards', () => {
 
 	it('wraps a failure of D1', async () => {
 		await expect(importBoards({ db: failingDb, userId: USER_ID, boards: IMPORTED })).rejects.toThrow(DatabaseError);
+	});
+});
+
+describe('findPublicBoard', () => {
+	/**
+	 * Stores a pedalboard as the migration keeps it.
+	 *
+	 * @param {Object} params
+	 * @param {string} params.id - Id of the board.
+	 * @param {string} [params.userId] - Id of its member, the first one by default.
+	 * @param {string} params.slug - Slug of its page.
+	 * @param {boolean} [params.isPublic] - Whether its page is public; true by default.
+	 * @param {number} [params.minutes] - Minutes after CREATED_AT of its last change; 1 by default.
+	 * @param {Array<{ id: string, isOn: boolean }>} [params.pedals] - Its chain; CHAIN by default.
+	 */
+	const storeBoard = ({ id, userId = USER_ID, slug, isPublic = true, minutes = 1, pedals = CHAIN }) => db
+		.prepare(`INSERT INTO boards (id, userId, name, pedals, description, isPublic, slug, createdAt, updatedAt)
+			VALUES (?, ?, ?, ?, 'A gate, then a filter.', ?, ?, ?, ?)`)
+		.bind(id, userId, `Rig ${id}`, JSON.stringify(pedals), isPublic ? 1 : 0, slug, CREATED_AT, minutesLater(minutes).toISOString())
+		.run();
+
+	it('gives the board, the display name of its author and their other public boards, the last changed first', async () => {
+		await storeBoard({ id: 'shown', slug: 'shownshownsh', minutes: 2 });
+		await storeBoard({ id: 'older', slug: 'olderolderol', minutes: 1, pedals: [CHAIN[0]] });
+		await storeBoard({ id: 'newer', slug: 'newernewerne', minutes: 3, pedals: [] });
+		await storeBoard({ id: 'hidden', slug: 'hiddenhidden', isPublic: false });
+		await storeBoard({ id: 'stranger', userId: OTHER_USER_ID, slug: 'strangerstra' });
+
+		expect(await findPublicBoard({ db, slug: 'shownshownsh' })).toEqual({
+			slug: 'shownshownsh',
+			name: 'Rig shown',
+			description: 'A gate, then a filter.',
+			pedals: CHAIN,
+			updatedAt: minutesLater(2).toISOString(),
+			author: { name: 'Léa' },
+			otherBoards: [
+				{ slug: 'newernewerne', name: 'Rig newer', pedalCount: 0 },
+				{ slug: 'olderolderol', name: 'Rig older', pedalCount: 1 }
+			]
+		});
+	});
+
+	it(`lists ${MAX_OTHER_PUBLIC_BOARDS} other boards at most`, async () => {
+		await storeBoard({ id: 'shown', slug: 'shownshownsh' });
+		await Promise.all(Array.from({ length: MAX_OTHER_PUBLIC_BOARDS + 2 }, (_, index) => storeBoard({
+			id: `other-${index}`, slug: `otherboard${String(index).padStart(2, '2')}`, minutes: index + 2
+		})));
+
+		const { otherBoards } = await findPublicBoard({ db, slug: 'shownshownsh' });
+
+		expect(otherBoards).toHaveLength(MAX_OTHER_PUBLIC_BOARDS);
+		expect(otherBoards[0].name).toBe(`Rig other-${MAX_OTHER_PUBLIC_BOARDS + 1}`);
+	});
+
+	it('gives an empty display name when the author set none', async () => {
+		await db.prepare("UPDATE users SET name = '' WHERE id = ?").bind(USER_ID).run();
+		await storeBoard({ id: 'shown', slug: 'shownshownsh' });
+
+		expect((await findPublicBoard({ db, slug: 'shownshownsh' })).author).toEqual({ name: '' });
+	});
+
+	it('reads a private board, an unknown slug and a board of a suspended member as none', async () => {
+		await storeBoard({ id: 'private', slug: 'privateprivt', isPublic: false });
+		await storeBoard({ id: 'suspended', userId: OTHER_USER_ID, slug: 'suspendedsus' });
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(OTHER_USER_ID).run();
+
+		expect(await findPublicBoard({ db, slug: 'privateprivt' })).toBeNull();
+		expect(await findPublicBoard({ db, slug: 'suspendedsus' })).toBeNull();
+		expect(await findPublicBoard({ db, slug: 'unknownunkno' })).toBeNull();
+	});
+
+	it('throws a DatabaseError when D1 fails', async () => {
+		await expect(findPublicBoard({ db: failingDb, slug: 'shownshownsh' })).rejects.toThrow(DatabaseError);
 	});
 });

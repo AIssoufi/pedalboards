@@ -285,6 +285,21 @@ export const BOARD_SLUG_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 /** Length of a public slug: 12 of 32 letters give 60 random bits */
 export const BOARD_SLUG_LENGTH = 12;
 
+/** Most other public pedalboards of the author that the page of a public board lists */
+export const MAX_OTHER_PUBLIC_BOARDS = 6;
+
+/**
+ * Start of the path of the page of a public pedalboard on the site, `/b/<slug>`, which the Worker
+ * serves with the Open Graph tags of the board (decision 0018)
+ */
+export const BOARD_PAGE_PATH_START = '/b/';
+
+/** Name of the site, which ends the title of each page as the site writes it */
+export const SITE_NAME = 'Pedalboards';
+
+/** Longest description of a link preview, in characters, past which it is cut at a word */
+export const MAX_PREVIEW_DESCRIPTION_LENGTH = 200;
+
 /** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 

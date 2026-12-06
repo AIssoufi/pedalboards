@@ -488,6 +488,21 @@ describe('routes outside the API', () => {
 	});
 });
 
+describe('the pages of the public pedalboards', () => {
+	it('serves /b/* itself, from the page of the site that Pages serves at the root', async () => {
+		// The page is made during the request, whose I/O the Workers runtime keeps to it
+		const readPage = vi.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response('<html><head><title>Pedalboards</title></head></html>'));
+
+		const response = await exports.default.fetch('https://pedalboards.issoufi.fr/b/unknownunkno');
+
+		expect(response.status).toBe(404);
+		expect(await response.text()).toBe('<html><head><title>Pedalboards</title></head></html>');
+		expect(readPage).toHaveBeenCalledTimes(1);
+		expect(String(readPage.mock.calls[0][0])).toBe('https://pedalboards.issoufi.fr/');
+	});
+});
+
 describe('the daily Cron Trigger', () => {
 	it('purges the expired sign-in data and keeps the rest', async () => {
 		const { DB: db } = env;

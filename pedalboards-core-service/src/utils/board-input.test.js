@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	BOARD_SLUG_LENGTH,
 	MAX_BOARD_DESCRIPTION_LENGTH,
 	MAX_BOARD_NAME_LENGTH,
 	MAX_BOARD_PEDALS,
@@ -10,6 +11,7 @@ import {
 } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import {
+	isBoardSlug,
 	isPluginId,
 	readBoardChanges,
 	readBoardDescription,
@@ -30,6 +32,29 @@ const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'c-autofilter', isOn: false }
  * @returns {Array<{ id: string, isOn: boolean }>} The chain.
  */
 const buildChain = count => Array.from({ length: count }, (_, index) => ({ id: `plugin-${index}`, isOn: true }));
+
+describe('isBoardSlug', () => {
+	it.each(['k7mq2x9pa4re', 'abcdefghijkm', '23456789wxyz'])('accepts "%s"', slug => {
+		expect(isBoardSlug(slug)).toBe(true);
+	});
+
+	it.each([
+		['a slug too short', 'k7mq2x9pa4r'],
+		['a slug too long', 'k7mq2x9pa4rez'],
+		['capitals', 'K7MQ2X9PA4RE'],
+		['a letter that reads alike, l', 'l7mq2x9pa4re'],
+		['a digit that reads alike, 0', '07mq2x9pa4re'],
+		['a slash', 'k7mq2x9pa4r/'],
+		['a trailing line break', 'k7mq2x9pa4re\n'],
+		['spaces', ' '.repeat(BOARD_SLUG_LENGTH)],
+		['an empty text', ''],
+		['a number', 123456789012],
+		['null', null],
+		['nothing', undefined]
+	])('refuses %s', (label, slug) => {
+		expect(isBoardSlug(slug)).toBe(false);
+	});
+});
 
 describe('isPluginId', () => {
 	it.each(['abgate', 'c-plate-versatile-plate-reverb', '5c0d2b8f', 'x'.repeat(MAX_PLUGIN_ID_LENGTH)])('accepts "%s"', id => {

@@ -5,6 +5,7 @@
 import { httpServerHandler } from 'cloudflare:node';
 import { env } from 'cloudflare:workers';
 
+import { isBoardPagePath, serveBoardPage } from './board-page.js';
 import { WORKER_SERVER_PORT } from './constants.js';
 import { purgeExpiredSignInData } from './db/purge.js';
 import { createWorkerApp, toAuthSettings } from './worker-app.js';
@@ -20,14 +21,17 @@ const httpHandler = httpServerHandler({ port: WORKER_SERVER_PORT });
 
 export default {
 	/**
-	 * Hands each request to the Express app.
+	 * Serves the pages of the public pedalboards with their Open Graph tags (decision 0018), and
+	 * hands every other request to the Express app.
 	 *
 	 * @param {Request} request - Request of a visitor.
 	 * @param {Object} workerEnv - Bindings of the Worker.
 	 * @param {ExecutionContext} context - Context of the request.
 	 * @returns {Promise<Response>} The answer of the app.
 	 */
-	fetch: (request, workerEnv, context) => httpHandler.fetch(request, workerEnv, context),
+	fetch: (request, workerEnv, context) => (isBoardPagePath(new URL(request.url).pathname)
+		? serveBoardPage({ request, db: env.DB })
+		: httpHandler.fetch(request, workerEnv, context)),
 
 	/**
 	 * Runs the daily Cron Trigger of wrangler.jsonc: deletes the sign-in data that no longer serves,
