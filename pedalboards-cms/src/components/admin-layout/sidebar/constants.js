@@ -11,9 +11,6 @@ export const ADMIN_BADGE = 'Admin';
 /** Name of the navigation landmark */
 export const NAVIGATION_LABEL = 'Admin';
 
-/** Visible text of the sign-out link */
-export const SIGN_OUT_TEXT = 'Sign out';
-
 /** Visible text of the button that opens the menu on a phone */
 export const MENU_BUTTON_TEXT = 'Menu';
 

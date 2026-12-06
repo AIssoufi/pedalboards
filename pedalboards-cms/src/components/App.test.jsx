@@ -1,5 +1,5 @@
 // Services
-import { PedalboardService } from '../services';
+import { MemberService, PedalboardService } from '../services';
 
 // Utils
 import { flushPromises, render } from '../test-utils';
@@ -10,6 +10,11 @@ import App from './App';
 const GATE = { _id: 'gate', name: 'Gate', categories: [], controlPorts: [] };
 
 const PLUGIN_PAGE = { data: [GATE], count: 1, currentPage: 1, numberPages: 1 };
+
+// The owner, signed in on the site
+const OWNER = {
+  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'owner'
+};
 
 // Renders the admin at an address, as a visit to it would
 const renderAt = async route => {
@@ -26,6 +31,7 @@ describe('App', () => {
   let view;
 
   beforeEach(() => {
+    vi.spyOn(MemberService, 'getSignedInMember').mockResolvedValue({ data: OWNER });
     vi.spyOn(PedalboardService, 'getPlugins').mockResolvedValue(PLUGIN_PAGE);
     vi.spyOn(PedalboardService, 'findPlugins').mockResolvedValue(PLUGIN_PAGE);
     vi.spyOn(PedalboardService, 'getPlugin').mockResolvedValue({ data: GATE });

@@ -201,14 +201,6 @@ describe('PedalboardService', () => {
     });
   });
 
-  describe('getSignedInOwner', () => {
-    it('asks the admin who is signed in', async () => {
-      await PedalboardService.getSignedInOwner();
-
-      expect(readSentRequest().url).toBe(`${SERVICE_URL}/api/admin/me`);
-    });
-  });
-
   describe('createPlugin', () => {
     it('posts the form to the admin plugins', async () => {
       const formData = new FormData();
