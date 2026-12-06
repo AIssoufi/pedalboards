@@ -1,5 +1,5 @@
 // Constants
-import { MY_BOARDS_PATHNAME, PLUGINS_PATHNAME } from '../../../constants/routes';
+import { ACCOUNT_SETTINGS_PATHNAME, MY_BOARDS_PATHNAME, PLUGINS_PATHNAME } from '../../../constants/routes';
 import { MEMBER_ROLES } from '../../../redux/account/constants';
 import { HEART_PATH } from '../../heart-icon/constants';
 import { FAVOURITES_ONLY_VALUE, FAVOURITES_PARAM } from '../../../utils/catalogue-query/constants';
@@ -47,6 +47,15 @@ export const BOARDS_ICON_PATH = 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0
 /** Plug of the Admin item, from the design. */
 export const ADMIN_ICON_PATH = 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4';
 
+/** Gear of the Account settings item, from the design: its hub, then its teeth. */
+export const SETTINGS_ICON_PATH = 'M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'
+  + 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21'
+  + 'a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1'
+  + 'a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8'
+  + 'l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1'
+  + 'a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9'
+  + 'a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z';
+
 /** Door and arrow of the Sign out item, from the design. */
 export const SIGN_OUT_ICON_PATH = 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3';
 
@@ -68,8 +77,8 @@ export const FAVOURITES_HREF = `${PLUGINS_PATHNAME}?${FAVOURITES_PARAM}=${FAVOUR
 
 /**
  * Items of the menu, in their order, before Sign out. Each page of the accounts adds its item
- * when it ships, so that no item leads to a missing page: Account settings (#296), My plugins
- * (#297) and Review queue (#298).
+ * when it ships, so that no item leads to a missing page: My plugins (#297), before Admin, and
+ * Review queue (#298), after it.
  *
  * @type {ReadonlyArray<AccountMenuItem>}
  */
@@ -82,6 +91,9 @@ export const MENU_ITEMS = Object.freeze([
   },
   {
     id: 'admin', label: 'Admin', iconPath: ADMIN_ICON_PATH, isExternal: true, roles: [MEMBER_ROLES.OWNER]
+  },
+  {
+    id: 'settings', label: 'Account settings', iconPath: SETTINGS_ICON_PATH, to: ACCOUNT_SETTINGS_PATHNAME
   }
 ]);
 

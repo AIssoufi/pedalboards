@@ -1,0 +1,38 @@
+@use '../../../styles/controls';
+
+.sign-in-methods-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sign-in-methods-button {
+  @include controls.secondary-button;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.sign-in-methods-always {
+  color: var(--pb-subtle);
+  font-size: 13px;
+}
+
+.sign-in-methods-error {
+  margin: 0;
+  color: var(--pb-error-text);
+  font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.sign-in-methods-mail {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

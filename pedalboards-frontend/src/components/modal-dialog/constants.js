@@ -15,3 +15,6 @@ export const CLOSE_ICON_PATH = 'M6 6l12 12M18 6L6 18';
 
 /** Side of the cross, in pixels. */
 export const CLOSE_ICON_SIZE = 14;
+
+/** Side of the icon before the title, in pixels, drawn in the box of the close icon. */
+export const TITLE_ICON_SIZE = 24;

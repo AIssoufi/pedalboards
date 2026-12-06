@@ -9,9 +9,8 @@ import { DEFAULT_NEXT_PATH } from '../../../../utils/sign-in-link/constants';
 import { LINK_REQUEST } from '../../constants';
 
 // Utils
-import {
-  buildSignInCallbacks, isProviderUrl, leaveForProvider, toRequestErrorMessage
-} from '../../utils';
+import { isProviderUrl, leaveForProvider } from '../../../../utils/provider-redirect';
+import { buildSignInCallbacks, toRequestErrorMessage } from '../../utils';
 
 // Check of a page without Turnstile: no token, which the API then does not ask for
 const getNoToken = async () => undefined;

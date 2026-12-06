@@ -1,9 +1,13 @@
+// Dependencies
+import { Link } from 'react-router';
+
 // Components
 import LegalPage from '../../components/legal-page';
 import StorageTable from './storage-table';
 
 // Constants
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, OWNER_NAME } from '../../constants/owner';
+import { ACCOUNT_SETTINGS_PATHNAME } from '../../constants/routes';
 import {
   CNIL_LABEL, CNIL_URL, LEDE_TEXT, PAGE_NAME, TURNSTILE_ADDENDUM_LABEL, TURNSTILE_ADDENDUM_URL,
   UPDATED_ON
@@ -128,8 +132,10 @@ const SECTIONS = [
     title: 'Your rights',
     content: (
       <p>
-        You can see, correct, download and delete your data from your account settings, or ask us
-        by email at {CONTACT_LINK}. You can also object to a use of your data, and complain to the
+        You can see, correct, download and delete your data from
+        {' '}
+        <Link to={ACCOUNT_SETTINGS_PATHNAME}>your account settings</Link>
+        , or ask us by email at {CONTACT_LINK}. You can also object to a use of your data, and complain to the
         CNIL (<a href={CNIL_URL}>{CNIL_LABEL}</a>) if you think we do not respect your rights.
       </p>
     )

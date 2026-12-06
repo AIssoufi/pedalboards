@@ -5,7 +5,7 @@ import {
 import { Link } from 'react-router';
 
 // Components
-import ProviderIcon from './provider-icon';
+import ProviderIcon from '../../../components/provider-icon';
 
 // Constants
 import { PRIVACY_PATHNAME, TERMS_PATHNAME } from '../../../constants/routes';

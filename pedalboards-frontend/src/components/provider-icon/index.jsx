@@ -1,6 +1,6 @@
 // Constants
-import { GITHUB_MARK_PATH } from '../../../../components/header/constants';
-import { SIGN_IN_PROVIDERS } from '../../../../services/constants';
+import { GITHUB_MARK_PATH } from '../header/constants';
+import { SIGN_IN_PROVIDERS } from '../../services/constants';
 import { GOOGLE_MARK_PARTS, PROVIDER_ICON_SIZE, PROVIDER_ICON_VIEW_BOX } from './constants';
 
 // Style

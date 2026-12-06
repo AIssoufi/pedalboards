@@ -1,0 +1,32 @@
+@use '../../../styles/controls';
+
+// Widest text of the goodbye
+$max-width: 560px;
+
+.account-deleted {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: $max-width;
+  padding-top: 48px;
+}
+
+.account-deleted-heading {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.account-deleted-text {
+  margin: 0;
+  color: var(--pb-text-3);
+}
+
+.account-deleted-back {
+  @include controls.primary-button;
+
+  margin-top: 8px;
+}

@@ -52,8 +52,9 @@ it('shows the name, the address and the role, then My pedalboards, Favourites an
   expect(getButton('Léa Martin').getAttribute('aria-controls')).toBe('account-menu');
   expect(screen.getByText('lea@example.com')).toBeDefined();
   expect(screen.getByText('Member')).toBeDefined();
-  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Sign out']);
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Account settings', 'Sign out']);
   expect(screen.getByRole('menuitem', { name: 'My pedalboards' }).getAttribute('href')).toBe('/me/boards');
+  expect(screen.getByRole('menuitem', { name: 'Account settings' }).getAttribute('href')).toBe('/me/settings');
   expect(screen.getByRole('menuitem', { name: 'Favourites' }).getAttribute('href'))
     .toBe('/plugins?favourites=only');
   expect(screen.getByRole('separator')).toBeDefined();
@@ -66,7 +67,7 @@ it('gives the owner amber initials and the admin', () => {
 
   expect(getButton('Issoufi ADAM').querySelector('.account-avatar').classList.contains('owner')).toBe(true);
   expect(screen.getByText('Owner')).toBeDefined();
-  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Sign out']);
+  expect(getItemNames()).toEqual(['My pedalboards', 'Favourites', 'Admin', 'Account settings', 'Sign out']);
   expect(screen.getByRole('menuitem', { name: 'Admin' }).getAttribute('href')).toBe(ADMIN_URL);
 });
 

@@ -21,6 +21,15 @@ export const AUTH_API_PATH = '/api/auth';
  */
 export const MEMBER_API_PATH = '/api/me';
 
+/**
+ * Route of the copy of the data of the member, a JSON file that the browser downloads from a
+ * plain link.
+ */
+export const MEMBER_EXPORT_PATH = `${MEMBER_API_PATH}/export`;
+
+/** Word that the request to delete the account repeats, as the member typed it to confirm. */
+export const DELETE_CONFIRMATION = 'DELETE';
+
 /** Header that carries the token of the Turnstile check of the sign-in link form. */
 export const CAPTCHA_HEADER = 'x-captcha-response';
 

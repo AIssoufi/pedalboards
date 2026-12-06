@@ -34,6 +34,9 @@ export const SIGN_IN_PATHNAME = '/signin';
 /** Path of the page that lists the pedalboards kept in the account of the member. */
 export const MY_BOARDS_PATHNAME = '/me/boards';
 
+/** Path of the settings of the account of the member: profile, sign-in methods, data, deletion. */
+export const ACCOUNT_SETTINGS_PATHNAME = '/me/settings';
+
 /** Start of the path of the page of a public pedalboard, which the slug of the board ends. */
 export const PUBLIC_BOARD_PATHNAME = '/b';
 

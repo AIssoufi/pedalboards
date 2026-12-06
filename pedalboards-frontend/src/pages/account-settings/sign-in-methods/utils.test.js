@@ -1,0 +1,77 @@
+import {
+  findMethod, readLinkError, toButtonText, toDisconnectErrorMessage, toProviderLabel
+} from './utils';
+import { LINK_ERRORS, MESSAGES } from './constants';
+
+const GITHUB = { id: 'link-1', providerId: 'github', accountId: '4242' };
+
+describe('findMethod', () => {
+  it('finds the account of a provider', () => {
+    expect(findMethod({ methods: [null, GITHUB], provider: 'github' })).toBe(GITHUB);
+  });
+
+  it.each([
+    ['another provider', [GITHUB], 'google'],
+    ['no method', [], 'github'],
+    ['a list that is not one', { 0: GITHUB }, 'github'],
+    ['no list', undefined, 'github']
+  ])('gives null for %s', (description, methods, provider) => {
+    expect(findMethod({ methods, provider })).toBeNull();
+  });
+});
+
+describe('readLinkError', () => {
+  it.each(Object.entries(LINK_ERRORS))('names the error %s', (code, message) => {
+    expect(readLinkError(code)).toBe(message);
+  });
+
+  it.each(['unable_to_link_account', 'toString', 'unknown'])('reads %j as a failed link', (code) => {
+    expect(readLinkError(code)).toBe(MESSAGES.LINK_FAILED);
+  });
+
+  it.each([null, undefined, '', '  ', 42])('gives no message for %j', (code) => {
+    expect(readLinkError(code)).toBe('');
+  });
+});
+
+describe('toDisconnectErrorMessage', () => {
+  it('asks to sign in again when the session is too old', () => {
+    expect(toDisconnectErrorMessage({ status: 403 })).toBe(MESSAGES.STALE_SESSION);
+  });
+
+  it.each([[{ status: 400 }], [{}], [undefined], [null]])('asks to try again after %j', (error) => {
+    expect(toDisconnectErrorMessage(error)).toBe(MESSAGES.DISCONNECT_FAILED);
+  });
+});
+
+describe('toProviderLabel', () => {
+  it.each([['github', 'GitHub'], ['google', 'Google']])('names %s', (provider, label) => {
+    expect(toProviderLabel(provider)).toBe(label);
+  });
+
+  it.each(['apple', '', undefined, null])('names %j as the account', (provider) => {
+    expect(toProviderLabel(provider)).toBe('The account');
+  });
+});
+
+describe('toButtonText', () => {
+  const ROW = { provider: 'github', label: 'GitHub' };
+
+  it.each([
+    [false, 'Connect'],
+    [true, 'Disconnect']
+  ])('gives the action of a row at rest, linked: %s', (isLinked, text) => {
+    expect(toButtonText({ busy: null, ...ROW, isLinked })).toBe(text);
+  });
+
+  it('keeps the action of a row while another one runs', () => {
+    expect(toButtonText({ busy: { provider: 'google', action: 'connect' }, ...ROW, isLinked: true })).toBe('Disconnect');
+  });
+
+  it.each([
+    ['connect', false, 'Opening GitHub…'],
+    ['disconnect', true, 'Disconnecting…']
+  ])('tells what runs in its row: %s', (action, isLinked, text) => {
+    expect(toButtonText({ busy: { provider: 'github', action }, ...ROW, isLinked })).toBe(text);
+  });
+});

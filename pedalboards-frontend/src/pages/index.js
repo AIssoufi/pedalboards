@@ -1,3 +1,4 @@
+import AccountSettings from './account-settings';
 import Board from './board';
 import Compare from './compare';
 import LegalNotice from './legal-notice';
@@ -11,6 +12,7 @@ import SignIn from './sign-in';
 import Terms from './terms';
 
 export {
+  AccountSettings,
   Board,
   Compare,
   LegalNotice,

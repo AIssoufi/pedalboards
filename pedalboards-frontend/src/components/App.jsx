@@ -6,6 +6,7 @@ import {
 
 // Components
 import {
+  AccountSettings,
   Board,
   Compare,
   LegalNotice,
@@ -27,6 +28,7 @@ import {
 
 // Constants
 import {
+  ACCOUNT_SETTINGS_PATHNAME,
   ANY_OTHER_ROUTE,
   BOARD_PATHNAME,
   COMPARE_PATHNAME,
@@ -64,6 +66,7 @@ const App = () => (
           <Route path={COMPARE_PATHNAME} element={<Compare />} />
           <Route path={SIGN_IN_PATHNAME} element={<SignIn />} />
           <Route path={MY_BOARDS_PATHNAME} element={<MyBoards />} />
+          <Route path={ACCOUNT_SETTINGS_PATHNAME} element={<AccountSettings />} />
           <Route path={PUBLIC_BOARD_ROUTE} element={<PublicBoard />} />
           <Route path={PRIVACY_PATHNAME} element={<Privacy />} />
           <Route path={TERMS_PATHNAME} element={<Terms />} />

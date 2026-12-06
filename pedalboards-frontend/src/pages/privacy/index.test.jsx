@@ -48,6 +48,15 @@ it('lists its seven sections, each linked from the list of the page', () => {
   titles.forEach(title => expect(screen.getByRole('region', { name: title })).toBeDefined());
 });
 
+it('sends the member to their account settings to use their rights', () => {
+  renderPage();
+
+  const rights = screen.getByRole('region', { name: 'Your rights' });
+
+  expect(within(rights).getByRole('link', { name: 'your account settings' }).getAttribute('href')).toBe('/me/settings');
+  expect(rights.textContent).toContain('delete your data from your account settings, or ask us by email');
+});
+
 it('names the owner and gives the published contact address', () => {
   renderPage();
 

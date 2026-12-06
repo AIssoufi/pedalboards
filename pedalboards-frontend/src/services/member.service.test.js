@@ -3,13 +3,16 @@ import { RequestError } from '../helpers/request.helper';
 import {
   addFavourite,
   createBoard,
+  deleteAccount,
   deleteBoard,
+  getProfile,
   importBoards,
   importFavourites,
   listBoards,
   listFavourites,
   removeFavourite,
-  updateBoard
+  updateBoard,
+  updateDisplayName
 } from './member.service';
 
 const CHAIN = [{ id: 'abgate', isOn: true }];
@@ -125,5 +128,38 @@ describe('the favourites of the member', () => {
     vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline'));
 
     await expect(addFavourite('abgate')).rejects.toBeInstanceOf(RequestError);
+  });
+});
+
+describe('the account of the member', () => {
+  const PROFILE = {
+    id: 'u1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+  };
+
+  it('reads the profile', async () => {
+    answerFetch({ body: { msg: 'ok', data: PROFILE } });
+
+    await expect(getProfile()).resolves.toEqual(PROFILE);
+    expect(readLastRequest()).toEqual({ url: '/api/me', method: 'GET', body: undefined });
+  });
+
+  it('changes the display name', async () => {
+    answerFetch({ body: { msg: 'ok', data: { ...PROFILE, name: 'Léa M.' } } });
+
+    await expect(updateDisplayName('Léa M.')).resolves.toMatchObject({ name: 'Léa M.' });
+    expect(readLastRequest()).toEqual({ url: '/api/me', method: 'PATCH', body: { name: 'Léa M.' } });
+  });
+
+  it('deletes the account, repeating the word of the confirmation', async () => {
+    answerFetch({ body: { msg: 'account deleted' } });
+
+    await expect(deleteAccount()).resolves.toBeUndefined();
+    expect(readLastRequest()).toEqual({ url: '/api/me', method: 'DELETE', body: { confirmation: 'DELETE' } });
+  });
+
+  it('rejects the deletion of the account of the owner', async () => {
+    answerFetch({ body: { msg: 'the account of the owner cannot be deleted' }, status: 403 });
+
+    await expect(deleteAccount()).rejects.toMatchObject({ status: 403 });
   });
 });

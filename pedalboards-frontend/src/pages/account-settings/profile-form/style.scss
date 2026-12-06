@@ -1,0 +1,105 @@
+@use '../../../styles/controls';
+
+// Side of the avatar and height of the field, from the design, and phone layout
+$avatar-size: 64px;
+$field-height: 44px;
+$narrow-max-width: 599px;
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+
+  @media (max-width: $narrow-max-width) {
+    gap: 12px;
+  }
+}
+
+.profile-form-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  border-radius: 50%;
+  color: var(--pb-on-avatar);
+  background-color: var(--pb-avatar);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.profile-form-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--pb-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.profile-form-input {
+  height: $field-height;
+  box-sizing: border-box;
+  padding: 0 12px;
+  color: var(--pb-text);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+
+  &[aria-invalid='true'] {
+    border-color: var(--pb-error-line);
+  }
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 16px;
+  }
+}
+
+.profile-form-hint {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 13px;
+}
+
+.profile-form-error {
+  margin: 0;
+  color: var(--pb-error-text);
+  font-size: 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.profile-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.profile-form-saved {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}
+
+.profile-form-save {
+  @include controls.primary-button;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}

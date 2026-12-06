@@ -1,6 +1,7 @@
 import { jsonResponse } from '../test-utils/fetch';
 import {
-  getSession, sendSignInLink, signOut, startSocialSignIn
+  getSession, linkSignInMethod, listSignInMethods, sendSignInLink, signOut, startSocialSignIn,
+  unlinkSignInMethod
 } from './account.service';
 
 const CALLBACKS = { callbackURL: '/board', errorCallbackURL: '/signin?next=%2Fboard' };
@@ -76,5 +77,35 @@ describe('signOut', () => {
 
     await expect(signOut()).resolves.toEqual({ success: true });
     expect(readLastRequest()).toMatchObject({ url: '/api/auth/sign-out', body: {} });
+  });
+});
+
+describe('the sign-in methods', () => {
+  it('lists them', async () => {
+    const methods = [{
+      id: 'link-1', providerId: 'github', accountId: '4242', createdAt: '2026-12-01T10:00:00.000Z'
+    }];
+    answerFetch(methods);
+
+    await expect(listSignInMethods()).resolves.toEqual(methods);
+    expect(window.fetch).toHaveBeenCalledWith('/api/auth/list-accounts', undefined);
+  });
+
+  it('starts the link of a provider, with the pages to come back to', async () => {
+    answerFetch({ url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1', redirect: true });
+    const callbacks = { callbackURL: '/me/settings', errorCallbackURL: '/me/settings' };
+
+    const answer = await linkSignInMethod({ provider: 'google', ...callbacks });
+
+    expect(answer.url).toContain('https://accounts.google.com/');
+    expect(readLastRequest()).toMatchObject({ url: '/api/auth/link-social', body: { provider: 'google', ...callbacks } });
+  });
+
+  it('unlinks one by the id of its link', async () => {
+    answerFetch({ status: true });
+
+    await unlinkSignInMethod('link-1');
+
+    expect(readLastRequest()).toMatchObject({ url: '/api/auth/unlink-account', body: { accountId: 'link-1' } });
   });
 });

@@ -51,7 +51,29 @@ const signOutAccount = createAsyncThunk(`${ACCOUNT_SLICE_NAME}/signOut`, async (
 const accountSlice = createSlice({
   name: ACCOUNT_SLICE_NAME,
   initialState,
-  reducers: {},
+  reducers: {
+    /**
+     * Shows the new display name of the member, once the API changed it. A blank name changes
+     * nothing, as the API refuses one.
+     *
+     * @param {AccountState} state - State of the session.
+     * @param {{ payload: string }} action - The new name.
+     */
+    memberRenamed: (state, action) => {
+      const name = typeof action.payload === 'string' ? action.payload.trim() : '';
+      const canRename = state.member !== null && name !== '';
+      if (canRename) state.member.name = name;
+    },
+    /**
+     * Forgets the member once the API deleted their account, which also ended their session.
+     *
+     * @param {AccountState} state - State of the session.
+     */
+    accountDeleted: (state) => {
+      state.member = null;
+      state.status = ACCOUNT_STATUS.SIGNED_OUT;
+    }
+  },
   extraReducers: (builder) => {
     builder
       .addCase(loadAccount.pending, (state) => {
@@ -81,7 +103,9 @@ const accountSlice = createSlice({
  */
 const selectAccount = rootState => rootState[ACCOUNT_SLICE_NAME];
 
+const { accountDeleted, memberRenamed } = accountSlice.actions;
+
 export {
-  initialState, loadAccount, selectAccount, signOutAccount
+  accountDeleted, initialState, loadAccount, memberRenamed, selectAccount, signOutAccount
 };
 export default accountSlice.reducer;
