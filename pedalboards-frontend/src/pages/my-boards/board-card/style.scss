@@ -122,6 +122,24 @@ $action-height: 40px;
   font-weight: 500;
 }
 
+.board-card-public-page {
+  @include controls.secondary-button;
+
+  gap: 6px;
+  height: $action-height;
+  padding: 0 14px;
+  background-color: transparent;
+  font-size: 14px;
+  font-weight: 500;
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+}
+
 .board-card-delete {
   @include controls.icon-button;
 

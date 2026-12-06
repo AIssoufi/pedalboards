@@ -1,5 +1,6 @@
 // Dependencies
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 // Components
 import BoardCard from '.';
@@ -12,19 +13,20 @@ const BOARD = {
   name: 'Funky wah rig',
   pedals: [{ id: 'abgate', isOn: true }, { id: 'c-autofilter', isOn: false }],
   isPublic: true,
+  slug: 'k7mq2x9pa4re',
   updatedAt: new Date(2026, 11, 3, 12).toISOString()
 };
 const NOW = new Date(2026, 11, 5, 15);
 
 /**
- * Renders the card in a list, with spies for its handlers.
+ * Renders the card in a list, inside a router, with spies for its handlers.
  *
  * @param {Object} [props] - Props of the card.
  * @returns {Object} The spies, by handler.
  */
 const renderCard = (props = {}) => {
   const handlers = { onOpen: vi.fn(), onToggleVisibility: vi.fn(), onDelete: vi.fn() };
-  render(<ul><BoardCard board={BOARD} now={NOW} {...handlers} {...props} /></ul>);
+  render(<ul><BoardCard board={BOARD} now={NOW} {...handlers} {...props} /></ul>, { wrapper: MemoryRouter });
   return handlers;
 };
 
@@ -85,6 +87,23 @@ describe('BoardCard', () => {
 
     expect(pill.getAttribute('aria-disabled')).toBe('true');
     expect(onToggleVisibility).not.toHaveBeenCalled();
+  });
+
+  it('links a public board to its page, named by the board', () => {
+    renderCard();
+
+    const link = screen.getByRole('link', { name: 'Public page' });
+    expect(link.getAttribute('href')).toBe('/b/k7mq2x9pa4re');
+    expect(readDescription(link)).toBe('Funky wah rig');
+  });
+
+  it.each([
+    ['a private board', { ...BOARD, isPublic: false }],
+    ['a public board without a slug', { ...BOARD, slug: null }]
+  ])('gives no public page to %s', (_, board) => {
+    renderCard({ board });
+
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('renders and clicks without props', () => {

@@ -34,5 +34,11 @@ export const SIGN_IN_PATHNAME = '/signin';
 /** Path of the page that lists the pedalboards kept in the account of the member. */
 export const MY_BOARDS_PATHNAME = '/me/boards';
 
+/** Start of the path of the page of a public pedalboard, which the slug of the board ends. */
+export const PUBLIC_BOARD_PATHNAME = '/b';
+
+/** Route pattern of the page of a public pedalboard: its `slug` parameter names the board. */
+export const PUBLIC_BOARD_ROUTE = `${PUBLIC_BOARD_PATHNAME}/:slug`;
+
 /** Route pattern matching any other path, which shows the missing page. */
 export const ANY_OTHER_ROUTE = '*';

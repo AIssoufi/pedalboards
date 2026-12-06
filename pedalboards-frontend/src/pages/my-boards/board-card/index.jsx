@@ -1,25 +1,30 @@
 // Dependencies
 import { useId } from 'react';
+import { Link } from 'react-router';
 
 // Components
 import BoardPreview from './board-preview';
 
 // Constants
+import { GLOBE_ICON_PATH } from '../../../constants/icons';
 import {
   DELETE_ICON_PATH,
   DELETE_ICON_SIZE,
-  DELETE_ICON_VIEW_BOX,
   DELETE_LABEL_START,
+  GLOBE_ICON_SIZE,
+  ICON_VIEW_BOX,
   OPEN_TEXT,
   PRIVATE_HINT,
   PRIVATE_TEXT,
   PUBLIC_HINT,
+  PUBLIC_PAGE_TEXT,
   PUBLIC_TEXT
 } from './constants';
 
 // Utils
 import { toShownBoardName } from '../../../redux/board/utils';
-import { buildBoardMeta } from '../utils';
+import { buildBoardMeta } from '../../../utils/board-meta';
+import { buildPublicBoardPathname } from '../../../utils/public-board-link';
 
 // Style
 import './style.scss';
@@ -53,8 +58,9 @@ const call = (handler, value) => {
 /**
  * Card of a pedalboard of the account, in a list: the drawing of its chain, its name, the count of
  * its pedals and when it changed, the pill that makes it public or private, and the buttons that
- * open it in the builder or delete it. The buttons are described by its name, so that each one
- * tells which board it acts on.
+ * open it in the builder or delete it. A public board also links to its page. The buttons and the
+ * link are described by its name, so that each one tells which board it acts on. Renders inside a
+ * router.
  *
  * @param {BoardCardProps} props
  */
@@ -72,6 +78,7 @@ const BoardCard = ({
   const name = toShownBoardName(board?.name);
   const isPublic = board?.isPublic === true;
   const hint = isPublic ? PUBLIC_HINT : PRIVATE_HINT;
+  const publicPathname = isPublic ? buildPublicBoardPathname(board?.slug) : null;
 
   return (
     <li className="board-card">
@@ -101,13 +108,21 @@ const BoardCard = ({
           <button type="button" className="board-card-open" aria-describedby={titleId} onClick={() => call(onOpen, board)}>
             {OPEN_TEXT}
           </button>
+          {publicPathname && (
+            <Link className="board-card-public-page" to={publicPathname} aria-describedby={titleId}>
+              <svg width={GLOBE_ICON_SIZE} height={GLOBE_ICON_SIZE} viewBox={ICON_VIEW_BOX} aria-hidden="true" focusable="false">
+                <path d={GLOBE_ICON_PATH} />
+              </svg>
+              {PUBLIC_PAGE_TEXT}
+            </Link>
+          )}
           <button
             type="button"
             className="board-card-delete"
             aria-label={`${DELETE_LABEL_START} ${name}`}
             onClick={() => call(onDelete, board)}
           >
-            <svg width={DELETE_ICON_SIZE} height={DELETE_ICON_SIZE} viewBox={DELETE_ICON_VIEW_BOX} aria-hidden="true" focusable="false">
+            <svg width={DELETE_ICON_SIZE} height={DELETE_ICON_SIZE} viewBox={ICON_VIEW_BOX} aria-hidden="true" focusable="false">
               <path d={DELETE_ICON_PATH} />
             </svg>
           </button>

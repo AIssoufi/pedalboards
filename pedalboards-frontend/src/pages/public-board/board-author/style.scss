@@ -1,0 +1,33 @@
+$avatar-size: 28px;
+
+.board-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.board-author-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  color: var(--pb-on-avatar);
+  background-color: var(--pb-avatar);
+  border-radius: 50%;
+  font-family: var(--pb-font-display);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.board-author-text {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.board-author-name {
+  color: var(--pb-text);
+  font-weight: 600;
+}

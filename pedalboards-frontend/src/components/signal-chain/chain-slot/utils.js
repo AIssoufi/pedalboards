@@ -1,6 +1,6 @@
 // Utils
-import { toImageDimension } from '../../../../utils/image-dimension';
-import { isNonBlankText } from '../../../../utils/text';
+import { toImageDimension } from '../../../utils/image-dimension';
+import { isNonBlankText } from '../../../utils/text';
 
 /**
  * Picture of a pedal in the chain.

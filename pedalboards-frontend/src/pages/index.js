@@ -6,6 +6,7 @@ import NotFound from './not-found';
 import Plugins from './plugins';
 import PedalboardDetails from './pedalboard-details';
 import Privacy from './privacy';
+import PublicBoard from './public-board';
 import SignIn from './sign-in';
 import Terms from './terms';
 
@@ -18,6 +19,7 @@ export {
   Plugins,
   PedalboardDetails,
   Privacy,
+  PublicBoard,
   SignIn,
   Terms
 };
