@@ -55,6 +55,11 @@ These win over the rest of this brief and over the screenshots.
     under its boxes. It opens an email to the owner with the subject "Report: <plugin name>", the
     address of the page and the line "Why should it be removed?". Nothing reports a proposal,
     which only its author and the owner see.
+  - P11, finding the hidden boards: a "Hidden boards" page in the sidebar of the admin, under
+    Members, lists every board the owner hid, the last hidden first. Each row shows the name of the
+    board, its author, the reason, the day, and an "Open" link to its page `/b/:slug` on the site,
+    where "Show it again" is. An empty list reads "No board is hidden.", and a board shown again
+    leaves the list.
   - C3, where the owner hides a board: no banner on a board that is shown, as it would show on
     every public board the owner opens. The owner sees "Hide this board", a discreet red button,
     where everyone else sees "Report this board", under "About this board": a visitor sees

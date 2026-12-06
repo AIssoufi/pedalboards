@@ -1,7 +1,13 @@
 // Constants
 import { LINE_ICONS } from '../../line-icon/constants';
 import {
-  MEMBERS_PATH, MY_PLUGINS_PATH, NEW_PLUGIN_PATH, PLUGINS_PATH, PROPOSE_PLUGIN_PATH, REVIEW_QUEUE_PATH
+  HIDDEN_BOARDS_PATH,
+  MEMBERS_PATH,
+  MY_PLUGINS_PATH,
+  NEW_PLUGIN_PATH,
+  PLUGINS_PATH,
+  PROPOSE_PLUGIN_PATH,
+  REVIEW_QUEUE_PATH
 } from '../../../utils/admin-paths/constants';
 
 /** Name of the app, beside the LED of the logo */
@@ -32,6 +38,7 @@ export const OWNER_SPACE = Object.freeze({
       to: REVIEW_QUEUE_PATH, text: 'Review queue', iconPath: LINE_ICONS.review, end: false, showsPendingCount: true
     },
     { to: MEMBERS_PATH, text: 'Members', iconPath: LINE_ICONS.members, end: true },
+    { to: HIDDEN_BOARDS_PATH, text: 'Hidden boards', iconPath: LINE_ICONS.eyeOff, end: true },
     { to: NEW_PLUGIN_PATH, text: 'Add a plugin', iconPath: LINE_ICONS.plus, end: true }
   ]
 });

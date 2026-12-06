@@ -45,6 +45,15 @@ describe('CommunityService', () => {
     });
   });
 
+  describe('listHiddenBoards', () => {
+    it('asks for the hidden boards', async () => {
+      const answer = await CommunityService.listHiddenBoards();
+
+      expect(readSentRequest()).toEqual({ url: `${SERVICE_URL}/api/admin/boards`, method: 'GET', body: undefined });
+      expect(answer.data).toEqual({ members: [], total: 0 });
+    });
+  });
+
   describe('changeMember', () => {
     it('patches the role of a member as JSON, their id encoded', async () => {
       await CommunityService.changeMember({ id: 'a/b', change: { role: 'author' } });

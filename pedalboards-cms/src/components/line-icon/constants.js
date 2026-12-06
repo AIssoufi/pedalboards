@@ -14,6 +14,8 @@ export const LINE_ICONS = Object.freeze({
   review: 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
   /** Two people: the members */
   members: 'M12.5 8a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5',
+  /** An eye struck through: the hidden boards */
+  eyeOff: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 4l16 16',
   /** A circle with a bar: nothing to check */
   none: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM8 12h8',
   /** A plug, for the plugins of an author */

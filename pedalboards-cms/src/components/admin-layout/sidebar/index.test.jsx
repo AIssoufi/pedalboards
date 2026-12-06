@@ -63,6 +63,7 @@ describe('Sidebar', () => {
       { text: 'Plugins', href: '/plugins' },
       { text: 'Review queue', href: '/review' },
       { text: 'Members', href: '/members' },
+      { text: 'Hidden boards', href: '/hidden-boards' },
       { text: 'Add a plugin', href: '/plugins/new' },
       { text: 'View the site', href: 'http://localhost:3001' }
     ]);
@@ -84,7 +85,8 @@ describe('Sidebar', () => {
     ['/plugins/gate/edit', []],
     ['/review', ['Review queue']],
     ['/review/4b0c', ['Review queue']],
-    ['/members', ['Members']]
+    ['/members', ['Members']],
+    ['/hidden-boards', ['Hidden boards']]
   ])('marks the link of the page %s as current', (path, currentLinks) => {
     const { container } = renderSidebarAt(path);
 

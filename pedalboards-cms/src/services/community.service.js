@@ -6,13 +6,14 @@ import { Env } from '../utils';
 import { isUsablePluginId } from './utils';
 
 // Constants
-import { MEMBERS_API_PATH, MISSING_MEMBER_ID_MESSAGE } from './constants';
+import { HIDDEN_BOARDS_API_PATH, MEMBERS_API_PATH, MISSING_MEMBER_ID_MESSAGE } from './constants';
 
 /** Method of a change of a member */
 const PATCH_METHOD = 'PATCH';
 
 /**
- * Calls the routes of the members, under /api/admin/members, which the owner alone may call.
+ * Calls the routes of the members, under /api/admin/members, and the list of the boards hidden from
+ * the public, under /api/admin/boards, which the owner alone may call.
  */
 class CommunityService {
   constructor() {
@@ -30,6 +31,14 @@ class CommunityService {
     const address = `${this.url}${MEMBERS_API_PATH}`;
 
     return RequestHelper.get(search ? `${address}?${new URLSearchParams({ query: search })}` : address);
+  }
+
+  /**
+   * Loads the public boards that the owner hid, the last hidden first.
+   * @returns {Promise<Object>} the answer of the service, with `{ boards, total }` in `data`
+   */
+  async listHiddenBoards() {
+    return RequestHelper.get(`${this.url}${HIDDEN_BOARDS_API_PATH}`);
   }
 
   /**

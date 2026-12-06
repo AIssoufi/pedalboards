@@ -39,6 +39,9 @@ const DECISION_PATH_END = '/decision';
 /** Path of the members, for the owner */
 const MEMBERS_API_PATH = '/api/admin/members';
 
+/** Path of the boards that the owner hid, for the owner */
+const HIDDEN_BOARDS_API_PATH = '/api/admin/boards';
+
 /** Message of a change asked for a member without an id, shown to the user */
 const MISSING_MEMBER_ID_MESSAGE = 'The member has no id';
 
@@ -48,6 +51,7 @@ export {
   DECISION_PATH_END,
   DEFAULT_PAGE_SIZE,
   DOT_SEGMENTS,
+  HIDDEN_BOARDS_API_PATH,
   MEMBERS_API_PATH,
   MISSING_MEMBER_ID_MESSAGE,
   MISSING_PLUGIN_ID_MESSAGE,

@@ -64,6 +64,7 @@ button shows the rest.
 | `/review` | The proposals of the members by status, with their checks and where each stands |
 | `/review/:submissionId` | A proposal beside the site, its checks, its author and the decision |
 | `/members` | The members, their role, boards, plugins and status, and the actions on them |
+| `/hidden-boards` | The public boards that the owner hid, with their author, reason and day |
 | `/my-plugins` | The plugins of a member or an author and their proposals, with where each stands |
 | `/my-plugins/new` | The form that proposes a plugin, with a required picture |
 | `/my-plugins/:id/changes` | The form that proposes changes to a live plugin of the member |
@@ -132,6 +133,10 @@ shows the decision and its note. A suspended author first needs to be restored o
 role, their boards, the plugins credited to them and their status. The owner makes a member an
 author or removes that role, suspends a member or restores them; each change shows in its row
 and in a toast. The row of the owner has no action.
+
+`/hidden-boards` lists the public boards that the owner hid, the last hidden first, with their
+author, the reason and the day. "Open" opens a board on the site in a new tab, where "Show it
+again" is; the list loads again when the owner comes back to its tab, so that the board leaves it.
 
 ### Loading and errors
 

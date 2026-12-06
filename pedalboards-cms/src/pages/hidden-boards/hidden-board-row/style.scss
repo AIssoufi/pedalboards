@@ -1,0 +1,47 @@
+.hidden-board-row {
+  th,
+  td {
+    padding: 12px 16px;
+    vertical-align: middle;
+    border-top: 1px solid var(--pb-line);
+    font-size: 14px;
+    text-align: left;
+    // A long name, email or reason wraps inside its fixed column
+    overflow-wrap: anywhere;
+  }
+}
+
+// The day keeps one line, as "14 November" fits its column
+.hidden-board-row-day {
+  white-space: nowrap;
+}
+
+.hidden-board-row-name,
+.hidden-board-row-author {
+  display: block;
+  font-weight: 600;
+}
+
+.hidden-board-row-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--pb-muted);
+  font-size: 12px;
+}
+
+.hidden-board-row-reason {
+  color: var(--pb-text-2);
+  line-height: 1.5;
+}
+
+.hidden-board-row-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hidden-board-row-open {
+  gap: 6px;
+  min-height: 34px;
+  font-size: 13px;
+  white-space: nowrap;
+}
