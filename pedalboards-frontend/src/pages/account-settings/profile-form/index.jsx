@@ -6,8 +6,9 @@ import useDisplayNameForm from './hooks/useDisplayNameForm';
 
 // Constants
 import {
-  MAX_NAME_LENGTH, NAME_LABEL, PRIVACY_HINT, SAVE_TEXT, SAVED_TEXT, SAVING_TEXT
+  NAME_LABEL, PRIVACY_HINT, SAVE_TEXT, SAVED_TEXT, SAVING_TEXT
 } from './constants';
+import { MAX_DISPLAY_NAME_LENGTH } from '../../../utils/display-name/constants';
 
 // Utils
 import { toInitials } from '../../../utils/initials';
@@ -57,7 +58,7 @@ const ProfileForm = ({ profile, onSaved }) => {
             className="profile-form-input"
             type="text"
             value={name}
-            maxLength={MAX_NAME_LENGTH}
+            maxLength={MAX_DISPLAY_NAME_LENGTH}
             autoComplete="nickname"
             aria-invalid={hasError || undefined}
             aria-describedby={hasError ? `${errorId} ${hintId}` : hintId}

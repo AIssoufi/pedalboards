@@ -1,21 +1,4 @@
-import { readAvatarName, toSaveErrorMessage } from './utils';
-import { MESSAGES } from './constants';
-
-describe('toSaveErrorMessage', () => {
-  it('tells that the API refused the name', () => {
-    expect(toSaveErrorMessage({ status: 400 })).toBe(MESSAGES.NAME_REFUSED);
-  });
-
-  it.each([
-    ['a failed network', {}],
-    ['a server error', { status: 500 }],
-    ['an ended session', { status: 401 }],
-    ['no error', undefined],
-    ['a null error', null]
-  ])('asks to try again after %s', (description, error) => {
-    expect(toSaveErrorMessage(error)).toBe(MESSAGES.SAVE_FAILED);
-  });
-});
+import { readAvatarName } from './utils';
 
 describe('readAvatarName', () => {
   it('gives the typed name without its surrounding spaces', () => {

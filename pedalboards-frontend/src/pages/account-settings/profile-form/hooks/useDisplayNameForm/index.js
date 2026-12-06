@@ -8,7 +8,7 @@ import { MemberService } from '../../../../../services';
 import { MESSAGES } from '../../constants';
 
 // Utils
-import { toSaveErrorMessage } from '../../utils';
+import { toNameSaveErrorMessage } from '../../../../../utils/display-name';
 
 /**
  * State and actions of the display name form.
@@ -59,7 +59,7 @@ const useDisplayNameForm = ({ initialName, onSaved }) => {
       setState({ isSaving: false, isSaved: true, error: '' });
       if (typeof onSaved === 'function') onSaved({ ...profile, name: savedName });
     } catch (error) {
-      setState({ isSaving: false, isSaved: false, error: toSaveErrorMessage(error) });
+      setState({ isSaving: false, isSaved: false, error: toNameSaveErrorMessage(error) });
     } finally {
       isSavingRef.current = false;
     }
