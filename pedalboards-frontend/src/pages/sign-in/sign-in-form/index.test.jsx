@@ -1,5 +1,7 @@
 // Dependencies
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  fireEvent, render, screen, within
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 // Components
@@ -81,6 +83,21 @@ it('shows the message of a request that failed', () => {
   renderForm({ error: 'Too many sign-in links were asked.' });
 
   expect(screen.getByRole('alert').textContent).toBe('Too many sign-in links were asked.');
+});
+
+it('makes the contact address of a message a link that writes to it', () => {
+  renderForm({ error: 'This account is suspended. To know why or to ask for it back, write to contact@issoufi.fr.' });
+
+  const alert = screen.getByRole('alert');
+
+  expect(alert.textContent).toBe('This account is suspended. To know why or to ask for it back, write to contact@issoufi.fr.');
+  expect(within(alert).getByRole('link', { name: 'contact@issoufi.fr' }).getAttribute('href')).toBe('mailto:contact@issoufi.fr');
+});
+
+it('shows no link in a message without the contact address', () => {
+  renderForm({ error: 'Too many sign-in links were asked.' });
+
+  expect(within(screen.getByRole('alert')).queryByRole('link')).toBeNull();
 });
 
 it('marks its buttons as unavailable while a request runs', () => {

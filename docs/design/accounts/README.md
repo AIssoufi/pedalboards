@@ -187,4 +187,3 @@ Routes, all JSON: `/api/auth/*` (from the library), `GET /api/me`, `PATCH /api/m
 - Reporting a proposal (reporting a public board is decided above).
 - Emails themselves (sign-in link, decision on a proposal, role change): plain, short, in the
   look of the site.
-- What a member sees when suspended, beyond the email decided above (a page that explains it).

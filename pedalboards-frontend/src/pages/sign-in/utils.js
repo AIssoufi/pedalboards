@@ -2,7 +2,7 @@
 import { SIGN_IN_PATHNAME } from '../../constants/routes';
 import { NEXT_PARAM } from '../../utils/sign-in-link/constants';
 import {
-  EMAIL_PATTERN, LINK_ERRORS, MESSAGES, STATUSES, TURNSTILE_SCRIPT_URL
+  EMAIL_PATTERN, LINK_ERRORS, MESSAGES, STATUSES, SUSPENDED_ERROR, TURNSTILE_SCRIPT_URL
 } from './constants';
 
 /**
@@ -36,12 +36,13 @@ export const buildSignInCallbacks = (nextPath) => {
  * `error` parameter of the sign-in page.
  *
  * @param {unknown} error - Value of the parameter, null without one.
- * @returns {string|null} The message: the link expired or was used, or the sign-in failed; null
- *   without an error.
+ * @returns {string|null} The message: the account is suspended, the link expired or was used, or
+ *   the sign-in failed; null without an error.
  */
 export const readSignInError = (error) => {
   const hasError = typeof error === 'string' && error.trim() !== '';
   if (!hasError) return null;
+  if (error === SUSPENDED_ERROR) return MESSAGES.ACCOUNT_SUSPENDED;
   return LINK_ERRORS.includes(error) ? MESSAGES.LINK_EXPIRED : MESSAGES.SIGN_IN_FAILED;
 };
 
