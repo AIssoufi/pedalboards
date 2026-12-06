@@ -360,6 +360,57 @@ export const MAX_PROPOSED_CATEGORIES = 8;
 /** Most controls of a proposed plugin */
 export const MAX_PROPOSED_CONTROLS = 64;
 
+/** Decisions of the owner on a proposal in review (#298) */
+export const DECISIONS = Object.freeze({ approve: 'approve', askChanges: 'ask_changes', reject: 'reject' });
+
+/** Status that each decision gives its proposal */
+export const DECISION_STATUSES = Object.freeze({
+	[DECISIONS.approve]: SUBMISSION_STATUSES.approved,
+	[DECISIONS.askChanges]: SUBMISSION_STATUSES.changesRequested,
+	[DECISIONS.reject]: SUBMISSION_STATUSES.rejected
+});
+
+/** Decisions that need a note of the owner, which the author reads */
+export const DECISIONS_WITH_NOTE = Object.freeze([DECISIONS.askChanges, DECISIONS.reject]);
+
+/** Longest note of the owner on a proposal, in characters */
+export const MAX_DECISION_NOTE_LENGTH = 1000;
+
+/** Largest body of a decision: the decision, the note and the date of the version reviewed */
+export const MAX_DECISION_BODY = '8kb';
+
+/**
+ * Actions of the log of the owner (migrations/0007_create_admin_log.sql): the decisions on the
+ * proposals, then the changes of the role and the status of a member
+ */
+export const LOG_ACTIONS = Object.freeze({
+	approve: DECISIONS.approve,
+	askChanges: DECISIONS.askChanges,
+	reject: DECISIONS.reject,
+	makeAuthor: 'make_author',
+	removeAuthor: 'remove_author',
+	suspend: 'suspend',
+	restore: 'restore'
+});
+
+/** Route, under ADMIN_ROUTE, of the proposals that the owner reviews */
+export const REVIEW_ROUTE = '/submissions';
+
+/** Route, under ADMIN_ROUTE, of the members */
+export const MEMBERS_ROUTE = '/members';
+
+/** Roles that the owner may give a member from the admin: never the owner role */
+export const GRANTABLE_ROLES = Object.freeze([ROLES.member, ROLES.author]);
+
+/** Most members that the list of the admin gives at once, the owner first, then by sign-up */
+export const MAX_LISTED_MEMBERS = 200;
+
+/** Longest search of the members, in characters */
+export const MAX_MEMBER_QUERY_LENGTH = 100;
+
+/** Largest body of a change of a member: a role or a status */
+export const MAX_MEMBER_BODY = '1kb';
+
 /** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
@@ -403,6 +454,19 @@ export const MESSAGES = {
 	submissionOpen: 'a proposal for this plugin is already in review',
 	submissionClosed: 'this proposal can no longer change',
 	pluginOfAnotherMember: 'you can only propose changes to your own plugins',
+	reviewQueueFound: 'proposals to review',
+	reviewCountsFound: 'counts of the proposals',
+	reviewFound: 'proposal to review',
+	submissionDecided: 'decision saved',
+	submissionNotPending: 'this proposal is not waiting for a decision',
+	submissionChanged: 'the author sent a new version of this proposal: open it again',
+	authorSuspended: 'the author of this proposal is suspended: restore their account first',
+	pluginGone: 'the plugin of this proposal is gone or credited to someone else',
+	submissionImageMissing: 'the picture of this proposal is missing',
+	membersFound: 'members',
+	memberChanged: 'member updated',
+	memberNotFound: 'member not found',
+	ownerUnchanged: 'the account of the owner cannot change here',
 	limitReached: 'this account holds as many as it can',
 	signInToContinue: 'sign in to continue',
 	roleRequired: 'your account cannot do this',

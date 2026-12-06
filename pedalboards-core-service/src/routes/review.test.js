@@ -1,0 +1,549 @@
+// Tests of the review routes in src/routes/review.js, as the deployed Worker mounts them: behind
+// the origin, the session and the owner role (src/worker-app.js), through a test server. The
+// authors are written in D1 directly, and their proposals through src/db/submissions.js.
+import { env } from 'cloudflare:workers';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import {
+	ADMIN_ORIGIN, signInByLink, toTestAuthSettings, toTestEmail
+} from '../../test/accounts.js';
+import { callServer } from '../../test/call-server.js';
+import { toImageFile } from '../../test/images.js';
+import { MESSAGES, ROLES } from '../constants.js';
+import { listMemberLog } from '../db/admin-log.js';
+import { insertPlugin } from '../db/plugin-writes.js';
+import { findPluginById } from '../db/plugins.js';
+import { createSubmission } from '../db/submissions.js';
+import {
+	findPluginImage, saveSubmissionImage, toImageKey, toSubmissionImageKey
+} from '../storage/images.js';
+import { createWorkerApp } from '../worker-app.js';
+
+const { DB: db, IMAGES: images } = env;
+
+// Port of the test server, apart from those of the other test files
+const REVIEW_SERVER_PORT = 9013;
+
+// The sign-in links that the test sender received, by address
+const sentLinks = new Map();
+
+createWorkerApp({ db, images, authSettings: toTestAuthSettings(sentLinks) }).listen(REVIEW_SERVER_PORT);
+
+const OWNER_EMAIL = toTestEmail('review-owner');
+const MEMBER_EMAIL = toTestEmail('review-member');
+
+/**
+ * Signs a visitor in, then gives their account a role, as the command of the checklist does.
+ *
+ * @param {Object} params
+ * @param {string} params.email - Their address.
+ * @param {string} params.role - Their role.
+ * @param {string} params.ip - Their IP address.
+ * @returns {Promise<Record<string, string>>} The headers of their requests from the admin.
+ */
+const signInAs = async ({ email, role, ip }) => {
+	const cookie = await signInByLink({ port: REVIEW_SERVER_PORT, sentLinks, email, ip });
+	await db.prepare('UPDATE users SET role = ? WHERE email = ?').bind(role, email).run();
+	return { Cookie: cookie, Origin: ADMIN_ORIGIN };
+};
+
+const OWNER = await signInAs({ email: OWNER_EMAIL, role: ROLES.owner, ip: '192.0.2.41' });
+const MEMBER = await signInAs({ email: MEMBER_EMAIL, role: ROLES.member, ip: '192.0.2.42' });
+const OWNER_ID = (await db.prepare('SELECT id FROM users WHERE email = ?').bind(OWNER_EMAIL).first()).id;
+
+// The authors of the proposals, written in D1
+const LEA = { id: 'review-lea', name: 'Léa Martin', email: toTestEmail('review-lea'), role: ROLES.author };
+const TOM = { id: 'review-tom', name: 'Tom Becker', email: toTestEmail('review-tom'), role: ROLES.member };
+
+// The plugin credited to Léa, and its picture on the site
+const LEA_PLUGIN = {
+	id: 'review-lm-bitcrusher',
+	name: 'LM Bitcrusher',
+	brand: 'LM Audio',
+	description: 'Reduces the bit depth.',
+	author: { name: 'Léa Martin', avatarUrl: '' },
+	categories: ['Distortion'],
+	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }],
+	screenshotUrl: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher?v=1'
+};
+const LEA_PICTURE = toImageFile({ type: 'image/png', size: 80 });
+
+// A new plugin that Tom proposes
+const NEW_FIELDS = {
+	name: 'TB Fuzz',
+	label: 'Fuzz',
+	brand: 'TB Labs',
+	version: '1.0',
+	uri: '',
+	description: 'A fuzz.',
+	categories: ['Distortion'],
+	author: { name: 'Tom Becker', avatarUrl: '' },
+	controlPorts: [{ name: 'Fuzz', default: 0.5, min: 0, max: 1 }]
+};
+const NEW_PLUGIN_ID = 'review-tb-fuzz';
+
+// Changes that Léa proposes to her plugin
+const CHANGES = {
+	description: 'Reduces the bit depth and the sample rate.',
+	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 24 }, { name: 'Mix', default: 1, min: 0, max: 1 }]
+};
+
+// Ids of the proposals of the tests
+const NEW_ID = 'review-new';
+const UPDATE_ID = 'review-update';
+
+// Dates of the proposals: Léa sent hers first
+const FIRST_DATE = new Date('2026-12-01T10:00:00.000Z');
+const SECOND_DATE = new Date('2026-12-02T10:00:00.000Z');
+
+/**
+ * Writes a member in D1, as a sign-up does.
+ *
+ * @param {Object} member - Their id, name, address and role.
+ * @returns {Promise<void>} Settles once written.
+ */
+const insertMember = async ({ id, name, email, role }) => {
+	const date = FIRST_DATE.toISOString();
+	await db.prepare('INSERT INTO users (id, name, email, createdAt, updatedAt, role) VALUES (?, ?, ?, ?, ?, ?)')
+		.bind(id, name, email, date, date, role)
+		.run();
+};
+
+/**
+ * Sends a proposal with its picture, as the route of the members does.
+ *
+ * @param {Object} params
+ * @param {string} params.id - Its id.
+ * @param {string} params.authorId - Id of its author.
+ * @param {'new' | 'update'} params.kind - Its kind.
+ * @param {string} params.pluginId - Id of its plugin.
+ * @param {Object} params.fields - Its fields.
+ * @param {File | null} [params.image] - Its picture.
+ * @param {Date} params.now - Its date.
+ * @returns {Promise<Object>} The proposal.
+ */
+const propose = async ({ id, authorId, kind, pluginId, fields, image = null, now }) => {
+	const key = toSubmissionImageKey(id);
+	if (image) {
+		await saveSubmissionImage({ images, key, image });
+	}
+	return createSubmission({ db, userId: authorId, submission: { id, kind, pluginId, fields, imageKey: image ? key : null }, now });
+};
+
+/**
+ * Calls the test server as the owner, unless the headers say otherwise, and reads its JSON answer.
+ *
+ * @param {Object} params
+ * @param {string} params.path - Path and query under /api.
+ * @param {string} [params.method] - HTTP method, GET by default.
+ * @param {unknown} [params.json] - Body, sent as JSON.
+ * @param {Record<string, string>} [params.headers] - Headers, those of the owner by default.
+ * @returns {Promise<{ status: number, headers: Headers, body: any }>} The answer.
+ */
+const callApi = async ({ path, method = 'GET', json, headers = OWNER }) => {
+	const response = await callServer({
+		port: REVIEW_SERVER_PORT,
+		path,
+		method,
+		body: json === undefined ? undefined : JSON.stringify(json),
+		contentType: 'application/json',
+		headers
+	});
+	const isJson = response.headers.get('Content-Type')?.includes('application/json');
+	return { status: response.status, headers: response.headers, body: isJson ? await response.json() : await response.arrayBuffer() };
+};
+
+/**
+ * Sends a decision on a proposal, on the version that the owner read.
+ *
+ * @param {Object} params
+ * @param {string} params.id - Id of the proposal.
+ * @param {Object} params.decision - The decision and its note.
+ * @param {string} [params.updatedAt] - Date of the version reviewed: the one in D1 by default.
+ * @param {Record<string, string>} [params.headers] - Headers, those of the owner by default.
+ * @returns {Promise<{ status: number, body: any }>} The answer.
+ */
+const decide = async ({ id, decision, updatedAt, headers }) => {
+	const row = await db.prepare('SELECT updatedAt FROM submissions WHERE id = ?').bind(id).first();
+	return callApi({
+		path: `/admin/submissions/${id}/decision`, method: 'POST', json: { ...decision, updatedAt: updatedAt ?? row?.updatedAt }, headers
+	});
+};
+
+/**
+ * Reads a proposal from D1.
+ *
+ * @param {string} id - Its id.
+ * @returns {Promise<Record<string, unknown> | null>} Its row.
+ */
+const readSubmission = id => db.prepare('SELECT status, note, imageKey, decidedAt FROM submissions WHERE id = ?').bind(id).first();
+
+/**
+ * Reads the role and the status of a member from D1.
+ *
+ * @param {string} id - Their id.
+ * @returns {Promise<{ role: string, status: string }>} Their role and status.
+ */
+const readMember = id => db.prepare('SELECT role, status FROM users WHERE id = ?').bind(id).first();
+
+/**
+ * Lists the actions that the log keeps about a member, in order.
+ *
+ * @param {string} memberId - Their id.
+ * @returns {Promise<string[]>} The actions.
+ */
+const readActions = async memberId => (await listMemberLog({ db, memberId })).map(({ action }) => action);
+
+/**
+ * Reads the bytes of a picture in the bucket.
+ *
+ * @param {string} key - Its key.
+ * @returns {Promise<Uint8Array | null>} Its bytes, or null when the bucket has none.
+ */
+const readBytes = async (key) => {
+	const object = await images.get(key);
+	return object && new Uint8Array(await object.arrayBuffer());
+};
+
+/**
+ * Reads the bytes of a test picture.
+ *
+ * @param {File} file - The picture.
+ * @returns {Promise<Uint8Array>} Its bytes.
+ */
+const toBytes = async file => new Uint8Array(await file.arrayBuffer());
+
+beforeEach(async () => {
+	await insertMember(LEA);
+	await insertMember(TOM);
+	await insertPlugin({ db, plugin: LEA_PLUGIN });
+	await db.prepare('UPDATE plugins SET memberId = ? WHERE id = ?').bind(LEA.id, LEA_PLUGIN.id).run();
+	await images.put(toImageKey(LEA_PLUGIN.id), await LEA_PICTURE.arrayBuffer(), { httpMetadata: { contentType: 'image/png' } });
+	await propose({
+		id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: CHANGES, now: FIRST_DATE
+	});
+	await propose({
+		id: NEW_ID,
+		authorId: TOM.id,
+		kind: 'new',
+		pluginId: NEW_PLUGIN_ID,
+		fields: NEW_FIELDS,
+		image: toImageFile({ type: 'image/webp', size: 96 }),
+		now: SECOND_DATE
+	});
+});
+
+afterEach(async () => {
+	// The log keeps its rows: deleting the members forgets them there
+	await db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(LEA_PLUGIN.id, NEW_PLUGIN_ID).run();
+	await db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(LEA.id, TOM.id).run();
+	await images.delete([
+		toImageKey(LEA_PLUGIN.id), toImageKey(NEW_PLUGIN_ID), toSubmissionImageKey(NEW_ID), toSubmissionImageKey(UPDATE_ID)
+	]);
+});
+
+afterAll(async () => {
+	await db.prepare('DELETE FROM users WHERE email IN (?, ?)').bind(OWNER_EMAIL, MEMBER_EMAIL).run();
+});
+
+describe('the checks', () => {
+	const REQUESTS = [
+		['GET /admin/submissions', { path: '/admin/submissions' }],
+		['GET /admin/submissions/counts', { path: '/admin/submissions/counts' }],
+		['GET /admin/submissions/:id', { path: `/admin/submissions/${NEW_ID}` }],
+		['GET /admin/submissions/:id/image', { path: `/admin/submissions/${NEW_ID}/image` }],
+		['POST /admin/submissions/:id/decision', {
+			path: `/admin/submissions/${NEW_ID}/decision`, method: 'POST', json: { decision: 'approve', updatedAt: SECOND_DATE.toISOString() }
+		}]
+	];
+	const VISITORS = [
+		['a visitor signed out', { Origin: ADMIN_ORIGIN }, 401, MESSAGES.signInToContinue],
+		['a member who is not the owner', MEMBER, 403, MESSAGES.roleRequired]
+	];
+	const CASES = REQUESTS.flatMap(([route, request]) => VISITORS.map(visitor => [route, ...visitor, request]));
+
+	it.each(CASES)('refuses %s to %s, and decides nothing', async (route, visitor, headers, status, msg, request) => {
+		const answer = await callApi({ ...request, headers });
+
+		expect(answer.status).toBe(status);
+		expect(answer.body).toEqual({ msg });
+		expect((await readSubmission(NEW_ID)).status).toBe('pending');
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+	});
+});
+
+describe('GET /admin/submissions', () => {
+	it('gives the counts and the pending proposals, the oldest first, with their checks', async () => {
+		const { status, body } = await callApi({ path: '/admin/submissions' });
+
+		expect(status).toBe(200);
+		expect(body.msg).toBe(MESSAGES.reviewQueueFound);
+		expect(body.data.counts).toEqual({ pending: 2, changes_requested: 0, approved: 0, rejected: 0 });
+		const [update, created] = body.data.submissions;
+		expect(update.submission).toMatchObject({
+			id: UPDATE_ID, kind: 'update', pluginId: LEA_PLUGIN.id, fields: CHANGES, hasImage: false, status: 'pending',
+			author: { id: LEA.id, name: 'Léa Martin', role: 'author', status: 'active' }
+		});
+		expect(update.submission).not.toHaveProperty('imageKey');
+		expect(update.plugin).toMatchObject({ _id: LEA_PLUGIN.id, name: 'LM Bitcrusher' });
+		expect(update.checks.map(({ id, status: result }) => [id, result]))
+			.toEqual([['controls', 'pass'], ['id', 'pass'], ['author', 'pass'], ['picture', 'none']]);
+		expect(created.submission).toMatchObject({ id: NEW_ID, kind: 'new', hasImage: true, author: { id: TOM.id, role: 'member' } });
+		expect(created.plugin).toBeNull();
+		expect(created.checks.at(-1)).toEqual({ id: 'picture', status: 'pass', type: 'image/webp', size: 96 });
+	});
+
+	it('pauses the open proposals of a suspended member', async () => {
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(TOM.id).run();
+
+		const { body } = await callApi({ path: '/admin/submissions' });
+
+		expect(body.data.counts.pending).toBe(1);
+		expect(body.data.submissions.map(({ submission }) => submission.id)).toEqual([UPDATE_ID]);
+	});
+
+	it('lists a tab of answered proposals without checks', async () => {
+		await decide({ id: NEW_ID, decision: { decision: 'reject', note: 'Not a plugin.' } });
+
+		const { body } = await callApi({ path: '/admin/submissions?status=rejected' });
+
+		expect(body.data.counts).toEqual({ pending: 1, changes_requested: 0, approved: 0, rejected: 1 });
+		expect(body.data.submissions).toHaveLength(1);
+		expect(body.data.submissions[0].submission).toMatchObject({ id: NEW_ID, status: 'rejected', note: 'Not a plugin.' });
+		expect(body.data.submissions[0].checks).toBeNull();
+	});
+
+	it.each(['deleted', 'PENDING'])('refuses the tab %s', async (tab) => {
+		const { status } = await callApi({ path: `/admin/submissions?status=${tab}` });
+
+		expect(status).toBe(400);
+	});
+});
+
+describe('GET /admin/submissions/counts', () => {
+	it('gives the counts alone, without the paused proposals', async () => {
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(TOM.id).run();
+
+		const { status, body } = await callApi({ path: '/admin/submissions/counts' });
+
+		expect(status).toBe(200);
+		expect(body).toEqual({
+			msg: MESSAGES.reviewCountsFound, data: { pending: 1, changes_requested: 0, approved: 0, rejected: 0 }
+		});
+	});
+});
+
+describe('GET /admin/submissions/:id', () => {
+	it('gives the proposal, its plugin, its checks, its author with their plugins and the next one', async () => {
+		const { status, body } = await callApi({ path: `/admin/submissions/${UPDATE_ID}` });
+
+		expect(status).toBe(200);
+		expect(body.data.submission).toMatchObject({ id: UPDATE_ID, author: { id: LEA.id, name: 'Léa Martin', pluginCount: 1 } });
+		expect(body.data.plugin).toMatchObject({ _id: LEA_PLUGIN.id, description: 'Reduces the bit depth.' });
+		expect(body.data.checks).toHaveLength(4);
+		expect(body.data.nextId).toBe(NEW_ID);
+	});
+
+	it('has no next proposal past the last one', async () => {
+		await decide({ id: UPDATE_ID, decision: { decision: 'reject', note: 'No.' } });
+
+		const { body } = await callApi({ path: `/admin/submissions/${NEW_ID}` });
+
+		expect(body.data.nextId).toBeNull();
+	});
+
+	it('answers 404 for an unknown proposal', async () => {
+		const { status, body } = await callApi({ path: '/admin/submissions/unknown' });
+
+		expect(status).toBe(404);
+		expect(body).toEqual({ msg: MESSAGES.submissionNotFound });
+	});
+});
+
+describe('GET /admin/submissions/:id/image', () => {
+	it('gives the proposed picture to the owner alone, never to a cache', async () => {
+		const { status, headers, body } = await callApi({ path: `/admin/submissions/${NEW_ID}/image` });
+
+		expect(status).toBe(200);
+		expect(headers.get('Content-Type')).toBe('image/webp');
+		expect(headers.get('Cache-Control')).toBe('private, no-store');
+		expect(new Uint8Array(body)).toEqual(await readBytes(toSubmissionImageKey(NEW_ID)));
+	});
+
+	it('answers 404 for a proposal without a picture', async () => {
+		const { status } = await callApi({ path: `/admin/submissions/${UPDATE_ID}/image` });
+
+		expect(status).toBe(404);
+	});
+});
+
+describe('POST /admin/submissions/:id/decision', () => {
+	it('approves a new plugin: plugin, picture, author role and log together', async () => {
+		const proposedBytes = await readBytes(toSubmissionImageKey(NEW_ID));
+
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve', note: 'ignored' } });
+
+		expect(status).toBe(200);
+		expect(body.msg).toBe(MESSAGES.submissionDecided);
+		expect(body.data.submission).toMatchObject({ id: NEW_ID, status: 'approved', note: null, hasImage: false });
+		expect(body.data.nextId).toBe(UPDATE_ID);
+		const plugin = await findPluginById({ db, id: NEW_PLUGIN_ID });
+		expect(plugin).toMatchObject({ _id: NEW_PLUGIN_ID, name: 'TB Fuzz', brand: 'TB Labs', controlPorts: NEW_FIELDS.controlPorts });
+		expect(plugin.screenshotUrl).toMatch(/^https:\/\/pedalboards\.issoufi\.fr\/api\/images\/review-tb-fuzz\?v=\d+$/);
+		const credited = await db.prepare('SELECT memberId FROM plugins WHERE id = ?').bind(NEW_PLUGIN_ID).first();
+		expect(credited.memberId).toBe(TOM.id);
+		expect(await readBytes(toImageKey(NEW_PLUGIN_ID))).toEqual(proposedBytes);
+		expect((await findPluginImage({ images, id: NEW_PLUGIN_ID })).httpMetadata.contentType).toBe('image/webp');
+		expect(await readBytes(toSubmissionImageKey(NEW_ID))).toBeNull();
+		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'approved', imageKey: null });
+		expect(await readMember(TOM.id)).toEqual({ role: 'author', status: 'active' });
+		expect(await readActions(TOM.id)).toEqual(['approve', 'make_author']);
+		const [entry] = await listMemberLog({ db, memberId: TOM.id });
+		expect(entry).toMatchObject({ actorId: OWNER_ID, submissionId: NEW_ID, pluginId: NEW_PLUGIN_ID });
+	});
+
+	it('approves changes: the fields change, the others and the picture stay, the author keeps their role', async () => {
+		const { status } = await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(200);
+		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
+			name: 'LM Bitcrusher', brand: 'LM Audio', description: CHANGES.description, controlPorts: CHANGES.controlPorts,
+			screenshotUrl: LEA_PLUGIN.screenshotUrl
+		});
+		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
+		expect(await readActions(LEA.id)).toEqual(['approve']);
+	});
+
+	it('approves a new picture of a plugin in place of the former one', async () => {
+		const picture = toImageFile({ type: 'image/jpeg', size: 120 });
+		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
+		await propose({
+			id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: {}, image: picture, now: FIRST_DATE
+		});
+
+		const { status } = await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(200);
+		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(picture));
+		expect((await findPluginById({ db, id: LEA_PLUGIN.id })).screenshotUrl).not.toBe(LEA_PLUGIN.screenshotUrl);
+	});
+
+	it.each([['ask_changes', 'changes_requested'], ['reject', 'rejected']])(
+		'answers %s with its note, logged, and changes no plugin',
+		async (decision, savedStatus) => {
+			const { status, body } = await decide({ id: NEW_ID, decision: { decision, note: '  Add the Tone control.  ' } });
+
+			expect(status).toBe(200);
+			expect(body.data.submission).toMatchObject({ status: savedStatus, note: 'Add the Tone control.', hasImage: true });
+			expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+			expect(await readBytes(toSubmissionImageKey(NEW_ID))).not.toBeNull();
+			expect(await readMember(TOM.id)).toEqual({ role: 'member', status: 'active' });
+			expect(await readActions(TOM.id)).toEqual([decision]);
+		}
+	);
+
+	it.each(['ask_changes', 'reject'])('refuses %s without a note', async (decision) => {
+		const { status } = await decide({ id: NEW_ID, decision: { decision, note: ' ' } });
+
+		expect(status).toBe(400);
+		expect((await readSubmission(NEW_ID)).status).toBe('pending');
+	});
+
+	it('refuses a decision on a proposal already answered', async () => {
+		await decide({ id: NEW_ID, decision: { decision: 'reject', note: 'No.' } });
+
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.submissionNotPending });
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+	});
+
+	it('refuses a decision on a version that the author replaced', async () => {
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve' }, updatedAt: FIRST_DATE.toISOString() });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.submissionChanged });
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+		expect(await readActions(TOM.id)).toEqual([]);
+	});
+
+	it('refuses a decision on a proposal of a suspended member', async () => {
+		await db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(TOM.id).run();
+
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.authorSuspended });
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+	});
+
+	it('refuses a new plugin whose id a plugin took since, and leaves its picture alone', async () => {
+		const takenPicture = toImageFile({ type: 'image/gif', size: 70 });
+		await insertPlugin({ db, plugin: { ...NEW_FIELDS, id: NEW_PLUGIN_ID, name: 'Taken' } });
+		await images.put(toImageKey(NEW_PLUGIN_ID), await takenPicture.arrayBuffer(), { httpMetadata: { contentType: 'image/gif' } });
+
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.pluginExists });
+		expect((await findPluginById({ db, id: NEW_PLUGIN_ID })).name).toBe('Taken');
+		expect(await readBytes(toImageKey(NEW_PLUGIN_ID))).toEqual(await toBytes(takenPicture));
+		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'pending' });
+		expect(await readActions(TOM.id)).toEqual([]);
+	});
+
+	it('refuses changes to a plugin credited to someone else since, and puts its picture back', async () => {
+		const picture = toImageFile({ type: 'image/jpeg', size: 120 });
+		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
+		await propose({
+			id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: { label: 'Crush' }, image: picture, now: FIRST_DATE
+		});
+		await db.prepare('UPDATE plugins SET memberId = ? WHERE id = ?').bind(TOM.id, LEA_PLUGIN.id).run();
+		const pluginBefore = await findPluginById({ db, id: LEA_PLUGIN.id });
+
+		const { status, body } = await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.pluginGone });
+		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
+		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toEqual(pluginBefore);
+		expect(await readSubmission(UPDATE_ID)).toMatchObject({ status: 'pending' });
+		expect(await readBytes(toSubmissionImageKey(UPDATE_ID))).not.toBeNull();
+		expect(await readActions(LEA.id)).toEqual([]);
+	});
+
+	it('refuses a new plugin whose picture is gone from the bucket', async () => {
+		await images.delete(toSubmissionImageKey(NEW_ID));
+
+		const { status, body } = await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(409);
+		expect(body).toEqual({ msg: MESSAGES.submissionImageMissing });
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+	});
+
+	it('answers 404 for an unknown proposal', async () => {
+		const { status } = await callApi({
+			path: '/admin/submissions/unknown/decision', method: 'POST', json: { decision: 'approve', updatedAt: FIRST_DATE.toISOString() }
+		});
+
+		expect(status).toBe(404);
+	});
+});
+
+describe('the log', () => {
+	it('keeps its rows, and forgets a deleted member while keeping what happened', async () => {
+		await decide({ id: NEW_ID, decision: { decision: 'reject', note: 'No.' } });
+
+		await expect(db.prepare('DELETE FROM admin_log WHERE memberId = ?').bind(TOM.id).run()).rejects.toThrow(/append-only/);
+		await expect(db.prepare("UPDATE admin_log SET action = 'approve' WHERE memberId = ?").bind(TOM.id).run())
+			.rejects.toThrow(/append-only/);
+
+		await db.prepare('DELETE FROM users WHERE id = ?').bind(TOM.id).run();
+		const forgotten = await db.prepare('SELECT action, memberId, submissionId, pluginId FROM admin_log WHERE pluginId = ?')
+			.bind(NEW_PLUGIN_ID)
+			.all();
+		expect(forgotten.results).toContainEqual({ action: 'reject', memberId: null, submissionId: null, pluginId: NEW_PLUGIN_ID });
+	});
+});

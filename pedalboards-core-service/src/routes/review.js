@@ -1,0 +1,266 @@
+// Routes of the review of the proposals, under `/api/admin/submissions` (#298). The admin router
+// mounts them behind the checks of the owner. Approving a proposal puts its picture under the
+// plugin first, then writes the plugin, the proposal, the role of the author and the log in one
+// batch; a failed batch puts the former picture back (decision 0017).
+import { Buffer } from 'node:buffer';
+
+import express, { Router } from 'express';
+
+import {
+	ACCOUNT_STATUSES, ADMIN_ROUTE, DECISION_STATUSES, DECISIONS, MAX_DECISION_BODY, MESSAGES, OPEN_SUBMISSION_STATUSES,
+	REVIEW_ROUTE, SUBMISSION_KINDS, SUBMISSION_STATUSES
+} from '../constants.js';
+import { findPluginById } from '../db/plugins.js';
+import {
+	answerSubmission,
+	approveSubmission,
+	countMemberPlugins,
+	countReviewQueue,
+	DECISION_OUTCOMES,
+	findCreditedPlugins,
+	findNextPendingId,
+	findReviewedSubmission,
+	listReviewQueue
+} from '../db/review.js';
+import { ConflictError } from '../errors.js';
+import { deleteSubmissionImages, toImageKey, toImageUrl } from '../storage/images.js';
+import { toReviewChecks } from '../utils/review-checks.js';
+import { readDecision, readQueueStatus } from '../utils/review-input.js';
+
+/** Paths of the queue, of its counts, of one proposal, of its picture and of its decision */
+const QUEUE_PATH = `${ADMIN_ROUTE}${REVIEW_ROUTE}`;
+const COUNTS_PATH = `${QUEUE_PATH}/counts`;
+const REVIEW_PATH = `${QUEUE_PATH}/:submissionId`;
+const REVIEW_IMAGE_PATH = `${REVIEW_PATH}/image`;
+const DECISION_PATH = `${REVIEW_PATH}/decision`;
+
+/** Headers of a proposed picture: for the owner alone, never kept by a cache, never sniffed */
+const PRIVATE_IMAGE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+
+/** Type of a picture whose type the bucket lost */
+const UNKNOWN_IMAGE_TYPE = 'application/octet-stream';
+
+/** Reply of each change that a decision met in between, all answered with a 409 */
+const CONFLICT_REPLIES = Object.freeze({
+	[DECISION_OUTCOMES.submissionChanged]: MESSAGES.submissionChanged,
+	[DECISION_OUTCOMES.pluginGone]: MESSAGES.pluginGone,
+	[DECISION_OUTCOMES.pluginTaken]: MESSAGES.pluginExists
+});
+
+/**
+ * A proposal as the review routes give it: without the key of its picture, with its plugin on the
+ * site and its automatic checks while it is open.
+ *
+ * @typedef {Object} ReviewItem
+ * @property {import('../db/review.js').ReviewedSubmission} submission - Without `imageKey`.
+ * @property {Record<string, unknown> | null} plugin - Plugin that holds its id on the site.
+ * @property {import('../utils/review-checks.js').ReviewCheck[] | null} checks - Its checks, null
+ *   once decided.
+ */
+
+/**
+ * Leaves the key of the picture out of a proposal, which `hasImage` stands for.
+ *
+ * @param {import('../db/review.js').ReviewedSubmission} submission - The proposal.
+ * @returns {Record<string, unknown>} The proposal as the API gives it.
+ */
+const toPublicSubmission = (submission) => {
+	const publicSubmission = { ...submission };
+	delete publicSubmission.imageKey;
+	return publicSubmission;
+};
+
+/**
+ * Describes the proposed picture from the bucket, without reading it.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string | null} params.key - Key of the picture, null without one.
+ * @returns {Promise<import('../utils/review-checks.js').ProposedImage | null>} Its type and size, or
+ *   null when the bucket has none.
+ */
+const describeImage = async ({ images, key }) => {
+	const object = key ? await images.head(key) : null;
+	return object && { type: object.httpMetadata?.contentType ?? null, size: object.size };
+};
+
+/**
+ * Adds to proposals their plugin on the site and, to the open ones, their automatic checks.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins.
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {import('../db/review.js').ReviewedSubmission[]} params.submissions - The proposals.
+ * @returns {Promise<ReviewItem[]>} One item per proposal, in their order.
+ */
+const toReviewItems = async ({ db, images, submissions }) => {
+	const credited = await findCreditedPlugins({ db, ids: [...new Set(submissions.map(({ pluginId }) => pluginId))] });
+	return Promise.all(submissions.map(async (submission) => {
+		const found = credited.get(submission.pluginId) ?? null;
+		const isOpen = OPEN_SUBMISSION_STATUSES.includes(submission.status);
+		const checks = isOpen
+			? toReviewChecks({
+				submission,
+				authorId: submission.author.id,
+				plugin: found?.plugin ?? null,
+				creditedMemberId: found?.memberId ?? null,
+				image: await describeImage({ images, key: submission.imageKey })
+			})
+			: null;
+		return { submission: toPublicSubmission(submission), plugin: found?.plugin ?? null, checks };
+	}));
+};
+
+/**
+ * Puts the picture of a proposal under its plugin, before the approval writes the plugin, and
+ * gives what undoes it: the former picture comes back, or the copy goes.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal approved.
+ * @param {string} params.publicOrigin - Origin of the image addresses.
+ * @returns {Promise<{ screenshotUrl?: string, undo: () => Promise<void> }>} The address of the
+ *   public picture, none when the proposal keeps the former one, and its undo.
+ * @throws {ConflictError} When the proposed picture is gone from the bucket.
+ */
+const publishImage = async ({ images, submission, publicOrigin }) => {
+	if (!submission.hasImage) {
+		return { undo: async () => {} };
+	}
+	const proposed = await images.get(submission.imageKey);
+	if (!proposed) {
+		throw new ConflictError(`The picture of the proposal ${submission.id} is missing`, { reply: MESSAGES.submissionImageMissing });
+	}
+	const publicKey = toImageKey(submission.pluginId);
+	const former = await images.get(publicKey);
+	const formerBytes = former && await former.arrayBuffer();
+	await images.put(publicKey, await proposed.arrayBuffer(), { httpMetadata: proposed.httpMetadata });
+	const undo = former
+		? () => images.put(publicKey, formerBytes, { httpMetadata: former.httpMetadata })
+		: () => images.delete(publicKey);
+	return { screenshotUrl: toImageUrl({ origin: publicOrigin, id: submission.pluginId, version: Date.now() }), undo };
+};
+
+/**
+ * Approves a proposal with its picture: the picture first, then the batch of the approval, whose
+ * failure undoes the picture. Once approved, the private picture goes.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins and the accounts.
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal.
+ * @param {string} params.actorId - Id of the owner.
+ * @param {string} params.publicOrigin - Origin of the image addresses.
+ * @returns {Promise<string>} One of DECISION_OUTCOMES.
+ * @throws {ConflictError} When a plugin already holds the id of a new one, or the picture is gone.
+ */
+const approveWithImage = async ({ db, images, submission, actorId, publicOrigin }) => {
+	// Checked before the picture moves, so that it never replaces the picture of another plugin
+	const isNew = submission.kind === SUBMISSION_KINDS.new;
+	if (isNew && await findPluginById({ db, id: submission.pluginId })) {
+		return DECISION_OUTCOMES.pluginTaken;
+	}
+	const { screenshotUrl, undo } = await publishImage({ images, submission, publicOrigin });
+	let outcome;
+	try {
+		outcome = await approveSubmission({ db, submission, screenshotUrl, actorId });
+	} catch (error) {
+		await undo();
+		throw error;
+	}
+	if (outcome !== DECISION_OUTCOMES.decided) {
+		await undo();
+		return outcome;
+	}
+	await deleteSubmissionImages({ images, keys: [submission.imageKey] });
+	return outcome;
+};
+
+/**
+ * Builds the router of the review, under `/api/admin/submissions`:
+ * - `GET ?status=`: the counts of each tab, and the proposals of one tab, pending by default;
+ * - `GET /counts`: the counts alone, for the count of the menus;
+ * - `GET /:submissionId`: one proposal, its plugin, its checks, its author and the next one to review;
+ * - `GET /:submissionId/image`: its proposed picture;
+ * - `POST /:submissionId/decision`: approves it, asks for changes or rejects it.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins and the accounts.
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.publicOrigin - Origin of the image addresses, the one of the public site.
+ * @returns {import('express').Router} The router, to mount behind the checks of the owner.
+ */
+export const createReviewRouter = ({ db, images, publicOrigin }) => {
+	const router = Router();
+
+	router.get(QUEUE_PATH, async (req, res) => {
+		const status = readQueueStatus(req.query.status);
+		const [counts, submissions] = await Promise.all([countReviewQueue(db), listReviewQueue({ db, status })]);
+		res.json({ msg: MESSAGES.reviewQueueFound, data: { counts, submissions: await toReviewItems({ db, images, submissions }) } });
+	});
+
+	// Before the path of one proposal, whose ids are UUIDs
+	router.get(COUNTS_PATH, async (req, res) => {
+		res.json({ msg: MESSAGES.reviewCountsFound, data: await countReviewQueue(db) });
+	});
+
+	router.get(REVIEW_PATH, async (req, res) => {
+		const { submissionId } = req.params;
+		const submission = await findReviewedSubmission({ db, id: submissionId });
+		if (!submission) {
+			res.status(404).json({ msg: MESSAGES.submissionNotFound });
+			return;
+		}
+		const [[item], pluginCount, nextId] = await Promise.all([
+			toReviewItems({ db, images, submissions: [submission] }),
+			countMemberPlugins({ db, memberId: submission.author.id }),
+			findNextPendingId({ db, excludedId: submissionId })
+		]);
+		const author = { ...item.submission.author, pluginCount };
+		res.json({ msg: MESSAGES.reviewFound, data: { ...item, submission: { ...item.submission, author }, nextId } });
+	});
+
+	router.get(REVIEW_IMAGE_PATH, async (req, res) => {
+		const submission = await findReviewedSubmission({ db, id: req.params.submissionId });
+		const image = submission?.imageKey ? await images.get(submission.imageKey) : null;
+		if (!image) {
+			res.status(404).json({ msg: MESSAGES.imageNotFound });
+			return;
+		}
+		res.set({ ...PRIVATE_IMAGE_HEADERS, 'Content-Type': image.httpMetadata?.contentType ?? UNKNOWN_IMAGE_TYPE });
+		res.send(Buffer.from(await image.arrayBuffer()));
+	});
+
+	router.post(DECISION_PATH, express.json({ limit: MAX_DECISION_BODY }), async (req, res) => {
+		const { submissionId } = req.params;
+		const { decision, note, updatedAt } = readDecision(req.body);
+		const submission = await findReviewedSubmission({ db, id: submissionId });
+		if (!submission) {
+			res.status(404).json({ msg: MESSAGES.submissionNotFound });
+			return;
+		}
+		if (submission.status !== SUBMISSION_STATUSES.pending) {
+			throw new ConflictError(`The proposal ${submissionId} is not pending`, { reply: MESSAGES.submissionNotPending });
+		}
+		if (submission.updatedAt !== updatedAt) {
+			throw new ConflictError(`The proposal ${submissionId} changed`, { reply: MESSAGES.submissionChanged });
+		}
+		if (submission.author.status === ACCOUNT_STATUSES.suspended) {
+			throw new ConflictError(`The author of ${submissionId} is suspended`, { reply: MESSAGES.authorSuspended });
+		}
+		const actorId = res.locals.member.id;
+		const outcome = decision === DECISIONS.approve
+			? await approveWithImage({ db, images, submission, actorId, publicOrigin })
+			: await answerSubmission({ db, submission, decision, status: DECISION_STATUSES[decision], note, actorId });
+		if (outcome !== DECISION_OUTCOMES.decided) {
+			throw new ConflictError(`The decision on ${submissionId} met a change: ${outcome}`, { reply: CONFLICT_REPLIES[outcome] });
+		}
+		const [decided, nextId] = await Promise.all([
+			findReviewedSubmission({ db, id: submissionId }),
+			findNextPendingId({ db, excludedId: submissionId })
+		]);
+		res.json({ msg: MESSAGES.submissionDecided, data: { submission: toPublicSubmission(decided), nextId } });
+	});
+
+	return router;
+};
