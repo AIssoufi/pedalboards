@@ -40,15 +40,19 @@ $action-height: 40px;
 }
 
 .board-card-titles {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
+// One line, cut with an ellipsis, whatever takes the place of the pill (decision C4)
 .board-card-name {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
   font-family: var(--pb-font-display);
   font-size: 19px;
   font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .board-card-meta {

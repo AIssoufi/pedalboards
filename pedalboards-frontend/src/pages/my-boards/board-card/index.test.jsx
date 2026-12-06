@@ -48,6 +48,13 @@ describe('BoardCard', () => {
     expect(document.querySelectorAll('.board-preview-pedal')).toHaveLength(2);
   });
 
+  it('gives the whole name on hover, as a long one is cut to one line', () => {
+    const name = 'A pedalboard with a very long name for the grid';
+    renderCard({ board: { ...BOARD, name } });
+
+    expect(screen.getByRole('heading', { level: 2, name }).getAttribute('title')).toBe(name);
+  });
+
   it('tells a public board, and what its pill does', () => {
     renderCard();
 
@@ -113,7 +120,7 @@ describe('BoardCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Private' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete My pedalboard' }));
 
-    expect(screen.getByRole('heading', { name: 'My pedalboard' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'My pedalboard' }).getAttribute('title')).toBe('My pedalboard');
     expect(screen.getByText('No pedal')).toBeDefined();
   });
 
