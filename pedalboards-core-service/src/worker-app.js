@@ -80,7 +80,7 @@ export const createWorkerApp = ({ db, images, authSettings }) => {
 	const checkOwner = [createOriginCheck(origins), createSessionCheck(auth), createRoleCheck([ROLES.owner])];
 	return createApp(
 		createAuthRouter(auth),
-		createMeRouter({ db, auth, origins }),
+		createMeRouter({ db, images, auth, origins }),
 		createAdminRouter({ db, images, checkOwner, publicOrigin: siteOrigin }),
 		createReadRouter(db),
 		createImageRouter(images)

@@ -1,5 +1,4 @@
-// Write queries of the CMS routes. Only the local entry (src/local.js) imports them: the deployed
-// Worker never ships them (`pnpm check:bundle` checks it).
+// Write queries of the admin routes, which the owner alone may call (decision 0017).
 import { PLUGIN_JSON_COLUMNS, PLUGIN_WRITABLE_COLUMNS } from '../constants.js';
 import { queryDatabase } from './plugins.js';
 

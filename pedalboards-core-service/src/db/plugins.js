@@ -107,15 +107,27 @@ export const buildPluginWhere = ({ filters = {}, facets = {}, ids = [] } = {}) =
  */
 export const toOrderByClause = order => (isPluginOrder(order) ? PLUGIN_ORDERS[order] : PLUGIN_ORDER_BY);
 
+/** Columns of the plugins table that the API never gives: the member credited with a plugin */
+const PRIVATE_PLUGIN_COLUMNS = ['memberId'];
+
+/**
+ * Tells whether a column of the plugins table may reach a response of the API.
+ *
+ * @param {[string, unknown]} entry - Column and its value.
+ * @returns {boolean} Whether it is not one of PRIVATE_PLUGIN_COLUMNS.
+ */
+const isPublicColumn = ([column]) => !PRIVATE_PLUGIN_COLUMNS.includes(column);
+
 /**
  * Turns a row of the plugins table into the plugin that the API returns.
  *
  * @param {Record<string, unknown>} row - Row read from D1.
- * @returns {Record<string, unknown>} The plugin, with its id in `_id` and its JSON columns parsed.
+ * @returns {Record<string, unknown>} The plugin, with its id in `_id`, its JSON columns parsed, and
+ *   without the member credited with it.
  */
 export const toPlugin = ({ id, author, categories, controlPorts, stable, ...fields }) => ({
 	_id: id,
-	...fields,
+	...Object.fromEntries(Object.entries(fields).filter(isPublicColumn)),
 	author: JSON.parse(author),
 	categories: JSON.parse(categories),
 	controlPorts: JSON.parse(controlPorts),

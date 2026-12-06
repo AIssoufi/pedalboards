@@ -1,7 +1,7 @@
 // Routes of the signed-in member, under `/api/me` (decision 0017): who they are, their display
-// name, a copy of their data, the deletion of their account, their pedalboards and their
-// favourites. Every one of them sits behind the session check, and the changes behind the origin
-// check.
+// name, a copy of their data, the deletion of their account, their pedalboards, their favourites
+// and the plugins they propose. Every one of them sits behind the session check, and the changes
+// behind the origin check.
 import { fromNodeHeaders } from 'better-auth/node';
 import express, { Router } from 'express';
 
@@ -17,17 +17,22 @@ import {
 	MAX_IMPORT_BODY,
 	ME_ROUTE,
 	MESSAGES,
-	ROLES
+	PROPOSER_ROLES,
+	ROLES,
+	SUBMISSIONS_ROUTE
 } from '../constants.js';
 import { deleteAccount, exportAccount, updateDisplayName } from '../db/accounts.js';
 import { createBoard, deleteBoard, importBoards, listBoards, updateBoard } from '../db/boards.js';
 import { addFavourite, importFavourites, listFavourites, removeFavourite } from '../db/favourites.js';
+import { listSubmissionImageKeys } from '../db/submissions.js';
 import { InvalidInputError } from '../errors.js';
 import { createOriginCheck } from '../middlewares.js';
-import { createSessionCheck } from '../session.js';
+import { createRoleCheck, createSessionCheck } from '../session.js';
+import { deleteSubmissionImages } from '../storage/images.js';
 import {
 	isPluginId, readBoardChanges, readFavouriteIds, readImportedBoards, readNewBoard
 } from '../utils/board-input.js';
+import { createSubmissionsRouter } from './submissions.js';
 
 /** Paths of the copy of the data of the member, of their pedalboards and of their favourites */
 const EXPORT_PATH = `${ME_ROUTE}${EXPORT_ROUTE}`;
@@ -37,6 +42,7 @@ const BOARDS_IMPORT_PATH = `${BOARDS_PATH}/import`;
 const FAVOURITES_PATH = `${ME_ROUTE}${FAVOURITES_ROUTE}`;
 const FAVOURITE_PATH = `${FAVOURITES_PATH}/:pluginId`;
 const FAVOURITES_IMPORT_PATH = `${FAVOURITES_PATH}/import`;
+const SUBMISSIONS_PATH = `${ME_ROUTE}${SUBMISSIONS_ROUTE}`;
 
 /** Control characters, which a display name may not hold */
 const CONTROL_CHARACTERS = /\p{Cc}/u;
@@ -114,10 +120,13 @@ const readPluginIdParameter = value => {
  * - `POST /me/boards/import`: adds the pedalboards kept in the browser, `{ boards }`, each once;
  * - `GET /me/favourites`: the ids of their favourite plugins, the oldest first;
  * - `PUT` and `DELETE /me/favourites/:pluginId`: adds or removes one;
- * - `POST /me/favourites/import`: adds the favourites kept in the browser, `{ ids }`, each once.
+ * - `POST /me/favourites/import`: adds the favourites kept in the browser, `{ ids }`, each once;
+ * - `/me/submissions`: the plugins that they propose, for a member or an author
+ *   (src/routes/submissions.js).
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the accounts.
+ * @param {R2Bucket} params.images - Bucket of the images, which holds the proposed pictures.
  * @param {{ api: { getSession: Function } } | null} params.auth - Better Auth, or null when the sign-in is not set up.
  * @param {string[]} params.origins - Origins whose pages may change the account: the site and the admin.
  * @param {import('express').RequestHandler} [params.checkSession] - Check that answers 401 or 403,
@@ -125,10 +134,12 @@ const readPluginIdParameter = value => {
  *   entry.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createMeRouter = ({ db, auth, origins, checkSession = createSessionCheck(auth) }) => {
+export const createMeRouter = ({ db, images, auth, origins, checkSession = createSessionCheck(auth) }) => {
 	const router = Router();
 
 	router.use(ME_ROUTE, createOriginCheck(origins), checkSession);
+	router.use(SUBMISSIONS_PATH, createRoleCheck(PROPOSER_ROLES));
+	router.use(createSubmissionsRouter({ db, images }));
 
 	router.get(ME_ROUTE, (req, res) => {
 		res.json({ msg: MESSAGES.memberFound, data: res.locals.member });
@@ -148,7 +159,10 @@ export const createMeRouter = ({ db, auth, origins, checkSession = createSession
 			res.status(403).json({ msg: MESSAGES.ownerAccountKept });
 			return;
 		}
+		// The proposals go with the account, and their pictures after them
+		const imageKeys = await listSubmissionImageKeys({ db, userId: member.id });
 		await deleteAccount({ db, userId: member.id, email: member.email });
+		await deleteSubmissionImages({ images, keys: imageKeys });
 		const cookies = await readSignOutCookies({ auth, req });
 		cookies.forEach(cookie => res.append('Set-Cookie', cookie));
 		res.json({ msg: MESSAGES.memberDeleted });

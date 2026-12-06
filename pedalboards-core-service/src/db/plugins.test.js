@@ -150,6 +150,13 @@ describe('toPlugin', () => {
 
 		expect(toPlugin(row).stable).toBe(false);
 	});
+
+	it.each(['member-1', null])('never gives the member credited with the plugin: %s', memberId => {
+		const row = { id: 'a', name: 'A', stable: 1, author: '{}', categories: '[]', controlPorts: '[]', memberId };
+
+		expect(toPlugin(row)).not.toHaveProperty('memberId');
+		expect(toPlugin(row).name).toBe('A');
+	});
 });
 
 describe('findPluginPage', () => {

@@ -1,5 +1,5 @@
-// Reads the plugin forms of the CMS. Only the write routes use it, so the deployed Worker never
-// ships it.
+// Reads the plugin forms of the admin, for its write routes. The proposals of the members go
+// through the stricter readers of proposal-form.js.
 import { MAX_PLUGIN_IMAGE_BYTES, PLUGIN_IMAGE_TYPES, POSITIVE_INTEGER_PATTERN } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import { toPluginId } from './plugin-id.js';

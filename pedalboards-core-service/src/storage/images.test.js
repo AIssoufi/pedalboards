@@ -2,7 +2,16 @@ import { env } from 'cloudflare:workers';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-	deletePluginImage, findPluginImage, savePluginImage, setPluginImageAside, toDeletedImageKey, toImageKey, toImageUrl
+	deletePluginImage,
+	deleteSubmissionImages,
+	findPluginImage,
+	savePluginImage,
+	saveSubmissionImage,
+	setPluginImageAside,
+	toDeletedImageKey,
+	toImageKey,
+	toImageUrl,
+	toSubmissionImageKey
 } from './images.js';
 
 const { IMAGES: images } = env;
@@ -13,8 +22,11 @@ const JPEG_BYTES = new Uint8Array([255, 216, 255]);
 const PNG = new File([PNG_BYTES], 'screenshot.png', { type: 'image/png' });
 const JPEG = new File([JPEG_BYTES], 'screenshot.jpg', { type: 'image/jpeg' });
 
+// Keys of the pictures of two proposals
+const SUBMISSION_KEYS = [toSubmissionImageKey('proposal-1'), toSubmissionImageKey('proposal-2')];
+
 afterEach(async () => {
-	await images.delete([toImageKey(ID), toDeletedImageKey(ID)]);
+	await images.delete([toImageKey(ID), toDeletedImageKey(ID), ...SUBMISSION_KEYS]);
 });
 
 describe('toImageKey', () => {
@@ -107,5 +119,42 @@ describe('deletePluginImage', () => {
 
 	it('does nothing when the plugin has no image', async () => {
 		await expect(deletePluginImage({ images, id: 'unknown' })).resolves.toBeUndefined();
+	});
+});
+
+describe('toSubmissionImageKey', () => {
+	it('puts the id of the proposal under submissions/, apart from the public images', () => {
+		expect(toSubmissionImageKey('4b0c')).toBe('submissions/4b0c');
+		expect(toSubmissionImageKey('4b0c')).not.toBe(toImageKey('4b0c'));
+	});
+});
+
+describe('saveSubmissionImage', () => {
+	it('keeps the picture of a proposal with its type, and replaces it', async () => {
+		const [key] = SUBMISSION_KEYS;
+		await saveSubmissionImage({ images, key, image: PNG });
+		await saveSubmissionImage({ images, key, image: JPEG });
+
+		const stored = await images.get(key);
+
+		expect(stored.httpMetadata.contentType).toBe('image/jpeg');
+		expect(new Uint8Array(await stored.arrayBuffer())).toEqual(JPEG_BYTES);
+		expect(await findPluginImage({ images, id: 'proposal-1' })).toBeNull();
+	});
+});
+
+describe('deleteSubmissionImages', () => {
+	it('deletes the pictures of proposals, and skips those without one', async () => {
+		await Promise.all(SUBMISSION_KEYS.map(key => saveSubmissionImage({ images, key, image: PNG })));
+
+		await deleteSubmissionImages({ images, keys: [SUBMISSION_KEYS[0], null, SUBMISSION_KEYS[1]] });
+
+		expect(await images.head(SUBMISSION_KEYS[0])).toBeNull();
+		expect(await images.head(SUBMISSION_KEYS[1])).toBeNull();
+	});
+
+	it('does nothing without a key', async () => {
+		await expect(deleteSubmissionImages({ images, keys: [null] })).resolves.toBeUndefined();
+		await expect(deleteSubmissionImages({ images, keys: [] })).resolves.toBeUndefined();
 	});
 });

@@ -54,7 +54,12 @@ const fillAccount = async ({ userId, email }) => {
 		db.prepare(`INSERT INTO verifications (id, identifier, value, expiresAt, createdAt, updatedAt)
 			VALUES (?, ?, ?, ?, ?, ?)`)
 			.bind(`state-of-${userId}`, `state-token-of-${userId}`, JSON.stringify({ link: { email: 'other@example.com', userId } }), EXPIRES_AT, CREATED_AT, CREATED_AT),
-		db.prepare('INSERT INTO sign_in_emails (emailHash, sentAt) VALUES (?, 1)').bind(await hashEmail(email))
+		db.prepare('INSERT INTO sign_in_emails (emailHash, sentAt) VALUES (?, 1)').bind(await hashEmail(email)),
+		db.prepare(`INSERT INTO submissions (id, authorId, kind, pluginId, fields, imageKey, status, note, createdAt, updatedAt, decidedAt)
+			VALUES (?, ?, 'new', ?, '{"name":"Ring"}', ?, 'rejected', 'Already in the library.', ?, ?, ?)`)
+			.bind(`proposal-of-${userId}`, userId, `ring-of-${userId}`, `submissions/proposal-of-${userId}`, CREATED_AT, CREATED_AT, LATER),
+		db.prepare(`INSERT INTO plugins (id, name, author, categories, controlPorts, memberId)
+			VALUES (?, 'Bitcrusher', '{}', '[]', '[]', ?)`).bind(`plugin-of-${userId}`, userId)
 	]);
 };
 
@@ -74,9 +79,11 @@ const countRows = async ({ userId, email }) => {
 		db.prepare('SELECT COUNT(*) AS count FROM boards WHERE userId = ?').bind(userId),
 		db.prepare('SELECT COUNT(*) AS count FROM favourites WHERE userId = ?').bind(userId),
 		db.prepare('SELECT COUNT(*) AS count FROM verifications WHERE id IN (?, ?)').bind(`link-of-${userId}`, `state-of-${userId}`),
-		db.prepare('SELECT COUNT(*) AS count FROM sign_in_emails WHERE emailHash = ?').bind(await hashEmail(email))
+		db.prepare('SELECT COUNT(*) AS count FROM sign_in_emails WHERE emailHash = ?').bind(await hashEmail(email)),
+		db.prepare('SELECT COUNT(*) AS count FROM submissions WHERE authorId = ?').bind(userId),
+		db.prepare('SELECT COUNT(*) AS count FROM plugins WHERE memberId = ?').bind(userId)
 	]);
-	const tables = ['users', 'accounts', 'sessions', 'boards', 'favourites', 'verifications', 'signInEmails'];
+	const tables = ['users', 'accounts', 'sessions', 'boards', 'favourites', 'verifications', 'signInEmails', 'submissions', 'plugins'];
 	return Object.fromEntries(tables.map((table, index) => [table, counts[index].results[0].count]));
 };
 
@@ -93,7 +100,8 @@ afterEach(async () => {
 	await db.batch([
 		db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(USER_ID, OTHER_ID),
 		db.prepare('DELETE FROM verifications'),
-		db.prepare('DELETE FROM sign_in_emails')
+		db.prepare('DELETE FROM sign_in_emails'),
+		db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(`plugin-of-${USER_ID}`, `plugin-of-${OTHER_ID}`)
 	]);
 });
 
@@ -175,6 +183,18 @@ describe('exportAccount', () => {
 			id: `board-of-${USER_ID}`, name: 'Funky wah rig', pedals: [{ id: 'abgate', isOn: true }], isPublic: true
 		})]);
 		expect(data.favourites).toEqual([{ pluginId: 'abgate', createdAt: CREATED_AT }]);
+		expect(data.plugins).toEqual([{ id: `plugin-of-${USER_ID}`, name: 'Bitcrusher' }]);
+		expect(data.submissions).toEqual([{
+			kind: 'new',
+			pluginId: `ring-of-${USER_ID}`,
+			fields: { name: 'Ring' },
+			hasImage: true,
+			status: 'rejected',
+			note: 'Already in the library.',
+			createdAt: CREATED_AT,
+			updatedAt: CREATED_AT,
+			decidedAt: LATER
+		}]);
 	});
 
 	it('leaves out the tokens of the sign-in', async () => {
@@ -190,7 +210,7 @@ describe('exportAccount', () => {
 
 		const data = await exportAccount({ db, userId: USER_ID });
 
-		expect(data).toMatchObject({ signInMethods: [], sessions: [], boards: [], favourites: [] });
+		expect(data).toMatchObject({ signInMethods: [], sessions: [], boards: [], favourites: [], plugins: [], submissions: [] });
 	});
 
 	it('gives null for an unknown id', async () => {
@@ -210,11 +230,21 @@ describe('deleteAccount', () => {
 		expect(await deleteAccount({ db, userId: USER_ID, email: EMAIL })).toBe(true);
 
 		expect(await countRows({ userId: USER_ID, email: EMAIL })).toEqual({
-			users: 0, accounts: 0, sessions: 0, boards: 0, favourites: 0, verifications: 0, signInEmails: 0
+			users: 0, accounts: 0, sessions: 0, boards: 0, favourites: 0, verifications: 0, signInEmails: 0, submissions: 0, plugins: 0
 		});
 		expect(await countRows({ userId: OTHER_ID, email: OTHER_EMAIL })).toEqual({
-			users: 1, accounts: 1, sessions: 1, boards: 1, favourites: 1, verifications: 2, signInEmails: 1
+			users: 1, accounts: 1, sessions: 1, boards: 1, favourites: 1, verifications: 2, signInEmails: 1, submissions: 1, plugins: 1
 		});
+	});
+
+	it('keeps the plugins of the member, credited to a former member', async () => {
+		await fillAccount({ userId: USER_ID, email: EMAIL });
+
+		await deleteAccount({ db, userId: USER_ID, email: EMAIL });
+
+		const plugin = await db.prepare('SELECT name, memberId FROM plugins WHERE id = ?').bind(`plugin-of-${USER_ID}`).first();
+
+		expect(plugin).toEqual({ name: 'Bitcrusher', memberId: null });
 	});
 
 	it('keeps the records of Better Auth whose value is not JSON', async () => {

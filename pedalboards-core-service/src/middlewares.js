@@ -66,7 +66,8 @@ export const sendRouteNotFound = (req, res) => {
 
 /**
  * Answers a failed request with a short JSON message: 400 for an invalid parameter, 409 for a
- * plugin that already exists or an account that holds as many pedalboards or favourites as it may,
+ * change that the state of the data refuses, such as a plugin that already exists, or for an
+ * account that holds as many pedalboards, favourites or proposals as it may,
  * 503 when the database fails, 500 otherwise. The unexpected errors
  * are only logged, so a response never shows a stack.
  *
@@ -81,7 +82,7 @@ export const sendError = (error, req, res, next) => {
 		return;
 	}
 	if (error instanceof ConflictError) {
-		res.status(409).json({ msg: MESSAGES.pluginExists });
+		res.status(409).json({ msg: error.reply });
 		return;
 	}
 	if (error instanceof LimitReachedError) {

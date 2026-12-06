@@ -1,6 +1,9 @@
 // Images of the plugins, in the R2 bucket `pedalboards-images` of the deployed Worker, and in the
-// one that wrangler simulates on disk for the local entry (src/local.js).
-import { DELETED_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE } from '../constants.js';
+// one that wrangler simulates on disk for the local entry (src/local.js). The pictures of the
+// proposals of the members sit beside them, under a prefix that no public route serves.
+import {
+	DELETED_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE, SUBMISSION_IMAGE_KEY_PREFIX
+} from '../constants.js';
 
 /**
  * Gives the key of the image of a plugin in the bucket: one image per plugin.
@@ -81,4 +84,41 @@ export const setPluginImageAside = async ({ images, id }) => {
 	}
 	await images.put(toDeletedImageKey(id), await image.arrayBuffer(), { httpMetadata: image.httpMetadata });
 	await deletePluginImage({ images, id });
+};
+
+/**
+ * Gives the key of the picture of a proposal in the bucket: one picture per proposal, which only
+ * its author and the owner may read.
+ *
+ * @param {string} id - Id of the proposal.
+ * @returns {string} The key, such as `submissions/4b0c…`.
+ */
+export const toSubmissionImageKey = id => `${SUBMISSION_IMAGE_KEY_PREFIX}${id}`;
+
+/**
+ * Saves the picture of a proposal, in place of its former one.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.key - Key of the picture, from toSubmissionImageKey.
+ * @param {File} params.image - Uploaded picture, whose type the bucket keeps to serve it.
+ * @returns {Promise<void>} Resolves once the picture is saved.
+ */
+export const saveSubmissionImage = async ({ images, key, image }) => {
+	await images.put(key, await image.arrayBuffer(), { httpMetadata: { contentType: image.type } });
+};
+
+/**
+ * Deletes pictures of proposals.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {Array<string | null>} params.keys - Their keys; null stands for a proposal without picture.
+ * @returns {Promise<void>} Resolves once they are deleted, at once when there is none.
+ */
+export const deleteSubmissionImages = async ({ images, keys }) => {
+	const givenKeys = keys.filter(Boolean);
+	if (givenKeys.length) {
+		await images.delete(givenKeys);
+	}
 };
