@@ -391,7 +391,7 @@ address of its page and the line "Why should it be removed?". No queue keeps the
 
 Answer every report, whatever you decide, and say what you did and why: the EU Digital Services
 Act asks it of a host (articles 16 and 17). To take a board down, open its page while signed in as
-the owner and use "Hide this board"
+the owner and use "Hide this board", under the description, where visitors see the report link
 ([#334](https://github.com/AIssoufi/pedalboards/issues/334)). It answers `404` to everyone else,
 and its author gets an email with your reason and the address to appeal. "Show it again" on the
 same page undoes it and tells the author. To take a plugin down, delete it from the Plugins page of

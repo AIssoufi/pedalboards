@@ -6,24 +6,19 @@ $narrow-max-width: 599px;
 // Narrowest text beside the button, below which the button wraps under it
 $text-min-width: 280px;
 
-.owner-controls {
+.hidden-board-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
   padding: 14px 16px;
-  background-color: var(--pb-surface);
-  border: 1px solid var(--pb-line);
+  background-color: var(--pb-error-bg);
+  border: 1px solid var(--pb-error-line);
   border-radius: var(--pb-radius-card);
 }
 
-.owner-controls-hidden {
-  background-color: var(--pb-error-bg);
-  border-color: var(--pb-error-line);
-}
-
-.owner-controls-text {
+.hidden-board-banner-text {
   flex: 1 1 $text-min-width;
   margin: 0;
   color: var(--pb-text-2);
@@ -33,27 +28,12 @@ $text-min-width: 280px;
   white-space: pre-line;
 }
 
-.owner-controls-label {
+.hidden-board-banner-label {
   color: var(--pb-error-text);
   font-weight: 600;
 }
 
-.owner-controls-hide {
-  @include controls.button-base;
-
-  flex: none;
-  padding: 0 16px;
-  color: var(--pb-error-text);
-  background-color: transparent;
-  border: 1px solid var(--pb-error);
-  font-weight: 600;
-
-  &:hover {
-    background-color: var(--pb-error-bg);
-  }
-}
-
-.owner-controls-show {
+.hidden-board-banner-show {
   @include controls.secondary-button;
 
   flex: none;
@@ -62,9 +42,13 @@ $text-min-width: 280px;
   &[aria-disabled='true'] {
     cursor: progress;
   }
+
+  @media (max-width: $narrow-max-width) {
+    flex: 1 1 100%;
+  }
 }
 
-.owner-controls-error {
+.hidden-board-banner-error {
   flex-basis: 100%;
   margin: 0;
   color: var(--pb-error-text);
@@ -72,12 +56,5 @@ $text-min-width: 280px;
 
   &:empty {
     display: none;
-  }
-}
-
-@media (max-width: $narrow-max-width) {
-  .owner-controls-hide,
-  .owner-controls-show {
-    flex: 1 1 100%;
   }
 }
