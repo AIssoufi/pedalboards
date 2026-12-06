@@ -3,7 +3,8 @@
  *
  * The admin uses every token of `pedalboards-frontend/src/styles/tokens.css` (dark by default,
  * light under data-theme="light", the same `pb-theme` key in localStorage). It only adds a
- * destructive color and a success color, for the delete actions, the form errors and the toasts.
+ * destructive color and a success color, for the delete actions, the form errors and the toasts,
+ * and an information color, for a proposal whose changes the owner requested.
  */
 
 :root,
@@ -14,6 +15,8 @@
   --pb-on-danger: #FFFFFF;        /* text of a delete button */
   --pb-ok: #3DD68C;               /* "Connected" API status, check of the success toast */
   --pb-ok-bg: rgba(61, 214, 140, 0.12);
+  --pb-info: #7FB7FF;             /* "Changes requested" status of a proposal */
+  --pb-info-bg: rgba(127, 183, 255, 0.14);
   --pb-field-focus: 0 0 0 3px rgba(255, 178, 36, 0.2);   /* ring of a focused field, border #FFB224 */
 }
 
@@ -24,6 +27,8 @@
   --pb-on-danger: #FFFFFF;
   --pb-ok: #1E8E57;
   --pb-ok-bg: rgba(30, 142, 87, 0.10);
+  --pb-info: #2463B8;
+  --pb-info-bg: rgba(36, 99, 184, 0.10);
   --pb-field-focus: 0 0 0 3px rgba(255, 178, 36, 0.2);
 }
 

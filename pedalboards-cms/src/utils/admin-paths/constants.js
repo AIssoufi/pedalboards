@@ -6,3 +6,15 @@ export const NEW_PLUGIN_PATH = '/plugins/new';
 
 /** Route of the form that edits a plugin, whose id is the `id` parameter */
 export const EDIT_PLUGIN_ROUTE = '/plugins/:id/edit';
+
+/** Home of the author space, where a member or an author finds their plugins and proposals */
+export const MY_PLUGINS_PATH = '/my-plugins';
+
+/** Form of the author space that proposes a new plugin */
+export const PROPOSE_PLUGIN_PATH = '/my-plugins/new';
+
+/** Route of the form that proposes changes to a plugin of the member */
+export const PROPOSE_CHANGES_ROUTE = '/my-plugins/:id/changes';
+
+/** Route of the form that corrects a proposal and sends it again */
+export const EDIT_PROPOSAL_ROUTE = '/my-plugins/proposals/:submissionId';

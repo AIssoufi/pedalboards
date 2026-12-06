@@ -49,7 +49,7 @@ const AdminLayout = () => {
     <div className="admin-layout">
       <Sidebar member={member} />
       <main className="admin-main">
-        <Outlet />
+        <Outlet context={{ member }} />
       </main>
     </div>
   );

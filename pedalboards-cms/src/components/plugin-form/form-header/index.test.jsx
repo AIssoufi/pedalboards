@@ -52,4 +52,25 @@ describe('FormHeader', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Add a plugin');
   });
+
+  it('takes the list, the title and the sentence of another space', () => {
+    renderHeader({
+      listPath: '/my-plugins',
+      listCrumb: 'My plugins',
+      title: 'Propose a plugin',
+      subtitle: 'The owner reviews it before it goes live.'
+    });
+
+    expect(screen.getByRole('link', { name: 'My plugins' }).getAttribute('href')).toBe('/my-plugins');
+    expect(screen.getByRole('navigation').textContent).toBe('My plugins/Propose a plugin');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Propose a plugin');
+    expect(screen.getByText('The owner reviews it before it goes live.')).toBeTruthy();
+  });
+
+  it.each(['', null, 7])('keeps the default title and sentence for %p', value => {
+    renderHeader({ pluginTitle: 'AutoFilter', title: value, subtitle: value });
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Edit AutoFilter');
+    expect(screen.getByText('Changes go live on the site as soon as you save.')).toBeTruthy();
+  });
 });

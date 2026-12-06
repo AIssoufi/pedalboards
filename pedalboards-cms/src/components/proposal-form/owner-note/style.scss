@@ -1,0 +1,18 @@
+// An amber frame, as the owner waits for the member
+.owner-note {
+  padding: 16px 18px;
+  background-color: var(--pb-accent-tint-soft);
+  border: 1px solid var(--pb-accent-tint-line);
+  border-radius: var(--pb-radius-card);
+}
+
+.owner-note-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.owner-note-text {
+  margin: 4px 0 0;
+  color: var(--pb-text-2);
+  line-height: 1.5;
+}

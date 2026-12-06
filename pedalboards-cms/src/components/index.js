@@ -1,4 +1,5 @@
 import RequestError from './request-error';
+import RoleRoute from './role-route';
 import AdminLayout from './admin-layout';
 import ApiUnreachable from './api-unreachable';
 import LineIcon from './line-icon';
@@ -15,5 +16,6 @@ export {
   LineIcon,
   PluginForm,
   RequestError,
+  RoleRoute,
   Toast
 };

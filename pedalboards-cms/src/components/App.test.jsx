@@ -1,5 +1,5 @@
 // Services
-import { MemberService, PedalboardService } from '../services';
+import { MemberService, PedalboardService, SubmissionService } from '../services';
 
 // Utils
 import { flushPromises, render } from '../test-utils';
@@ -26,6 +26,20 @@ const renderAt = async route => {
 };
 
 const readTitle = view => view.container.querySelector('main h1').textContent;
+
+const TAPE_ECHO = { _id: 'lm-tape-echo', name: 'LM Tape Echo', liveSince: null };
+
+const PROPOSAL = {
+  id: 'proposal-1',
+  kind: 'update',
+  pluginId: 'lm-tape-echo',
+  fields: { brand: 'LM' },
+  hasImage: false,
+  status: 'pending',
+  note: null,
+  updatedAt: '2026-12-05T12:00:00.000Z',
+  decidedAt: null
+};
 
 describe('App', () => {
   let view;
@@ -72,4 +86,52 @@ describe('App', () => {
       expect(readTitle(view)).toBe('Plugins');
     }
   );
+
+  it('keeps the owner out of the author space', async () => {
+    view = await renderAt('/my-plugins');
+
+    expect(window.location.pathname).toBe('/plugins');
+  });
+
+  describe('author space', () => {
+    beforeEach(() => {
+      vi.spyOn(SubmissionService, 'getMyPlugins').mockResolvedValue({ data: { plugins: [TAPE_ECHO], submissions: [PROPOSAL] } });
+    });
+
+    it.each(['author', 'member'])('lists the plugins of %s at /my-plugins', async (role) => {
+      MemberService.getSignedInMember.mockResolvedValue({ data: { ...OWNER, role } });
+      view = await renderAt('/my-plugins');
+
+      expect(readTitle(view)).toBe('My plugins');
+      expect(view.container.querySelector('.sidebar-badge').textContent).toBe('Author');
+    });
+
+    it.each([
+      ['/my-plugins/new', 'Propose a plugin'],
+      ['/my-plugins/proposals/proposal-1', 'Edit LM Tape Echo']
+    ])('opens %s', async (route, title) => {
+      MemberService.getSignedInMember.mockResolvedValue({ data: { ...OWNER, role: 'author' } });
+      view = await renderAt(route);
+
+      expect(readTitle(view)).toBe(title);
+    });
+
+    it('opens the proposal in review of a plugin whose changes are asked again', async () => {
+      MemberService.getSignedInMember.mockResolvedValue({ data: { ...OWNER, role: 'author' } });
+      view = await renderAt('/my-plugins/lm-tape-echo/changes');
+
+      expect(window.location.pathname).toBe('/my-plugins/proposals/proposal-1');
+    });
+
+    it.each(['/plugins', '/plugins/new', '/plugins/gate/edit', '/', '/unknown'])(
+      'leads an author from %s to their plugins',
+      async (route) => {
+        MemberService.getSignedInMember.mockResolvedValue({ data: { ...OWNER, role: 'author' } });
+        view = await renderAt(route);
+
+        expect(window.location.pathname).toBe('/my-plugins');
+        expect(PedalboardService.getPlugins).not.toHaveBeenCalled();
+      }
+    );
+  });
 });

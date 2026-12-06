@@ -1,15 +1,15 @@
 // Constants
 import { LINE_ICONS } from '../../line-icon/constants';
-import { NEW_PLUGIN_PATH, PLUGINS_PATH } from '../../../utils/admin-paths/constants';
+import {
+  MY_PLUGINS_PATH, NEW_PLUGIN_PATH, PLUGINS_PATH, PROPOSE_PLUGIN_PATH
+} from '../../../utils/admin-paths/constants';
 
 /** Name of the app, beside the LED of the logo */
 export const BRAND_NAME = 'Pedalboards';
 
-/** Badge beside the name, which tells the admin from the site */
-export const ADMIN_BADGE = 'Admin';
 
-/** Name of the navigation landmark */
-export const NAVIGATION_LABEL = 'Admin';
+/** Badge beside the name, which tells the admin from the site, before the space of the member */
+export const ADMIN_BADGE = 'Admin';
 
 /** Visible text of the button that opens the menu on a phone */
 export const MENU_BUTTON_TEXT = 'Menu';
@@ -18,13 +18,28 @@ export const MENU_BUTTON_TEXT = 'Menu';
 export const MENU_ID = 'admin-menu';
 
 /**
- * Pages of the admin that the navigation links to. `end` keeps the plugins link from staying
+ * Space of the owner: the badge beside the name, which tells the admin from the site, the name of
+ * the navigation landmark, and the pages it links to. `end` keeps the plugins link from staying
  * current on the form that adds a plugin, whose address starts with its own.
  */
-export const NAV_LINKS = [
-  { to: PLUGINS_PATH, text: 'Plugins', iconPath: LINE_ICONS.list, end: true },
-  { to: NEW_PLUGIN_PATH, text: 'Add a plugin', iconPath: LINE_ICONS.plus, end: true }
-];
+export const OWNER_SPACE = Object.freeze({
+  badge: ADMIN_BADGE,
+  navigationLabel: 'Admin',
+  links: [
+    { to: PLUGINS_PATH, text: 'Plugins', iconPath: LINE_ICONS.list, end: true },
+    { to: NEW_PLUGIN_PATH, text: 'Add a plugin', iconPath: LINE_ICONS.plus, end: true }
+  ]
+});
+
+/** Space of a member or an author, who propose plugins (#297) */
+export const AUTHOR_SPACE = Object.freeze({
+  badge: 'Author',
+  navigationLabel: 'Author space',
+  links: [
+    { to: MY_PLUGINS_PATH, text: 'My plugins', iconPath: LINE_ICONS.plug, end: true },
+    { to: PROPOSE_PLUGIN_PATH, text: 'Propose a plugin', iconPath: LINE_ICONS.plus, end: true }
+  ]
+});
 
 /** Visible text of the link to the public site */
 export const VIEW_SITE_TEXT = 'View the site';

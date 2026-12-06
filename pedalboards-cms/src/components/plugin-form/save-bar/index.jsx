@@ -5,8 +5,25 @@ import { Link } from 'react-router';
 import { PLUGINS_PATH } from '../../../utils/admin-paths/constants';
 import { CANCEL_TEXT, SAVE_TEXTS } from './constants';
 
+// Utils
+import { isNonEmptyText } from '../../../utils/text';
+
 // Style
 import './style.scss';
+
+/**
+ * Gives the text of the submit button.
+ *
+ * @param {Object} params
+ * @param {boolean} params.isNew - Whether the form creates a plugin.
+ * @param {string} params.submitText - Text given by the form, if any.
+ * @returns {string} That text, or the text of a creation or of a save.
+ */
+const toSubmitText = ({ isNew, submitText }) => {
+  if (isNonEmptyText(submitText)) return submitText;
+
+  return isNew === true ? SAVE_TEXTS.create : SAVE_TEXTS.update;
+};
 
 /**
  * @typedef {object} SaveBarProps
@@ -14,6 +31,8 @@ import './style.scss';
  * @property {boolean} [isNew=false] - Whether the form creates a plugin.
  * @property {boolean} [isSaving=false] - Whether a save is under way, which the button tells
  *   without leaving the focus.
+ * @property {string} [cancelTo] - Address that Cancel leads to: the list of the plugins by default.
+ * @property {string} [submitText] - Text of the button in place of "Create plugin" or "Save changes".
  */
 
 /**
@@ -23,17 +42,19 @@ import './style.scss';
  * @param {SaveBarProps} props
  * @returns {import('react').ReactElement} The bar.
  */
-const SaveBar = ({ status = '', isNew = false, isSaving = false }) => (
+const SaveBar = ({
+  status = '', isNew = false, isSaving = false, cancelTo = PLUGINS_PATH, submitText = ''
+}) => (
   <div className="save-bar">
     <p className="save-bar-status" role="status">{status}</p>
     <div className="save-bar-actions">
-      <Link to={PLUGINS_PATH} className="btn save-bar-cancel">{CANCEL_TEXT}</Link>
+      <Link to={cancelTo} className="btn save-bar-cancel">{CANCEL_TEXT}</Link>
       <button
         type="submit"
         className="btn bg-primary save-bar-save"
         aria-disabled={isSaving === true}
       >
-        {isNew === true ? SAVE_TEXTS.create : SAVE_TEXTS.update}
+        {toSubmitText({ isNew, submitText })}
       </button>
     </div>
   </div>

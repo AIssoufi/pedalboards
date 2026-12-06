@@ -16,9 +16,6 @@ export const SIGNED_OUT_STATUS = 401;
 /** Status of the API when the account of the session is suspended */
 export const SUSPENDED_STATUS = 403;
 
-/** Role of the person who may open the pages of the admin */
-export const OWNER_ROLE = 'owner';
-
 /** Text of the screen while the admin asks the API who is signed in */
 export const CHECKING_TEXT = 'Checking who is signed in…';
 

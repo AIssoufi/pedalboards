@@ -1,0 +1,91 @@
+// The head, the cards and the note, one below the other
+.my-plugins-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+// The title, and the button that proposes a plugin at its end
+.my-plugins-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.my-plugins-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.my-plugins-lede {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+}
+
+.my-plugins-propose {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.my-plugins-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.my-plugins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // The cards of the last answer fade while the next one loads
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+.my-plugins-empty {
+  padding: 32px 24px;
+  text-align: center;
+  background-color: var(--pb-surface);
+  border: 1px dashed var(--pb-line-strong);
+  border-radius: var(--pb-radius-card);
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--pb-muted);
+  }
+}
+
+.my-plugins-footer {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}

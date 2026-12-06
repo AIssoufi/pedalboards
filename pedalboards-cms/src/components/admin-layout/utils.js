@@ -3,10 +3,11 @@ import { RequestHelper } from '../../helpers';
 
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
+import { isOwner, usesAuthorSpace } from '../../utils/roles';
 
 // Constants
 import {
-  OWNER_ROLE, SESSION_STATUS, SIGNED_OUT_STATUS, SUSPENDED_STATUS
+  SESSION_STATUS, SIGNED_OUT_STATUS, SUSPENDED_STATUS
 } from './constants';
 
 /**
@@ -59,9 +60,10 @@ export const toFailedSession = (error) => {
 };
 
 /**
- * Tells whether a member may open the pages of the admin: the owner only, until the author space.
+ * Tells whether a member may open the admin: the owner, to manage the catalogue, and a member or an
+ * author, to propose plugins in the author space. Any other role is refused.
  *
  * @param {unknown} member - The signed-in member.
  * @returns {boolean} Whether they may.
  */
-export const canOpenAdmin = member => member?.role === OWNER_ROLE;
+export const canOpenAdmin = member => isOwner(member) || usesAuthorSpace(member);
