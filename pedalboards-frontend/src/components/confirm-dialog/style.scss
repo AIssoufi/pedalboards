@@ -35,6 +35,16 @@ $confirm-max-width: 460px;
   }
 }
 
+// Waiting for its field, not for the action
+.confirm-dialog-waiting[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.confirm-dialog-is-danger .modal-dialog-icon {
+  color: var(--pb-error-text);
+}
+
 .confirm-dialog-danger {
   color: var(--pb-on-error);
   background-color: var(--pb-error);

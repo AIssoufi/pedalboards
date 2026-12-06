@@ -2,7 +2,7 @@
 import { SIGN_IN_PATHNAME } from '../../constants/routes';
 import { NEXT_PARAM } from '../../utils/sign-in-link/constants';
 import {
-  EMAIL_PATTERN, LINK_ERRORS, MESSAGES, SECURE_PROTOCOL, STATUSES, TURNSTILE_SCRIPT_URL
+  EMAIL_PATTERN, LINK_ERRORS, MESSAGES, STATUSES, TURNSTILE_SCRIPT_URL
 } from './constants';
 
 /**
@@ -100,32 +100,3 @@ export const loadTurnstile = () => new Promise((resolve, reject) => {
   script.async = true;
   document.head.append(script);
 });
-
-/**
- * Tells whether the API gave an address of a provider to send the visitor to: a secure address
- * of another site, such as the sign-in page of GitHub.
- *
- * @param {unknown} value - Address that the API gave.
- * @returns {boolean} Whether the page can leave for it.
- * @example
- * isProviderUrl('https://github.com/login/oauth/authorize?client_id=x'); // true
- * isProviderUrl('javascript:alert(1)'); // false
- */
-export const isProviderUrl = (value) => {
-  if (typeof value !== 'string') return false;
-  try {
-    return new URL(value).protocol === SECURE_PROTOCOL;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Leaves the site for the sign-in page of a provider. A function of its own, which the tests
- * replace, since jsdom cannot leave a page.
- *
- * @param {string} url - Address of the provider, which `isProviderUrl` accepted.
- */
-export const leaveForProvider = (url) => {
-  window.location.assign(url);
-};

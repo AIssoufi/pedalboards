@@ -1,0 +1,59 @@
+// Narrowest list beside the sections, and widest phone layout, where it goes above them
+$nav-width: 200px;
+$narrow-max-width: 799px;
+
+.settings-nav {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: $nav-width;
+
+  @media (max-width: $narrow-max-width) {
+    position: static;
+    flex-flow: row wrap;
+    width: auto;
+  }
+}
+
+.settings-nav-title {
+  margin: 0 0 12px;
+  color: var(--pb-accent-text);
+  font-family: var(--pb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  @media (max-width: $narrow-max-width) {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+}
+
+.settings-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--pb-radius-control);
+  color: var(--pb-muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color var(--pb-transition), color var(--pb-transition);
+
+  &:hover {
+    background-color: var(--pb-hover);
+    color: var(--pb-text);
+  }
+
+  &[aria-current='true'] {
+    background-color: var(--pb-surface-2);
+    color: var(--pb-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

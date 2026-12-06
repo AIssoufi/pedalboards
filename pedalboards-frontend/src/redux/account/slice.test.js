@@ -1,6 +1,8 @@
 // Redux
 import setupStore from '../store';
-import { loadAccount, selectAccount, signOutAccount } from './slice';
+import {
+  accountDeleted, loadAccount, memberRenamed, selectAccount, signOutAccount
+} from './slice';
 
 // Services
 import { AccountService } from '../../services';
@@ -80,5 +82,53 @@ describe('signOutAccount', () => {
 
     expect(action.error).toBeDefined();
     expect(selectAccount(store.getState())).toEqual(signedIn.account);
+  });
+});
+
+/**
+ * Gives a store whose member is signed in.
+ *
+ * @returns {Promise<ReturnType<typeof setupStore>>} The store.
+ */
+const setupSignedInStore = async () => {
+  vi.spyOn(AccountService, 'getSession').mockResolvedValue({ user: { ...LEA, id: 'u1' }, session: {} });
+  const store = setupStore();
+  await store.dispatch(loadAccount());
+  return store;
+};
+
+describe('memberRenamed', () => {
+  it('shows the new name of the member, without its surrounding spaces', async () => {
+    const store = await setupSignedInStore();
+
+    store.dispatch(memberRenamed('  Léa M.  '));
+
+    expect(selectAccount(store.getState()).member).toEqual({ ...LEA, name: 'Léa M.' });
+  });
+
+  it.each([['a blank name', '   '], ['no name', undefined], ['a number', 42]])('keeps the name for %s', async (description, name) => {
+    const store = await setupSignedInStore();
+
+    store.dispatch(memberRenamed(name));
+
+    expect(selectAccount(store.getState()).member).toEqual(LEA);
+  });
+
+  it('changes nothing when nobody is signed in', () => {
+    const store = setupStore();
+
+    store.dispatch(memberRenamed('Léa'));
+
+    expect(selectAccount(store.getState())).toEqual({ status: 'unknown', member: null });
+  });
+});
+
+describe('accountDeleted', () => {
+  it('forgets the member, who is signed out', async () => {
+    const store = await setupSignedInStore();
+
+    store.dispatch(accountDeleted());
+
+    expect(selectAccount(store.getState())).toEqual({ status: 'signedOut', member: null });
   });
 });

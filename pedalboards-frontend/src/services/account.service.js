@@ -62,9 +62,53 @@ const sendSignInLink = ({
  */
 const signOut = () => RequestHelper.post({ url: `${AUTH_API_PATH}/sign-out` });
 
+/**
+ * GitHub or Google account that the member can sign in with, as Better Auth lists it.
+ *
+ * @typedef {Object} SignInMethod
+ * @property {string} id - Id of the link between the account and the member, which unlinking
+ *   names.
+ * @property {string} providerId - Its provider, such as `github`.
+ * @property {string} accountId - Id of the account at the provider.
+ * @property {string} createdAt - ISO date of the link.
+ */
+
+/**
+ * Lists the GitHub and Google accounts of the member. The sign-in link to their address needs
+ * none, so it is never in the list.
+ *
+ * @returns {Promise<SignInMethod[]>} The accounts, rejected with a 401 when signed out.
+ */
+const listSignInMethods = () => RequestHelper.get(`${AUTH_API_PATH}/list-accounts`);
+
+/**
+ * Starts the link of a GitHub or Google account to the account of the member: the API gives the
+ * page of the provider to send them to, which then sends them back.
+ *
+ * @param {SignInCallbacks & { provider: string }} params - Provider, such as `github`, and the
+ *   pages to come back to, once linked or after a failure.
+ * @returns {Promise<{ url: string, redirect: boolean }>} The page of the provider.
+ */
+const linkSignInMethod = ({ provider, callbackURL, errorCallbackURL }) => RequestHelper.post({
+  url: `${AUTH_API_PATH}/link-social`,
+  body: { provider, callbackURL, errorCallbackURL }
+});
+
+/**
+ * Unlinks a GitHub or Google account from the account of the member.
+ *
+ * @param {string} id - Id of the link, as `listSignInMethods` gives it.
+ * @returns {Promise<{ status: boolean }>} The answer of the API once unlinked, rejected with a
+ *   403 when the session is more than a day old: the member signs in again first.
+ */
+const unlinkSignInMethod = id => RequestHelper.post({ url: `${AUTH_API_PATH}/unlink-account`, body: { accountId: id } });
+
 export {
   getSession,
+  linkSignInMethod,
+  listSignInMethods,
   sendSignInLink,
   signOut,
-  startSocialSignIn
+  startSocialSignIn,
+  unlinkSignInMethod
 };

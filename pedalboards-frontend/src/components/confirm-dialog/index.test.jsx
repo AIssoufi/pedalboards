@@ -46,6 +46,27 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it('waits for its field, which takes the focus, before it confirms', () => {
+    const onConfirm = vi.fn();
+    render(
+      <ConfirmDialog {...PROPS} isConfirmDisabled iconPath="M12 3 2 20h20L12 3z" onConfirm={onConfirm}>
+        <label>
+          Type DELETE to confirm
+          <input data-autofocus="true" />
+        </label>
+      </ConfirmDialog>
+    );
+
+    const button = screen.getByRole('button', { name: 'Delete board' });
+    fireEvent.click(button);
+
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Type DELETE to confirm' }));
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.className).toContain('confirm-dialog-waiting');
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog', { name: PROPS.title }).querySelector('.modal-dialog-icon')).not.toBeNull();
+  });
+
   it('keeps its text while busy without a busy text', () => {
     render(<ConfirmDialog confirmText="Replace it" isBusy />);
 

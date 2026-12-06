@@ -21,8 +21,6 @@ export const CHECK_ICON_PATH = 'M5 12.5l4.5 4.5L19 7.5';
 export const CHECK_ICON_SIZE = 20;
 export const CHECK_ICON_VIEW_BOX = '0 0 24 24';
 
-/** Protocol of the address of a provider that the page leaves for. */
-export const SECURE_PROTOCOL = 'https:';
 
 /** Name of the request for a sign-in link, beside those of the providers. */
 export const LINK_REQUEST = 'link';

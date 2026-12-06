@@ -2,7 +2,7 @@
 import { RequestHelper } from '../helpers';
 
 // Constants
-import { MEMBER_API_PATH } from './constants';
+import { DELETE_CONFIRMATION, MEMBER_API_PATH } from './constants';
 
 /**
  * Pedalboard kept in the account of a member, as the API gives it.
@@ -19,8 +19,20 @@ import { MEMBER_API_PATH } from './constants';
  */
 
 /**
- * Client of the routes of the signed-in member (decision 0017): their pedalboards and their
- * favourites, on the origin of the site, which sends the session cookie. Each function resolves
+ * Profile of the signed-in member, as the API gives it.
+ *
+ * @typedef {Object} MemberProfile
+ * @property {string} id - Id of their account.
+ * @property {string} email - Their address, never shown to others.
+ * @property {string} name - Their display name, empty until they choose one.
+ * @property {string | null} image - Picture of the account they signed up with, if any.
+ * @property {string} role - `member`, `author` or `owner`.
+ */
+
+/**
+ * Client of the routes of the signed-in member (decision 0017): their profile, their account,
+ * their pedalboards and their favourites, on the origin of the site, which sends the session
+ * cookie. Each function resolves
  * the `data` of the answer, and rejects with a `RequestError` when the request gets no usable
  * answer: 401 when signed out, 404 for a pedalboard that is gone, 409 when the account holds as
  * many pedalboards or favourites as it may (see `helpers/request.helper.js`).
@@ -132,14 +144,43 @@ const removeFavourite = pluginId => readData(RequestHelper.send({ url: toFavouri
  */
 const importFavourites = ids => readData(RequestHelper.post({ url: `${FAVOURITES_URL}/import`, body: { ids } }));
 
+/**
+ * Reads the profile of the member.
+ *
+ * @returns {Promise<MemberProfile>} Their profile.
+ */
+const getProfile = () => readData(RequestHelper.get(MEMBER_API_PATH));
+
+/**
+ * Changes the display name of the member.
+ *
+ * @param {string} name - Their new name, 1 to 50 characters.
+ * @returns {Promise<MemberProfile>} Their profile once changed, rejected with a 400 for a name
+ *   that the API refuses.
+ */
+const updateDisplayName = name => readData(RequestHelper.send({ url: MEMBER_API_PATH, method: 'PATCH', body: { name } }));
+
+/**
+ * Deletes the account of the member at once, with their pedalboards and their favourites, and
+ * ends their session.
+ *
+ * @returns {Promise<void>} Resolved once deleted, rejected with a 403 for the owner.
+ */
+const deleteAccount = () => RequestHelper.send({
+  url: MEMBER_API_PATH, method: 'DELETE', body: { confirmation: DELETE_CONFIRMATION }
+}).then(() => undefined);
+
 export {
   addFavourite,
   createBoard,
+  deleteAccount,
   deleteBoard,
+  getProfile,
   importBoards,
   importFavourites,
   listBoards,
   listFavourites,
   removeFavourite,
-  updateBoard
+  updateBoard,
+  updateDisplayName
 };

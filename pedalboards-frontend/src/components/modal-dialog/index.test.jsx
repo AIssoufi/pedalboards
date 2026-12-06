@@ -177,4 +177,16 @@ describe('ModalDialog', () => {
       delete window.HTMLDialogElement.prototype.close;
     }
   });
+
+  it('draws an icon before the title, hidden from screen readers, and none without its path', () => {
+    const { rerender } = render(<ModalDialog title={TITLE} iconPath="M12 3 2 20h20L12 3z" />);
+
+    const heading = screen.getByRole('heading', { name: TITLE });
+    expect(heading.querySelector('.modal-dialog-icon').getAttribute('aria-hidden')).toBe('true');
+    expect(heading.className).toContain('modal-dialog-title-with-icon');
+
+    rerender(<ModalDialog title={TITLE} iconPath="  " />);
+
+    expect(screen.getByRole('heading', { name: TITLE }).querySelector('svg')).toBeNull();
+  });
 });

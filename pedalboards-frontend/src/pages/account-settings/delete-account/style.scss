@@ -1,0 +1,52 @@
+@use '../../../styles/controls';
+
+// Height of the field, as in the profile, and phone layout
+$field-height: 44px;
+$narrow-max-width: 599px;
+
+.delete-account-open {
+  @include controls.button-base;
+
+  padding: 0 16px;
+  color: var(--pb-error-text);
+  background-color: transparent;
+  border: 1px solid var(--pb-error);
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--pb-error-bg);
+  }
+}
+
+.delete-account-note {
+  margin: 0;
+  color: var(--pb-text-3);
+  font-size: 14px;
+}
+
+.delete-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--pb-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.delete-account-input {
+  height: $field-height;
+  box-sizing: border-box;
+  padding: 0 12px;
+  color: var(--pb-text);
+  background-color: var(--pb-inset);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-control);
+  font: inherit;
+  font-family: var(--pb-font-mono);
+  font-size: 15px;
+  font-weight: 400;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 16px;
+  }
+}

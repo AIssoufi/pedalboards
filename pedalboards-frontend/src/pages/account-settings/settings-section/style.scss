@@ -1,0 +1,32 @@
+// Room above a section that a link of the side list scrolls to, and phone layout
+$section-scroll-margin: 24px;
+$narrow-max-width: 599px;
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-panel);
+  scroll-margin-top: $section-scroll-margin;
+
+  @media (max-width: $narrow-max-width) {
+    padding: 18px;
+  }
+}
+
+.settings-section-title {
+  margin: 0;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.settings-section-description {
+  margin: -12px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+}

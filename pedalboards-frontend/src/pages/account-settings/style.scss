@@ -1,0 +1,102 @@
+@use '../../styles/controls';
+
+// Widest column of the sections, and the layouts where the side list goes above them
+$main-max-width: 1060px;
+$stacked-max-width: 799px;
+$narrow-max-width: 599px;
+
+.account-settings {
+  padding-top: 36px;
+
+  @media (max-width: $narrow-max-width) {
+    padding-top: 24px;
+  }
+}
+
+.account-settings-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+
+  @media (max-width: $stacked-max-width) {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+.account-settings-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  max-width: $main-max-width;
+}
+
+.account-settings-heading {
+  margin: 0 0 6px;
+  color: var(--pb-text);
+  font-family: var(--pb-font-display);
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+
+  @media (max-width: $narrow-max-width) {
+    font-size: 34px;
+  }
+}
+
+.account-settings-loading {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.account-settings-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-settings-failed-text {
+  margin: 0;
+  color: var(--pb-error-text);
+}
+
+.account-settings-retry {
+  @include controls.secondary-button;
+}
+
+.account-settings-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-settings-download {
+  @include controls.secondary-button;
+
+  gap: 8px;
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.account-settings-data-use {
+  color: var(--pb-text-2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--pb-text);
+  }
+}

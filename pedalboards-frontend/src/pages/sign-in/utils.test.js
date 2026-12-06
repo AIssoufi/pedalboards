@@ -1,6 +1,6 @@
 import {
-  buildSignInCallbacks, createCheckError, isEmailAddress, isProviderUrl, loadTurnstile,
-  readSignInError, toRequestErrorMessage
+  buildSignInCallbacks, createCheckError, isEmailAddress, loadTurnstile, readSignInError,
+  toRequestErrorMessage
 } from './utils';
 import { MESSAGES, TURNSTILE_SCRIPT_URL } from './constants';
 
@@ -109,20 +109,5 @@ describe('loadTurnstile', () => {
     findScripts()[0].dispatchEvent(new Event('load'));
 
     await expect(loading).rejects.toMatchObject({ isCheckError: true });
-  });
-});
-
-describe('isProviderUrl', () => {
-  it.each([
-    'https://github.com/login/oauth/authorize?client_id=x',
-    'https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account'
-  ])('accepts %j', (value) => {
-    expect(isProviderUrl(value)).toBe(true);
-  });
-
-  it.each([
-    'http://github.com/login', 'javascript:alert(1)', '/board', 'github.com', '', undefined, null, 42
-  ])('refuses %j', (value) => {
-    expect(isProviderUrl(value)).toBe(false);
   });
 });

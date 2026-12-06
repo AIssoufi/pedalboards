@@ -51,6 +51,21 @@ $narrow-max-width: 599px;
   font-weight: 600;
 }
 
+.modal-dialog-title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-dialog-icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .modal-dialog-description {
   margin: 6px 0 0;
   color: var(--pb-muted);
