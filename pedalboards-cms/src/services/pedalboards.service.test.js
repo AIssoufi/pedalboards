@@ -50,7 +50,7 @@ describe('PedalboardService', () => {
 
       expect(readSentRequest()).toEqual({
         url: `${SERVICE_URL}/api/plugins/count`,
-        options: undefined
+        options: { cache: 'no-store' }
       });
     });
   });
@@ -59,7 +59,7 @@ describe('PedalboardService', () => {
     it('loads the brands and the categories of the catalogue', async () => {
       await PedalboardService.getFacets();
 
-      expect(readSentRequest()).toEqual({ url: `${SERVICE_URL}/api/facets`, options: undefined });
+      expect(readSentRequest()).toEqual({ url: `${SERVICE_URL}/api/facets`, options: { cache: 'no-store' } });
     });
   });
 
@@ -69,7 +69,7 @@ describe('PedalboardService', () => {
 
       expect(readSentRequest()).toEqual({
         url: `${SERVICE_URL}/api/plugins?page=2&pagesize=5`,
-        options: undefined
+        options: { cache: 'no-store' }
       });
     });
 
@@ -139,7 +139,7 @@ describe('PedalboardService', () => {
 
       expect(readSentRequest()).toEqual({
         url: `${SERVICE_URL}/api/plugin/gate`,
-        options: undefined
+        options: { cache: 'no-store' }
       });
     });
 

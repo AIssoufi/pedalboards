@@ -8,6 +8,7 @@ import {
   FALLBACK_ORIGIN,
   JSON_HEADERS,
   NETWORK_ERROR_MESSAGE,
+  READ_OPTIONS,
   RESPONSE_ERROR_MESSAGE,
   UNREACHABLE_STATUSES
 } from './constants';
@@ -112,11 +113,11 @@ const request = (params) => {
 };
 
 /**
- * Reads a resource of the service.
+ * Reads a resource of the service, never from the browser cache.
  * @param {string|URL} url address of the resource
  * @returns {Promise<Object>} the JSON body of the response
  */
-const get = url => request({ url });
+const get = url => request({ url, options: READ_OPTIONS });
 
 /**
  * Creates a resource of the service.

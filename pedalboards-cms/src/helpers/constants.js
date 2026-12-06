@@ -19,12 +19,19 @@ const JSON_HEADERS = Object.freeze({ 'Content-Type': 'application/json' });
 /** Method of a JSON request sent without one */
 const DEFAULT_JSON_METHOD = 'POST';
 
+/**
+ * Options of a read: the admin never takes an answer from the browser cache, as the API lets it
+ * keep the catalogue for a minute, and the owner must see a plugin as they just saved it
+ */
+const READ_OPTIONS = Object.freeze({ cache: 'no-store' });
+
 export {
   DEFAULT_JSON_METHOD,
   DEFAULT_METHOD,
   FALLBACK_ORIGIN,
   JSON_HEADERS,
   NETWORK_ERROR_MESSAGE,
+  READ_OPTIONS,
   RESPONSE_ERROR_MESSAGE,
   UNREACHABLE_STATUSES
 };
