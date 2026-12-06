@@ -12,9 +12,10 @@ import SignalChain from '../../components/signal-chain';
 import NotFound from '../not-found';
 import BoardActions from './board-actions';
 import BoardAuthor from './board-author';
+import HiddenBoardBanner from './hidden-board-banner';
+import HideBoardButton from './hide-board-button';
 import HideBoardDialog from './hide-board-dialog';
 import OtherBoards from './other-boards';
-import OwnerControls from './owner-controls';
 import ReportLink from '../../components/report-link';
 
 // Hooks
@@ -78,9 +79,11 @@ const PENDING_ACCOUNT_STATUSES = Object.freeze([ACCOUNT_STATUS.UNKNOWN, ACCOUNT_
  * chain read only, whose pedals link to their plugins, its description and the other public boards
  * of its author. The link of the page copies in one click; a signed-in member copies the board to
  * their account, and a signed-out visitor is asked to sign in first. A private, deleted or unknown
- * board shows the missing page, as does a board that the owner hid, to anyone but the owner. The
- * owner may hide the board of another member with a reason, or show it again (decision P8 of the
- * accounts design). Must be rendered inside a router and inside the Redux store.
+ * board shows the missing page, as does a board that the owner hid, to anyone but the owner. Under
+ * the description, everyone may report the board by email, but the owner, who hides the board of
+ * another member there with a reason (decisions P8 and C3 of the accounts design). A banner above
+ * the board they hid gives the reason and shows it again. Must be rendered inside a router and
+ * inside the Redux store.
  */
 const PublicBoard = () => {
   const { slug = '' } = useParams();
@@ -146,22 +149,27 @@ const PublicBoard = () => {
     );
   };
 
+  // Under the description: the report link for everyone, but the owner on a board of another member
+  const renderReportAction = () => {
+    const isModerated = isOwnerView && !board.isOwnBoard;
+    if (!isModerated) return <ReportLink text={REPORT_TEXT} name={toShownBoardName(board.name)} pathname={pathname} />;
+    if (board.isHidden) return null;
+    return <HideBoardButton changeCount={hiding.changeCount} onHide={hiding.openDialog} />;
+  };
+
   const renderBoard = () => {
     const slots = toChainSlots({ pedals: board.pedals, plugins });
     const hasDescription = isNonBlankText(board.description);
-    const hasOwnerControls = isOwnerView && !board.isOwnBoard;
+    const hasHiddenBanner = isOwnerView && !board.isOwnBoard && board.isHidden;
 
     return (
       <>
-        {hasOwnerControls && (
-          <OwnerControls
-            isHidden={board.isHidden}
+        {hasHiddenBanner && (
+          <HiddenBoardBanner
             reason={board.hiddenReason}
             isShowing={hiding.isShowing}
             error={hiding.showError}
-            message={hiding.message}
             changeCount={hiding.changeCount}
-            onHide={hiding.openDialog}
             onShow={hiding.show}
           />
         )}
@@ -183,6 +191,7 @@ const PublicBoard = () => {
         </div>
         <p className="visually-hidden" role="status">{linkState === LINK_STATES.COPIED ? LINK_COPIED_MESSAGE : ''}</p>
         <p className="public-board-error" role="alert">{linkState === LINK_STATES.FAILED ? LINK_FAILED_TEXT : ''}</p>
+        <p className="visually-hidden" role="status">{hiding.message}</p>
         <SignalChain slots={slots} isReadOnly hasPedalLinks>
           {renderChainMessage(slots)}
         </SignalChain>
@@ -194,7 +203,7 @@ const PublicBoard = () => {
                 <p className="public-board-description">{board.description.trim()}</p>
               </section>
             )}
-            <ReportLink text={REPORT_TEXT} name={toShownBoardName(board.name)} pathname={pathname} />
+            {renderReportAction()}
           </div>
           <OtherBoards authorName={board.authorName} boards={board.otherBoards} />
         </div>

@@ -41,12 +41,12 @@ These win over the rest of this brief and over the screenshots.
     address to appeal; "Suspend" asks for a required reason. Restoring sends an email too.
     Removing the author role sends none.
   - P8, hiding a public board: on the shared board page, the signed-in owner gets a "Hide this
-    board" button. It opens the same window as "Suspend", with a required reason. The board then
-    answers 404 to everyone else. The owner still sees it, under the banner "Hidden from the
-    public: <reason>" with a "Show it again" button, which sends the restoration email. On My
-    pedalboards, the author's card reads "Hidden by the owner", without the Public toggle, with
-    the reason and the contact address. Hiding and showing again each send the email of E2 and go
-    in the log of the owner's decisions.
+    board" button, placed by C3. It opens the same window as "Suspend", with a required reason.
+    The board then answers 404 to everyone else. The owner still sees it, under the banner
+    "Hidden from the public: <reason>" with a "Show it again" button, which sends the restoration
+    email. On My pedalboards, the author's card reads "Hidden by the owner", without the Public
+    toggle, with the reason and the contact address. Hiding and showing again each send the email
+    of E2 and go in the log of the owner's decisions.
   - P9, the window of P4: only for a member without a display name, switching a board to Public
     opens "Sign your public board?": an optional "Display name" field, the line "Without a name,
     the board shows no author.", then "Make it public" and "Cancel". A member who has a name
@@ -55,6 +55,13 @@ These win over the rest of this brief and over the screenshots.
     under its boxes. It opens an email to the owner with the subject "Report: <plugin name>", the
     address of the page and the line "Why should it be removed?". Nothing reports a proposal,
     which only its author and the owner see.
+  - C3, where the owner hides a board: no banner on a board that is shown, as it would show on
+    every public board the owner opens. The owner sees "Hide this board", a discreet red button,
+    where everyone else sees "Report this board", under "About this board": a visitor sees
+    "Report", the owner sees "Hide". The window stays as delivered: "Hide this board?", "Everyone
+    else will find no page at its link. Its author gets an email with your reason and the address
+    to appeal.", the field "Reason, sent to the author", then "Hide this board" and "Cancel".
+    "Suspend" in the admin follows it, with "Reason, sent to the member".
 
 ## What is in the package
 

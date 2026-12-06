@@ -468,16 +468,21 @@ describe('PublicBoard', () => {
       return JSON.parse(init.body);
     };
 
-    it('reads the board on the route of the owner, and offers to hide it', async () => {
+    it('reads the board on the route of the owner, and offers to hide it where others report it, without a banner', async () => {
       answerRoutes({ 'GET /api/admin/boards/k7mq2x9pa4re': jsonResponse({ body: { data: OWNER_RIG } }) });
       await renderPage({ account: OWNER });
 
-      const region = screen.getByRole('region', { name: 'Owner controls' });
+      const about = screen.getByRole('heading', { level: 2, name: 'About this board' }).closest('section');
+      const hideButton = screen.getByRole('button', { name: 'Hide this board' });
 
       expect(sentRequests()).toContain('GET /api/admin/boards/k7mq2x9pa4re');
       expect(sentRequests()).not.toContain('GET /api/boards/k7mq2x9pa4re');
-      expect(within(region).getByRole('button', { name: 'Hide this board' })).toBeDefined();
+      expect(about.compareDocumentPosition(hideButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.queryByRole('link', { name: 'Report this board' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Hidden board' })).toBeNull();
+      expect(screen.queryByText('As the owner, you can hide this board from the public.')).toBeNull();
       expect(screen.getByRole('heading', { level: 1, name: 'Funky wah rig' })).toBeDefined();
+      expect(document.activeElement).not.toBe(hideButton);
     });
 
     it('hides the board with a required reason, then shows the banner and gives it the focus', async () => {
@@ -501,7 +506,9 @@ describe('PublicBoard', () => {
 
       expect(sentHiding()).toEqual({ isHidden: true, reason: REASON });
       expect(screen.queryByRole('alertdialog')).toBeNull();
-      expect(screen.getByRole('region', { name: 'Owner controls' }).textContent).toContain(`Hidden from the public: ${REASON}`);
+      expect(screen.queryByRole('button', { name: 'Hide this board' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Report this board' })).toBeNull();
+      expect(screen.getByRole('region', { name: 'Hidden board' }).textContent).toContain(`Hidden from the public: ${REASON}`);
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show it again' }));
       expect(screen.getAllByRole('status').map(region => region.textContent))
         .toContain('The board is hidden from the public. Its author gets an email with your reason.');
@@ -537,12 +544,13 @@ describe('PublicBoard', () => {
       });
       await renderPage({ account: OWNER });
 
-      expect(screen.getByRole('region', { name: 'Owner controls' }).textContent).toContain(`Hidden from the public: ${REASON}`);
+      expect(screen.getByRole('region', { name: 'Hidden board' }).textContent).toContain(`Hidden from the public: ${REASON}`);
 
       fireEvent.click(screen.getByRole('button', { name: 'Show it again' }));
       await flushAnswers();
 
       expect(sentHiding()).toEqual({ isHidden: false });
+      expect(screen.queryByRole('region', { name: 'Hidden board' })).toBeNull();
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Hide this board' }));
       expect(screen.getAllByRole('status').map(region => region.textContent)).toContain('The board is public again. Its author gets an email.');
     });
@@ -557,7 +565,7 @@ describe('PublicBoard', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Show it again' }));
       await flushAnswers();
 
-      expect(within(screen.getByRole('region', { name: 'Owner controls' })).getByRole('alert').textContent)
+      expect(within(screen.getByRole('region', { name: 'Hidden board' })).getByRole('alert').textContent)
         .toBe('This board is no longer public: its author made it private or deleted it.');
       expect(screen.getByRole('button', { name: 'Show it again' })).toBeDefined();
     });
@@ -581,14 +589,16 @@ describe('PublicBoard', () => {
       await renderPage({ account: OWNER });
 
       expect(screen.getByRole('heading', { level: 1, name: 'Funky wah rig' })).toBeDefined();
-      expect(screen.queryByRole('region', { name: 'Owner controls' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Hide this board' })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Report this board' })).toBeDefined();
     });
 
     it('offers nothing to a member, who never reads the route of the owner', async () => {
       answerRoutes();
       await renderPage({ account: SIGNED_IN });
 
-      expect(screen.queryByRole('region', { name: 'Owner controls' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Hide this board' })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Report this board' })).toBeDefined();
       expect(sentRequests()).not.toContain('GET /api/admin/boards/k7mq2x9pa4re');
     });
   });
