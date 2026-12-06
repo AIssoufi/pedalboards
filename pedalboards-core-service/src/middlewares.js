@@ -1,4 +1,6 @@
-import { CORS_HEADERS, MESSAGES, PRIVATE_PATHS, SAFE_METHODS } from './constants.js';
+import {
+	API_HEADERS, CORS_HEADERS, MESSAGES, PRIVATE_PATHS, READ_CACHE_CONTROL, SAFE_METHODS
+} from './constants.js';
 import { ConflictError, DatabaseError, InvalidInputError, LimitReachedError } from './errors.js';
 
 /**
@@ -34,6 +36,45 @@ export const setCorsHeaders = (req, res, next) => {
 	if (!isPrivatePath(req.path)) {
 		res.set(CORS_HEADERS);
 	}
+	next();
+};
+
+/** Lowest HTTP status that is not a success */
+const FIRST_NON_SUCCESS_STATUS = 300;
+
+/** Methods whose successful answers a browser may cache */
+const READ_METHODS = Object.freeze(['GET', 'HEAD']);
+
+/**
+ * Adds the standard headers of the API to every response: `nosniff`, and `no-store`, which a route
+ * may replace, as the catalogue does on success with setReadCacheHeaders.
+ *
+ * @type {import('express').RequestHandler}
+ */
+export const setApiHeaders = (req, res, next) => {
+	res.set(API_HEADERS);
+	next();
+};
+
+/**
+ * Lets a browser cache the successful GET and HEAD answers of the routes it is mounted on for a
+ * short time; any other method or status keeps `no-store`.
+ *
+ * @type {import('express').RequestHandler}
+ */
+export const setReadCacheHeaders = (req, res, next) => {
+	if (!READ_METHODS.includes(req.method)) {
+		next();
+		return;
+	}
+	const sendJson = res.json.bind(res);
+	res.json = (body) => {
+		const isSuccess = res.statusCode < FIRST_NON_SUCCESS_STATUS;
+		if (isSuccess) {
+			res.set('Cache-Control', READ_CACHE_CONTROL);
+		}
+		return sendJson(body);
+	};
 	next();
 };
 

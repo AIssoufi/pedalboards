@@ -120,11 +120,11 @@ describe('RequestHelper', () => {
     expect(globalThis.fetch).toHaveBeenCalledWith(URL, { method: 'PUT', body });
   });
 
-  it('sends a get without options', async () => {
+  it('sends a get that skips the browser cache', async () => {
     respondWith({ status: 200, body: {} });
     await get(URL);
 
-    expect(globalThis.fetch).toHaveBeenCalledWith(URL, undefined);
+    expect(globalThis.fetch).toHaveBeenCalledWith(URL, { cache: 'no-store' });
   });
 
   it('sends a delete', async () => {
@@ -151,7 +151,7 @@ describe('RequestHelper', () => {
     respondWith({ status: 200, body: {} });
     await get(url);
 
-    expect(globalThis.fetch).toHaveBeenCalledWith(url, undefined);
+    expect(globalThis.fetch).toHaveBeenCalledWith(url, { cache: 'no-store' });
   });
 
   it('rejects a request without an address, and never sends it', async () => {

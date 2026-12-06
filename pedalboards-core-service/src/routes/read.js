@@ -1,8 +1,11 @@
 import { Router } from 'express';
 
-import { MESSAGES, ORDER_PARAMETER, PLUGIN_ID_PARAMETER } from '../constants.js';
+import {
+	CACHED_READ_PATHS, MESSAGES, ORDER_PARAMETER, PLUGIN_ID_PARAMETER
+} from '../constants.js';
 import { findPublicBoard } from '../db/boards.js';
 import { countPlugins, findPluginById, findPluginFacets, findPluginPage } from '../db/plugins.js';
+import { setReadCacheHeaders } from '../middlewares.js';
 import { isBoardSlug } from '../utils/board-input.js';
 import { parseFilters, parseSearchText } from '../utils/filters.js';
 import { parseFacetFilters, parsePluginIds } from '../utils/plugin-facets.js';
@@ -18,6 +21,7 @@ import { countPages, parsePagination } from '../utils/pagination.js';
  */
 export const createReadRouter = db => {
 	const router = Router();
+	router.use(CACHED_READ_PATHS, setReadCacheHeaders);
 
 	// Number of plugins whose name holds the `name` parameter
 	router.get('/plugins/count', async (req, res) => {

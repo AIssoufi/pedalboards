@@ -54,6 +54,12 @@ of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link preview
   they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
   fails, `500` otherwise, and a JSON `404` for an unknown route.
+- Every answer carries `X-Content-Type-Options: nosniff`. A successful `GET` or `HEAD` of
+  `/api/plugins`, `/api/plugins/count`, `/api/plugin/:id` and `/api/facets`, and a plugin picture
+  of `/api/images/:id`, send `Cache-Control: public, max-age=60`, so that a browser spares D1;
+  every other answer, errors included, sends `no-store`. The admin reads with
+  `cache: 'no-store'`, so that the owner sees a plugin as they just saved it, and a new picture
+  gets a new address (`?v=`).
 
 ## Pages of the public pedalboards
 

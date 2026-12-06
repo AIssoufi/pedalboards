@@ -407,6 +407,40 @@ describe('GET /api/plugin/:id', () => {
 	});
 });
 
+describe('response headers', () => {
+	it.each(['/plugins', '/plugins/count', '/plugin/abgate', '/facets'])('lets a browser cache %s for a minute', async path => {
+		const { status, headers } = await callApi({ path });
+
+		expect(status).toBe(200);
+		expect(headers.get('Cache-Control')).toBe('public, max-age=60');
+		expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+	});
+
+	it.each([
+		['GET', '/plugin/unknown', 404],
+		['GET', '/plugin/%E0', 400],
+		['GET', '/plugins?filterby[nope]=x', 400],
+		['GET', '/boards/k7mq2x9pa4re', 404],
+		['GET', '/unknown', 404],
+		['POST', '/plugin', 404]
+	])('forbids caching %s %s, answered %i', async (method, path, expectedStatus) => {
+		const { status, headers } = await callApi({ path, method });
+
+		expect(status).toBe(expectedStatus);
+		expect(headers.get('Cache-Control')).toBe('no-store');
+		expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+		expect(headers.get('Access-Control-Allow-Origin')).toBe('*');
+	});
+
+	it('forbids caching the private routes too', async () => {
+		const { status, headers } = await callApi({ path: '/me' });
+
+		expect(status).toBe(401);
+		expect(headers.get('Cache-Control')).toBe('no-store');
+		expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+	});
+});
+
 describe('the admin routes', () => {
 	// Every admin route, the unknown ones included
 	const ADMIN_ROUTES = [

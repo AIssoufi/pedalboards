@@ -174,7 +174,10 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   `Permissions-Policy`, a `Content-Security-Policy` that blocks what it does not allow and logs
   each violation in the console, and allows the script and the frame of Cloudflare Turnstile on
   the sign-in page, and a one-year `immutable` cache on `/assets/*`, whose file
-  names hold a hash of their content. The Worker sends its own headers.
+  names hold a hash of their content. The Worker sends its own headers on `/api`: the CORS
+  headers on the read routes, `X-Content-Type-Options: nosniff` everywhere, and
+  `Cache-Control: public, max-age=60` on a successful read of the catalogue and on a plugin
+  picture, `no-store` on everything else: errors, public boards, the account and admin routes.
 - [`pedalboards-cms/public/_headers`](../pedalboards-cms/public/_headers) sets the same headers
   for the admin, with `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: same-origin`. Its policy also allows the pictures of the public site and

@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 
 import { Router } from 'express';
 
-import { MESSAGES, PLUGIN_IMAGE_ROUTE } from '../constants.js';
+import { MESSAGES, PLUGIN_IMAGE_ROUTE, READ_CACHE_CONTROL } from '../constants.js';
 import { findPluginImage } from '../storage/images.js';
 
 /** Type of an image whose type the bucket did not keep */
@@ -24,10 +24,12 @@ export const createImageRouter = images => {
 			res.status(404).json({ msg: MESSAGES.imageNotFound });
 			return;
 		}
-		// nosniff: the browser keeps the stored type and never runs an upload as a page
+		// nosniff: the browser keeps the stored type and never runs an upload as a page. A picture is
+		// cached as the catalogue is, so that a new one shows within a minute
 		res.set({
 			'Content-Type': image.httpMetadata?.contentType ?? UNKNOWN_IMAGE_TYPE,
-			'X-Content-Type-Options': 'nosniff'
+			'X-Content-Type-Options': 'nosniff',
+			'Cache-Control': READ_CACHE_CONTROL
 		});
 		res.send(Buffer.from(await image.arrayBuffer()));
 	});
