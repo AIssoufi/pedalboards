@@ -1,6 +1,6 @@
 import {
   findMethod, isStaleSessionError, readLinkError, readReturnError, toButtonText, toDisconnectErrorMessage,
-  toProviderLabel
+  toMethodDetail, toProviderLabel
 } from './utils';
 import { LINK_ERRORS, MESSAGES } from './constants';
 
@@ -18,6 +18,38 @@ describe('findMethod', () => {
     ['no list', undefined, 'github']
   ])('gives null for %s', (description, methods, provider) => {
     expect(findMethod({ methods, provider })).toBeNull();
+  });
+});
+
+describe('toMethodDetail', () => {
+  it('names a GitHub account by its login', () => {
+    expect(toMethodDetail({ providerId: 'github', providerLogin: 'leamartin' })).toBe('Connected as @leamartin');
+  });
+
+  it('names a Google account by its address', () => {
+    expect(toMethodDetail({ providerId: 'google', providerLogin: 'lea.martin@example.com' }))
+      .toBe('Connected as lea.martin@example.com');
+  });
+
+  it('trims the name of the account', () => {
+    expect(toMethodDetail({ providerId: 'github', providerLogin: ' leamartin ' })).toBe('Connected as @leamartin');
+  });
+
+  it('names an account of another provider without the @', () => {
+    expect(toMethodDetail({ providerId: 'gitlab', providerLogin: 'lea' })).toBe('Connected as lea');
+  });
+
+  it.each([
+    ['without a name', { providerId: 'github' }],
+    ['with a null name', { providerId: 'github', providerLogin: null }],
+    ['with a blank name', { providerId: 'google', providerLogin: '  ' }],
+    ['with a name that is not a text', { providerId: 'github', providerLogin: 4242 }]
+  ])('says "Connected" alone for an account %s', (label, method) => {
+    expect(toMethodDetail(method)).toBe('Connected');
+  });
+
+  it.each([null, undefined])('says "Not connected" without an account (%s)', (method) => {
+    expect(toMethodDetail(method)).toBe('Not connected');
   });
 });
 

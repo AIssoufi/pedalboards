@@ -12,17 +12,17 @@ import useSignInMethods from './hooks/useSignInMethods';
 // Constants
 import {
   ALWAYS_ON_TEXT,
-  CONNECTED_TEXT,
   EMAIL_LINK_LABEL,
   MAIL_ICON_PATH,
   MAIL_ICON_SIZE,
   MAIL_ICON_VIEW_BOX,
-  NOT_CONNECTED_TEXT,
   PROVIDER_ROWS
 } from './constants';
 
 // Utils
-import { findMethod, readReturnError, toButtonText } from './utils';
+import {
+  findMethod, readReturnError, toButtonText, toMethodDetail
+} from './utils';
 
 // Style
 import './style.scss';
@@ -88,7 +88,7 @@ const SignInMethods = ({
               key={provider}
               icon={<ProviderIcon provider={provider} />}
               label={label}
-              detail={isLinked ? CONNECTED_TEXT : NOT_CONNECTED_TEXT}
+              detail={toMethodDetail(method)}
               action={(
                 <button
                   type="button"

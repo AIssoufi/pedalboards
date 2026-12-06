@@ -12,6 +12,10 @@ export const UNKNOWN_PROVIDER_LABEL = 'The account';
 
 /** Texts of the rows. */
 export const CONNECTED_TEXT = 'Connected';
+// "Connected as @leamartin" for GitHub, "Connected as lea.martin@example.com" for Google, from the
+// design of the accounts package (`docs/design/accounts/design-source/site/AccountSettings.dc.html`)
+export const CONNECTED_AS_TEXT_START = 'Connected as';
+export const GITHUB_LOGIN_PREFIX = '@';
 export const NOT_CONNECTED_TEXT = 'Not connected';
 export const CONNECT_TEXT = 'Connect';
 export const DISCONNECT_TEXT = 'Disconnect';

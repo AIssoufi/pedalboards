@@ -48,6 +48,16 @@ it('lists its seven sections, each linked from the list of the page', () => {
   titles.forEach(title => expect(screen.getByRole('region', { name: title })).toBeDefined());
 });
 
+it('names the login of each GitHub or Google account among the data kept', () => {
+  renderPage();
+
+  const kept = screen.getByRole('region', { name: 'What we keep' });
+
+  expect(kept.textContent).toContain(
+    'the login of each GitHub or Google account you connect (your GitHub username or your Google address)'
+  );
+});
+
 it('sends the member to their account settings to use their rights', () => {
   renderPage();
 

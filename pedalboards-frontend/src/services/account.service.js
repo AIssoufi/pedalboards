@@ -70,6 +70,8 @@ const signOut = () => RequestHelper.post({ url: `${AUTH_API_PATH}/sign-out` });
  *   names.
  * @property {string} providerId - Its provider, such as `github`.
  * @property {string} accountId - Id of the account at the provider.
+ * @property {string | null} [providerLogin] - Its GitHub login or Google address; null or missing
+ *   for an account linked before the API kept it, until its next sign-in.
  * @property {string} createdAt - ISO date of the link.
  */
 

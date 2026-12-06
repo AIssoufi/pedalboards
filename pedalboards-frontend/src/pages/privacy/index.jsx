@@ -50,8 +50,9 @@ const SECTIONS = [
         </p>
         <p>
           With an account: your email address, the display name and picture of the account you sign
-          in with (GitHub or Google), your pedalboards, your favourites and the plugins you
-          propose, and for each device you sign in on, its IP address and browser. Our host keeps
+          in with (GitHub or Google), the login of each GitHub or Google account you connect (your
+          GitHub username or your Google address), your pedalboards, your favourites and the plugins
+          you propose, and for each device you sign in on, its IP address and browser. Our host keeps
           technical logs, such as IP addresses, for security.
         </p>
       </>
