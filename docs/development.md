@@ -384,10 +384,12 @@ this role.
 ### Leaving Cloudflare Access
 
 The admin signs in through the site since
-[#297](https://github.com/AIssoufi/pedalboards/issues/297): first give your account the `owner`
-role (above), then delete the two Access applications of the admin, in Zero Trust, Access,
-Applications: `Pedalboards admin` and `Pedalboards admin icon`. Then an admin page without a
-session shows the sign-in of the site, rather than the login of Access:
+[#297](https://github.com/AIssoufi/pedalboards/issues/297). Once the owner's account had the
+`owner` role (above), the two Access applications of the admin were deleted on 6 December 2026, in
+Zero Trust, Access, Applications: `Pedalboards admin`, which also covered
+`pedalboards.issoufi.fr/api/admin` and the `pages.dev` addresses of the admin, and
+`Pedalboards admin icon`. An admin page without a session now shows the sign-in of the site, and
+an admin route of the API answers `401`:
 
 ```bash
 curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
