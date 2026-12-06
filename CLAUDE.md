@@ -17,6 +17,9 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
   `node --test`. A workspace package so that it holds its own ESLint, as each app does.
 - `docs/decisions/`: the decision records; `docs/evolution.md`: the measured steps of the stack.
 - `docs/ai-workflow/`: how the agents work here ([overview](docs/ai-workflow/overview.md)).
+- `docs/design/`: the design handoffs, one folder per package ([README](docs/design/README.md)).
+  The dated "Decisions since this package" at the top of a package's `README.md` win over the rest
+  of the package and over its screenshots.
 
 ## Commands
 

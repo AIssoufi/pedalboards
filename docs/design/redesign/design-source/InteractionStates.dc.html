@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interaction states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1240px; box-sizing: border-box; background: #0C0C0E; color: #F2F2F3; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 56px 64px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FFB224; letter-spacing: 0.08em; text-transform: uppercase">Reference</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 600; letter-spacing: -0.02em">Interaction states</h1>
+<p style="margin: 8px 0 0; color: #A1A1AA; font-size: 15px">How every clickable element reacts. Transitions last 150 ms; pressed elements move down 1 px; keyboard focus always shows a 2 px amber ring.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 200px repeat(5, minmax(0, 1fr)); column-gap: 16px; row-gap: 0; border-top: 1px solid #24242A">
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Element</div>
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Default</div>
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Hover</div>
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Pressed / selected</div>
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Keyboard focus</div>
+<div style="padding: 14px 0; font-size: 11px; font-weight: 600; color: #8B8B94; letter-spacing: 0.08em; text-transform: uppercase">Disabled</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Primary button</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center">Save board</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #FFB224</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFC24D; color: #1A1206; font-weight: 600; display: flex; align-items: center">Save board</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #FFC24D</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFC24D; color: #1A1206; font-weight: 600; display: flex; align-items: center; transform: translateY(1px)">Save board</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">down 1 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center; outline: 2px solid #FFB224; outline-offset: 2px">Save board</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px, offset 2</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center; opacity: 0.4">Save board</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">opacity 40%</code></div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Secondary button</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #34343C; background: #141417; display: flex; align-items: center">Export JSON</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #141417, line #34343C</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #4A4A52; background: #232329; display: flex; align-items: center">Export JSON</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #232329, line #4A4A52</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #4A4A52; background: #232329; display: flex; align-items: center; transform: translateY(1px)">Export JSON</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">down 1 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #34343C; background: #141417; display: flex; align-items: center; outline: 2px solid #FFB224; outline-offset: 2px">Export JSON</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #34343C; background: #141417; display: flex; align-items: center; opacity: 0.4">Export JSON</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">opacity 40%</code></div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Navigation link</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="padding: 10px 14px; border-radius: 10px; color: #A1A1AA">Compare</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">text #A1A1AA</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="padding: 10px 14px; border-radius: 10px; background: #1C1C21; color: #F2F2F3">Compare</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #1C1C21, text #F2F2F3</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="padding: 10px 14px; border-radius: 10px; background: #1C1C21; color: #F2F2F3; font-weight: 500">Compare</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">current page</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="padding: 10px 14px; border-radius: 10px; color: #A1A1AA; outline: 2px solid #FFB224; outline-offset: 2px">Compare</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Filter chip</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2E2E35; background: #141417; color: #D4D4D8; display: flex; align-items: center">Reverb</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">line #2E2E35</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #8B8B94; background: #141417; color: #F2F2F3; display: flex; align-items: center">Reverb</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">line #8B8B94</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center">Reverb</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">selected, hover #FFC24D</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2E2E35; background: #141417; color: #D4D4D8; display: flex; align-items: center; outline: 2px solid #FFB224; outline-offset: 2px">Reverb</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Dropdown</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 40px; padding: 0 12px 0 14px; border-radius: 10px; border: 1px solid #2E2E35; background: #141417; display: flex; align-items: center; gap: 8px">Brand <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">line #2E2E35</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 40px; padding: 0 12px 0 14px; border-radius: 10px; border: 1px solid #2E2E35; background: #141417; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 0 3px rgba(255,178,36,0.28)">Brand <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">amber halo 28%</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 40px; padding: 0 12px 0 14px; border-radius: 10px; border: 1px solid #FFB224; background: #141417; display: flex; align-items: center; gap: 8px">Brand <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true" style="transform: rotate(180deg)"><path d="m6 9 6 6 6-6"></path></svg></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">open: line #FFB224</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="height: 40px; padding: 0 12px 0 14px; border-radius: 10px; border: 1px solid #2E2E35; background: #141417; display: flex; align-items: center; gap: 8px; outline: 2px solid #FFB224; outline-offset: 2px">Brand <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Menu option</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 180px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: #1A1A1E; display: flex; align-items: center">Category</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #1A1A1E</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 180px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: #26262C; display: flex; align-items: center">Category</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">bg #26262C</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 180px; box-sizing: border-box; min-height: 40px; padding: 0 10px; border-radius: 10px; background: rgba(255,178,36,0.08); color: #FFB224; font-weight: 600; display: flex; align-items: center; justify-content: space-between">Category <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB224" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">amber 8%, check</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 180px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: #1A1A1E; display: flex; align-items: center; outline: 2px solid #FFB224; outline-offset: -2px">Category</span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring inside</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Checkbox and switch</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; align-items: center; gap: 14px"><span style="width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid #4A4A52; border-radius: 5px; background: #141417"></span><span style="width: 40px; height: 24px; border-radius: 999px; background: #2E2E35; position: relative"><span style="position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #A1A1AA"></span></span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; align-items: center; gap: 14px"><span style="width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid #8B8B94; border-radius: 5px; background: #141417"></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">line #8B8B94</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; align-items: center; gap: 14px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #FFB224; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A1206" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="width: 40px; height: 24px; border-radius: 999px; background: #FFB224; position: relative"><span style="position: absolute; top: 3px; left: 19px; width: 18px; height: 18px; border-radius: 50%; background: #1A1206"></span></span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; align-items: center; gap: 14px"><span style="width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid #4A4A52; border-radius: 5px; background: #141417; outline: 2px solid #FFB224; outline-offset: 2px"></span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Plugin card</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 150px; height: 64px; border-radius: 14px; border: 1px solid #24242A; background: #141417"></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">line #24242A</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 150px; height: 64px; border-radius: 14px; border: 1px solid #3A3A42; background: #141417; transform: translateY(-2px); box-shadow: 0 16px 32px rgba(0,0,0,0.45)"></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">up 2 px, shadow, line #3A3A42</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Opens the plugin</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><span style="width: 150px; height: 64px; border-radius: 14px; border: 1px solid #24242A; background: #141417; outline: 2px solid #FFB224; outline-offset: 2px"></span><code style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8B8B94">ring 2 px</code></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; font-weight: 600">Text link</div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24"><span style="color: #A1A1AA">See all filters</span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24"><span style="color: #FFB224">See all filters</span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24"><span style="color: #FFB224">See all filters</span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24"><span style="color: #A1A1AA; outline: 2px solid #FFB224; outline-offset: 2px; border-radius: 4px">See all filters</span></div>
+<div style="padding: 16px 0; border-top: 1px solid #1F1F24; color: #8B8B94">Not used</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

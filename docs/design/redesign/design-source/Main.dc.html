@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pedalboards catalogue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+.th-dark{--bg:#0C0C0E;--text:#F2F2F3;--accent-text:#FFB224;--hover:#232329;--line-heavy:#4A4A52;--control:#1C1C21;--subtle:#8B8B94;--line-hover:#3A3A42;--shadow-0:rgba(0,0,0,.45);--accent-icon:#FFB224;--hover-option:#26262C;--surface:#141417;--line-strong:#2E2E35;--muted:#A1A1AA;--line:#24242A;--text-2:#D4D4D8;--menu:#1A1A1E;--line-control:#34343C;--shadow-1:rgba(0,0,0,0.55);--line-soft:#1F1F24;--line-2:#2A2A30;--t21:rgba(12,12,14,0);--surface-2:#121215;--ghost:#26262B;--ghost-ink:#6A6A72;--text-4:#B4B4BC;--err-line:#3A2424;--err-bg-2:#141012;--ghost-2:#2C2C31;--subtle-2:#8B8B94;--jack:#8E8E95;--err-text:#FF8A80;--err-chip:#1F1416;--shadow-2:rgba(0,0,0,0.5);--raised:#18181C;--text-3:#C4C4CA;--board:#151518;--inset:#0F0F12;--t38:rgba(5,5,7,0.72)}
+.th-light{--bg:#F5F4F0;--text:#17171A;--accent-text:#A35F00;--hover:#F1EFEA;--line-heavy:#ADA9A0;--control:#EFEDE8;--subtle:#6E6E76;--line-hover:#C2BEB5;--shadow-0:rgba(60,48,30,0.14);--accent-icon:#C26A00;--hover-option:#F3F1EC;--surface:#FFFFFF;--line-strong:#D9D6CF;--muted:#5E5E66;--line:#E4E2DC;--text-2:#3A3A42;--menu:#FFFFFF;--line-control:#D3D0C8;--shadow-1:rgba(60,48,30,0.14);--line-soft:#ECEAE4;--line-2:#E4E2DC;--t21:rgba(245,244,240,0);--surface-2:#FFFFFF;--ghost:#E7E5DF;--ghost-ink:#A9A59C;--text-4:#4F4F57;--err-line:#F3C9C4;--err-bg-2:#FFF6F5;--ghost-2:#E7E5DF;--subtle-2:#8A867D;--jack:#B5B1A8;--err-text:#B3261E;--err-chip:#FDECEA;--shadow-2:rgba(60,48,30,0.14);--raised:#F7F6F2;--text-3:#45454D;--board:#EEECE6;--inset:#F5F4F0;--t38:rgba(23,23,26,0.4)}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent-text)}
+button,a{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hv-primary:hover{background:#FFC24D !important;border-color:#FFC24D !important;color:#1A1206 !important}
+.hv-ghost:hover{background:var(--hover) !important;border-color:var(--line-heavy) !important;color:var(--text) !important}
+.hv-nav:hover{background:var(--control) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="false"]:hover{border-color:var(--subtle) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="true"]:hover{background:#FFC24D !important;border-color:#FFC24D !important}
+.hv-page[aria-current="false"]:hover{background:var(--control) !important;border-color:var(--line-heavy) !important}
+.hv-dyn:hover{box-shadow:0 0 0 3px rgba(255,178,36,.28);filter:brightness(1.12)}
+.hv-card{transition:border-color .15s,transform .15s,box-shadow .15s}
+.hv-card:hover{border-color:var(--line-hover) !important;transform:translateY(-2px);box-shadow:0 16px 32px var(--shadow-0)}
+.hv-pedal:hover{transform:translateY(-3px)}
+input::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent-icon);outline-offset:2px}
+.dd-opt:hover{background:var(--hover-option) !important}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.cb{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:18px;height:18px;border:1.5px solid var(--line-heavy);border-radius:5px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.cb:hover{border-color:var(--subtle)}
+.cb:checked{background:#FFB224;border-color:#FFB224}
+.cb:checked::after{content:"";width:5px;height:9px;border:solid #1A1206;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.sw{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:40px;height:24px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+.sw:checked{background:#FFB224}
+.sw:checked::after{left:19px;background:#1A1206}
+</style>
+</helmet>
+<div class="th-{{theme}}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 15px">
+<sc-if value="{{anyOpen}}" hint-placeholder-val="{{ false }}">
+<button type="button" tabindex="-1" aria-label="Close menu" onClick="{{closeMenus}}" style="position: fixed; inset: 0; z-index: 30; background: transparent; border: 0; cursor: default"></button>
+</sc-if>
+
+<header style="border-bottom: 1px solid var(--line)">
+<div style="max-width: 1360px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #FFB224; box-shadow: 0 0 10px 2px rgba(255,178,36,0.6)"></span>Pedalboards</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px; margin-left: 16px">
+<a class="hv-nav" href="Main.dc.html" style="padding: 10px 14px; border-radius: 10px; background: var(--control); font-weight: 500">Catalogue</a>
+<a class="hv-nav" href="Board.dc.html" style="padding: 10px 14px; border-radius: 10px; color: var(--muted); display: flex; gap: 8px; align-items: center">My pedalboard <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #FFB224; color: #1A1206; border-radius: 6px; padding: 1px 7px">{{boardCount}}</span></a>
+<a class="hv-nav" href="Compare.dc.html" style="padding: 10px 14px; border-radius: 10px; color: var(--muted)">Compare</a>
+</nav>
+<button class="hv-ghost" type="button" onClick="{{toggleTheme}}" aria-label="{{themeAria}}" title="{{themeAria}}" style="width: 40px; height: 40px; margin-left: auto; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; display: grid; place-items: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--text-2)"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+<sc-if value="{{signedOut}}" hint-placeholder-val="{{ true }}">
+<a class="hv-ghost" href="AccountSignIn.dc.html" style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); background: var(--surface); display: flex; align-items: center; font-weight: 500; font-size: 14px">Sign in</a>
+</sc-if>
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; z-index: 45">
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}"><button type="button" tabindex="-1" aria-label="Close the account menu" onClick="{{toggleAcct}}" style="position: fixed; inset: 0; z-index: -1; background: transparent; border: 0; cursor: default"></button></sc-if>
+<button class="hv-ghost" type="button" onClick="{{toggleAcct}}" aria-haspopup="menu" aria-expanded="{{acctExp}}" aria-label="Account menu of {{userName}}" style="height: 40px; padding: 0 8px 0 4px; border-radius: 999px; border: 1px solid {{acctBd}}; background: var(--surface); display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: {{avatarBg}}; color: #1A1206; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px">{{initials}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Account" style="position: absolute; top: calc(100% + 8px); right: 0; width: 260px; box-sizing: border-box; padding: 6px; border-radius: 14px; border: 1px solid var(--line-control); background: var(--menu); box-shadow: 0 24px 48px var(--shadow-2); display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 10px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px"><p style="margin: 0; font-weight: 600">{{userName}}</p><p style="margin: 2px 0 0; font-size: 12px; color: var(--subtle)">{{userEmail}}</p><span style="display: inline-block; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); background: rgba(255,178,36,0.12); border-radius: 6px; padding: 2px 7px">{{roleLabel}}</span></div>
+<a role="menuitem" class="hv-nav" href="AccountBoards.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><rect x="3" y="7" width="18" height="10" rx="2"></rect><path d="M7 11v2M12 11v2M17 11v2"></path></svg>My pedalboards</a>
+<a role="menuitem" class="hv-nav" href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg>Favourites</a>
+<sc-if value="{{isAuthorOnly}}" hint-placeholder-val="{{ false }}"><a role="menuitem" class="hv-nav" href="admin/MyPlugins.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"></path></svg>My plugins</a></sc-if>
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><a role="menuitem" class="hv-nav" href="admin/Plugins.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"></path></svg>Admin</a><a role="menuitem" class="hv-nav" href="admin/Review.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"></path></svg>Review queue<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A1206; background: #FFB224; border-radius: 6px; padding: 1px 7px">3</span></a></sc-if>
+<a role="menuitem" class="hv-nav" href="AccountSettings.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; color: var(--text); font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Account settings</a>
+<div style="height: 1px; background: var(--line); margin: 4px 0"></div>
+<button role="menuitem" class="hv-nav" type="button" onClick="{{signOut}}" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"></path></svg>Sign out</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</header>
+
+<section style="max-width: 1360px; margin: 0 auto; padding: 56px 32px 36px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between">
+<div style="flex: 1 1 480px">
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent-text); letter-spacing: 0.08em; text-transform: uppercase">LV2 effects library</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 52px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em">Find the pedal.<br>Build the board.</h1>
+<p style="margin: 16px 0 0; color: var(--muted); font-size: 17px; max-width: 520px">Browse 50 audio plugins, each shown as its pedal, tweak their controls and chain them into your own signal path.</p>
+</div>
+<form role="search" style="position: relative; flex: 1 1 440px; display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; padding: 6px">
+<label for="q" style="position: absolute; left: -9999px">Search plugins</label>
+<div style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 12px">
+<svg style="stroke: var(--subtle)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input id="q" type="search" placeholder="Search plugins" value="{{query}}" onInput="{{onQuery}}" style="flex: 1; background: transparent; border: 0; outline: none; color: var(--text); font: inherit; font-size: 16px; height: 44px">
+</div>
+<div style="position: relative; z-index: {{fieldZ}}">
+<button class="hv-dyn" type="button" onClick="{{toggleField}}" aria-haspopup="listbox" aria-expanded="{{fieldExp}}" aria-label="Search in {{fieldLabel}}" style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; background: var(--control); color: var(--text); border: 1px solid {{fieldBd}}; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap"><span style="color: var(--subtle)">in</span> {{fieldLabel}} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted); transform: rotate({{fieldRot}}deg)"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{fieldOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="{{fieldAria}}" style="position: absolute; top: calc(100% + 8px); right: 0; width: 240px; z-index: 40; padding: 6px; box-sizing: border-box; background: var(--menu); border: 1px solid var(--line-control); border-radius: 14px; box-shadow: 0 24px 48px var(--shadow-1); display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; padding: 8px 10px 6px; font-size: 11px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">{{fieldTitle}}</p>
+<sc-for list="{{fieldOpts}}" as="o" hint-placeholder-count="3">
+<button type="button" role="option" aria-selected="{{o.selected}}" onClick="{{o.pick}}" class="dd-opt" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: {{o.bg}}; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: {{o.fw}}; color: {{o.fg}}">{{o.label}}</span><span style="font-size: 12px; color: var(--subtle)">{{o.hint}}</span></span>
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg style="stroke: var(--accent-text)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</form>
+</section>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 0 32px 64px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<aside style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<h2 style="margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">Category</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+<button class="hv-chip" type="button" onClick="{{c.pick}}" aria-pressed="{{c.active}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; background: {{c.bg}}; color: {{c.fg}}; border: 1px solid {{c.bd}}; font-weight: {{c.fw}}">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+<div>
+<h2 style="margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">Brand</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px">
+<sc-for list="{{brands}}" as="b" hint-placeholder-count="16">
+<label style="display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--text-2); font-size: 14px; cursor: pointer">
+<input type="checkbox" class="cb" checked="{{b.on}}" onChange="{{b.toggle}}">{{b.label}}</label>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 10px"><svg style="fill: var(--accent-icon)" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg>Favourites only</span>
+<input type="checkbox" role="switch" class="sw" checked="{{favOnly}}" onChange="{{toggleFavOnly}}">
+</label>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px">
+<p style="margin: 0; color: var(--muted)"><span style="color: var(--text); font-weight: 600">{{countLabel}}</span> {{countSuffix}}</p>
+<div style="position: relative; z-index: {{sortZ}}; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px"><span id="sortlbl">Sort by</span>
+<button class="hv-dyn" type="button" onClick="{{toggleSort}}" aria-haspopup="listbox" aria-expanded="{{sortExp}}" aria-labelledby="sortlbl" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; background: var(--surface); color: var(--text); border: 1px solid {{sortBd}}; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap">{{sortLabel}} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted); transform: rotate({{sortRot}}deg)"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{sortOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="{{sortAria}}" style="position: absolute; top: calc(100% + 8px); right: 0; width: 230px; z-index: 40; padding: 6px; box-sizing: border-box; background: var(--menu); border: 1px solid var(--line-control); border-radius: 14px; box-shadow: 0 24px 48px var(--shadow-1); display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; padding: 8px 10px 6px; font-size: 11px; font-weight: 600; color: var(--subtle); letter-spacing: 0.08em; text-transform: uppercase">{{sortTitle}}</p>
+<sc-for list="{{sortOpts}}" as="o" hint-placeholder-count="3">
+<button type="button" role="option" aria-selected="{{o.selected}}" onClick="{{o.pick}}" class="dd-opt" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: {{o.bg}}; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: {{o.fw}}; color: {{o.fg}}">{{o.label}}</span><span style="font-size: 12px; color: var(--subtle)">{{o.hint}}</span></span>
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg style="stroke: var(--accent-text)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{showGrid}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px">
+<sc-for list="{{items}}" as="p" hint-placeholder-count="8">
+<article class="hv-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column">
+<a href="Plugin.dc.html" aria-label="Open {{p.name}}" style="display: flex; justify-content: center; align-items: center; height: 250px; background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.07), rgba(255,255,255,0) 62%)">
+<div style="width: 112px"><dc-import name="Pedal" color="{{p.color}}" ink="{{p.ink}}" brand="{{p.brand}}" knobs="{{p.knobs}}" name-label="{{p.name}}" hint-size="112px,179px"></dc-import></div>
+</a>
+<div style="padding: 16px 16px 14px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<div style="min-width: 0">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600"><a href="Plugin.dc.html">{{p.name}}</a></h3>
+<p style="margin: 2px 0 0; color: var(--subtle); font-size: 13px">{{p.brand}}</p>
+</div>
+<button class="hv-ghost" type="button" onClick="{{p.fav}}" aria-pressed="{{p.isFav}}" aria-label="Add {{p.name}} to favourites" style="width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--control); display: grid; place-items: center; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" style="fill: {{p.heartFill}}; stroke: {{p.heartStroke}}" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg>
+</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{p.cats}}" as="t" hint-placeholder-count="2">
+<span style="font-size: 12px; color: var(--text-2); background: var(--line-soft); border-radius: 6px; padding: 3px 8px">{{t}}</span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 4px">
+<button class="hv-dyn" type="button" onClick="{{p.board}}" style="flex: 1; height: 40px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: {{p.bBg}}; color: {{p.bFg}}; border: 1px solid {{p.bBd}}">{{p.boardLabel}}</button>
+<label style="display: flex; align-items: center; gap: 6px; padding: 0 10px; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); color: var(--muted); font-size: 13px; cursor: pointer">
+<input type="checkbox" class="cb" checked="{{p.inCompare}}" onChange="{{p.compare}}">Compare</label>
+</div>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{emptySearch}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 56px 32px; min-height: 520px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 24px; background: radial-gradient(circle at 50% 28%, rgba(255,178,36,0.12), var(--t21) 55%), var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px">
+<div aria-hidden="true" style="display: flex; align-items: center; margin-bottom: 8px"><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="2" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 104px; height: 166px; border-radius: 14px; border: 2px dashed #FFB224; background: rgba(255,178,36,0.06); display: grid; place-items: center; box-shadow: 0 0 40px rgba(255,178,36,0.15)"><svg style="stroke: var(--accent-icon)" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path><path d="M9.3 9.2a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.9.7-.9 1.3M11 14.4v.1"></path></svg></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="3" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div></div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #1A1206; background: #FFB224; border-radius: 999px; padding: 5px 14px; letter-spacing: 0.06em; text-transform: uppercase">0 results</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; max-width: 640px">No plugin {{fieldWord}} &#8220;{{query}}&#8221;</h2>
+<p style="margin: 0; color: var(--text-4); font-size: 17px; line-height: 1.5; max-width: 500px">Check the spelling, or look for it in another field. {{filterNote}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<sc-for list="{{altFields}}" as="f" hint-placeholder-count="2">
+<button class="hv-ghost" type="button" onClick="{{f.go}}" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); background: var(--surface); color: var(--text); font: inherit; cursor: pointer">Search &#8220;{{query}}&#8221; in {{f.label}}</button>
+</sc-for>
+<button class="hv-primary" type="button" onClick="{{clearSearch}}" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">Clear search</button>
+</div>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: var(--subtle); font-size: 14px">Or browse
+<sc-for list="{{suggestCats}}" as="c" hint-placeholder-count="4">
+<button class="hv-ghost" type="button" onClick="{{c.go}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{emptyFilters}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 56px 32px; min-height: 520px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 24px; background: radial-gradient(circle at 50% 28%, rgba(255,178,36,0.12), var(--t21) 55%), var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px">
+<div aria-hidden="true" style="display: flex; align-items: center; margin-bottom: 8px"><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="2" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 104px; height: 166px; border-radius: 14px; border: 2px dashed #FFB224; background: rgba(255,178,36,0.06); display: grid; place-items: center; box-shadow: 0 0 40px rgba(255,178,36,0.15)"><svg style="stroke: var(--accent-icon)" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"></path></svg></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="3" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div></div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #1A1206; background: #FFB224; border-radius: 999px; padding: 5px 14px; letter-spacing: 0.06em; text-transform: uppercase">0 results</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; max-width: 640px">Nothing matches these filters</h2>
+<p style="margin: 0; color: var(--text-4); font-size: 17px; line-height: 1.5; max-width: 500px">No plugin ticks every box. Remove a filter to widen the search.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<sc-for list="{{activeFilters}}" as="f" hint-placeholder-count="2">
+<button class="hv-ghost" type="button" onClick="{{f.remove}}" aria-label="Remove filter {{f.label}}" style="min-height: 36px; padding: 0 10px 0 14px; border-radius: 999px; border: 1px solid rgba(255,178,36,0.45); background: rgba(255,178,36,0.1); color: var(--accent-text); font: inherit; font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer">{{f.label}}<svg style="stroke: var(--accent-icon)" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</sc-for>
+</div>
+<button class="hv-primary" type="button" onClick="{{reset}}" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">Clear all filters</button>
+</div>
+</sc-if>
+
+<sc-if value="{{emptyFavs}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 56px 32px; min-height: 520px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 24px; background: radial-gradient(circle at 50% 28%, rgba(255,178,36,0.12), var(--t21) 55%), var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px">
+<div aria-hidden="true" style="display: flex; align-items: center; margin-bottom: 8px"><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="2" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 104px; height: 166px; border-radius: 14px; border: 2px dashed #FFB224; background: rgba(255,178,36,0.06); display: grid; place-items: center; box-shadow: 0 0 40px rgba(255,178,36,0.15)"><svg style="stroke: var(--accent-icon)" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"></path></svg></div><div style="width: 34px; height: 3px; border-radius: 2px; background: var(--line-control)"></div><div style="width: 76px; opacity: 0.45"><dc-import name="Pedal" color="var(--ghost)" ink="var(--ghost-ink)" brand="&#183;&#183;&#183;" knobs="3" name-label=" " on="{{ false }}" hint-size="76px,122px"></dc-import></div></div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #1A1206; background: #FFB224; border-radius: 999px; padding: 5px 14px; letter-spacing: 0.06em; text-transform: uppercase">0 favourites</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; max-width: 640px">No favourites yet</h2>
+<p style="margin: 0; color: var(--text-4); font-size: 17px; line-height: 1.5; max-width: 500px">Tap the heart on any pedal to keep it here, ready for your next board.</p>
+<button class="hv-primary" type="button" onClick="{{toggleFavOnly}}" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">Show all plugins</button>
+</div>
+</sc-if>
+
+<sc-if value="{{loadError}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 56px 32px; min-height: 520px; box-sizing: border-box; border: 1px solid var(--err-line); border-radius: 24px; background: radial-gradient(circle at 50% 28%, rgba(255,90,77,0.12), var(--t21) 55%), var(--err-bg-2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px">
+<div aria-hidden="true" style="display: flex; align-items: center; margin-bottom: 8px">
+<div style="width: 90px; opacity: 0.55"><dc-import name="Pedal" color="var(--ghost-2)" ink="var(--subtle-2)" brand="API" knobs="2" name-label=" " on="{{ false }}" hint-size="90px,144px"></dc-import></div>
+<div style="width: 60px; height: 8px; border-radius: 4px; background: var(--line-control); margin-left: 10px"></div>
+<div style="width: 16px; height: 24px; border-radius: 4px; background: var(--jack)"></div>
+<div style="width: 46px; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF6B5E" stroke-width="2.2"><path d="M13 3 7 13h5l-1 8 6-10h-5z"></path></svg></div>
+<div style="width: 16px; height: 24px; border-radius: 4px; background: var(--line-heavy)"></div>
+<div style="width: 60px; height: 8px; border-radius: 4px; background: var(--line-control)"></div>
+</div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #1A0A08; background: #FF6B5E; border-radius: 999px; padding: 5px 14px; letter-spacing: 0.06em; text-transform: uppercase">Connection lost</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; max-width: 640px">The plugin library is unplugged</h2>
+<p style="margin: 0; color: var(--text-4); font-size: 17px; line-height: 1.5; max-width: 500px">We couldn&#39;t load the plugins from the server. Check your connection, then try again.</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--err-text); background: var(--err-chip); border: 1px solid var(--err-line); border-radius: 8px; padding: 6px 10px">GET /api/plugins?page={{page}} failed, status 503</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<button class="hv-primary" type="button" onClick="{{retry}}" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #FFB224; background: #FFB224; color: #1A1206; font: inherit; font-weight: 600; cursor: pointer">Try again</button>
+<a class="hv-ghost" href="https://github.com/AIssoufi/pedalboards/issues" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); background: var(--surface); display: flex; align-items: center">Report the problem</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{multiPage}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Pagination" style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 36px">
+<button class="hv-dyn" type="button" onClick="{{prev}}" disabled="{{atFirst}}" aria-label="Previous page" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: {{prevColor}}; font-size: 20px; cursor: pointer">&#8249;</button>
+<sc-for list="{{pages}}" as="pg" hint-placeholder-count="5">
+<button class="hv-page" type="button" onClick="{{pg.go}}" aria-current="{{pg.current}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{pg.bd}}; background: {{pg.bg}}; color: {{pg.fg}}; font: inherit; font-weight: 600; cursor: pointer">{{pg.n}}</button>
+</sc-for>
+<button class="hv-dyn" type="button" onClick="{{next}}" disabled="{{atLast}}" aria-label="Next page" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: {{nextColor}}; font-size: 20px; cursor: pointer">&#8250;</button>
+</nav>
+</sc-if>
+
+<sc-if value="{{showTray}}" hint-placeholder-val="{{ true }}">
+<div style="position: sticky; bottom: 16px; margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; background: var(--control); border: 1px solid var(--line-control); border-radius: 16px; box-shadow: 0 20px 40px var(--shadow-2)">
+<p style="margin: 0"><span style="font-weight: 600">{{compareCount}} selected</span> <span style="color: var(--muted)">{{compareNames}}</span></p>
+<div style="display: flex; gap: 8px">
+<button class="hv-ghost" type="button" onClick="{{clearCompare}}" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-control); background: transparent; color: var(--text-2); font: inherit; cursor: pointer">Clear</button>
+<a class="hv-primary" href="Compare.dc.html" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFB224; color: #1A1206; font-weight: 600; display: flex; align-items: center">Compare side by side</a>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+<footer style="border-top: 1px solid var(--line); margin-top: 24px">
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 14px; color: var(--muted)">
+<span>Pedalboards, made by <a href="https://issoufi.fr/" style="color: var(--text-2)">Issoufi ADAM</a></span>
+<nav aria-label="Footer" style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 20px">
+<a href="Privacy.dc.html" style="color: var(--muted)">Privacy and cookies</a>
+<a href="CookiePrefs.dc.html" style="color: var(--muted)">Cookie settings</a>
+<a href="Terms.dc.html" style="color: var(--muted)">Terms of use</a>
+<a href="https://github.com/AIssoufi/pedalboards" style="color: var(--muted); display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill: var(--muted)"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"></path></svg>Source on GitHub</a>
+</nav>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","dark","light"],"default":"auto"},"account":{"editor":"enum","options":["out","visitor","author","owner"],"default":"out"},"menu":{"editor":"enum","options":["closed","open"],"default":"closed"},"scenario":{"editor":"enum","options":["live","search","filters","favourites","error","searchMenu","sortMenu"],"default":"live"},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const sc = (p && p.scenario) || 'live';
+    this.state = { query: '', field: 'name', cat: 'All', brands: {}, favs: { 'mda-ambience': true }, favOnly: false, page: 1, sort: 'name', menu: null, board: ['c-autofilter', 'rkr-distortion'], compare: ['abgate', 'rkr-distortion'], loadError: false };
+    if (sc === 'search') Object.assign(this.state, { query: 'fuzz', compare: [] });
+    if (sc === 'filters') Object.assign(this.state, { cat: 'Reverb', brands: { Guitarix: true }, compare: [] });
+    if (sc === 'favourites') Object.assign(this.state, { favs: {}, favOnly: true, compare: [] });
+    if (sc === 'searchMenu') Object.assign(this.state, { menu: 'field', compare: [] });
+    if (sc === 'sortMenu') Object.assign(this.state, { menu: 'sort', compare: [] });
+    if (sc === 'error') Object.assign(this.state, { loadError: true, compare: [] });
+    let th = this.props.theme;
+    if (!th || th === 'auto') { try { th = window.localStorage.getItem('pb-theme'); } catch (e) {} }
+    this.state = Object.assign({ theme: th === 'light' ? 'light' : 'dark' }, this.state || {});
+    this.state = Object.assign({ account: (this.props.account && this.props.account !== 'auto') ? this.props.account : 'out', acctOpen: this.props.menu === 'open' }, this.state || {});
+  }
+  renderVals() {
+    const RAW = `abgate|abGate|Antanas|Dynamics/Gate
+mda-ambience|Ambience|MDA|Reverb
+c-autofilter|AutoFilter|CAPS|Filter
+cs-chorus-1|CS Chorus 1|FOMP|Modulator/Chorus
+cs-chorus-2|CS Chorus 2|FOMP|Modulator/Chorus
+mda-detune|Detune|MDA|Spectral/Pitch Shifter
+rkr-distortion|Distortion|Rakarrack|Distortion
+mda-epiano|ePiano|MDA|Generator/Instrument
+tap-equalizer-bw|Equalizer/B|TAP|Filter/Equaliser
+fluid-brass|Fluid Brass|FluidGM|Generator/Instrument
+fluid-chromatic-percussion|Fluid ChromPerc|FluidGM|Generator/Instrument
+fluid-ensemble|Fluid Ensemble|FluidGM|Generator/Instrument
+fluid-guitars|Fluid Guitars|FluidGM|Generator/Instrument
+fluid-organs|Fluid Organs|FluidGM|Generator/Instrument
+fluid-pianos|Fluid Pianos|FluidGM|Generator/Instrument
+tap-fractal-doubler|Fractal Doubler|TAP|Spectral
+gxbooster|GxBooster|Guitarix|Filter/Equaliser
+gxdelay-stereo|GxDelay-Stereo|Guitarix|Delay
+gxdetune|Gxdetune|Guitarix|Spectral/Pitch Shifter
+gxecho-stereo|GxEcho-Stereo|Guitarix|Delay
+gxexpander|GxExpander|Guitarix|Dynamics/Expander
+gxguvnor|GxGuvnor|Guitarix|Distortion
+gxmultibanddelay|GxMultiBandDelay|Guitarix|Delay
+gxuvox720k|GxUVox720k|Guitarix|Simulator
+gxvbasspreamp|GxVBassPreAmp|Guitarix|Simulator
+highpassfilter|HighPassFilter|MOD|Filter
+kars|Kars|DISTRHO|Generator/Instrument
+midi-event-filter|MIDI Event Flt.|x42|Utility/MIDI
+midi-chromatic-transpose|MIDI Transpose|x42|Utility/MIDI
+the-infamous-mindi|mindi|infamous|Generator
+tap-mono-dynamics|Mono Dynamics|TAP|Dynamics
+nekobi|Nekobi|DISTRHO|Generator/Instrument
+mda-overdrive|Overdrive|MDA|Distortion
+ph-1-phaser-mono|PH-1|OverTone|Modulator/Phaser
+tap-pink-fractal-noise|Pink Noise|TAP|Generator
+c-plate|Plate|CAPS|Reverb
+c-platex2|PlateX2|CAPS|Reverb
+red-zeppelin-5|Red Zeppelin 5|AV Linux|Generator/Instrument
+tap-reflector|Reflector|TAP|Delay
+mda-repsycho|RePsycho|MDA|Spectral/Pitch Shifter
+mda-ringmod|RingMod|MDA|Modulator
+sooperlooper|SooperLooper|MOD|Utility
+invada-sphaser-stereo|SPhaser Stereo|Invada|Modulator/Phaser
+invada-sphaser-sum|SPhaser Sum|Invada|Modulator/Phaser
+c-spice|Spice|CAPS|Dynamics
+tap-stereo-dynamics|Stereo Dynamics|TAP|Dynamics
+mda-vocoder|Vocoder|MDA|Spectral
+auto-wah|Wah|FOMP|Filter
+c-white|White|CAPS|Generator
+wov|WOV|K-Devices|Modulator`;
+    const SKIN = { Distortion: ['#B0262C', '#FBE8E8'], Dynamics: ['#4B2C1E', '#F3E9DF'], Filter: ['#E2C54B', '#1E1A08'], Modulator: ['#28408F', '#E8ECFA'], Reverb: ['#DCDCDC', '#1B1B1B'], Spectral: ['#6E3A8F', '#F1E6F8'], Generator: ['#2C2C31', '#EDEDF0'], Delay: ['#1D6A66', '#E4F4F2'], Simulator: ['#A2672B', '#FFF1E2'], Utility: ['#4A4F5A', '#ECEEF2'] };
+    const OVR = { 'cs-chorus-2': ['#1D6A66', '#E4F4F2'], 'tap-equalizer-bw': ['#3C5C3B', '#E8F2E7'], 'fluid-brass': ['#A2672B', '#FFF1E2'] };
+    const P = RAW.split('\n').map((l) => {
+      const [id, name, brand, c] = l.split('|');
+      const cats = c.split('/');
+      const sk = OVR[id] || SKIN[cats[0]] || ['#2C2C31', '#EDEDF0'];
+      return { id, name, brand, cats, color: sk[0], ink: sk[1], knobs: (name.length % 4) + 1 };
+    });
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const catNames = ['All', 'Delay', 'Distortion', 'Dynamics', 'Filter', 'Generator', 'Modulator', 'Reverb', 'Simulator', 'Spectral', 'Utility'];
+    const brandNames = [...new Set(P.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
+    const anyBrand = brandNames.some((b) => s.brands[b]);
+    const q = s.query.trim().toLowerCase();
+    const list = P.filter((p) => {
+      if (s.cat !== 'All' && !p.cats.includes(s.cat)) return false;
+      if (anyBrand && !s.brands[p.brand]) return false;
+      if (s.favOnly && !s.favs[p.id]) return false;
+      if (q) {
+        const hay = s.field === 'brand' ? p.brand : s.field === 'cats' ? p.cats.join(' ') : p.name;
+        if (!hay.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+    const key = (p) => (s.sort === 'brand' ? p.brand + ' ' + p.name : s.sort === 'cat' ? p.cats[0] + ' ' + p.name : p.name).toLowerCase();
+    list.sort((a, b) => key(a).localeCompare(key(b)));
+    if (s.sort === 'desc') list.reverse();
+    const toggleIn = (arr, id) => (arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id]);
+    const filtered = q || s.cat !== 'All' || anyBrand || s.favOnly;
+    const nPages = Math.max(1, Math.ceil(list.length / 10));
+    const page = Math.min(s.page, nPages);
+    return {
+      signedIn: this.state.account !== 'out', signedOut: this.state.account === 'out',
+      acctOpen: this.state.acctOpen, acctExp: this.state.acctOpen ? 'true' : 'false', acctBd: this.state.acctOpen ? '#FFB224' : 'var(--line-control)',
+      toggleAcct: () => this.setState({ acctOpen: !this.state.acctOpen }),
+      signOut: () => this.setState({ account: 'out', acctOpen: false }),
+      isOwner: this.state.account === 'owner', isAuthorOnly: this.state.account === 'author',
+      userName: this.state.account === 'owner' ? 'Issoufi ADAM' : 'Léa Martin',
+      userEmail: this.state.account === 'owner' ? 'contact@issoufi.fr' : 'lea.martin@example.com',
+      initials: this.state.account === 'owner' ? 'IA' : 'LM',
+      avatarBg: this.state.account === 'owner' ? '#FFB224' : '#7FB7FF',
+      roleLabel: { visitor: 'Member', author: 'Plugin author', owner: 'Owner' }[this.state.account] || '',
+      theme: this.state.theme, isDark: this.state.theme === 'dark', isLight: this.state.theme === 'light',
+      themeAria: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => { const t = this.state.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('pb-theme', t); } catch (e) {} this.setState({ theme: t }); },
+      query: s.query,
+      onQuery: (e) => set({ query: e.target.value, page: 1 }),
+      field: s.field,
+      anyOpen: !!s.menu,
+      fieldZ: s.menu === 'field' ? 50 : 35, sortZ: s.menu === 'sort' ? 50 : 35,
+      closeMenus: () => set({ menu: null }),
+      fieldOpen: s.menu === 'field', sortOpen: s.menu === 'sort',
+      fieldExp: s.menu === 'field' ? 'true' : 'false', sortExp: s.menu === 'sort' ? 'true' : 'false',
+      fieldRot: s.menu === 'field' ? 180 : 0, sortRot: s.menu === 'sort' ? 180 : 0,
+      fieldBd: s.menu === 'field' ? '#FFB224' : 'var(--line-strong)', sortBd: s.menu === 'sort' ? '#FFB224' : 'var(--line-strong)',
+      toggleField: () => set({ menu: s.menu === 'field' ? null : 'field' }),
+      toggleSort: () => set({ menu: s.menu === 'sort' ? null : 'sort' }),
+      fieldAria: 'Search in', sortAria: 'Sort by', fieldTitle: 'Search in', sortTitle: 'Sort by',
+      fieldLabel: { name: 'name', brand: 'brand', cats: 'category' }[s.field],
+      sortLabel: { name: 'Name, A to Z', desc: 'Name, Z to A', brand: 'Brand', cat: 'Category' }[s.sort],
+      fieldOpts: [['name', 'Name', 'e.g. AutoFilter'], ['brand', 'Brand', 'e.g. Guitarix'], ['cats', 'Category', 'e.g. Reverb']].map(([v, label, hint]) => { const on = s.field === v; return { label, hint, on, selected: on ? 'true' : 'false', bg: on ? 'rgba(255,178,36,0.08)' : 'transparent', fg: on ? 'var(--accent-text)' : 'var(--text)', fw: on ? '600' : '500', pick: () => set({ field: v, menu: null, page: 1 }) }; }),
+      sortOpts: [['name', 'Name, A to Z', 'Alphabetical'], ['desc', 'Name, Z to A', 'Reverse alphabetical'], ['brand', 'Brand', 'Grouped by maker'], ['cat', 'Category', 'Grouped by effect type']].map(([v, label, hint]) => { const on = s.sort === v; return { label, hint, on, selected: on ? 'true' : 'false', bg: on ? 'rgba(255,178,36,0.08)' : 'transparent', fg: on ? 'var(--accent-text)' : 'var(--text)', fw: on ? '600' : '500', pick: () => set({ sort: v, menu: null, page: 1 }) }; }),
+      onField: (e) => set({ field: e.target.value, page: 1 }),
+      boardCount: s.board.length,
+      cats: catNames.map((c) => {
+        const on = s.cat === c;
+        return {
+          label: c, active: on ? 'true' : 'false', pick: () => set({ cat: c, page: 1 }),
+          bg: on ? '#FFB224' : 'var(--surface)', fg: on ? '#1A1206' : 'var(--text-2)', bd: on ? '#FFB224' : 'var(--line-strong)', fw: on ? '600' : '400'
+        };
+      }),
+      brands: brandNames.map((b) => ({ label: b, on: !!s.brands[b], toggle: () => set({ brands: { ...s.brands, [b]: !s.brands[b] }, page: 1 }) })),
+      favOnly: s.favOnly,
+      toggleFavOnly: () => set({ favOnly: !s.favOnly, page: 1 }),
+      countLabel: s.loadError ? '0' : String(list.length),
+      countSuffix: (filtered ? (list.length === 1 ? 'result' : 'results') : 'plugins in the library') + (nPages > 1 ? ', page ' + page + ' of ' + nPages : ''),
+      multiPage: nPages > 1 && !s.loadError,
+      pages: Array.from({ length: nPages }, (_, i) => { const on = i + 1 === page; return { n: i + 1, current: on ? 'page' : 'false', go: () => set({ page: i + 1 }), bg: on ? '#FFB224' : 'transparent', fg: on ? '#1A1206' : 'var(--text)', bd: on ? '#FFB224' : 'var(--line)' }; }),
+      prev: () => set({ page: Math.max(1, page - 1) }),
+      next: () => set({ page: Math.min(nPages, page + 1) }),
+      atFirst: page === 1, atLast: page === nPages,
+      prevColor: page === 1 ? 'var(--line-heavy)' : 'var(--text)', nextColor: page === nPages ? 'var(--line-heavy)' : 'var(--text)',
+      showGrid: !s.loadError && list.length > 0,
+      loadError: s.loadError, page,
+      retry: () => set({ loadError: false }),
+      emptySearch: !s.loadError && list.length === 0 && !!q,
+      emptyFilters: !s.loadError && list.length === 0 && !q && (s.cat !== 'All' || anyBrand),
+      emptyFavs: !s.loadError && list.length === 0 && !q && s.cat === 'All' && !anyBrand && s.favOnly,
+      fieldWord: s.field === 'brand' ? 'from a brand called' : s.field === 'cats' ? 'in a category called' : 'called',
+      filterNote: (s.cat !== 'All' || anyBrand || s.favOnly) ? 'Your filters are also narrowing the list.' : '',
+      altFields: [['name', 'name'], ['brand', 'brand'], ['cats', 'category']].filter((f) => f[0] !== s.field).map((f) => ({ label: f[1], go: () => set({ field: f[0], page: 1 }) })),
+      clearSearch: () => set({ query: '', page: 1 }),
+      suggestCats: ['Distortion', 'Delay', 'Reverb', 'Modulator'].map((c) => ({ label: c, go: () => set({ query: '', cat: c, page: 1 }) })),
+      activeFilters: [
+        ...(s.cat !== 'All' ? [{ label: s.cat, remove: () => set({ cat: 'All', page: 1 }) }] : []),
+        ...brandNames.filter((b) => s.brands[b]).map((b) => ({ label: b, remove: () => set({ brands: { ...s.brands, [b]: false }, page: 1 }) })),
+        ...(s.favOnly ? [{ label: 'Favourites', remove: () => set({ favOnly: false, page: 1 }) }] : [])
+      ],
+      reset: () => set({ query: '', cat: 'All', brands: {}, favOnly: false, page: 1 }),
+      items: list.slice((page - 1) * 10, page * 10).map((p) => {
+        const isFav = !!s.favs[p.id];
+        const inBoard = s.board.includes(p.id);
+        return {
+          ...p, isFav: isFav ? 'true' : 'false',
+          heartFill: isFav ? 'var(--accent-icon)' : 'none', heartStroke: isFav ? 'var(--accent-icon)' : 'var(--muted)',
+          fav: () => set({ favs: { ...s.favs, [p.id]: !isFav } }),
+          board: () => set({ board: toggleIn(s.board, p.id) }),
+          boardLabel: inBoard ? 'On your board' : 'Add to board',
+          bBg: inBoard ? 'rgba(255,178,36,0.12)' : 'var(--text)', bFg: inBoard ? 'var(--accent-text)' : 'var(--bg)', bBd: inBoard ? 'rgba(255,178,36,0.4)' : 'var(--text)',
+          inCompare: s.compare.includes(p.id),
+          compare: () => set({ compare: toggleIn(s.compare, p.id).slice(-3) })
+        };
+      }),
+      showTray: s.compare.length > 0,
+      compareCount: s.compare.length,
+      compareNames: P.filter((p) => s.compare.includes(p.id)).map((p) => p.name).join(', '),
+      clearCompare: () => set({ compare: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>

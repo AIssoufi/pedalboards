@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cookie consent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+.th-dark{--bg:#0C0C0E;--text:#F2F2F3;--accent-text:#FFB224;--hover:#232329;--line-heavy:#4A4A52;--control:#1C1C21;--subtle:#8B8B94;--line-hover:#3A3A42;--shadow-0:rgba(0,0,0,.45);--accent-icon:#FFB224;--hover-option:#26262C;--surface:#141417;--line-strong:#2E2E35;--muted:#A1A1AA;--line:#24242A;--text-2:#D4D4D8;--menu:#1A1A1E;--line-control:#34343C;--shadow-1:rgba(0,0,0,0.55);--line-soft:#1F1F24;--line-2:#2A2A30;--t21:rgba(12,12,14,0);--surface-2:#121215;--ghost:#26262B;--ghost-ink:#6A6A72;--text-4:#B4B4BC;--err-line:#3A2424;--err-bg-2:#141012;--ghost-2:#2C2C31;--subtle-2:#8B8B94;--jack:#8E8E95;--err-text:#FF8A80;--err-chip:#1F1416;--shadow-2:rgba(0,0,0,0.5);--raised:#18181C;--text-3:#C4C4CA;--board:#151518;--inset:#0F0F12;--t38:rgba(5,5,7,0.72)}
+.th-light{--bg:#F5F4F0;--text:#17171A;--accent-text:#A35F00;--hover:#F1EFEA;--line-heavy:#ADA9A0;--control:#EFEDE8;--subtle:#6E6E76;--line-hover:#C2BEB5;--shadow-0:rgba(60,48,30,0.14);--accent-icon:#C26A00;--hover-option:#F3F1EC;--surface:#FFFFFF;--line-strong:#D9D6CF;--muted:#5E5E66;--line:#E4E2DC;--text-2:#3A3A42;--menu:#FFFFFF;--line-control:#D3D0C8;--shadow-1:rgba(60,48,30,0.14);--line-soft:#ECEAE4;--line-2:#E4E2DC;--t21:rgba(245,244,240,0);--surface-2:#FFFFFF;--ghost:#E7E5DF;--ghost-ink:#A9A59C;--text-4:#4F4F57;--err-line:#F3C9C4;--err-bg-2:#FFF6F5;--ghost-2:#E7E5DF;--subtle-2:#8A867D;--jack:#B5B1A8;--err-text:#B3261E;--err-chip:#FDECEA;--shadow-2:rgba(60,48,30,0.14);--raised:#F7F6F2;--text-3:#45454D;--board:#EEECE6;--inset:#F5F4F0;--t38:rgba(23,23,26,0.4)}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent-text)}
+button,a{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hv-primary:hover{background:#FFC24D !important;border-color:#FFC24D !important;color:#1A1206 !important}
+.hv-ghost:hover{background:var(--hover) !important;border-color:var(--line-heavy) !important;color:var(--text) !important}
+.hv-nav:hover{background:var(--control) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="false"]:hover{border-color:var(--subtle) !important;color:var(--text) !important}
+.hv-chip[aria-pressed="true"]:hover{background:#FFC24D !important;border-color:#FFC24D !important}
+.hv-page[aria-current="false"]:hover{background:var(--control) !important;border-color:var(--line-heavy) !important}
+.hv-dyn:hover{box-shadow:0 0 0 3px rgba(255,178,36,.28);filter:brightness(1.12)}
+.hv-card{transition:border-color .15s,transform .15s,box-shadow .15s}
+.hv-card:hover{border-color:var(--line-hover) !important;transform:translateY(-2px);box-shadow:0 16px 32px var(--shadow-0)}
+.hv-pedal:hover{transform:translateY(-3px)}
+input::placeholder{color:var(--subtle)}
+:focus-visible{outline:2px solid var(--accent-icon);outline-offset:2px}
+.dd-opt:hover{background:var(--hover-option) !important}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.cb{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:18px;height:18px;border:1.5px solid var(--line-heavy);border-radius:5px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.cb:hover{border-color:var(--subtle)}
+.cb:checked{background:#FFB224;border-color:#FFB224}
+.cb:checked::after{content:"";width:5px;height:9px;border:solid #1A1206;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.sw{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:40px;height:24px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+.sw:checked{background:#FFB224}
+.sw:checked::after{left:19px;background:#1A1206}
+</style>
+</helmet>
+<div class="th-{{theme}}" style="font-family: Inter, system-ui, sans-serif; font-size: 15px; color: var(--text)">
+<sc-if value="{{showBanner}}" hint-placeholder-val="{{ true }}">
+<section role="region" aria-label="Cookies" style="position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 60; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--line-control); background: var(--menu); box-shadow: 0 24px 48px var(--shadow-2); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<div style="flex: 1 1 520px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">May we count your visit?</p>
+<p style="margin: 4px 0 0; color: var(--muted); line-height: 1.5">We would like to use a cookie to measure the audience of Pedalboards, only if you agree. What the site needs to work, like your sign-in and your theme, stays on either way. <a href="Privacy.dc.html#cookies" style="color: var(--text-2); text-decoration: underline">Learn more</a></p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button type="button" class="hv-ghost" onClick="{{openPrefs}}" style="height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font: inherit; text-decoration: underline; cursor: pointer">Choose</button>
+<button type="button" class="hv-primary" style="height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid #FFB224; background: #FFB224; color: #1A1206" onClick="{{refuse}}">Refuse</button>
+<button type="button" class="hv-primary" style="height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid #FFB224; background: #FFB224; color: #1A1206" onClick="{{accept}}">Accept</button>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{showPrefs}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 70; background: var(--t38); display: grid; place-items: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-labelledby="ckT" style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 26px; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--surface); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px">
+<div><h2 id="ckT" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Cookie settings</h2><p style="margin: 6px 0 0; color: var(--muted); line-height: 1.5">Your choice is kept for 6 months. You can change it at any time from the footer.</p></div>
+<button class="hv-ghost" type="button" onClick="{{closePrefs}}" aria-label="Close" style="width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; display: grid; place-items: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--muted)"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line-soft)">
+<div style="flex: 1"><p style="margin: 0; font-weight: 600">Needed for the site</p><p style="margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5">Keep you signed in, remember your theme, your board, your favourites and your comparison. They cannot be turned off.</p></div><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--subtle); padding-top: 2px">Always on</span></div>
+<div style="display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line-soft)">
+<div style="flex: 1"><p style="margin: 0; font-weight: 600">Audience measurement</p><p style="margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5">Count the visits and the most viewed pages, to improve the site. No advertising, never sold.</p></div><label style="flex: none; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); padding-top: 2px"><span style="position: absolute; left: -9999px">Audience measurement</span><input type="checkbox" role="switch" class="sw" checked="{{audience}}" onChange="{{toggleAudience}}">{{audienceLabel}}</label></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line-soft)">
+<button type="button" class="hv-ghost" onClick="{{refuse}}" style="height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--line-control); background: transparent; color: var(--text)">Refuse all</button>
+<button type="button" class="hv-ghost" onClick="{{accept}}" style="height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--line-control); background: transparent; color: var(--text)">Accept all</button>
+<button type="button" class="hv-primary" onClick="{{saveChoice}}" style="height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid #FFB224; background: #FFB224; color: #1A1206">Save my choice</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-control); background: var(--control); box-shadow: 0 20px 40px var(--shadow-2)">{{doneText}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","dark","light"],"default":"auto"},"view":{"editor":"enum","options":["banner","prefs"],"default":"banner"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: (p && p.view) || 'banner', audience: false, choice: null };
+    let th = this.props.theme;
+    if (!th || th === 'auto') { try { th = window.localStorage.getItem('pb-theme'); } catch (e) {} }
+    this.state.theme = th === 'light' ? 'light' : 'dark';
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const done = (v) => set({ view: 'done', choice: v });
+    return {
+      theme: s.theme,
+      showBanner: s.view === 'banner', showPrefs: s.view === 'prefs', showDone: s.view === 'done',
+      openPrefs: () => set({ view: 'prefs' }), closePrefs: () => set({ view: 'banner' }),
+      accept: () => done(true), refuse: () => done(false), saveChoice: () => done(s.audience),
+      audience: s.audience, audienceLabel: s.audience ? 'On' : 'Off', toggleAudience: () => set({ audience: !s.audience }),
+      doneText: s.choice ? 'Thanks, audience measurement is on.' : 'Understood, no audience measurement.'
+    };
+  }
+}
+</script>
+</body>
+</html>
