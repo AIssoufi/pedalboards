@@ -97,7 +97,7 @@ const AccountSettings = () => {
   // The Plugins section shows to the roles that propose plugins
   const role = member?.role;
   const sections = toSectionList(role);
-  const pluginsText = toPluginsText(role);
+  const pluginsText = toPluginsText({ role, pluginCount: profile?.pluginCount });
   const isAuthor = role === MEMBER_ROLES.AUTHOR;
 
   useEffect(() => {

@@ -57,6 +57,15 @@ export const PLUGINS_TEXTS = Object.freeze({
     + 'library.'
 });
 
+/**
+ * Sentence of an author once the API gives the count of their plugins, from the design of the
+ * accounts package (`docs/design/accounts/design-source/site/AccountSettings.dc.html`): "You are
+ * the author of 2 plugins.", then the review.
+ */
+export const AUTHOR_COUNT_TEXT_START = 'You are the author of';
+export const PLUGIN_WORD = 'plugin';
+export const AUTHOR_REVIEW_TEXT = 'Changes you propose go through a quick review before they go live.';
+
 /** Texts of the section of the data. */
 export const DOWNLOAD_TEXT = 'Download my data (JSON)';
 export const DATA_USE_TEXT = 'How your data is used';
