@@ -32,13 +32,13 @@ export const DECISION_TEXTS = Object.freeze({
   [DECISIONS.askChanges]: {
     submit: () => 'Send the request',
     noteLabel: firstName => `What should ${firstName} change?`,
-    placeholder: firstName => `Shown to ${firstName} on their proposal`,
+    placeholder: firstName => `Sent to ${firstName} by email and shown on their proposal`,
     noteError: firstName => `Tell ${firstName} what to change: they see this note.`
   },
   [DECISIONS.reject]: {
     submit: () => 'Reject the proposal',
     noteLabel: () => 'Why is it rejected?',
-    placeholder: firstName => `Shown to ${firstName} on their proposal`,
+    placeholder: firstName => `Sent to ${firstName} by email and shown on their proposal`,
     noteError: firstName => `Tell ${firstName} why: they see this note.`
   }
 });

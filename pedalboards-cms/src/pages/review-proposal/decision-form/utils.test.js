@@ -23,7 +23,7 @@ describe('toDecisionTexts', () => {
       submit: 'Send the request',
       needsNote: true,
       noteLabel: 'What should Léa change?',
-      placeholder: 'Shown to Léa on their proposal',
+      placeholder: 'Sent to Léa by email and shown on their proposal',
       noteError: 'Tell Léa what to change: they see this note.'
     });
   });
@@ -33,7 +33,7 @@ describe('toDecisionTexts', () => {
       submit: 'Reject the proposal',
       needsNote: true,
       noteLabel: 'Why is it rejected?',
-      placeholder: 'Shown to Tom on their proposal',
+      placeholder: 'Sent to Tom by email and shown on their proposal',
       noteError: 'Tell Tom why: they see this note.'
     });
   });

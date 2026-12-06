@@ -118,7 +118,8 @@ describe('ProposalForm', () => {
     expect(formData.get('image')).toBe(PEDAL_PICTURE);
     expect(formData.has('pluginId')).toBe(false);
     expect(readPath()).toBe('/my-plugins');
-    expect(screen.getByTestId('next-page').textContent).toBe('/my-plugins {"savedMessage":"LM Octaver sent for review"}');
+    expect(screen.getByTestId('next-page').textContent)
+      .toBe('/my-plugins {"savedMessage":"LM Octaver sent for review. You get an email when the owner answers."}');
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
