@@ -411,8 +411,37 @@ export const MAX_MEMBER_QUERY_LENGTH = 100;
 /** Largest body of a change of a member: a role or a status */
 export const MAX_MEMBER_BODY = '1kb';
 
-/** Address of the API of Resend, which sends the sign-in emails (decision 0017) */
+/** Address of the API of Resend, which sends the emails of the accounts (decision 0017) */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
+
+/**
+ * Colors of the emails, those of the light theme of the site (tokens.css of the site): most mail
+ * apps show a light page, and some turn a dark one into a light one badly.
+ */
+export const EMAIL_COLORS = Object.freeze({
+	page: '#F5F4F0',
+	card: '#FFFFFF',
+	line: '#E4E2DC',
+	text: '#17171A',
+	muted: '#5E5E66',
+	accent: '#FFB224',
+	onAccent: '#1A1206'
+});
+
+/** Fonts of the emails, those of the site first, then the ones of the system without them */
+export const EMAIL_FONTS = Object.freeze({
+	body: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+	display: "'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+});
+
+/** Page of a plugin on the site, before its id */
+export const SITE_PLUGIN_PATH = '/plugin';
+
+/** Author space of the admin: the plugins and the proposals of a member */
+export const ADMIN_MY_PLUGINS_PATH = '/my-plugins';
+
+/** Page of the admin where a member fixes an open proposal, before its id */
+export const ADMIN_PROPOSAL_PATH = '/my-plugins/proposals';
 
 /**
  * Messages of the API responses, in English. The CMS shows the message of an error response as it

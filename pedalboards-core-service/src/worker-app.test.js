@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { toAuthSettings, toSignInLinkSender } from './worker-app.js';
+import { toAuthorRoleEmail } from './email.js';
+import {
+	toAuthSettings, toEmailSender, toNotifier, toSignInLinkSender
+} from './worker-app.js';
 
 const ENV = {
 	PUBLIC_ORIGIN: 'https://pedalboards.issoufi.fr',
@@ -28,6 +31,38 @@ describe('toSignInLinkSender', () => {
 
 	it.each(['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'EMAIL_FROM'])('sends no link without %s', name => {
 		expect(toSignInLinkSender({ ...ENV, [name]: '' })).toBeUndefined();
+	});
+});
+
+describe('toEmailSender', () => {
+	it.each(['RESEND_API_KEY', 'EMAIL_FROM'])('gives no sender without %s', (name) => {
+		expect(toEmailSender({ ...ENV, [name]: '' })).toBeUndefined();
+	});
+
+	it('needs no Turnstile check, unlike the sign-in link', () => {
+		expect(toEmailSender({ ...ENV, TURNSTILE_SECRET_KEY: '' })).toBeTypeOf('function');
+	});
+});
+
+describe('toNotifier', () => {
+	const EMAIL = toAuthorRoleEmail({ to: 'tom@accounts.test', adminOrigin: ENV.ADMIN_ORIGIN });
+
+	it('sends the notices through Resend', async () => {
+		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ id: 'email-id' }));
+
+		await expect(toNotifier(ENV)(EMAIL)).resolves.toBe(true);
+
+		const [, init] = fetchSpy.mock.calls[0];
+		expect(JSON.parse(init.body)).toMatchObject({ from: ENV.EMAIL_FROM, to: ['tom@accounts.test'], subject: EMAIL.subject });
+		fetchSpy.mockRestore();
+	});
+
+	it('sends nothing without the key of Resend', async () => {
+		const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+		await expect(toNotifier({ ...ENV, RESEND_API_KEY: '' })(EMAIL)).resolves.toBe(false);
+		expect(fetchSpy).not.toHaveBeenCalled();
+		fetchSpy.mockRestore();
 	});
 });
 

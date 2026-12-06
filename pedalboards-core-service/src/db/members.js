@@ -104,6 +104,23 @@ export const listMembers = ({ db, query = '' }) => queryMembers({
 });
 
 /**
+ * Reads the address of a member, to send them an email.
+ *
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the accounts.
+ * @param {string} params.id - Their id.
+ * @returns {Promise<string | null>} The address, or null when none has this id.
+ * @throws {DatabaseError} When D1 fails.
+ */
+export const findMemberEmail = ({ db, id }) => queryMembers({
+	failure: 'The address of the member could not be read',
+	run: async () => {
+		const row = await db.prepare('SELECT email FROM users WHERE id = ?').bind(id).first();
+		return row?.email ?? null;
+	}
+});
+
+/**
  * Reads one member, as the members page shows them.
  *
  * @param {Object} params

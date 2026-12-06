@@ -8,12 +8,13 @@ import { env } from 'cloudflare:workers';
 import { isBoardPagePath, serveBoardPage } from './board-page.js';
 import { WORKER_SERVER_PORT } from './constants.js';
 import { purgeExpiredSignInData } from './db/purge.js';
-import { createWorkerApp, toAuthSettings } from './worker-app.js';
+import { createWorkerApp, toAuthSettings, toNotifier } from './worker-app.js';
 
 createWorkerApp({
 	db: env.DB,
 	images: env.IMAGES,
-	authSettings: toAuthSettings(env)
+	authSettings: toAuthSettings(env),
+	notify: toNotifier(env)
 }).listen(WORKER_SERVER_PORT);
 
 const httpHandler = httpServerHandler({ port: WORKER_SERVER_PORT });

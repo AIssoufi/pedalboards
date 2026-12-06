@@ -187,6 +187,13 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   from `EMAIL_FROM`. One address receives 1 link a minute and 5 an hour, and one IP address asks
   for 10 an hour; the other sign-in routes take 60 requests a minute from one IP address. A
   Turnstile check guards the form: the deployed Worker sends no link without it.
+- **Emails** ([`src/email.js`](src/email.js)): Resend also sends, from `EMAIL_FROM`, the notices of
+  the accounts: a decision on a proposal to its author (with the note of the owner and a link to
+  the plugin, the proposal or the plugins of the author), the author role that the owner gives on
+  the members page, and the deletion of an account, to its former address. Each one is short, in
+  the light colors of the site, with a text version and no image. They need `RESEND_API_KEY` and
+  `EMAIL_FROM` only, and a failure to send one is logged without the address: the decision, the
+  role or the deletion stays. The local API writes them to the console of `wrangler dev`.
 - **Linked methods**: GitHub, Google and the link lead to one account when they give the same
   address, and only when the provider has verified it.
 - **Roles**: `member` for any account, `author` and `owner` given on the server only. A route
