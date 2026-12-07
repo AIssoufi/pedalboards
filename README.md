@@ -147,9 +147,9 @@ The [README of the API](pedalboards-core-service/README.md) lists every paramete
   master at Université Côte d'Azur. Every change of tool or architecture since then is written
   down with its reason in [`docs/evolution.md`](docs/evolution.md) and the
   [decision records](docs/decisions).
-- **Maintained by AI coding agents, reviewed by its owner.** Each change starts as a GitHub issue,
-  is built by an agent on its own branch, reviewed for conventions and tested visually at phone
-  and desktop widths, then merged once the CI is green. The
+- **Maintained by AI coding agents, supervised by its owner.** Each change starts as a GitHub
+  issue, is built by an agent session of its own on its own branch, checked in a browser and
+  covered by tests, then merged by that session once the CI is green. The
   [AI agent workflow](docs/ai-workflow/overview.md) describes the whole loop.
 - **Checked on every pull request.** Tests, lint, builds, bundle checks and a dev server check
   run in the CI; [Conventional Commits](https://www.conventionalcommits.org/) with a
