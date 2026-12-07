@@ -3,17 +3,18 @@
 This repository is maintained by AI coding agents
 ([Claude Code](https://claude.com/claude-code)) under the supervision of its owner. This folder
 explains what the code cannot show: who decides what, how a ticket becomes a merged pull request,
-what each review checks and where the trail is kept.
+what each ticket checks and where the trail is kept.
 
 ## In short
 
 - Every change starts as a GitHub issue, whose number is its ticket reference: issue #47 is
   `PEDAL-47`, worked on the branch `PEDAL-47`.
-- A master agent prioritizes the issues, writes new ones and gives each ticket to a worker agent.
-- A worker implements one ticket in its own Git worktree, reviews its work with reviewer agents,
-  and opens a pull request that closes the issue.
-- The CI and a Cloudflare Pages preview run on each pull request, and the master merges it once
-  every check is green. A change that a visitor can see waits for the owner.
+- A master session starts one ticket session per issue, by priority, with a single instruction,
+  and removes the finished worktrees. It never writes code and never merges.
+- A ticket session implements one ticket in its own Git worktree, checks it in a browser, writes
+  its tests, opens a pull request that closes the issue, and merges it once every check is green.
+- What a session has to decide alone, such as a text or a state that no design shows, becomes a
+  deviation in `docs/deviations/`, which the designer answers: no session waits.
 - Each commit carries a `Refs: PEDAL-<n>` trailer, so `git log` links every line back to its
   issue.
 
@@ -21,18 +22,18 @@ what each review checks and where the trail is kept.
 
 - Many tickets move in parallel without stepping on each other: one worktree, one branch and
   one pull request per ticket.
-- Nothing reaches `master` without an issue that says why, a review and a green CI.
-- Problems found on the way become new issues instead of silent fixes in an unrelated pull
-  request.
+- Nothing reaches `master` without an issue that says why, a browser check, tests and a green CI.
+- Problems found on the way are set aside for their own ticket instead of silent fixes in an
+  unrelated pull request.
 
 ## The pages
 
 | Page | What it covers |
 | --- | --- |
-| [Roles](roles.md) | The owner, the master agent and the workers, and who decides what |
+| [Roles](roles.md) | The owner, the designer, the master session and the ticket sessions |
 | [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a merged pull request |
-| [Reviews](reviews.md) | The conventions review and the visual test of each pull request |
-| [Journal](journal.md) | Where to find the trail of every decision |
+| [Checks](checks.md) | The browser check, the tests and what blocks a merge |
+| [Traces](traces.md) | Where to find the trail of every decision |
 | [Tooling](tooling.md) | The tools the agents work with on this repository |
 
 The conventions the agents follow are in the root [`CLAUDE.md`](../../CLAUDE.md), and the
