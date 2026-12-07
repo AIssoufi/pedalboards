@@ -1,51 +1,60 @@
 # Ticket lifecycle
 
-How an issue becomes a merged pull request. The `Status` field of the maintainer's private
-project board follows each step: `Todo`, `In Progress`, `In Review`, `Done`. A reader follows
-the same steps on the public [issues](https://github.com/AIssoufi/pedalboards/issues) and
+How an issue becomes a merged pull request. A reader follows the steps on the public
+[issues](https://github.com/AIssoufi/pedalboards/issues) and
 [pull requests](https://github.com/AIssoufi/pedalboards/pulls).
 
 ## 1. The issue
 
-The master writes the issue, or turns a finding into one, and sets its `Priority` (`P0` to
-`P3`). An issue holds its context, the problem with its evidence, a proposed solution and its
-acceptance criteria. Scope found later is added as a comment that starts with "Added to this
-ticket" or "Added scope", as on [#30](https://github.com/AIssoufi/pedalboards/issues/30).
+An issue holds its context, the problem with its evidence, a proposed solution and its acceptance
+criteria, and a `Priority` (`P0` to `P3`) on the maintainer's private project board. Scope found
+later is added as a comment that starts with "Added to this ticket" or "Added scope", as on
+[#30](https://github.com/AIssoufi/pedalboards/issues/30).
 
-## 2. The worker and its branch
+## 2. The ticket session and its branch
 
-The master starts a worker on the ticket: a new Git worktree on a branch named after the ticket
-(`PEDAL-47` for issue #47), started from `master`. The status moves to `In Progress`.
+The master session starts a ticket session on the ticket: a new Git worktree on a branch named
+after the ticket (`PEDAL-47` for issue #47), started from `master`, and a cmux workspace of its
+own. The session is told only `Traite le ticket PEDAL-47.`: it reads the issue, its comments and
+the root `CLAUDE.md` for the rest.
 
 ## 3. The commits
 
-The worker makes small Conventional Commits. Each one ends with a `Refs: PEDAL-<n>` trailer,
+The session makes small Conventional Commits. Each one ends with a `Refs: PEDAL-<n>` trailer,
 which the `prepare-commit-msg` hook adds on a ticket branch and commitlint requires
-([decision 0002](../decisions/0002-commit-message-checks.md)). Corrections after a review are
-`fixup!` commits, folded before the merge. To bring in the latest `master`, the worker rebases its
-branch: a work branch holds no merge commit.
+([decision 0002](../decisions/0002-commit-message-checks.md)). Corrections are `fixup!` commits,
+folded before the merge. To bring in the latest `master`, the session rebases its branch: a work
+branch holds no merge commit.
 
-## 4. The pull request
+## 4. The browser check and the tests
 
-After its review (see [Reviews](reviews.md)), the worker opens a pull request against `master`.
-Its title is a Conventional Commit, its body holds a summary, a test plan, the review verdict and
-`Closes #<n>`. The status moves to `In Review`. A large ticket may take two pull requests, the
-second one holding the changes the owner must see, as #30 did with
-[#76](https://github.com/AIssoufi/pedalboards/pull/76) and
+Before the pull request, the session runs the app of its worktree on its own port, checks each
+acceptance criterion in a browser, and turns what it checked into tests (see
+[Checks](checks.md)).
+
+## 5. The pull request
+
+The session opens a pull request against `master`. Its title is a Conventional Commit, its body
+holds a summary, a test plan, the deviations it noted and `Closes #<n>`. A large ticket may take
+two pull requests, as #30 did with [#76](https://github.com/AIssoufi/pedalboards/pull/76) and
 [#78](https://github.com/AIssoufi/pedalboards/pull/78).
 
-## 5. The checks
+## 6. The checks
 
-Each pull request runs two GitHub Actions workflows. `CI` runs the tests and the build of the
-three apps, the lint of the frontend, the bundle checks of the frontend and the API, and the dev
-server check of the frontend. `Commit messages` tests the commit message tools, then runs
-commitlint on every commit and on the title.
-Cloudflare Pages builds a preview of the branch and posts its URL as a comment. A failure is fixed
-on the branch by the worker.
+Each pull request runs two GitHub Actions workflows. `CI` runs the lint, the tests, the build,
+the bundle check and the dev server check of the frontend and of the CMS, and the tests, the build
+and the bundle check of the core service. `Commit messages` tests the commit message tools, then
+runs commitlint on every commit and on the title. Cloudflare Pages builds a preview of the branch
+and posts its URL as a comment. A failure is fixed on the branch by the session.
 
-## 6. The merge
+## 7. The merge
 
-The master merges with a merge commit whose body is only `Closes #<n>`, for instance
-`Merge pull request #80 from AIssoufi/PEDAL-72`, or `Refs #<n>` for the first pull request of a
-ticket that takes two, as #76 did. The issue closes and the status moves to `Done`. Cloudflare
-Pages deploys `master` to the live site, and Workers Builds deploys the API from `master`.
+Once every check holds, the session merges its own pull request with a merge commit whose body is
+only `Closes #<n>`, for instance `Merge pull request #80 from AIssoufi/PEDAL-72`, or `Refs #<n>`
+for the first pull request of a ticket that takes two, as #76 did. The issue closes, and the
+master removes the worktree. Cloudflare Pages deploys `master` to the live site, and Workers Builds
+deploys the API from `master`.
+
+A ticket that cannot merge, because of a blocking deviation or a failure the session cannot fix,
+keeps its pull request open: the session publishes its deviations on `master` and tells the
+master `WAITING:`.
