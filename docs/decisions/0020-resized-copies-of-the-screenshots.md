@@ -73,6 +73,7 @@
   copy: the cards load them whole, as before. Since decision
   [0021](0021-copies-of-the-uploaded-images-made-in-the-browser.md), the browser of the admin
   makes the copies of the images that the owner uploads
-  ([#373](https://github.com/AIssoufi/pedalboards/issues/373)).
+  ([#373](https://github.com/AIssoufi/pedalboards/issues/373)) and of the proposed pictures
+  that the owner approves ([#387](https://github.com/AIssoufi/pedalboards/issues/387)).
 - The Pages preview deployments show the copies of the production Worker, since `PUBLIC_ORIGIN`
   names it, and the local API serves its own.

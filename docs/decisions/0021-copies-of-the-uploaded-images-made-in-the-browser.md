@@ -1,7 +1,8 @@
 # 0021. The admin makes the resized copies of the images it uploads, in the browser
 
 - Date: 2026-12-08
-- Status: Accepted ([#373](https://github.com/AIssoufi/pedalboards/issues/373))
+- Status: Accepted ([#373](https://github.com/AIssoufi/pedalboards/issues/373),
+  [#387](https://github.com/AIssoufi/pedalboards/issues/387))
 
 ## Context
 
@@ -13,7 +14,8 @@
   encode an image, and Cloudflare Images is a paid product.
 - The owner decided (#373) that the browser of the admin writes the copies when the image is
   uploaded, that they are stored and served as the image is, and that the API gives them in
-  `screenshotCopies`, as it does for the seed.
+  `screenshotCopies`, as it does for the seed. The pictures of the proposals of the members, which
+  the owner approves in the admin, get theirs at the approval, in the browser of the owner (#387).
 
 ## Decision
 
@@ -34,8 +36,14 @@
   `deleted/<id>/copies/`, with its image.
 - The new column `screenshotCopies` of the plugins table holds their addresses and widths,
   `[{ url, width }]`, under the version of the image (`?v=`). The read routes give them in
-  `screenshotCopies`, or the seed copies when the column holds none. Approving the picture of a
-  proposal empties it, since the copies of the former image no longer match.
+  `screenshotCopies`, or the seed copies when the column holds none.
+- Approving a proposal with a picture, the CMS loads the picture from
+  `/api/admin/submissions/:id/image`, makes its copies as the plugin form does, and sends the
+  decision as a multipart form with `imageCopy200` and `imageCopy400`, which the API checks as
+  above. The approval puts them under the plugin with the picture, and puts the former ones back
+  when it fails. Without copies, from Safari or when the picture does not load, the decision goes
+  as JSON and the new picture empties `screenshotCopies`, since the copies of the former image no
+  longer match. The member who sends the proposal sends no copy.
 
 ## Alternatives considered
 
@@ -53,8 +61,8 @@
 
 - The cards of a plugin whose image the owner uploads from Chrome, Edge or Firefox load a copy
   of a few KB, as those of the seed do.
-- The pictures of the proposals of the members get no copy yet
-  ([#387](https://github.com/AIssoufi/pedalboards/issues/387)).
+- The cards of a plugin whose proposed picture the owner approves from Chrome, Edge or Firefox
+  load its copies too ([#387](https://github.com/AIssoufi/pedalboards/issues/387)).
 - Restoring a deleted plugin within 7 days brings back its copies from `deleted/<id>/copies/`,
   as its image ([Undo a change](../development.md#undo-a-change)).
 - Undoing this decision is a revert: the images stay served, the cards load them whole, and the

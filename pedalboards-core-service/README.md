@@ -60,7 +60,8 @@ and the admin routes to the owner signed in on the site, on `pedalboards.issoufi
   copies of its screenshot as `{ url, width }`, narrowest first: 200 and 400 pixels wide, or the
   width of the screenshot when it is narrower. The cards of the site load them in place of the
   PNG files of `api.moddevices.com`. An image that the owner uploaded gets the copies that the
-  admin sent with it, which the column `screenshotCopies` holds (decision
+  admin sent with it, as does an approved picture of a proposal, which the column
+  `screenshotCopies` holds (decision
   [0021](../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)). Any other
   screenshot that `data/screenshot-copies.json` does not list gets an empty list. Their addresses
   start with `PUBLIC_ORIGIN`.
@@ -108,7 +109,7 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 | `GET /api/admin/submissions/counts` | `{ msg, data }`: the count of each status alone, which the menus show |
 | `GET /api/admin/submissions/:id` | `{ msg, data: { submission, plugin, checks, nextId } }`: one proposal, its author with their `pluginCount`, and the next one in the queue, or a `404` |
 | `GET /api/admin/submissions/:id/image` | The proposed picture, with `Cache-Control: private, no-store`, or a `404` |
-| `POST /api/admin/submissions/:id/decision` | JSON `{ decision, note, updatedAt }`: `approve`, `ask_changes` or `reject`, the note required for the last two, and the `updatedAt` of the version reviewed. `{ msg, data: { submission, nextId } }`; a `409` when the proposal is no longer pending, the author sent a new version, the author is suspended, or the plugin changed |
+| `POST /api/admin/submissions/:id/decision` | JSON `{ decision, note, updatedAt }`: `approve`, `ask_changes` or `reject`, the note required for the last two, and the `updatedAt` of the version reviewed. An approval of a proposal with a picture may come as a multipart form of the same fields with the `imageCopy200` and `imageCopy400` copies of that picture. `{ msg, data: { submission, nextId } }`; a `409` when the proposal is no longer pending, the author sent a new version, the author is suspended, or the plugin changed |
 | `GET /api/admin/members?query=` | `{ msg, data: { members, total } }`: the members whose name or address holds the search, the owner first, then by sign-up, 200 at most, each with `boardCount` and `pluginCount` |
 | `PATCH /api/admin/members/:id` | JSON `{ role }` (`member` or `author`), `{ status: 'suspended', reason }` with a required reason of 500 characters at most, which the member reads by email, or `{ status: 'active' }`: `{ msg, data }`, a `400` for a suspension without a reason or a reason with another change, a `403` for the owner, or a `404` |
 | `GET /api/admin/boards` | `{ msg, data: { boards, total } }`: the pedalboards that the owner hid, the last hidden first, 200 at most, each with `slug`, `name`, `author` (`name` and `email`), `reason` and `hiddenAt`; a board deleted since, or of a member suspended since, is not listed |
@@ -145,6 +146,12 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
   rows of the log. When the batch fails, or meets a change made in between (a plugin that took the
   id, a plugin credited to someone else, a new version of the proposal), the former picture comes
   back and nothing else changes. Then the private picture goes.
+- The copies of the proposed picture, which the browser of the admin makes when approving, go
+  under the plugin with it, checked as those of the plugin form, and `screenshotCopies` takes
+  their addresses; the former copies come back with the former picture. An approval without
+  copies, from Safari for one, empties `screenshotCopies`. Copies sent with another decision, or
+  for a proposal without a picture, answer `400`
+  ([decision 0021](../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)).
 - The open proposals of a suspended member are paused: they leave the queue and its counts, and a
   decision on them answers `409` until the owner restores the account. Suspending a member also
   ends their sessions.
