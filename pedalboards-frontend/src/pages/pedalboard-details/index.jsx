@@ -8,7 +8,7 @@ import { useParams } from 'react-router';
 // Components
 import {
   ErrorBoundary,
-  Loader
+  PedalboardDetailsLoading
 } from '../../components';
 import NotFound from '../not-found';
 
@@ -41,7 +41,7 @@ import './style.scss';
 
 // The details, their helpers and their style load in their own chunk, which the plugins page
 // never downloads. The page itself stays in the main chunk, so that it fetches the plugin while
-// that chunk loads, and shows the loader in its box meanwhile, as while the plugin is fetched
+// that chunk loads, and shows the loader meanwhile in the same place as while the plugin is fetched
 const PedalboardDetails = lazy(() => import('../../components/pedalboard-details'));
 
 // Names the page whenever the label of a plugin does not: while it loads, when it fails or is
@@ -59,13 +59,14 @@ const LOAD_ERROR_CONTENT = (
   </div>
 );
 
-// Shown while the chunk of the details loads. The status region of the page reads the waiting,
-// so the loader is no second status
+// Shown while the chunk of the details loads: the same title and the same place of the loader as
+// while the plugin is fetched, so nothing moves from one wait to the other. The status region of
+// the page reads the waiting, so the loader is no second status
 const LOADING_CONTENT = (
-  <div className="details-state">
+  <>
     {PAGE_TITLE}
-    <Loader isAnnounced={false} />
-  </div>
+    <PedalboardDetailsLoading />
+  </>
 );
 
 // Shown when the answer holds no plugin, or the route names none

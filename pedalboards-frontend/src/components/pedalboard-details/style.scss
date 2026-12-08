@@ -1,17 +1,9 @@
 // Widest phone layout, under which the title tightens
 $narrow-max-width: 599px;
 $description-max-width: 620px;
-$loading-min-height: 520px;
 
 .pedalboard-details {
   min-width: 0;
-}
-
-// Holds the place of the details while the plugin loads
-.pedalboard-details-loading {
-  display: grid;
-  place-items: center;
-  min-height: $loading-min-height;
 }
 
 .details-main {

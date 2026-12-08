@@ -1,12 +1,13 @@
 // Smoke test of the built frontend in a real browser, on a phone-sized viewport: the plugins page,
 // a search and the page of each fixture plugin show their plugins, without a sideways scroll or
-// an error in the console, and the loader of a plugin page fills the width of its details
+// an error in the console, and the loader of a plugin page fills the width of its details and
+// stays in place from the download of the details to the answer of the plugin
 
 // Utils
 import {
   expect, expectNoSidewaysScroll, FIXTURE_PLUGINS, test
 } from './smoke-test.mjs';
-import { isPluginApiUrl } from './utils.mjs';
+import { isDetailsChunkUrl, isPluginApiUrl } from './utils.mjs';
 
 /** Text searched by name, which only the abGate fixture plugin holds. */
 const SEARCHED_TEXT = 'gate';
@@ -25,6 +26,43 @@ const DETAILS_LOADING_SELECTOR = '.pedalboard-details-loading';
 
 /** The loader in that place. */
 const DETAILS_LOADER_SELECTOR = `${DETAILS_LOADING_SELECTOR} > .loader-container`;
+
+/** Box of the error and the empty state of a plugin page, never of its loader. */
+const DETAILS_STATE_SELECTOR = '.details-state';
+
+/**
+ * Holds the next request whose URL matches, until the test passes it on. Tried before the fixture
+ * routes, which the page set first.
+ *
+ * @param {Object} params
+ * @param {import('@playwright/test').Page} params.page - Page of the test.
+ * @param {(url: URL) => boolean} params.matches - Tells whether a URL is the one to hold.
+ * @returns {Promise<{ heldRoute: Promise<import('@playwright/test').Route> }>} Resolves once the
+ *   route is set, with the held request, whose `fallback` passes it on to the fixture routes.
+ */
+const holdRequest = async ({ page, matches }) => {
+  let holdRoute;
+  const heldRoute = new Promise((resolve) => {
+    holdRoute = resolve;
+  });
+  await page.route(matches, holdRoute, { times: 1 });
+  // Wrapped, since an async function that returned the promise would wait for the request
+  return { heldRoute };
+};
+
+/**
+ * Measures the loader of a plugin page and its place, run in the browser. Self-contained, since
+ * Playwright sends its source to the browser.
+ *
+ * @param {Object} params
+ * @param {string} params.placeSelector - Selector of the place of the details while they load.
+ * @param {string} params.loaderSelector - Selector of the loader in that place.
+ * @returns {{ loaderWidth: number, placeWidth: number }} Their widths, in pixels.
+ */
+const measureLoaderWidths = ({ placeSelector, loaderSelector }) => ({
+  loaderWidth: document.querySelector(loaderSelector).getBoundingClientRect().width,
+  placeWidth: document.querySelector(placeSelector).getBoundingClientRect().width
+});
 
 /**
  * Finds the card of a plugin by its title, which its label gives.
@@ -84,23 +122,48 @@ for (const { _id, label } of FIXTURE_PLUGINS) {
 }
 
 test('the loader of a plugin page fills the width of its details', async ({ page }) => {
-  let holdPluginRequest;
-  const heldPluginRequest = new Promise((resolve) => {
-    holdPluginRequest = resolve;
-  });
-  // Tried before the fixture routes, so the plugin waits for the end of the measure
-  await page.route(isPluginApiUrl, holdPluginRequest, { times: 1 });
+  // The plugin waits for the end of the measure
+  const { heldRoute: heldPluginRequest } = await holdRequest({ page, matches: isPluginApiUrl });
   await page.goto(`/plugin/${encodeURIComponent(WAITED_PLUGIN._id)}`);
 
   const loader = page.locator(DETAILS_LOADER_SELECTOR);
   await expect(loader).toBeVisible();
-  const [loaderBox, detailsBox] = await Promise.all([
-    loader.boundingBox(),
-    page.locator(DETAILS_LOADING_SELECTOR).boundingBox()
-  ]);
-  expect(loaderBox.width).toBe(detailsBox.width);
+  // Both widths in one run of the page: the loader of the details may replace the one of the
+  // page between two calls, once the chunk of the details arrives
+  const { loaderWidth, placeWidth } = await page.evaluate(measureLoaderWidths, {
+    placeSelector: DETAILS_LOADING_SELECTOR,
+    loaderSelector: DETAILS_LOADER_SELECTOR
+  });
+  expect(placeWidth).toBeGreaterThan(0);
+  expect(loaderWidth).toBe(placeWidth);
 
   // The fixtures answer the plugin, which replaces the loader
+  await (await heldPluginRequest).fallback();
+  await expect(page.getByRole('heading', { level: 1, name: WAITED_PLUGIN.label, exact: true }))
+    .toBeVisible();
+  await expect(loader).toHaveCount(0);
+});
+
+test('the loader of a plugin page stays in place while its details download', async ({ page }) => {
+  const { heldRoute: heldPluginRequest } = await holdRequest({ page, matches: isPluginApiUrl });
+  const { heldRoute: heldChunkRequest } = await holdRequest({ page, matches: isDetailsChunkUrl });
+  await page.goto(`/plugin/${encodeURIComponent(WAITED_PLUGIN._id)}`);
+
+  // The loader of the page, while the chunk of the details downloads
+  const chunkRoute = await heldChunkRequest;
+  const loader = page.locator(DETAILS_LOADER_SELECTOR);
+  await expect(loader).toBeVisible();
+  await expect(page.locator(DETAILS_STATE_SELECTOR)).toHaveCount(0);
+  const chunkLoader = await loader.elementHandle();
+  const chunkLoaderBox = await chunkLoader.boundingBox();
+
+  // The chunk arrives before the plugin: the loader of the details replaces the one of the page
+  await chunkRoute.fallback();
+  await expect.poll(() => chunkLoader.evaluate(element => element.isConnected)).toBe(false);
+  await expect(loader).toBeVisible();
+  expect(await loader.boundingBox()).toEqual(chunkLoaderBox);
+  await expect(page.locator(DETAILS_STATE_SELECTOR)).toHaveCount(0);
+
   await (await heldPluginRequest).fallback();
   await expect(page.getByRole('heading', { level: 1, name: WAITED_PLUGIN.label, exact: true }))
     .toBeVisible();

@@ -7,6 +7,7 @@ import Header from './header';
 import Loader from './loader';
 import Main from './main';
 import Pagination from './pagination';
+import PedalboardDetailsLoading from './pedalboard-details-loading';
 import Plugin from './plugin';
 import PluginGrid from './plugin-grid';
 import Search from './search';
@@ -20,6 +21,7 @@ export {
   Loader,
   Main,
   Pagination,
+  PedalboardDetailsLoading,
   Plugin,
   PluginGrid,
   Search,

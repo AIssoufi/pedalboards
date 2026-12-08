@@ -1,0 +1,8 @@
+$loading-min-height: 520px;
+
+// Holds the place of the details while they load, the loader in its middle
+.pedalboard-details-loading {
+  display: grid;
+  place-items: center;
+  min-height: $loading-min-height;
+}
