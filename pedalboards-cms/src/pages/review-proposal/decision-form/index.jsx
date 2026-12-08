@@ -81,7 +81,8 @@ const DecisionForm = ({ submission = null, onDecided, onReload }) => {
       id: submission.id,
       decision,
       note: texts.needsNote ? note.trim() : undefined,
-      updatedAt: submission.updatedAt
+      updatedAt: submission.updatedAt,
+      hasImage: submission.hasImage === true
     });
     if (outcome.isDone && typeof onDecided === 'function') onDecided({ decision, nextId: outcome.nextId });
   };

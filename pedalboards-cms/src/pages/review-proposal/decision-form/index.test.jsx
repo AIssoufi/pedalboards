@@ -62,9 +62,20 @@ describe('DecisionForm', () => {
     await submit();
 
     expect(decide).toHaveBeenCalledWith({
-      id: 'proposal-1', decision: 'approve', note: undefined, updatedAt: '2026-12-06T10:00:00.000Z'
+      id: 'proposal-1', decision: 'approve', note: undefined, updatedAt: '2026-12-06T10:00:00.000Z', hasImage: false, imageCopies: []
     });
     expect(onDecided).toHaveBeenCalledWith({ decision: 'approve', nextId: 'proposal-2' });
+  });
+
+  it('approves a proposed picture after loading it to make its copies', async () => {
+    vi.spyOn(ReviewService, 'getImage').mockResolvedValue(null);
+    const decide = vi.spyOn(ReviewService, 'decide').mockResolvedValue({ data: { nextId: null } });
+    renderForm({ submission: { ...SUBMISSION, hasImage: true } });
+
+    await submit();
+
+    expect(ReviewService.getImage).toHaveBeenCalledExactlyOnceWith('proposal-1');
+    expect(decide).toHaveBeenCalledWith(expect.objectContaining({ decision: 'approve', hasImage: true }));
   });
 
   it('asks for a note before it asks for changes, and focuses it', async () => {
@@ -99,7 +110,12 @@ describe('DecisionForm', () => {
     await submit();
 
     expect(decide).toHaveBeenCalledWith({
-      id: 'proposal-1', decision: 'ask_changes', note: 'Add the Mix control.', updatedAt: '2026-12-06T10:00:00.000Z'
+      id: 'proposal-1',
+      decision: 'ask_changes',
+      note: 'Add the Mix control.',
+      updatedAt: '2026-12-06T10:00:00.000Z',
+      hasImage: false,
+      imageCopies: []
     });
     expect(onDecided).toHaveBeenCalledWith({ decision: 'ask_changes', nextId: null });
   });
