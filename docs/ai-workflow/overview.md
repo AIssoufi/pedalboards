@@ -14,7 +14,9 @@ what each ticket checks and where the trail is kept.
 - A ticket session implements one ticket in its own Git worktree, checks it in a browser, writes
   its tests, opens a pull request that closes the issue, and merges it once every check is green.
 - What a session has to decide alone, such as a text or a state that no design shows, becomes a
-  deviation in `docs/deviations/`, which the designer answers: no session waits.
+  deviation: a GitHub issue labelled `deviation`, a sub-issue of its ticket, which the designer or
+  the owner answers on GitHub. No session waits for the answer
+  ([Ticket lifecycle](ticket-lifecycle.md#deviations)).
 - Each commit carries a `Refs: PEDAL-<n>` trailer, so `git log` links every line back to its
   issue.
 
@@ -31,7 +33,7 @@ what each ticket checks and where the trail is kept.
 | Page | What it covers |
 | --- | --- |
 | [Roles](roles.md) | The owner, the designer, the master session and the ticket sessions |
-| [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a merged pull request |
+| [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a merged pull request, and the deviations on the way |
 | [Checks](checks.md) | The browser check, the tests and what blocks a merge |
 | [Traces](traces.md) | Where to find the trail of every decision |
 | [Tooling](tooling.md) | The tools the agents work with on this repository |

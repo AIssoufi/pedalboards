@@ -8,8 +8,8 @@ The human owner of the repository, Issoufi ADAM, decides:
 
 - the priority of each issue, on the maintainer's private project board, from `P0` to `P3`;
 - rewrites and new features;
-- the deviations that need the owner rather than the designer: a secret, an account, a
-  permission.
+- the deviations that need the owner rather than the designer, labelled `needs-owner`: a secret,
+  an account, a permission, a product decision.
 
 The owner starts the master session and may open the workspace of any session to talk to it
 directly: what the owner says there comes first.
@@ -22,8 +22,12 @@ mockup files. It does not write the code of the apps.
 
 When the owner settles a question after a package, the designer adds a dated "Decisions since this
 package" section at the top of the package's `README.md`. That section wins over the rest of the
-brief and over the screenshots. The designer also answers the deviations of the ticket sessions,
-on the `Réponse` line of `docs/deviations/<KEY>.md`.
+brief and over the screenshots.
+
+The designer also answers the deviations of the ticket sessions labelled `needs-designer`, on
+their GitHub issues: a comment with a `Décision :` line, then it closes the issue when the
+provisional choice stays, or removes `needs-designer` when a change is wanted. Its guide, in
+French, is [`docs/deviations/README.md`](../deviations/README.md).
 
 ## The master session
 
@@ -32,11 +36,13 @@ One master session coordinates the repository, from its main checkout. It:
 - takes the open issues by priority, the oldest first within one;
 - starts one ticket session per ticket in its own cmux workspace, with the master's model and
   effort and the single instruction `Traite le ticket PEDAL-<n>.`, up to three at once by default;
-- passes the answers to the deviations on to the sessions that wait for them, or opens a
-  follow-up issue when the ticket is already merged;
+- passes the answers to the deviations on to the sessions of their tickets; a deviation released
+  for a change after its ticket is merged is a ticket of its own, which the master starts like any
+  other;
 - closes the workspace of a merged ticket and removes its worktree and branches.
 
-It never writes code, never reviews or merges a pull request, and never edits the repository.
+It never writes code, never reviews or merges a pull request, never edits the repository, and
+never answers a deviation in the place of the designer or the owner.
 
 ## The ticket sessions
 
@@ -47,8 +53,9 @@ the checks of the CI, opens the pull request and merges it once every check hold
 `WAITING:` with the reason it cannot merge, and stops.
 
 A ticket session stays inside its ticket. Anything else it notices (a bug, debt, a missing test)
-goes to its deviations, never as a fix on the way. Whatever it has to decide alone becomes a
-deviation too, with the choice that is cheapest to undo built meanwhile: it never stops to ask.
+becomes a deviation issue of its ticket, never a fix on the way. Whatever it has to decide alone
+becomes a deviation too, with the choice that is cheapest to undo built meanwhile: it never stops
+to ask (see [Deviations](ticket-lifecycle.md#deviations)).
 Issue [#79](https://github.com/AIssoufi/pedalboards/issues/79), found while writing the root
 `CLAUDE.md` for [#72](https://github.com/AIssoufi/pedalboards/issues/72), is the kind of finding
 that is set aside for its own ticket.

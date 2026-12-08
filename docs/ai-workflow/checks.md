@@ -36,8 +36,9 @@ agents, for instance:
 - Missing tests for what the session checked, or a test that fails.
 - A branch that does not hold the latest `master`: the session rebases it and waits for the
   checks again.
-- A blocking deviation without an answer: a choice that would lose or expose data, touch a
-  secret or publish something hard to take back, or a ticket whose core cannot work without it.
+- A blocking deviation without an answer, an issue labelled `blocks-merge`: a choice that would
+  lose or expose data, touch a secret or publish something hard to take back, or a ticket whose
+  core cannot work without it (see [Deviations](ticket-lifecycle.md#deviations)).
 
 Then the session does not merge: its pull request stays open, and it tells the master `WAITING:`
 with the reason. It never merges past a red check, and never with `--admin`.

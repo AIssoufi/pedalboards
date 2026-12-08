@@ -35,7 +35,8 @@ acceptance criterion in a browser, and turns what it checked into tests (see
 ## 5. The pull request
 
 The session opens a pull request against `master`. Its title is a Conventional Commit, its body
-holds a summary, a test plan, the deviations it noted and `Closes #<n>`. A large ticket may take
+holds a summary, a test plan, the deviation issues it opened (see [Deviations](#deviations)), and
+`Closes #<n>` for the ticket and for each deviation it applied. A large ticket may take
 two pull requests, as #30 did with [#76](https://github.com/AIssoufi/pedalboards/pull/76) and
 [#78](https://github.com/AIssoufi/pedalboards/pull/78).
 
@@ -57,5 +58,36 @@ master removes the worktree. Cloudflare Pages deploys `master` to the live site,
 deploys the API from `master`.
 
 A ticket that cannot merge, because of a blocking deviation or a failure the session cannot fix,
-keeps its pull request open: the session publishes its deviations on `master` and tells the
-master `WAITING:`.
+keeps its pull request open, and the session tells the master `WAITING:` with the reason. Its
+deviations are already on GitHub, where the designer and the owner see them.
+
+## Deviations
+
+Whatever a session has to decide alone, at any step, becomes a deviation: a GitHub issue labelled
+`deviation`, opened as a sub-issue of its ticket, such as
+[#358](https://github.com/AIssoufi/pedalboards/issues/358) for `PEDAL-356`. It is written in
+French, for the designer and the owner who answer it: what the ticket, the design or the docs say,
+what is missing or contradictory, what the code does meanwhile, and one question. The session
+builds the choice that is cheapest to undo and goes on. A problem found outside the ticket becomes
+a deviation the same way.
+
+Its labels carry its state:
+
+| Label | Meaning |
+| --- | --- |
+| `needs-designer` | Waits for the designer: a text, a color, a state that no design shows |
+| `needs-owner` | Waits for the owner: a secret, an account, a permission, a product decision |
+| `blocks-merge` | No choice is safe to merge without the answer: the pull request of the ticket waits for it |
+
+The designer or the owner answers with a comment that holds a `Décision :` line, then either
+closes the issue, when the provisional choice stays, or removes its `needs-*` label, when a change
+is wanted. A change is applied by the session of the ticket, whose pull request closes the
+deviation, or, once the ticket is merged, the deviation becomes a ticket of its own. The `deviation`
+label stays on closed issues, so
+[`label:deviation`](https://github.com/AIssoufi/pedalboards/issues?q=is%3Aissue+label%3Adeviation)
+lists every choice made alone. The designer's guide is
+[`docs/deviations/README.md`](../deviations/README.md).
+
+Until December 2026, the deviations were written in `docs/deviations/<KEY>.md`. Those files are
+an archive: nobody writes or answers there any more, and their entries still waiting for an
+answer were moved to issues.

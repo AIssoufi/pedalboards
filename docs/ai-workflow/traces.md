@@ -1,7 +1,7 @@
 # Traces
 
-The trail of every decision is in the public issues, pull requests and commits of the repository,
-and in its deviations.
+The trail of every decision is in the public issues, pull requests and commits of the repository.
+The choices a session made alone are issues too, labelled `deviation`.
 
 ## Where to look
 
@@ -12,7 +12,7 @@ and in its deviations.
 | What is planned next? | The [open issues](https://github.com/AIssoufi/pedalboards/issues) and [open pull requests](https://github.com/AIssoufi/pedalboards/pulls) |
 | How was it tested? | The `Test plan` section of the pull request body |
 | Did the checks pass? | The `CI` and `Commit messages` runs of the pull request, in the Actions tab |
-| What did a session decide alone? | The deviations of the ticket in `docs/deviations/<KEY>.md`, with the designer's answer |
+| What did a session decide alone? | The sub-issues of the ticket labelled [`deviation`](https://github.com/AIssoufi/pedalboards/issues?q=is%3Aissue+label%3Adeviation), with the answer in a `Décision :` comment |
 | Which ticket brought this line? | `git log` or `git blame`, then the `Refs: PEDAL-<n>` trailer of the commit |
 | Why was this tool chosen? | The decision records of [`docs/decisions`](../decisions) and [`docs/evolution.md`](../evolution.md) |
 
@@ -31,9 +31,11 @@ git log --grep='Refs: PEDAL-47'
 
 ## Findings
 
-A problem that a session finds outside its ticket is noted in its deviations, and becomes an issue
-of its own that names where it was found.
-[#79](https://github.com/AIssoufi/pedalboards/issues/79) starts with "Found while writing the root
+A problem that a session finds outside its ticket becomes a deviation issue of that ticket, which
+names where it was found, such as [#376](https://github.com/AIssoufi/pedalboards/issues/376),
+found while working on `PEDAL-224`. Once a change is wanted and its ticket is merged, it is a
+ticket of its own. Before the deviation issues,
+[#79](https://github.com/AIssoufi/pedalboards/issues/79) started with "Found while writing the root
 `CLAUDE.md` (#72)", and the root `CLAUDE.md` listed it among the known gaps until it was closed.
 
 ## On the maintainer's machine
