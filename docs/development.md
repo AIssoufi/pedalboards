@@ -103,8 +103,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ## Continuous integration
 
 The [CI workflow](../.github/workflows/ci.yml) runs on the Node.js version of `.nvmrc` for every
-pull request to `master` and every push to `master`, with one job per app, which caches the pnpm
-store, and one job for `tools`, which does not:
+pull request to `master` and every push to `master`, with one job per app and one for the smoke
+test of the frontend, which cache the pnpm store, and one job for `tools`, which does not:
 
 | Job              | Steps                                                                       |
 |------------------|-----------------------------------------------------------------------------|
@@ -112,6 +112,7 @@ store, and one job for `tools`, which does not:
 | CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 | Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint` |
+| Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, `pnpm exec playwright install --with-deps --only-shell chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
   migrations fill. `pnpm run build` bundles the Worker into `dist` without publishing it, and
@@ -129,6 +130,20 @@ store, and one job for `tools`, which does not:
   interactive output.
 - `pnpm run check:dev-server` starts the dev server of the app on a free port, checks that the
   page answers with HTML and each of its scripts with JavaScript, then stops it.
+- The Smoke test job serves the build of the frontend with `vite preview` and opens it with
+  Playwright in Chromium and WebKit, 390 px wide: `/plugins`, a search for `gate`, and the page
+  of each plugin of `smoke/fixtures/plugins.json`. A test fails on a sideways scroll, naming the
+  elements that stick out, and on a console error, an uncaught exception or a request to another
+  site. Playwright answers every `/api/` route from those fixtures and the pictures of the pedals
+  with gray rectangles of their size, so the job reaches neither the live site nor MOD Devices; a
+  route without a fixture answers 501 and fails the test. A failed run keeps the traces of its
+  failed tests in the `smoke-test-traces` artifact for 7 days: download it, then
+  `pnpm exec playwright show-trace <trace.zip>` replays a test step by step
+  ([decision 0019](decisions/0019-a-smoke-test-in-real-browsers.md)).
+- To run the smoke test locally, install the browsers once with
+  `pnpm exec playwright install chromium webkit` in `pedalboards-frontend`, then run
+  `pnpm run build` and `pnpm run test:smoke` there, or `pnpm build` and `pnpm test:smoke` at the
+  root. It picks a free port, or the one of `SMOKE_PORT`.
 - The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
   `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
   the Frontend and CMS jobs, in the commit messages workflow and in the [live check](#live-check)
