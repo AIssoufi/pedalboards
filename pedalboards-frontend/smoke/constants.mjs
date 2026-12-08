@@ -15,6 +15,12 @@ export const PLUGINS_PATHNAME = '/api/plugins';
 /** Route of one plugin, whose id is the encoded last segment. */
 export const PLUGIN_PATHNAME_PATTERN = /^\/api\/plugin\/([^/]+)$/;
 
+/**
+ * Path of the script of the chunk that holds the details of a plugin, which Vite names after
+ * their folder and the 8 characters of its hash.
+ */
+export const DETAILS_CHUNK_PATHNAME_PATTERN = /^\/assets\/pedalboard-details-[\w-]{8}\.js$/;
+
 /** Parameter of the API that holds the searched text of a field, as `filterby[name]`. */
 export const SEARCH_PARAM_PATTERN = /^filterby\[(\w+)\]$/;
 

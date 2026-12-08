@@ -5,6 +5,7 @@ import net from 'node:net';
 import {
   ANY_FREE_PORT,
   API_PATH_PREFIX,
+  DETAILS_CHUNK_PATHNAME_PATTERN,
   HEADERS_PATTERN_TOKEN,
   JOINED_VALUES_SEPARATOR,
   PATTERN_TOKEN_SOURCES,
@@ -46,6 +47,15 @@ const isApiUrl = url => url.pathname.startsWith(API_PATH_PREFIX);
  * @returns {boolean} Whether its path is /api/plugin/ followed by an id.
  */
 const isPluginApiUrl = url => PLUGIN_PATHNAME_PATTERN.test(url.pathname);
+
+/**
+ * Tells whether a URL is the script of the chunk that holds the details of a plugin, which the
+ * page of a plugin downloads while it fetches the plugin.
+ *
+ * @param {URL} url - URL of a request.
+ * @returns {boolean} Whether its path is /assets/pedalboard-details- followed by a hash and .js.
+ */
+const isDetailsChunkUrl = url => DETAILS_CHUNK_PATHNAME_PATTERN.test(url.pathname);
 
 /**
  * Measures the sideways scroll of the page, run in the browser: how much wider the page is than
@@ -177,6 +187,7 @@ export {
   findFreePort,
   findPathHeaders,
   isApiUrl,
+  isDetailsChunkUrl,
   isPluginApiUrl,
   matchesHeadersPattern,
   measureSidewaysScroll

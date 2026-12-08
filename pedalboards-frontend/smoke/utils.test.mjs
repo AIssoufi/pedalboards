@@ -8,6 +8,7 @@ import {
   findFreePort,
   findPathHeaders,
   isApiUrl,
+  isDetailsChunkUrl,
   isPluginApiUrl,
   matchesHeadersPattern,
   measureSidewaysScroll
@@ -79,6 +80,28 @@ describe('isPluginApiUrl', () => {
     'http://127.0.0.1:4173/api/facets'
   ])('does not take %s for the route of one plugin', (url) => {
     expect(isPluginApiUrl(new URL(url))).toBe(false);
+  });
+});
+
+describe('isDetailsChunkUrl', () => {
+  it.each([
+    'http://127.0.0.1:4173/assets/pedalboard-details-BsGgh1nx.js',
+    'http://127.0.0.1:4173/assets/pedalboard-details-a_b-c1D2.js',
+    'https://pedalboards.issoufi.fr/assets/pedalboard-details-BsGgh1nx.js?v=1'
+  ])('takes %s for the script of the details chunk', (url) => {
+    expect(isDetailsChunkUrl(new URL(url))).toBe(true);
+  });
+
+  it.each([
+    ['its stylesheet', 'http://127.0.0.1:4173/assets/pedalboard-details-DbQBKzXX.css'],
+    ['the main chunk', 'http://127.0.0.1:4173/assets/index-Cp1COBk7.js'],
+    ['a chunk of a longer name', 'http://127.0.0.1:4173/assets/pedalboard-details-loading-BsGgh1nx.js'],
+    ['a hash one character short', 'http://127.0.0.1:4173/assets/pedalboard-details-BsGgh1n.js'],
+    ['a hash one character long', 'http://127.0.0.1:4173/assets/pedalboard-details-BsGgh1nxy.js'],
+    ['a chunk outside the assets', 'http://127.0.0.1:4173/pedalboard-details-BsGgh1nx.js'],
+    ['the source of the dev server', 'http://127.0.0.1:5173/src/components/pedalboard-details/index.jsx']
+  ])('does not take %s for the script of the details chunk', (description, url) => {
+    expect(isDetailsChunkUrl(new URL(url))).toBe(false);
   });
 });
 
