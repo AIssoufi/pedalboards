@@ -13,9 +13,9 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 - `pedalboards-core-service`: the API, Express 5 in a Cloudflare Worker on D1 and R2. The
   deployed Worker serves the read routes, the account routes behind the session of the site, and
   the admin routes behind the owner role; `start:local` serves them under a fixed local member.
-- `tools/`: the commitlint rule, the hook script, the dev server check and the hourly live check
-  of the site, tested with `node --test`. A workspace package so that it holds its own ESLint, as
-  each app does.
+- `tools/`: the commitlint rule, the hook script, the dev server check, the hourly live check of
+  the site and the audit check, tested with `node --test`. A workspace package so that it holds its
+  own ESLint, as each app does.
 - `docs/decisions/`: the decision records; `docs/evolution.md`: the measured steps of the stack.
 - `docs/ai-workflow/`: how the agents work here ([overview](docs/ai-workflow/overview.md)).
 - `docs/design/`: the design handoffs, one folder per package ([README](docs/design/README.md)).
@@ -33,7 +33,10 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
 - In `pedalboards-core-service`: `pnpm run lint`, `pnpm test`, `pnpm run build`,
   `pnpm run check:bundle`.
 - In `tools`: `pnpm run lint`.
-- At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`.
+- At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`,
+  `pnpm test:audit-check`, then `pnpm audit --json > audit.json` and
+  `pnpm check:audit-paths audit.json`, which fails when an advisory reaches a package through
+  another project than `pedalboards-cms`.
 
 - `check:bundle` and `test:smoke` read the build: run them after `pnpm run build`.
 - `test:smoke` opens the build in Chromium and WebKit with Playwright, the API answered from
