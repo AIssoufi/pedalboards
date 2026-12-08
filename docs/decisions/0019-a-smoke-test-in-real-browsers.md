@@ -67,7 +67,9 @@
   fails with a 501.
 - Locally, `pnpm exec playwright install chromium webkit` installs the browsers once, in the
   cache of Playwright.
-- The preview server sends none of the headers of `_headers`, so the smoke test does not check
-  the Content Security Policy in a browser: its proposal is
-  [#367](https://github.com/AIssoufi/pedalboards/issues/367).
+- The preview server sends none of the headers of `_headers`. Since
+  [#367](https://github.com/AIssoufi/pedalboards/issues/367), Playwright gives each page of the
+  site the headers that `build/_headers` sets for its path, as Cloudflare Pages does, so a
+  violation of the Content Security Policy logs a console error that fails the test. The other
+  files of the site come without them: the policy of a page rules what the page loads.
 - The smoke test checks five pages at 390 px; the CMS has none.

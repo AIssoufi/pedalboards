@@ -71,3 +71,27 @@ export const PREVIEW_HOST = '127.0.0.1';
 
 /** Error of a request to another site than the preview server, which the smoke test refuses. */
 export const OUTSIDE_REQUEST_ERROR = 'Request refused, to another site';
+
+/** Type that Playwright gives the request of a page, in a tab or in a frame. */
+export const PAGE_RESOURCE_TYPE = 'document';
+
+/**
+ * Pieces of a path pattern of a headers file that match more than themselves, kept by `split`:
+ * the splat and the placeholders.
+ */
+export const HEADERS_PATTERN_TOKEN = /(\*|:[A-Za-z]\w*)/;
+
+/** Splat of a path pattern of a headers file, which matches any text, slashes included. */
+export const SPLAT = '*';
+
+/** Placeholder of a path pattern of a headers file, such as `:id`, which matches one segment. */
+export const PLACEHOLDER = /^:[A-Za-z]\w*$/;
+
+/** Regular expression sources of the splat and of a placeholder. */
+export const PATTERN_TOKEN_SOURCES = Object.freeze({ SPLAT: '.*', PLACEHOLDER: '[^/]+' });
+
+/**
+ * Separator of the values of a header that several rules of a headers file set, which Cloudflare
+ * Pages joins with a comma.
+ */
+export const JOINED_VALUES_SEPARATOR = ', ';

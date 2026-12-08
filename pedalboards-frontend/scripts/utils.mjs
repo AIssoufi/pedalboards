@@ -1,4 +1,4 @@
-// Pure helpers of the bundle check
+// Pure helpers of the bundle check. The smoke test reads the headers file with parseHeadersRules
 import { INDENTED_LINE } from './constants.mjs';
 
 /**
@@ -55,9 +55,15 @@ export const findMarkers = params => {
 };
 
 /**
+ * @typedef {Object} RuleHeader
+ * @property {string} name - Name of the header, in lower case.
+ * @property {string} value - Value of the header, without the spaces around it.
+ */
+
+/**
  * @typedef {Object} HeadersRule
  * @property {string} pattern - Path pattern of the rule, such as `/assets/*`.
- * @property {string[]} headers - Names of the headers that the rule sets, in lower case.
+ * @property {RuleHeader[]} headers - Headers that the rule sets, in the order of the file.
  */
 
 /**
@@ -67,6 +73,7 @@ export const findMarkers = params => {
  * @param {unknown} contents - Text of the file.
  * @returns {HeadersRule[]} The rules in the order of the file, empty when the text is not a string.
  * Blank lines, `#` comments, lines without a colon and header lines before any pattern are skipped.
+ * A value ends at the end of its line and may hold colons, as the URLs of a policy do.
  */
 export const parseHeadersRules = contents => {
   if (typeof contents !== 'string') {
@@ -95,7 +102,10 @@ export const parseHeadersRules = contents => {
     const isHeader = Boolean(currentRule) && separatorIndex > 0;
 
     if (isHeader) {
-      currentRule.headers.push(text.slice(0, separatorIndex).trim().toLowerCase());
+      currentRule.headers.push({
+        name: text.slice(0, separatorIndex).trim().toLowerCase(),
+        value: text.slice(separatorIndex + 1).trim()
+      });
     }
   }
   return rules;
@@ -143,7 +153,8 @@ export const findMissingHeaders = params => {
     const names = Array.isArray(headers) ? headers.filter(isSearchable) : [];
     const setNames = readRules
       .filter(isRuleOfPattern)
-      .flatMap(rule => (Array.isArray(rule.headers) ? rule.headers : []));
+      .flatMap(rule => (Array.isArray(rule.headers) ? rule.headers : []))
+      .map(header => header?.name);
     const isMissing = name => !setNames.includes(name.toLowerCase());
 
     return names.filter(isMissing).map(name => ({ pattern, header: name }));
