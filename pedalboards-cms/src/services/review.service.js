@@ -13,6 +13,7 @@ import {
   REVIEW_COUNTS_PATH_END,
   SUBMISSION_IMAGE_PATH_END
 } from './constants';
+import { READ_OPTIONS } from '../helpers/constants';
 
 /**
  * A decision of the owner on a proposal.
@@ -22,6 +23,10 @@ import {
  * @property {'approve' | 'ask_changes' | 'reject'} decision - What the owner decided.
  * @property {string} [note] - Their note, which asking for changes and rejecting need.
  * @property {string} updatedAt - Date of the version of the proposal that they reviewed.
+ * @property {boolean} [hasImage] - Whether the proposal holds a picture, whose copies an approval
+ *   makes first.
+ * @property {Array<import('../utils/image-copies').ImageCopy>} [imageCopies] - Copies of the
+ *   picture approved, sent with the decision (decision 0021).
  */
 
 /**
@@ -86,19 +91,45 @@ class ReviewService {
   }
 
   /**
-   * Sends a decision on a proposal.
+   * Loads the proposed picture of a proposal, to make its copies before approving it.
+   * @param {string} id id of the proposal
+   * @returns {Promise<Blob|null>} the picture, or null when the proposal has none or it does not
+   *   load
+   */
+  async getImage(id) {
+    const url = this.buildImageUrl(id);
+    if (url === '') return null;
+
+    try {
+      const response = await fetch(url, READ_OPTIONS);
+
+      return response?.ok ? await response.blob() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Sends a decision on a proposal: as JSON, or as a form with the copies of the approved picture
+   * when there are some.
    * @param {Decision} params the decision
    * @returns {Promise<Object>} the answer of the service, with `{ submission, nextId }` in `data`
    */
   async decide(params) {
     const {
-      id, decision, note, updatedAt
+      id, decision, note, updatedAt, imageCopies
     } = params || {};
+    const url = `${this.buildReviewUrl(id)}${DECISION_PATH_END}`;
+    const copies = Array.isArray(imageCopies) ? imageCopies : [];
+    if (copies.length === 0) return RequestHelper.sendJson({ url, json: { decision, note, updatedAt } });
 
-    return RequestHelper.sendJson({
-      url: `${this.buildReviewUrl(id)}${DECISION_PATH_END}`,
-      json: { decision, note, updatedAt }
-    });
+    const body = new FormData();
+    Object.entries({ decision, note, updatedAt })
+      .filter(([, value]) => typeof value === 'string')
+      .forEach(([field, value]) => body.append(field, value));
+    copies.forEach(({ field, file }) => body.append(field, file));
+
+    return RequestHelper.post({ url, body });
   }
 }
 

@@ -8,10 +8,13 @@ import {
 	ADMIN_ORIGIN, signInByLink, toTestAuthSettings, toTestEmail
 } from '../../test/accounts.js';
 import { callServer } from '../../test/call-server.js';
+import { toImageCopyFile } from '../../test/images.js';
 import { MAX_PLUGIN_IMAGE_BYTES, MESSAGES, ROLES } from '../constants.js';
 import { insertPlugin } from '../db/plugin-writes.js';
 import { countPlugins, findPluginById } from '../db/plugins.js';
-import { findPluginImage, savePluginImage, toDeletedImageKey, toImageKey } from '../storage/images.js';
+import {
+	findPluginImage, findPluginImageCopy, savePluginImage, toDeletedImageKey, toImageCopyKey, toImageKey
+} from '../storage/images.js';
 import { createWorkerApp } from '../worker-app.js';
 
 const { DB: db, IMAGES: images } = env;
@@ -89,6 +92,15 @@ const PNG = new File([PNG_BYTES], 'gate.png', { type: 'image/png' });
 
 const toImageUrlPattern = id => new RegExp(`^https://pedalboards\\.issoufi\\.fr/api/images/${id}\\?v=\\d+$`);
 
+// Copies of an uploaded image, as the admin sends them: one per slot, the second as wide as the image
+const SMALL_COPY = toImageCopyFile({ width: 200 });
+const LARGE_COPY = toImageCopyFile({ width: 261, size: 80 });
+
+// Keys of every copy that the tests may write, under the image of a plugin or set aside
+const COPY_KEYS = [FIXTURE.id, NEW_ID]
+	.flatMap(id => [toImageKey(id), toDeletedImageKey(id)])
+	.flatMap(imageKey => [200, 400].map(slot => toImageCopyKey({ imageKey, slot })));
+
 /**
  * Builds a form from text fields and files.
  *
@@ -123,7 +135,7 @@ beforeEach(async () => {
 afterEach(async () => {
 	await db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(FIXTURE.id, NEW_ID).run();
 	await images.delete([
-		toImageKey(FIXTURE.id), toImageKey(NEW_ID), toDeletedImageKey(FIXTURE.id), toDeletedImageKey(NEW_ID)
+		toImageKey(FIXTURE.id), toImageKey(NEW_ID), toDeletedImageKey(FIXTURE.id), toDeletedImageKey(NEW_ID), ...COPY_KEYS
 	]);
 });
 
@@ -219,6 +231,42 @@ describe('POST /api/admin/plugins', () => {
 		expect(new Uint8Array(await image.arrayBuffer())).toEqual(PNG_BYTES);
 	});
 
+	it('creates a plugin with the copies of its image, under the version of the image', async () => {
+		const { status, body } = await callApi({
+			method: 'POST',
+			path: '/admin/plugins',
+			form: toForm({ ...FORM_FIELDS, image: PNG, imageCopy200: SMALL_COPY, imageCopy400: LARGE_COPY })
+		});
+
+		expect(status).toBe(201);
+		const version = new URL(body.data.screenshotUrl).searchParams.get('v');
+		expect(body.data.screenshotCopies).toEqual([
+			{ url: `https://pedalboards.issoufi.fr/api/images/${NEW_ID}/copies/200?v=${version}`, width: 200 },
+			{ url: `https://pedalboards.issoufi.fr/api/images/${NEW_ID}/copies/400?v=${version}`, width: 261 }
+		]);
+		const largeCopy = await findPluginImageCopy({ images, id: NEW_ID, slot: 400 });
+		expect(largeCopy.httpMetadata.contentType).toBe('image/webp');
+		expect(largeCopy.size).toBe(LARGE_COPY.size);
+		expect(await findPluginImageCopy({ images, id: NEW_ID, slot: 200 })).not.toBeNull();
+	});
+
+	it('gives the copies of an uploaded image to the read routes', async () => {
+		await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG, imageCopy200: SMALL_COPY }) });
+
+		const response = await callServer({ port: ADMIN_SERVER_PORT, path: `/plugin/${NEW_ID}` });
+
+		const { data } = await response.json();
+		expect(data.screenshotCopies).toEqual([{ url: expect.stringMatching(/\/api\/images\/new-gate\/copies\/200\?v=\d+$/), width: 200 }]);
+	});
+
+	it('creates a plugin without copies when the browser made none', async () => {
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG }) });
+
+		expect(status).toBe(201);
+		expect(body.data.screenshotCopies).toEqual([]);
+		expect(await findPluginImageCopy({ images, id: NEW_ID, slot: 200 })).toBeNull();
+	});
+
 	it.each([
 		['no image', {}],
 		['an empty file input', { image: new File([], '', { type: 'application/octet-stream' }) }]
@@ -227,6 +275,7 @@ describe('POST /api/admin/plugins', () => {
 
 		expect(status).toBe(201);
 		expect(body.data.screenshotUrl).toBe('');
+		expect(body.data.screenshotCopies).toEqual([]);
 		expect(await findPluginImage({ images, id: NEW_ID })).toBeNull();
 	});
 
@@ -253,7 +302,10 @@ describe('POST /api/admin/plugins', () => {
 		['control ports that are not a list', { ...FORM_FIELDS, controlPorts: '{}' }],
 		['a negative pedalboard count', { ...FORM_FIELDS, pedalboardCount: '-1' }],
 		['an SVG image', { ...FORM_FIELDS, image: new File(['<svg/>'], 'gate.svg', { type: 'image/svg+xml' }) }],
-		['an image larger than 5 MiB', { ...FORM_FIELDS, image: new File([new Uint8Array(MAX_PLUGIN_IMAGE_BYTES + 1)], 'gate.png', { type: 'image/png' }) }]
+		['an image larger than 5 MiB', { ...FORM_FIELDS, image: new File([new Uint8Array(MAX_PLUGIN_IMAGE_BYTES + 1)], 'gate.png', { type: 'image/png' }) }],
+		['copies without an image', { ...FORM_FIELDS, imageCopy200: SMALL_COPY }],
+		['a copy that is not WebP', { ...FORM_FIELDS, image: PNG, imageCopy200: PNG }],
+		['a copy wider than its slot', { ...FORM_FIELDS, image: PNG, imageCopy200: LARGE_COPY }]
 	])('answers 400 to a form with %s, and creates nothing', async (title, fields) => {
 		const definedFields = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
 		const countBefore = await countPlugins({ db, filters: {} });
@@ -310,6 +362,45 @@ describe('PUT /api/admin/plugins/:id', () => {
 		expect(image.httpMetadata.contentType).toBe('image/png');
 	});
 
+	it('replaces the copies of the former image, and deletes those that the new one has not', async () => {
+		const uploadForm = toForm({ image: PNG, imageCopy200: SMALL_COPY, imageCopy400: LARGE_COPY });
+		await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: uploadForm });
+		const narrowCopy = toImageCopyFile({ width: 150, size: 48 });
+
+		const { status, body } = await callApi({
+			method: 'PUT',
+			path: `/admin/plugins/${FIXTURE.id}`,
+			form: toForm({ image: PNG, imageCopy200: narrowCopy })
+		});
+
+		expect(status).toBe(200);
+		expect(body.data.screenshotCopies).toEqual([{ url: expect.stringContaining(`/api/images/${FIXTURE.id}/copies/200?v=`), width: 150 }]);
+		expect((await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).size).toBe(48);
+		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 400 })).toBeNull();
+	});
+
+	it('drops the copies of the former image when the new one comes without', async () => {
+		await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG, imageCopy200: SMALL_COPY }) });
+
+		const { body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG }) });
+
+		expect(body.data.screenshotCopies).toEqual([]);
+		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).toBeNull();
+	});
+
+	it('keeps the image and its copies when the form changes only the text', async () => {
+		const { body: uploaded } = await callApi({
+			method: 'PUT',
+			path: `/admin/plugins/${FIXTURE.id}`,
+			form: toForm({ image: PNG, imageCopy200: SMALL_COPY })
+		});
+
+		const { body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ label: 'Big Fuzz' }) });
+
+		expect(body.data).toMatchObject({ screenshotUrl: uploaded.data.screenshotUrl, screenshotCopies: uploaded.data.screenshotCopies });
+		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).not.toBeNull();
+	});
+
 	it('keeps the image when the form has an empty file input', async () => {
 		const { body } = await callApi({
 			method: 'PUT',
@@ -335,7 +426,9 @@ describe('PUT /api/admin/plugins/:id', () => {
 		['an empty name', { name: ' ' }],
 		['invalid control ports', { controlPorts: '[1]' }],
 		['a pedalboard count with decimals', { pedalboardCount: '1.5' }],
-		['an image that is not one', { image: new File(['<html>'], 'page.html', { type: 'text/html' }) }]
+		['an image that is not one', { image: new File(['<html>'], 'page.html', { type: 'text/html' }) }],
+		['copies without an image', { label: 'Big Fuzz', imageCopy200: SMALL_COPY }],
+		['a copy that is not a WebP image', { image: PNG, imageCopy400: new File([PNG_BYTES], 'copy.webp', { type: 'image/webp' }) }]
 	])('answers 400 to a form with %s, and changes nothing', async (title, fields) => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 
@@ -359,6 +452,16 @@ describe('DELETE /api/admin/plugins/:id', () => {
 		expect(await findPluginImage({ images, id: FIXTURE.id })).toBeNull();
 		const setAside = await images.get(toDeletedImageKey(FIXTURE.id));
 		expect(new Uint8Array(await setAside.arrayBuffer())).toEqual(PNG_BYTES);
+	});
+
+	it('sets the copies of its image aside too', async () => {
+		await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG, imageCopy200: SMALL_COPY }) });
+
+		await callApi({ method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` });
+
+		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).toBeNull();
+		const setAside = await images.head(toImageCopyKey({ imageKey: toDeletedImageKey(FIXTURE.id), slot: 200 }));
+		expect(setAside.size).toBe(SMALL_COPY.size);
 	});
 
 	it('deletes a plugin without an image', async () => {

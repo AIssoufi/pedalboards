@@ -70,7 +70,10 @@
 - A change of `data/plugins.json` needs `pnpm screenshots:generate`, which needs the network;
   `pnpm check:screenshots` and the tests of the API say when the copies no longer match.
 - The pictures that the owner uploads in the admin, and those of the accepted proposals, get no
-  copy: the cards load them whole, as before. Resizing them waits for the owner
-  ([#373](https://github.com/AIssoufi/pedalboards/issues/373)).
+  copy: the cards load them whole, as before. Since decision
+  [0021](0021-copies-of-the-uploaded-images-made-in-the-browser.md), the browser of the admin
+  makes the copies of the images that the owner uploads
+  ([#373](https://github.com/AIssoufi/pedalboards/issues/373)) and of the proposed pictures
+  that the owner approves ([#387](https://github.com/AIssoufi/pedalboards/issues/387)).
 - The Pages preview deployments show the copies of the production Worker, since `PUBLIC_ORIGIN`
   names it, and the local API serves its own.

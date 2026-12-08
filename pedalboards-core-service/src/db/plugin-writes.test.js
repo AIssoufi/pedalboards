@@ -70,6 +70,7 @@ describe('insertPlugin', () => {
 			thumbnailUrl: '',
 			imageWidth: null,
 			imageHeight: null,
+			screenshotCopies: [],
 			author: { name: 'Me' },
 			categories: ['Dynamics'],
 			controlPorts: [{ name: 'Threshold', min: 0, max: 1, default: 0.5 }]

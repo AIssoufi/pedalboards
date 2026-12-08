@@ -8,6 +8,7 @@ const { DB: db, TEST_MIGRATIONS: migrations } = env;
 
 const WOV_SIZE_MIGRATION = '0012_correct_wov_image_size.sql';
 const WOV_ID = 'wov';
+const SCREENSHOT_COPIES_MIGRATION = '0013_add_screenshot_copies.sql';
 const UNKNOWN_MIGRATION = '9999_unknown.sql';
 
 // The size that the first seed stored for wov, which the deployed database still held
@@ -92,5 +93,22 @@ describe(WOV_SIZE_MIGRATION, () => {
 
 	it('refuses a migration name that does not exist', async () => {
 		await expect(runMigration({ migrationName: UNKNOWN_MIGRATION })).rejects.toThrow(UNKNOWN_MIGRATION);
+	});
+});
+
+describe(SCREENSHOT_COPIES_MIGRATION, () => {
+	it('gives every seed plugin an empty list of stored copies', async () => {
+		const { results } = await db.prepare(`SELECT DISTINCT screenshotCopies FROM plugins WHERE id IN (${plugins.map(() => '?').join(', ')})`)
+			.bind(...plugins.map(plugin => toPluginId(plugin.name)))
+			.run();
+
+		expect(results).toEqual([{ screenshotCopies: '[]' }]);
+	});
+
+	it.each(['', 'copies', '[{'])('refuses stored copies of %j, which are not JSON', async (screenshotCopies) => {
+		const insert = db.prepare('INSERT INTO plugins (id, name, screenshotCopies) VALUES (?, ?, ?)')
+			.bind('migration-copies', 'Migration copies', screenshotCopies);
+
+		await expect(insert.run()).rejects.toThrow(/CHECK constraint failed/);
 	});
 });

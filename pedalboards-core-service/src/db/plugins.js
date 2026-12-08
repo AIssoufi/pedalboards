@@ -123,11 +123,14 @@ const isPublicColumn = ([column]) => !PRIVATE_PLUGIN_COLUMNS.includes(column);
  *
  * @param {Record<string, unknown>} row - Row read from D1.
  * @returns {Record<string, unknown>} The plugin, with its id in `_id`, its JSON columns parsed, and
- *   without the member credited with it.
+ *   without the member credited with it. A row without stored copies of its image gives none.
  */
-export const toPlugin = ({ id, author, categories, controlPorts, stable, ...fields }) => ({
+export const toPlugin = ({
+	id, screenshotCopies = '[]', author, categories, controlPorts, stable, ...fields
+}) => ({
 	_id: id,
 	...Object.fromEntries(Object.entries(fields).filter(isPublicColumn)),
+	screenshotCopies: JSON.parse(screenshotCopies),
 	author: JSON.parse(author),
 	categories: JSON.parse(categories),
 	controlPorts: JSON.parse(controlPorts),

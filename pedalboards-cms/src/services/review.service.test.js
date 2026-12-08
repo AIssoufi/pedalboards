@@ -88,6 +88,64 @@ describe('ReviewService', () => {
     it('refuses a decision without an id', async () => {
       await expect(ReviewService.decide()).rejects.toThrow('The proposal has no id');
     });
+
+    it('posts an approval with the copies of its picture as a form', async () => {
+      const copy = new File(['webp'], '200.webp', { type: 'image/webp' });
+
+      await ReviewService.decide({
+        id: '4b0c',
+        decision: 'approve',
+        updatedAt: '2026-12-06T10:00:00.000Z',
+        hasImage: true,
+        imageCopies: [{ field: 'imageCopy200', file: copy }]
+      });
+
+      const { url, method, body } = readSentRequest();
+      expect({ url, method }).toEqual({ url: `${SERVICE_URL}/api/admin/submissions/4b0c/decision`, method: 'POST' });
+      expect(body).toBeInstanceOf(FormData);
+      expect([...body.keys()]).toEqual(['decision', 'updatedAt', 'imageCopy200']);
+      expect(body.get('decision')).toBe('approve');
+      expect(body.get('imageCopy200')).toBe(copy);
+    });
+
+    it.each([
+      ['no copies', []],
+      ['copies that are not a list', 'copies'],
+      ['null copies', null]
+    ])('posts JSON with %s', async (_case, imageCopies) => {
+      await ReviewService.decide({
+        id: '4b0c', decision: 'approve', updatedAt: '2026-12-06T10:00:00.000Z', imageCopies
+      });
+
+      expect(readSentRequest().body).toBe('{"decision":"approve","updatedAt":"2026-12-06T10:00:00.000Z"}');
+    });
+  });
+
+  describe('getImage', () => {
+    it('loads the proposed picture without the cache', async () => {
+      const picture = new Blob(['png'], { type: 'image/png' });
+      globalThis.fetch.mockResolvedValue({ ok: true, status: 200, blob: () => Promise.resolve(picture) });
+
+      expect(await ReviewService.getImage('4b0c')).toBe(picture);
+      expect(globalThis.fetch).toHaveBeenCalledWith(`${SERVICE_URL}/api/admin/submissions/4b0c/image`, { cache: 'no-store' });
+    });
+
+    it('gives null for a picture that the API does not serve', async () => {
+      globalThis.fetch.mockResolvedValue({ ok: false, status: 404, blob: () => Promise.resolve(new Blob()) });
+
+      expect(await ReviewService.getImage('4b0c')).toBeNull();
+    });
+
+    it('gives null when the API is unreachable', async () => {
+      globalThis.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      expect(await ReviewService.getImage('4b0c')).toBeNull();
+    });
+
+    it.each(['', '..', undefined])('gives null for the id %j without a request', async (id) => {
+      expect(await ReviewService.getImage(id)).toBeNull();
+      expect(globalThis.fetch).not.toHaveBeenCalled();
+    });
   });
 
   describe('buildImageUrl', () => {

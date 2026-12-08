@@ -125,13 +125,14 @@ export const PLUGIN_WRITABLE_COLUMNS = [
 	'version',
 	'pedalboardCount',
 	'screenshotUrl',
+	'screenshotCopies',
 	'author',
 	'categories',
 	'controlPorts'
 ];
 
 /** Columns that hold JSON text */
-export const PLUGIN_JSON_COLUMNS = ['author', 'categories', 'controlPorts'];
+export const PLUGIN_JSON_COLUMNS = ['screenshotCopies', 'author', 'categories', 'controlPorts'];
 
 /** Prefix of the keys of the plugin images in the R2 bucket */
 export const PLUGIN_IMAGE_KEY_PREFIX = 'plugins/';
@@ -157,8 +158,29 @@ export const PLUGIN_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'imag
 /** Largest uploaded image: 5 MiB, below MAX_FORM_BYTES */
 export const MAX_PLUGIN_IMAGE_BYTES = 5 * 1024 * 1024;
 
-/** Largest multipart form that the write routes read: room for the largest image and the text fields */
-export const MAX_FORM_BYTES = 6 * 1024 * 1024;
+/**
+ * Widths of the resized copies that the admin makes of an uploaded image, in pixels: each copy is
+ * at most this wide, and as wide as the image when it is narrower, never enlarged (decision 0021)
+ */
+export const IMAGE_COPY_SLOTS = [200, 400];
+
+/** Start of the name of the form field of a copy, which ends with its slot: `imageCopy200` */
+export const IMAGE_COPY_FIELD_PREFIX = 'imageCopy';
+
+/** Type of the copies of an uploaded image */
+export const IMAGE_COPY_TYPE = 'image/webp';
+
+/** Largest copy of an uploaded image: 512 KiB, when a copy of 400 pixels weighs about 50 KB */
+export const MAX_IMAGE_COPY_BYTES = 512 * 1024;
+
+/** Path, after the key or the address of an uploaded image, of its copies: `plugins/<id>/copies/200` */
+export const IMAGE_COPY_PATH = '/copies';
+
+/**
+ * Largest multipart form that the write routes read: room for the largest image, its copies and
+ * the text fields
+ */
+export const MAX_FORM_BYTES = 7 * 1024 * 1024;
 
 /** Lowest and highest HTTP statuses of a client error, which body-parser gives a bad body */
 export const CLIENT_ERROR_STATUS = { min: 400, max: 499 };

@@ -9,7 +9,10 @@ import { deletePlugin, insertPlugin, updatePlugin } from '../db/plugin-writes.js
 import { findPluginById } from '../db/plugins.js';
 import { createNotifier } from '../email.js';
 import { ConflictError, InvalidInputError } from '../errors.js';
-import { savePluginImage, setPluginImageAside, toImageUrl } from '../storage/images.js';
+import {
+	savePluginImage, savePluginImageCopies, setPluginImageAside, toUploadedImageColumns
+} from '../storage/images.js';
+import { readImageCopies } from '../utils/image-copies.js';
 import { parseMultipartForm } from '../utils/multipart.js';
 import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plugin-form.js';
 import { createHiddenBoardsRouter } from './hidden-boards.js';
@@ -17,10 +20,25 @@ import { createMembersRouter } from './members.js';
 import { createReviewRouter } from './review.js';
 
 /**
+ * Reads the image of a plugin form and its resized copies.
+ *
+ * @param {Record<string, unknown>} files - Files of the form, by name.
+ * @returns {Promise<{ image: File | null, copies: import('../utils/image-copies.js').ImageCopy[] }>}
+ *   The image, null when the form has none, and its copies.
+ * @throws {InvalidInputError} When the image or a copy is refused.
+ */
+const readUploadedImage = async (files) => {
+	const image = readPluginImage(files.image);
+	return { image, copies: await readImageCopies({ files, hasImage: Boolean(image) }) };
+};
+
+/**
  * Builds the router of the admin routes, under `/api/admin`:
  * - `GET /me`: the signed-in owner;
- * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file;
- * - `PUT /plugins/:id`: changes the fields that the form gives, and the image when it has one;
+ * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file and its
+ *   resized copies, `imageCopy200` and `imageCopy400`;
+ * - `PUT /plugins/:id`: changes the fields that the form gives, and the image and its copies when
+ *   it has one;
  * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window;
  * - `/submissions`: the review of the proposals (routes/review.js);
  * - `/members`: the members (routes/members.js);
@@ -45,7 +63,10 @@ export const createAdminRouter = ({
 	db, images, checkOwner, publicOrigin, siteOrigin = publicOrigin, adminOrigin, notify = createNotifier()
 }) => {
 	const router = Router();
-	const toUploadedImageUrl = id => toImageUrl({ origin: publicOrigin, id, version: Date.now() });
+	const saveUploadedImage = async ({ id, image, copies }) => {
+		await savePluginImage({ images, id, image });
+		await savePluginImageCopies({ images, id, copies });
+	};
 
 	router.use(ADMIN_ROUTE, checkOwner);
 	router.use(
@@ -62,25 +83,25 @@ export const createAdminRouter = ({
 
 	router.post(`${ADMIN_ROUTE}/plugins`, parseMultipartForm, async (req, res) => {
 		const plugin = readPluginForm(req.body);
-		const image = readPluginImage(req.files.image);
-		const screenshotUrl = image ? toUploadedImageUrl(plugin.id) : undefined;
-		const isCreated = await insertPlugin({ db, plugin: { ...plugin, screenshotUrl } });
+		const { image, copies } = await readUploadedImage(req.files);
+		const imageColumns = image ? toUploadedImageColumns({ origin: publicOrigin, id: plugin.id, copies }) : {};
+		const isCreated = await insertPlugin({ db, plugin: { ...plugin, ...imageColumns } });
 		if (!isCreated) {
 			throw new ConflictError(`The id ${plugin.id} is taken`);
 		}
 		if (image) {
-			await savePluginImage({ images, id: plugin.id, image });
+			await saveUploadedImage({ id: plugin.id, image, copies });
 		}
 		res.status(201).json({ msg: MESSAGES.pluginCreated, data: await findPluginById({ db, id: plugin.id }) });
 	});
 
 	router.put(`${ADMIN_ROUTE}/plugins/:id`, parseMultipartForm, async (req, res) => {
 		const { id } = req.params;
-		const image = readPluginImage(req.files.image);
-		const changes = readPluginChanges(req.body);
-		if (image) {
-			changes.screenshotUrl = toUploadedImageUrl(id);
-		}
+		const { image, copies } = await readUploadedImage(req.files);
+		const changes = {
+			...readPluginChanges(req.body),
+			...(image ? toUploadedImageColumns({ origin: publicOrigin, id, copies }) : {})
+		};
 		const hasChanges = Object.keys(changes).length > 0;
 		if (!hasChanges) {
 			throw new InvalidInputError('Nothing to update');
@@ -91,7 +112,7 @@ export const createAdminRouter = ({
 			return;
 		}
 		if (image) {
-			await savePluginImage({ images, id, image });
+			await saveUploadedImage({ id, image, copies });
 		}
 		res.json({ msg: MESSAGES.pluginUpdated, data: await findPluginById({ db, id }) });
 	});

@@ -80,7 +80,7 @@ const readNote = (value) => {
  * Reads a decision on a proposal: approve, ask for changes or reject, with a note for the last two,
  * and the date of the version reviewed, so that a version sent in between is not decided blind.
  *
- * @param {unknown} body - JSON body of the request.
+ * @param {unknown} body - JSON body of the request, or the text fields of its multipart form.
  * @returns {DecisionInput} The decision.
  * @throws {InvalidInputError} When the decision, its note or the date is missing or invalid.
  */

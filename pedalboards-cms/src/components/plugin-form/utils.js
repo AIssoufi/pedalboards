@@ -1,3 +1,6 @@
+// Utils
+import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
+
 // Constants
 import {
   FIELD_IDS,
@@ -292,15 +295,25 @@ export const toControlPorts = rows => {
 };
 
 /**
+ * Tells whether a value is a copy of the picture that the form may send: a field name and a file.
+ *
+ * @param {unknown} copy - A copy, from makeImageCopies.
+ * @returns {boolean} Whether it is one.
+ */
+const isImageCopy = copy => isNonBlankText(copy?.field) && copy.file instanceof Blob;
+
+/**
  * Builds the form that the API reads to create or change a plugin.
  *
  * @param {Object} [params]
  * @param {Partial<PluginFormValues>} [params.values] - Values of the form.
  * @param {unknown} [params.author] - Author of the plugin, whose other fields stay.
+ * @param {unknown} [params.imageCopies=[]] - Resized copies of the chosen picture, from
+ *   makeImageCopies, sent with it.
  * @returns {FormData} The fields, the categories joined by commas, the author and the controls
- *   as JSON, and the picture when one was chosen.
+ *   as JSON, and the picture with its copies when one was chosen.
  */
-export const buildPluginFormData = ({ values, author } = {}) => {
+export const buildPluginFormData = ({ values, author, imageCopies = [] } = {}) => {
   const formValues = toFormValues({ plugin: {} });
   const {
     name, label, brand, version, uri, description, categories, authorName, authorAvatarUrl,
@@ -323,7 +336,11 @@ export const buildPluginFormData = ({ values, author } = {}) => {
     avatarUrl: toText(authorAvatarUrl).trim()
   }));
   formData.append('controlPorts', JSON.stringify(toControlPorts(controlPorts)));
-  if (picture instanceof Blob) formData.append('image', picture);
+  if (!(picture instanceof Blob)) return formData;
+
+  formData.append('image', picture);
+  const copies = Array.isArray(imageCopies) ? imageCopies : [];
+  copies.filter(isImageCopy).forEach(({ field, file }) => formData.append(field, file));
 
   return formData;
 };

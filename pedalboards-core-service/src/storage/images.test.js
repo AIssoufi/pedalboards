@@ -1,17 +1,24 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { toImageCopyFile } from '../../test/images.js';
 import {
 	deletePluginImage,
 	deleteSubmissionImages,
 	findPluginImage,
+	findPluginImageCopy,
+	keepPluginImageCopies,
 	savePluginImage,
+	savePluginImageCopies,
 	saveSubmissionImage,
 	setPluginImageAside,
 	toDeletedImageKey,
+	toImageCopyKey,
+	toImageCopyUrl,
 	toImageKey,
 	toImageUrl,
-	toSubmissionImageKey
+	toSubmissionImageKey,
+	toUploadedImageColumns
 } from './images.js';
 
 const { IMAGES: images } = env;
@@ -25,8 +32,16 @@ const JPEG = new File([JPEG_BYTES], 'screenshot.jpg', { type: 'image/jpeg' });
 // Keys of the pictures of two proposals
 const SUBMISSION_KEYS = [toSubmissionImageKey('proposal-1'), toSubmissionImageKey('proposal-2')];
 
+// Keys of the copies of the image of the plugin, and of those set aside
+const COPY_KEYS = [toImageKey(ID), toDeletedImageKey(ID)]
+	.flatMap(imageKey => [200, 400].map(slot => toImageCopyKey({ imageKey, slot })));
+
+// A copy of each slot, as the admin sends them
+const SMALL_COPY = { slot: 200, width: 200, file: toImageCopyFile({ width: 200 }) };
+const LARGE_COPY = { slot: 400, width: 261, file: toImageCopyFile({ width: 261, size: 80 }) };
+
 afterEach(async () => {
-	await images.delete([toImageKey(ID), toDeletedImageKey(ID), ...SUBMISSION_KEYS]);
+	await images.delete([toImageKey(ID), toDeletedImageKey(ID), ...SUBMISSION_KEYS, ...COPY_KEYS]);
 });
 
 describe('toImageKey', () => {
@@ -68,6 +83,85 @@ describe('setPluginImageAside', () => {
 		await setPluginImageAside({ images, id: ID });
 
 		expect(await images.head(toDeletedImageKey(ID))).toBeNull();
+	});
+
+	it('moves the copies of the image under deleted/ too, with their type', async () => {
+		await savePluginImage({ images, id: ID, image: PNG });
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+
+		await setPluginImageAside({ images, id: ID });
+
+		const deletedKey = toDeletedImageKey(ID);
+		const setAside = await images.get(toImageCopyKey({ imageKey: deletedKey, slot: 400 }));
+		expect(await findPluginImageCopy({ images, id: ID, slot: 200 })).toBeNull();
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
+		expect(await images.head(toImageCopyKey({ imageKey: deletedKey, slot: 200 }))).not.toBeNull();
+		expect(setAside.httpMetadata.contentType).toBe('image/webp');
+		expect(setAside.size).toBe(LARGE_COPY.file.size);
+	});
+});
+
+describe('toImageCopyKey', () => {
+	it('puts the copy of a slot under the key of its image', () => {
+		expect(toImageCopyKey({ imageKey: 'plugins/mda-overdrive', slot: 200 })).toBe('plugins/mda-overdrive/copies/200');
+		expect(toImageCopyKey({ imageKey: 'deleted/mda-overdrive', slot: 400 })).toBe('deleted/mda-overdrive/copies/400');
+	});
+});
+
+describe('toImageCopyUrl', () => {
+	it('gives the route of the copy of a slot, with the version of the image', () => {
+		expect(toImageCopyUrl({ origin: 'http://localhost:8080', id: 'mda-overdrive', slot: 200, version: 1 }))
+			.toBe('http://localhost:8080/api/images/mda-overdrive/copies/200?v=1');
+	});
+
+	it('encodes an id that is not URL-safe', () => {
+		expect(toImageCopyUrl({ origin: 'https://pedalboards.issoufi.fr', id: 'a b', slot: 400, version: 2 }))
+			.toBe('https://pedalboards.issoufi.fr/api/images/a%20b/copies/400?v=2');
+	});
+});
+
+describe('savePluginImageCopies', () => {
+	it('saves the copy of each slot as WebP', async () => {
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+
+		const small = await findPluginImageCopy({ images, id: ID, slot: 200 });
+		const large = await findPluginImageCopy({ images, id: ID, slot: 400 });
+		expect(small.httpMetadata.contentType).toBe('image/webp');
+		expect(new Uint8Array(await small.arrayBuffer())).toEqual(new Uint8Array(await SMALL_COPY.file.arrayBuffer()));
+		expect(large.size).toBe(LARGE_COPY.file.size);
+	});
+
+	it('deletes the copy of a slot that the new image has not', async () => {
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+		const narrowCopy = { slot: 200, width: 150, file: toImageCopyFile({ width: 150, size: 48 }) };
+
+		await savePluginImageCopies({ images, id: ID, copies: [narrowCopy] });
+
+		expect((await findPluginImageCopy({ images, id: ID, slot: 200 })).size).toBe(48);
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
+	});
+
+	it('deletes every former copy of an image sent without copies', async () => {
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+
+		await savePluginImageCopies({ images, id: ID, copies: [] });
+
+		expect(await findPluginImageCopy({ images, id: ID, slot: 200 })).toBeNull();
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
+	});
+
+	it('leaves the image itself as it is', async () => {
+		await savePluginImage({ images, id: ID, image: PNG });
+
+		await savePluginImageCopies({ images, id: ID, copies: [] });
+
+		expect(await images.head(toImageKey(ID))).not.toBeNull();
+	});
+});
+
+describe('findPluginImageCopy', () => {
+	it('gives null when the image has no copy of the slot', async () => {
+		expect(await findPluginImageCopy({ images, id: ID, slot: 200 })).toBeNull();
 	});
 });
 
@@ -156,5 +250,52 @@ describe('deleteSubmissionImages', () => {
 	it('does nothing without a key', async () => {
 		await expect(deleteSubmissionImages({ images, keys: [null] })).resolves.toBeUndefined();
 		await expect(deleteSubmissionImages({ images, keys: [] })).resolves.toBeUndefined();
+	});
+});
+
+describe('toUploadedImageColumns', () => {
+	it('gives the image and each copy one version, with the width of each copy', () => {
+		const copies = [{ slot: 200, width: 200 }, { slot: 400, width: 261 }];
+
+		expect(toUploadedImageColumns({ origin: 'http://localhost:8080', id: 'gate', copies, version: 7 })).toEqual({
+			screenshotUrl: 'http://localhost:8080/api/images/gate?v=7',
+			screenshotCopies: [
+				{ url: 'http://localhost:8080/api/images/gate/copies/200?v=7', width: 200 },
+				{ url: 'http://localhost:8080/api/images/gate/copies/400?v=7', width: 261 }
+			]
+		});
+	});
+
+	it('gives no copies to an image without, and the time as its version by default', () => {
+		const { screenshotUrl, screenshotCopies } = toUploadedImageColumns({ origin: 'http://localhost:8080', id: 'gate', copies: [] });
+
+		expect(screenshotUrl).toMatch(/^http:\/\/localhost:8080\/api\/images\/gate\?v=\d+$/);
+		expect(screenshotCopies).toEqual([]);
+	});
+});
+
+describe('keepPluginImageCopies', () => {
+	it('puts the former copies back, and removes the new copy of a slot that had none', async () => {
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY] });
+		const putBack = await keepPluginImageCopies({ images, id: ID });
+		const newSmall = { slot: 200, width: 150, file: toImageCopyFile({ width: 150, size: 40 }) };
+		await savePluginImageCopies({ images, id: ID, copies: [newSmall, LARGE_COPY] });
+
+		await putBack();
+
+		const small = await findPluginImageCopy({ images, id: ID, slot: 200 });
+		expect(small.size).toBe(SMALL_COPY.file.size);
+		expect(small.httpMetadata.contentType).toBe('image/webp');
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
+	});
+
+	it('leaves no copy for an image that had none', async () => {
+		const putBack = await keepPluginImageCopies({ images, id: ID });
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+
+		await putBack();
+
+		expect(await findPluginImageCopy({ images, id: ID, slot: 200 })).toBeNull();
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
 	});
 });
