@@ -95,6 +95,10 @@ jobs:
       # Fails on any warning, and on spaces where the API indents with tabs
       - name: Lint
         run: pnpm run lint
+      # Checks that the copies of the screenshots, which the Worker serves as static assets, match
+      # their list, each copy of 200 pixels under 30 KB (decision 0020)
+      - name: Check the screenshot copies
+        run: pnpm run check:screenshots
       # The tests of the API run in the Workers runtime, against a local D1 filled by the migrations
       - name: Test
         run: pnpm test

@@ -10,6 +10,7 @@ import FavouriteButton from './favourite-button';
 import { CATEGORIES_LABEL } from './constants';
 
 // Utils
+import { buildPedalPicture } from './utils';
 import { toImageDimension } from '../../utils/image-dimension';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
 import { isNonBlankText } from '../../utils/text';
@@ -38,6 +39,10 @@ import './style.scss';
  * @property {string} [name=''] - Name, the title of the card when the label is blank. A generic
  *   title stands in when both are.
  * @property {string} [screenshotUrl=''] - URL of the screenshot of the pedal.
+ * @property {Array<import('./utils').ScreenshotCopy>} [screenshotCopies=[]] - Resized copies of the
+ *   screenshot, among which the browser loads the one that the density of the screen needs, in
+ *   place of the full screenshot. The invalid ones are left out, and the screenshot shows without
+ *   any.
  * @property {string} [thumbnailUrl=''] - URL of a smaller picture of the pedal, shown when the
  *   screenshot is missing. No picture when both are.
  * @property {boolean} [isFavourite=false] - Whether the plugin is a favourite.
@@ -70,6 +75,7 @@ const Plugin = ({
   brand = '',
   categories = [],
   screenshotUrl = '',
+  screenshotCopies = [],
   thumbnailUrl = '',
   imageWidth,
   imageHeight,
@@ -85,7 +91,7 @@ const Plugin = ({
   const categoryList = toPluginCategories(categories);
   // A blank id names no plugin page, so the card links nowhere and keeps no favourite
   const hasDetailsLink = isNonBlankText(_id);
-  const pictureUrl = [screenshotUrl, thumbnailUrl].find(isNonBlankText);
+  const picture = buildPedalPicture({ screenshotUrl, thumbnailUrl, screenshotCopies, imageWidth, imageHeight });
   const hasFavouriteButton = hasDetailsLink && typeof onFavouriteToggle === 'function';
   const hasCompareCheckbox = hasDetailsLink && typeof onCompareToggle === 'function';
   const hasBoardButton = hasDetailsLink && typeof onBoardToggle === 'function';
@@ -95,9 +101,11 @@ const Plugin = ({
     <article className="plugin-card">
       <div className="plugin-card-stage">
         {/* The title names the card, so the picture of the pedal adds nothing to read */}
-        {pictureUrl && (
+        {picture && (
           <img
-            src={pictureUrl}
+            src={picture.src}
+            srcSet={picture.srcSet}
+            sizes={picture.sizes}
             alt=""
             width={toImageDimension(imageWidth)}
             height={toImageDimension(imageHeight)}

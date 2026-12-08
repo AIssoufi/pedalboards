@@ -42,7 +42,7 @@ const cachedRouter = Router()
 		res.status(404).json({});
 	});
 
-createApp(createReadRouter(brokenDb)).listen(BROKEN_DATABASE_PORT);
+createApp(createReadRouter({ db: brokenDb })).listen(BROKEN_DATABASE_PORT);
 createApp(failingRouter).listen(FAILING_ROUTE_PORT);
 createApp(cachedRouter).listen(CACHED_ROUTE_PORT);
 

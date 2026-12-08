@@ -9,6 +9,16 @@
     "name": "abGate",
     "pedalboardCount": 0,
     "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4b9fe770cb318f9cd2d72/screenshot/",
+    "screenshotCopies": [
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/abgate-200w-d3e57da8.webp",
+        "width": 200
+      },
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/abgate-261w-259581e8.webp",
+        "width": 261
+      }
+    ],
     "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4b9fe770cb318f9cd2d72/thumbnail/",
     "uri": "http://hippie.lt/lv2/gate",
     "version": "1:0.0-10",
@@ -70,6 +80,16 @@
     "name": "GxMultiBandDelay",
     "pedalboardCount": 0,
     "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bd1b770cb318f9cd480c/screenshot/",
+    "screenshotCopies": [
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/gxmultibanddelay-200w-a8f66970.webp",
+        "width": 200
+      },
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/gxmultibanddelay-400w-0a9e9fa2.webp",
+        "width": 400
+      }
+    ],
     "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bd1b770cb318f9cd480c/thumbnail/",
     "uri": "http://guitarix.sourceforge.net/plugins/gx_mbdelay_#_mbdelay_",
     "version": "1:28.3-19",
@@ -238,6 +258,16 @@
     "name": "Nekobi",
     "pedalboardCount": 0,
     "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3669/screenshot/",
+    "screenshotCopies": [
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/nekobi-200w-9b57c3c8.webp",
+        "width": 200
+      },
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/nekobi-400w-a250b599.webp",
+        "width": 400
+      }
+    ],
     "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3669/thumbnail/",
     "uri": "http://distrho.sf.net/plugins/Nekobi",
     "version": "1:2.1-12",

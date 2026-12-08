@@ -30,8 +30,8 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   `pnpm run check:bundle`, `pnpm run check:dev-server`, `pnpm run test:smoke`.
 - In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
-- In `pedalboards-core-service`: `pnpm run lint`, `pnpm test`, `pnpm run build`,
-  `pnpm run check:bundle`.
+- In `pedalboards-core-service`: `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`,
+  `pnpm run build`, `pnpm run check:bundle`.
 - In `tools`: `pnpm run lint`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`,
   `pnpm test:audit-check`, then `pnpm audit --json > audit.json` and

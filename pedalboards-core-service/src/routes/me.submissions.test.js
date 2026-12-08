@@ -60,7 +60,7 @@ const auth = createAuth({ db, settings: toTestAuthSettings(sentLinks) });
 createApp(
 	createAuthRouter(auth),
 	createMeRouter({ db, images, auth, origins: [SITE_ORIGIN, ADMIN_ORIGIN] }),
-	createReadRouter(db),
+	createReadRouter({ db, publicOrigin: SITE_ORIGIN }),
 	createImageRouter(images)
 ).listen(SUBMISSIONS_SERVER_PORT);
 

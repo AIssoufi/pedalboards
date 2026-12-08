@@ -44,3 +44,34 @@ export const ROLE_CHECK_MARKERS = ['createRoleCheck', 'your account cannot do th
  * since it ships the sign-in of the members (decision 0017)
  */
 export const ACCOUNT_CHECK_MARKERS = ['createSessionCheck', 'createOriginCheck', 'requests from other sites are refused'];
+
+/**
+ * Folder of the resized copies of the seed screenshots, which the Worker serves as static assets
+ * under /api/screenshots (decision 0020)
+ */
+export const SCREENSHOT_COPIES_DIRECTORY_URL = new URL('../public/api/screenshots/', import.meta.url);
+
+/** List of the copies of each seed screenshot, by its address, which the API reads */
+export const SCREENSHOT_COPIES_LIST_URL = new URL('../data/screenshot-copies.json', import.meta.url);
+
+/**
+ * Widths of the copies of each screenshot, in pixels: the cards show the pedals about 200 pixels
+ * wide at most, and twice as many pixels serve the screens of twice the density. A screenshot
+ * narrower than a width gets its own width instead, never an enlarged copy
+ */
+export const SCREENSHOT_COPY_WIDTHS = [200, 400];
+
+/**
+ * Quality of the WebP copies, from 0 to 100: every copy of 200 pixels stays well under
+ * MAX_NARROW_COPY_BYTES, and the edges of the knobs and the printed names look as on the PNG files
+ */
+export const SCREENSHOT_COPY_QUALITY = 85;
+
+/** Widest copy that must weigh under MAX_NARROW_COPY_BYTES: the one that the cards show at 1x */
+export const NARROW_COPY_WIDTH = 200;
+
+/** Heaviest copy of at most NARROW_COPY_WIDTH pixels: 30 KB, the aim of PEDAL-69 */
+export const MAX_NARROW_COPY_BYTES = 30 * 1024;
+
+/** Characters of the SHA-256 of a copy in its file name, so that a new copy gets a new address */
+export const COPY_HASH_LENGTH = 8;

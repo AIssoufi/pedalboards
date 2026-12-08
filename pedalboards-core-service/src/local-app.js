@@ -92,7 +92,7 @@ export const createLocalApp = ({ db, images, publicOrigin, role, notify = create
 		createAdminRouter({
 			db, images, checkOwner, publicOrigin, siteOrigin: LOCAL_SITE_ORIGIN, adminOrigin: LOCAL_ADMIN_ORIGIN, notify
 		}),
-		createReadRouter(db),
+		createReadRouter({ db, publicOrigin }),
 		createImageRouter(images)
 	);
 };

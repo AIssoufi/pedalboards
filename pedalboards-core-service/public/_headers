@@ -1,0 +1,10 @@
+# Headers that Cloudflare adds to the static assets of the Worker, the files of this folder, which
+# it serves before the Worker runs, so without the headers of the Express app. Syntax:
+# https://developers.cloudflare.com/workers/static-assets/headers/
+#
+# Each copy of a screenshot is named after a hash of its bytes, so a file never changes: browsers
+# keep it for a year without asking again (decision 0020). nosniff keeps the type that Cloudflare
+# gives the file, as the API does.
+/api/screenshots/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff

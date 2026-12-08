@@ -11,17 +11,22 @@ import { parseFilters, parseSearchText } from '../utils/filters.js';
 import { parseFacetFilters, parsePluginIds } from '../utils/plugin-facets.js';
 import { parsePluginOrder } from '../utils/plugin-order.js';
 import { countPages, parsePagination } from '../utils/pagination.js';
+import { addScreenshotCopies } from '../utils/screenshot-copies.js';
 
 /**
  * Builds the router of the read routes, which anyone may call: the plugins, and the public
  * pedalboards.
  *
- * @param {D1Database} db - Database of the plugins and the accounts.
+ * @param {Object} params
+ * @param {D1Database} params.db - Database of the plugins and the accounts.
+ * @param {string} [params.publicOrigin] - Origin of the site, PUBLIC_ORIGIN, which serves the
+ *   resized copies of the screenshots. Without it, the plugins come without copies.
  * @returns {import('express').Router} The router, to mount on `/api`.
  */
-export const createReadRouter = db => {
+export const createReadRouter = ({ db, publicOrigin }) => {
 	const router = Router();
 	router.use(CACHED_READ_PATHS, setReadCacheHeaders);
+	const withScreenshotCopies = plugin => addScreenshotCopies({ plugin, origin: publicOrigin });
 
 	// Number of plugins whose name holds the `name` parameter
 	router.get('/plugins/count', async (req, res) => {
@@ -47,7 +52,7 @@ export const createReadRouter = db => {
 		const { data, count } = await findPluginPage({ db, page, pageSize, filters, facets, ids, order });
 		res.json({
 			msg: MESSAGES.pluginsFound,
-			data,
+			data: data.map(withScreenshotCopies),
 			count,
 			currentPage: page,
 			numberPages: countPages({ count, pageSize })
@@ -60,7 +65,7 @@ export const createReadRouter = db => {
 			res.status(404).json({ msg: MESSAGES.pluginNotFound });
 			return;
 		}
-		res.json({ msg: MESSAGES.pluginFound, data: plugin });
+		res.json({ msg: MESSAGES.pluginFound, data: withScreenshotCopies(plugin) });
 	});
 
 	// A public pedalboard, by the slug of its page. A private board, a deleted one, a board of a

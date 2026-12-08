@@ -1,14 +1,16 @@
 # pedalboards-core-service
 
 The REST API of the plugins: Express 5 running in a Cloudflare Worker, on a D1 database and an R2
-bucket of pictures. The deployed Worker serves the read routes to everyone, the sign-in and the
-account of the members, and the admin routes to the owner signed in on the site, on
-`pedalboards.issoufi.fr/api/*` and `admin.pedalboards.issoufi.fr/api/*`. It also serves the pages
-of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link previews (decision records
+bucket of pictures, with the resized copies of the seed screenshots as static assets. The
+deployed Worker serves the read routes to everyone, the sign-in and the account of the members,
+and the admin routes to the owner signed in on the site, on `pedalboards.issoufi.fr/api/*` and
+`admin.pedalboards.issoufi.fr/api/*`. It also serves the pages of the public pedalboards,
+`pedalboards.issoufi.fr/b/*`, with their link previews (decision records
 [0005](../docs/decisions/0005-cloudflare-pages-and-d1-worker.md),
 [0014](../docs/decisions/0014-put-the-admin-online.md),
-[0017](../docs/decisions/0017-member-accounts-and-plugin-authors.md) and
-[0018](../docs/decisions/0018-link-previews-of-the-public-pedalboards.md)).
+[0017](../docs/decisions/0017-member-accounts-and-plugin-authors.md),
+[0018](../docs/decisions/0018-link-previews-of-the-public-pedalboards.md) and
+[0020](../docs/decisions/0020-resized-copies-of-the-screenshots.md)).
 
 ## Read routes
 
@@ -23,6 +25,7 @@ of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link preview
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
 | `GET /api/facets` | `{ msg, data: { brands, categories } }`: each brand and each category, as `{ name, count }`, with its number of plugins |
 | `GET /api/images/:id` | The image that the admin uploaded for a plugin, with its type, or a `404` |
+| `GET /api/screenshots/:file` | A resized WebP copy of a seed screenshot, such as `abgate-200w-d3e57da8.webp`, or the JSON `404` of an unknown route |
 | `GET /api/boards/:slug` | `{ msg, data: { slug, name, description, pedals, updatedAt, author: { name }, otherBoards } }`: a public pedalboard, with the display name of its author and up to 6 of their other public boards as `{ slug, name, pedalCount }`, or a `404` |
 
 - `page` and `pagesize` fall back to 1 and 10 unless they are integers of at least 1, and
@@ -52,6 +55,16 @@ of the public pedalboards, `pedalboards.issoufi.fr/b/*`, with their link preview
   nothing of them. The other boards of the author leave out the hidden ones too. It
   gives neither the id of the board nor anything of its author but the display name, empty when
   they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
+- Each plugin of `/api/plugins` and `/api/plugin/:id` carries `screenshotCopies`, the resized
+  copies of its screenshot as `{ url, width }`, narrowest first: 200 and 400 pixels wide, or the
+  width of the screenshot when it is narrower. The cards of the site load them in place of the
+  PNG files of `api.moddevices.com`. A screenshot that `data/screenshot-copies.json` does not
+  list, such as one that the owner uploaded, gets an empty list. Their addresses start with
+  `PUBLIC_ORIGIN`.
+- `/api/screenshots/*` are static assets of the Worker, the files of `public/api/screenshots`:
+  Cloudflare serves them before the Worker runs, with the headers of `public/_headers`, so
+  `Cache-Control: public, max-age=31536000, immutable`, since each name holds a hash of its
+  file, and `X-Content-Type-Options: nosniff`. A path that no file matches goes on to the Worker.
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
   fails, `500` otherwise, and a JSON `404` for an unknown route.
 - Every answer carries `X-Content-Type-Options: nosniff`. A successful `GET` or `HEAD` of
@@ -300,6 +313,11 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
   and leaves any other size, such as one that the owner set in the admin.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once. Write `data/plugins.json` and `0002` again too, so that a new database gets the same rows.
+- [`data/screenshot-copies.json`](data/screenshot-copies.json) lists the copies of each seed
+  screenshot, by its address, and `public/api/screenshots` holds them: WebP files of quality 85,
+  under 30 KB at 200 pixels wide. After a change of `data/plugins.json`, run
+  `pnpm screenshots:generate`, which downloads the screenshots, and commit both;
+  `pnpm check:screenshots` and a test fail when they no longer match.
 - The tests cannot compare the stored `imageWidth` and `imageHeight` with the screenshots: these
   are on `api.moddevices.com`, and the tests run without the network. Measure the image itself
   (`sips -g pixelWidth -g pixelHeight <file>` on macOS) before storing its size.
@@ -312,6 +330,8 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 | `pnpm start:local` | Applies the migrations to the local D1 of the `local` environment, then serves the local API, whose admin and account routes take a fixed member, on port 8080 |
 | `pnpm db:migrate:local` | Applies the migrations to the local D1, kept in `.wrangler` |
 | `pnpm db:seed:generate` | Writes `migrations/0002_seed_plugins.sql` from `data/plugins.json` |
+| `pnpm screenshots:generate` | Downloads the seed screenshots and writes their resized WebP copies to `public/api/screenshots`, and their list to `data/screenshot-copies.json` |
+| `pnpm check:screenshots` | Fails when a listed copy lacks its file, a copy of 200 pixels weighs more than 30 KB, or `public/api/screenshots` holds a file that nothing lists |
 | `pnpm test` | Runs the tests with Vitest in the Workers runtime, against a local D1 filled by the migrations |
 | `pnpm lint` | Lints the service with ESLint, tabs included, and fails on any warning |
 | `pnpm build` | Bundles the Worker into `dist`, as the deployment does, without publishing it |
