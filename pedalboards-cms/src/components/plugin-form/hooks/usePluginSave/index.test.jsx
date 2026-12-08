@@ -11,6 +11,11 @@ import { toFormValues } from '../../utils';
 // Hooks
 import usePluginSave from './index';
 
+// Utils of the copies, whose making the tests choose
+import { makeImageCopies } from '../../../../utils/image-copies';
+
+vi.mock('../../../../utils/image-copies', () => ({ makeImageCopies: vi.fn() }));
+
 const AUTOFILTER = {
   _id: 'c-autofilter',
   name: 'AutoFilter',
@@ -38,6 +43,7 @@ const readSentFields = formData => Object.fromEntries(formData.entries());
 
 describe('usePluginSave', () => {
   beforeEach(() => {
+    makeImageCopies.mockResolvedValue([]);
     vi.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({
       data: { _id: 'mda-overdrive', name: 'MDA Overdrive' }
     });
@@ -82,6 +88,39 @@ describe('usePluginSave', () => {
       name: 'MOD Team', homepage: 'x', avatarUrl: ''
     });
     expect(onSaved).toHaveBeenCalledExactlyOnceWith({ ...AUTOFILTER, brand: 'C*' });
+  });
+
+  it('sends a chosen picture with the copies that the browser made of it', async () => {
+    const picture = new File(['png'], 'gate.png', { type: 'image/png' });
+    const copy = new File(['webp'], '200.webp', { type: 'image/webp' });
+    makeImageCopies.mockResolvedValue([{ field: 'imageCopy200', file: copy }]);
+    const result = renderPluginSave({ plugin: AUTOFILTER });
+
+    act(() => result.current.save({ ...toFormValues({ plugin: AUTOFILTER }), picture }));
+
+    expect(result.current.isSaving).toBe(true);
+
+    await flushPromises();
+
+    const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
+
+    expect(makeImageCopies).toHaveBeenCalledExactlyOnceWith(picture);
+    expect(formData.get('image')).toBe(picture);
+    expect(formData.get('imageCopy200')).toBe(copy);
+    expect(result.current.isSaving).toBe(false);
+  });
+
+  it('sends the picture alone when the browser made no copy of it', async () => {
+    const picture = new File(['png'], 'gate.png', { type: 'image/png' });
+    const result = renderPluginSave({ isNew: true });
+
+    act(() => result.current.save({ ...OVERDRIVE_VALUES, picture }));
+    await flushPromises();
+
+    const [[formData]] = PedalboardService.createPlugin.mock.calls;
+
+    expect(formData.get('image')).toBe(picture);
+    expect([...formData.keys()].filter(key => key.startsWith('imageCopy'))).toEqual([]);
   });
 
   it('tells the id of an existing plugin that the name of a new one gives', async () => {

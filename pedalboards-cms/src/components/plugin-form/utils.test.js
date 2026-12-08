@@ -363,6 +363,42 @@ describe('buildPluginFormData', () => {
     expect(formData.get('image')).toBe(picture);
   });
 
+  it('sends the copies of the chosen picture beside it', () => {
+    const picture = makePicture();
+    const small = new File(['small'], '200.webp', { type: 'image/webp' });
+    const large = new File(['large'], '400.webp', { type: 'image/webp' });
+    const imageCopies = [{ field: 'imageCopy200', file: small }, { field: 'imageCopy400', file: large }];
+
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture }, imageCopies });
+
+    expect(formData.get('image')).toBe(picture);
+    expect(formData.get('imageCopy200')).toBe(small);
+    expect(formData.get('imageCopy400')).toBe(large);
+  });
+
+  it('sends no copies without a chosen picture', () => {
+    const imageCopies = [{ field: 'imageCopy200', file: new File(['small'], '200.webp') }];
+
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture: null }, imageCopies });
+
+    expect(formData.has('image')).toBe(false);
+    expect(formData.has('imageCopy200')).toBe(false);
+  });
+
+  it.each([
+    ['copies that are not a list', 'copies'],
+    ['null copies', null],
+    ['copies without a file', [{ field: 'imageCopy200' }, { field: 'imageCopy400', file: 'x' }]],
+    ['copies without a field name', [{ file: new File(['x'], 'x.webp') }, { field: ' ', file: new File(['x'], 'x.webp') }]],
+    ['copies that are no objects', [null, 'imageCopy200', 42]]
+  ])('sends the picture alone with %s', (_case, imageCopies) => {
+    const picture = makePicture();
+
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture }, imageCopies });
+
+    expect([...formData.keys()].filter(key => key.startsWith('image'))).toEqual(['image']);
+  });
+
   it('sends no picture when none was chosen', () => {
     const formData = buildPluginFormData({ values: { name: 'Gate', picture: null } });
 

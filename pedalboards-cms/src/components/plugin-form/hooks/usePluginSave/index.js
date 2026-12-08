@@ -12,6 +12,7 @@ import { CONFLICT_STATUS, NO_SAVED_PLUGIN_MESSAGE } from '../../constants';
 
 // Utils
 import { buildPluginFormData, toPluginId } from '../../utils';
+import { makeImageCopies } from '../../../../utils/image-copies';
 
 /**
  * @typedef {object} PluginSave
@@ -38,7 +39,8 @@ const readSavedPlugin = response => {
 
 /**
  * Saves the plugin form: it creates the plugin, or changes the plugin it edits, then gives the
- * plugin that the API saved. A new plugin whose name gives the id of another tells that id.
+ * plugin that the API saved. A new plugin whose name gives the id of another tells that id. A
+ * chosen picture goes with the resized copies that the browser makes of it (decision 0021).
  *
  * @param {Object} [params]
  * @param {Object} [params.plugin] - Plugin that the form edits, whose author keeps its other
@@ -63,16 +65,17 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
     setErrorMessage(RequestHelper.readErrorMessage(error));
   };
 
-  const save = values => {
-    const formData = buildPluginFormData({ values, author: plugin?.author });
-    const request = isNew
-      ? PedalboardService.createPlugin(formData)
-      : PedalboardService.updatePlugin({ id: plugin?._id, formData });
+  const sendForm = (formData) => (isNew
+    ? PedalboardService.createPlugin(formData)
+    : PedalboardService.updatePlugin({ id: plugin?._id, formData }));
 
+  const save = values => {
     setIsSaving(true);
     setConflictId('');
     setErrorMessage('');
-    request.then(response => {
+    makeImageCopies(values?.picture).then((imageCopies) => (
+      sendForm(buildPluginFormData({ values, author: plugin?.author, imageCopies }))
+    )).then(response => {
       const savedPlugin = readSavedPlugin(response);
       if (!savedPlugin) {
         handleFailure({ error: new Error(NO_SAVED_PLUGIN_MESSAGE), values });
