@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { deprecations } from 'sass';
 
 // Port of the development server, the one the README and the root `start` script give the frontend
 const DEV_SERVER_PORT = 3001;
@@ -14,6 +15,14 @@ const BUILD_FOLDER = 'build';
 const BUNDLE_REPORT_FILE = 'bundle-report.html';
 // Set by `pnpm report:bundle`: a plain `pnpm build` writes no report
 const IS_BUNDLE_REPORT = process.env.BUNDLE_REPORT === 'true';
+// Status of a deprecation that the installed Sass reports, rather than a future or obsolete one
+const ACTIVE_DEPRECATION_STATUS = 'active';
+// Every deprecation that Sass reports fails the build and the dev server rather than printing a
+// warning, which would hide the next ones (PEDAL-55). An update of Sass that deprecates a feature
+// of the styles thus fails in its own pull request
+const FATAL_SASS_DEPRECATIONS = Object.values(deprecations)
+  .filter(({ status }) => status === ACTIVE_DEPRECATION_STATUS)
+  .map(({ id }) => id);
 
 export default defineConfig({
   plugins: [
@@ -27,6 +36,9 @@ export default defineConfig({
     // Fails when the port is taken rather than moving to the next one, the port of the CMS
     strictPort: true,
     proxy: { '/api': LOCAL_API_ORIGIN }
+  },
+  css: {
+    preprocessorOptions: { scss: { fatalDeprecations: FATAL_SASS_DEPRECATIONS } }
   },
   build: {
     outDir: BUILD_FOLDER,

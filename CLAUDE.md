@@ -59,6 +59,9 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   custom properties of `pedalboards-frontend/src/styles/tokens.css` (`var(--pb-...)`), which hold
   the dark and the light theme, and the CMS also from its `src/styles/tokens-admin.css`: no raw
   color in a component.
+- The stylesheets load each other with `@use` and `@forward`, never `@import`, and call the Sass
+  modules (`math.div`, `map.get`), never the global functions: the Vite configurations make every
+  Sass deprecation fail the build.
 - Constants of a source file at module level, never inside a component or a function.
 - A function of more than one argument takes one named-parameters object.
 - The core service indents with tabs, the other apps with two spaces.
