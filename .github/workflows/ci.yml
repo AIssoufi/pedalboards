@@ -106,8 +106,9 @@ jobs:
       - name: Check the bundle
         run: pnpm run check:bundle
 
-  # The commitlint rule, the hook script and the dev server check of the repository. Their tests
-  # run in the Commit messages workflow and in the Frontend and CMS jobs
+  # The commitlint rule, the hook script, the dev server check and the live check of the
+  # repository. Their tests run in the Commit messages workflow, in the Frontend and CMS jobs and in
+  # the Live check workflow
   tools:
     name: Repository tools
     runs-on: ubuntu-latest

@@ -1,0 +1,46 @@
+name: Live check
+
+# Checks every hour that the live site and its API answer as expected, so that an outage of
+# Cloudflare Pages, of the Worker route or of D1 shows between two deploys. The routes and what
+# they must answer are in tools/live-check/constants.mjs. GitHub emails a failed scheduled run to
+# the last person who changed the schedule below. The pull requests that change the check run it
+# too, so that it is green before it reaches master
+on:
+  schedule:
+    # Minute 17 of each hour, away from the top of the hour, when the scheduled runs of GitHub
+    # queue up
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/live-check.yml
+      - .nvmrc
+      - tools/live-check/**
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its previous run. A scheduled run ends within a minute, long
+# before the next one
+concurrency:
+  group: live-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-check:
+    name: Live check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # Current Node.js LTS, pinned by .nvmrc. The check has no dependency: no install, no pnpm
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # node --run runs a script of the root package.json without pnpm
+      - name: Test the live check
+        run: node --run test:live-check
+      # Requests each route of the site and of the API, with two retries for a check that fails
+      - name: Check the live site and the API
+        run: node --run check:live-site
