@@ -6,6 +6,7 @@ import {
 	MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MAX_PLUGIN_IDS, MESSAGES
 } from './constants.js';
 import { toPluginId } from './utils/plugin-id.js';
+import { findScreenshotCopies } from './utils/screenshot-copies.js';
 
 const API_URL = 'https://pedalboards.issoufi.fr/api';
 
@@ -41,6 +42,15 @@ describe('GET /api/plugins', () => {
 		expect(headers.get('Access-Control-Allow-Origin')).toBe('*');
 		expect(body).toMatchObject({ msg: MESSAGES.pluginsFound, count: 50, currentPage: 1, numberPages: 5 });
 		expect(body.data.map(plugin => plugin.label)).toEqual(sortedLabels.slice(0, 10));
+	});
+
+	it('gives each plugin the copies of its screenshot, served by the site', async () => {
+		const { body } = await callApi({ path: '/plugins' });
+
+		body.data.forEach(plugin => {
+			expect(plugin.screenshotCopies).toEqual(findScreenshotCopies({ screenshotUrl: plugin.screenshotUrl, origin: env.PUBLIC_ORIGIN }));
+			expect(plugin.screenshotCopies[0].url).toMatch(/^https:\/\/pedalboards\.issoufi\.fr\/api\/screenshots\/.+\.webp$/);
+		});
 	});
 
 	it('follows the printed labels whatever their case', async () => {
@@ -380,14 +390,16 @@ describe('GET /api/plugins/count', () => {
 });
 
 describe('GET /api/plugin/:id', () => {
-	it('serves each seed plugin as data/plugins.json holds it', async () => {
+	it('serves each seed plugin as data/plugins.json holds it, with the copies of its screenshot', async () => {
 		const responses = await Promise.all(plugins.map(plugin => callApi({ path: `/plugin/${toPluginId(plugin.name)}` })));
 
 		responses.forEach(({ status, body }, index) => {
+			const screenshotCopies = findScreenshotCopies({ screenshotUrl: plugins[index].screenshotUrl, origin: env.PUBLIC_ORIGIN });
 			expect(status).toBe(200);
+			expect(screenshotCopies.length).toBeGreaterThan(0);
 			expect(body).toEqual({
 				msg: MESSAGES.pluginFound,
-				data: { _id: toPluginId(plugins[index].name), ...plugins[index] }
+				data: { _id: toPluginId(plugins[index].name), ...plugins[index], screenshotCopies }
 			});
 		});
 	});

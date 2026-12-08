@@ -1,0 +1,502 @@
+{
+  "https://api.moddevices.com/v2/lv2/plugins/56c4b9fe770cb318f9cd2d72/screenshot/": [
+    {
+      "file": "abgate-200w-d3e57da8.webp",
+      "width": 200
+    },
+    {
+      "file": "abgate-261w-259581e8.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbd7770cb318f9cd34a3/screenshot/": [
+    {
+      "file": "c-autofilter-200w-b5ba887a.webp",
+      "width": 200
+    },
+    {
+      "file": "c-autofilter-357w-e4138cfa.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbd9770cb318f9cd3548/screenshot/": [
+    {
+      "file": "c-plate-versatile-plate-reverb-200w-386399ee.webp",
+      "width": 200
+    },
+    {
+      "file": "c-plate-versatile-plate-reverb-357w-4f3bcdd4.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbd9770cb318f9cd3554/screenshot/": [
+    {
+      "file": "c-platex2-stereo-in-out-versatile-plate-reverb-200w-cd58b5d3.webp",
+      "width": 200
+    },
+    {
+      "file": "c-platex2-stereo-in-out-versatile-plate-reverb-357w-b7e64902.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbda770cb318f9cd3582/screenshot/": [
+    {
+      "file": "c-spice-200w-eab84564.webp",
+      "width": 200
+    },
+    {
+      "file": "c-spice-261w-c91400a7.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbda770cb318f9cd35a2/screenshot/": [
+    {
+      "file": "c-white-white-noise-generator-200w-1e9ce781.webp",
+      "width": 200
+    },
+    {
+      "file": "c-white-white-noise-generator-237w-ef792c89.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3644/screenshot/": [
+    {
+      "file": "kars-200w-03dcb54c.webp",
+      "width": 200
+    },
+    {
+      "file": "kars-237w-909da7fb.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3669/screenshot/": [
+    {
+      "file": "nekobi-200w-9b57c3c8.webp",
+      "width": 200
+    },
+    {
+      "file": "nekobi-400w-a250b599.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc81770cb318f9cd3dfc/screenshot/": [
+    {
+      "file": "fluid-brass-200w-cfd1e76d.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-brass-237w-e218f7e3.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc81770cb318f9cd3e1b/screenshot/": [
+    {
+      "file": "fluid-chromatic-percussion-200w-542048d9.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-chromatic-percussion-266w-77cf4553.webp",
+      "width": 266
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc84770cb318f9cd3e97/screenshot/": [
+    {
+      "file": "fluid-ensemble-200w-9970e169.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-ensemble-237w-1c91634a.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc85770cb318f9cd3eeb/screenshot/": [
+    {
+      "file": "fluid-guitars-200w-d5764d9a.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-guitars-221w-3612f983.webp",
+      "width": 221
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc86770cb318f9cd3f2a/screenshot/": [
+    {
+      "file": "fluid-organs-200w-5e733e0e.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-organs-237w-9fca5d45.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc89770cb318f9cd3f85/screenshot/": [
+    {
+      "file": "fluid-pianos-200w-5abb208b.webp",
+      "width": 200
+    },
+    {
+      "file": "fluid-pianos-237w-7c2f3477.webp",
+      "width": 237
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc95770cb318f9cd416a/screenshot/": [
+    {
+      "file": "auto-wah-200w-b39d348a.webp",
+      "width": 200
+    },
+    {
+      "file": "auto-wah-261w-5498bbc3.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc95770cb318f9cd416f/screenshot/": [
+    {
+      "file": "cs-chorus-1-200w-27f3180d.webp",
+      "width": 200
+    },
+    {
+      "file": "cs-chorus-1-357w-d1bc7f68.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bc95770cb318f9cd4174/screenshot/": [
+    {
+      "file": "cs-chorus-2-200w-195a53d5.webp",
+      "width": 200
+    },
+    {
+      "file": "cs-chorus-2-261w-02f69205.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd18770cb318f9cd4710/screenshot/": [
+    {
+      "file": "gxdelay-stereo-200w-75a9ca5d.webp",
+      "width": 200
+    },
+    {
+      "file": "gxdelay-stereo-357w-53b3e422.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd18770cb318f9cd471b/screenshot/": [
+    {
+      "file": "gxdetune-200w-1ee4a0d7.webp",
+      "width": 200
+    },
+    {
+      "file": "gxdetune-357w-0d78e363.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd1a770cb318f9cd4756/screenshot/": [
+    {
+      "file": "gxecho-stereo-200w-102d8699.webp",
+      "width": 200
+    },
+    {
+      "file": "gxecho-stereo-357w-1ef8a890.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd1a770cb318f9cd4760/screenshot/": [
+    {
+      "file": "gxexpander-200w-9fd86db0.webp",
+      "width": 200
+    },
+    {
+      "file": "gxexpander-261w-f249f84a.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd1b770cb318f9cd480c/screenshot/": [
+    {
+      "file": "gxmultibanddelay-200w-a8f66970.webp",
+      "width": 200
+    },
+    {
+      "file": "gxmultibanddelay-400w-0a9e9fa2.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd1e770cb318f9cd4917/screenshot/": [
+    {
+      "file": "gxbooster-200w-61947a2e.webp",
+      "width": 200
+    },
+    {
+      "file": "gxbooster-261w-89c84ce1.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd23770cb318f9cd4a64/screenshot/": [
+    {
+      "file": "invada-stereo-phaser-stereo-in-200w-12467cdf.webp",
+      "width": 200
+    },
+    {
+      "file": "invada-stereo-phaser-stereo-in-305w-b43b6080.webp",
+      "width": 305
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd23770cb318f9cd4a69/screenshot/": [
+    {
+      "file": "invada-stereo-phaser-sum-l-r-in-200w-0858b350.webp",
+      "width": 200
+    },
+    {
+      "file": "invada-stereo-phaser-sum-l-r-in-305w-d845e130.webp",
+      "width": 305
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd40770cb318f9cd4c88/screenshot/": [
+    {
+      "file": "mda-ambience-200w-70b6f68d.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-ambience-305w-6a3452ff.webp",
+      "width": 305
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd40770cb318f9cd4cd9/screenshot/": [
+    {
+      "file": "mda-detune-200w-bc647053.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-detune-261w-35a072c2.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd41770cb318f9cd4d14/screenshot/": [
+    {
+      "file": "mda-epiano-200w-cf233244.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-epiano-319w-1d7da620.webp",
+      "width": 319
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd42770cb318f9cd4d60/screenshot/": [
+    {
+      "file": "mda-overdrive-200w-d24a17f0.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-overdrive-261w-bfe20988.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd42770cb318f9cd4d80/screenshot/": [
+    {
+      "file": "mda-repsycho-200w-7d1b8ff0.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-repsycho-261w-1b919a54.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd42770cb318f9cd4d97/screenshot/": [
+    {
+      "file": "mda-ringmod-200w-21961358.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-ringmod-261w-a8d00dfd.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd43770cb318f9cd4e1c/screenshot/": [
+    {
+      "file": "mda-vocoder-200w-035c4acf.webp",
+      "width": 200
+    },
+    {
+      "file": "mda-vocoder-400w-21b10b61.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bd9c770cb318f9cd515a/screenshot/": [
+    {
+      "file": "highpassfilter-200w-ec63527b.webp",
+      "width": 200
+    },
+    {
+      "file": "highpassfilter-312w-8ab5d721.webp",
+      "width": 312
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdbc770cb318f9cd5466/screenshot/": [
+    {
+      "file": "rkr-distortion-200w-fae56f0f.webp",
+      "width": 200
+    },
+    {
+      "file": "rkr-distortion-357w-f4869972.webp",
+      "width": 357
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bddd770cb318f9cd555e/screenshot/": [
+    {
+      "file": "sooperlooper-200w-db5c12cf.webp",
+      "width": 200
+    },
+    {
+      "file": "sooperlooper-400w-c0085cec.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf2770cb318f9cd5673/screenshot/": [
+    {
+      "file": "tap-fractal-doubler-200w-c2c7ea41.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-fractal-doubler-305w-83ce0843.webp",
+      "width": 305
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf2770cb318f9cd567d/screenshot/": [
+    {
+      "file": "tap-mono-dynamics-200w-056d4ecf.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-mono-dynamics-261w-13794d72.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf3770cb318f9cd5687/screenshot/": [
+    {
+      "file": "tap-stereo-dynamics-200w-ca84f99e.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-stereo-dynamics-261w-ab0c6b79.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf3770cb318f9cd569c/screenshot/": [
+    {
+      "file": "tap-equalizer-bw-200w-4ec1843e.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-equalizer-bw-400w-25a866c1.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf3770cb318f9cd56bb/screenshot/": [
+    {
+      "file": "tap-pink-fractal-noise-200w-f23b35a8.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-pink-fractal-noise-247w-d9e20808.webp",
+      "width": 247
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4bdf3770cb318f9cd56cf/screenshot/": [
+    {
+      "file": "tap-reflector-200w-08894efd.webp",
+      "width": 200
+    },
+    {
+      "file": "tap-reflector-261w-0b9e7a3e.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4be06770cb318f9cd57ae/screenshot/": [
+    {
+      "file": "midi-event-filter-200w-b76092b3.webp",
+      "width": 200
+    },
+    {
+      "file": "midi-event-filter-400w-3c83e29d.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/56c4be06770cb318f9cd57db/screenshot/": [
+    {
+      "file": "midi-chromatic-transpose-200w-f89e1ad3.webp",
+      "width": 200
+    },
+    {
+      "file": "midi-chromatic-transpose-331w-426bb670.webp",
+      "width": 331
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/580897e5fca7d905d9f1e1fd/screenshot/": [
+    {
+      "file": "red-zeppelin-5-200w-777a4fc4.webp",
+      "width": 200
+    },
+    {
+      "file": "red-zeppelin-5-221w-d931b175.webp",
+      "width": 221
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/581a1353fca7d905d9f1f5f9/screenshot/": [
+    {
+      "file": "gxuvox720k-200w-d7f75ecd.webp",
+      "width": 200
+    },
+    {
+      "file": "gxuvox720k-400w-e542719b.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/58ef923f2564d404ad5408dc/screenshot/": [
+    {
+      "file": "gxguvnor-200w-a573175f.webp",
+      "width": 200
+    },
+    {
+      "file": "gxguvnor-400w-54e8d324.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/58ef925e2564d404ad540929/screenshot/": [
+    {
+      "file": "gxvbasspreamp-200w-5f53db12.webp",
+      "width": 200
+    },
+    {
+      "file": "gxvbasspreamp-400w-03aee556.webp",
+      "width": 400
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/58f5d3122564d404ad54098f/screenshot/": [
+    {
+      "file": "the-infamous-mindi-200w-cb15d241.webp",
+      "width": 200
+    },
+    {
+      "file": "the-infamous-mindi-347w-1f058c4b.webp",
+      "width": 347
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/5b0dda3e2564d45bb224f55f/screenshot/": [
+    {
+      "file": "ph-1-phaser-mono-200w-3b83c87f.webp",
+      "width": 200
+    },
+    {
+      "file": "ph-1-phaser-mono-261w-18906469.webp",
+      "width": 261
+    }
+  ],
+  "https://api.moddevices.com/v2/lv2/plugins/5b0edc922564d45bb224f5a2/screenshot/": [
+    {
+      "file": "wov-200w-29c3e641.webp",
+      "width": 200
+    },
+    {
+      "file": "wov-393w-e26dee45.webp",
+      "width": 393
+    }
+  ]
+}

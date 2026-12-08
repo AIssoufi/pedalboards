@@ -145,6 +145,12 @@ export const DELETED_IMAGE_KEY_PREFIX = 'deleted/';
 /** Route, under /api, that serves the plugin images */
 export const PLUGIN_IMAGE_ROUTE = '/images';
 
+/**
+ * Route, under /api, of the resized copies of the seed screenshots: static assets of the Worker,
+ * from public/api/screenshots, which Cloudflare serves before the Worker runs (decision 0020)
+ */
+export const SCREENSHOT_COPY_ROUTE = '/screenshots';
+
 /** Types of the images that the CMS may upload. SVG is left out: it can run scripts */
 export const PLUGIN_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 

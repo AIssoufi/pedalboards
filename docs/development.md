@@ -112,7 +112,7 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 |------------------|-----------------------------------------------------------------------------|
 | Frontend         | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
-| Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
+| Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 | Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
 | Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, `pnpm exec playwright install --with-deps --only-shell chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 

@@ -107,7 +107,7 @@ export const createWorkerApp = ({ db, images, authSettings, notify = createNotif
 		createAdminRouter({
 			db, images, checkOwner, publicOrigin: siteOrigin, adminOrigin, notify
 		}),
-		createReadRouter(db),
+		createReadRouter({ db, publicOrigin: siteOrigin }),
 		createImageRouter(images)
 	);
 };

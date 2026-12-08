@@ -77,8 +77,9 @@ flowchart LR
   visitor([Visitor]) --> pages["Frontend<br/>React on Cloudflare Pages"]
   pages -- "/api/*" --> worker["API<br/>Express in a Cloudflare Worker"]
   worker --> d1[("D1 database<br/>plugins")]
-  pages -. "pedal pictures" .-> mod["MOD Devices API"]
+  pages -. "full pedal pictures" .-> mod["MOD Devices API"]
   worker --> r2[("R2 bucket<br/>pictures")]
+  worker --> copies[("Static assets<br/>resized pedal pictures")]
   owner([Owner]) -- "signs in on the site" --> admin["Admin<br/>React on Cloudflare Pages"]
   admin -- "/api/*" --> worker
 ```

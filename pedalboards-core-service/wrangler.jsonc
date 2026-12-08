@@ -23,6 +23,10 @@
 	],
 	// The pictures that the admin uploads; a lifecycle rule removes those under deleted/ after 7 days
 	"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "pedalboards-images" }],
+	// The resized copies of the seed screenshots, in public/api/screenshots: Cloudflare serves them
+	// under /api/screenshots before the Worker runs, with the headers of public/_headers, and the
+	// local entry inherits them (decision 0020)
+	"assets": { "directory": "./public" },
 	"vars": {
 		// Origin of the picture addresses, which the site shows: never the admin host. Also the origin
 		// of the sign-in of the members and of the owner (decision 0017)
