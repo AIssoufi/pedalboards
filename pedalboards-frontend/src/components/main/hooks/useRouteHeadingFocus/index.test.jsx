@@ -1,6 +1,8 @@
 // Dependencies
 import { useRef } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import {
+  act, render, screen, waitFor
+} from '@testing-library/react';
 import {
   Link, MemoryRouter, Navigate, Route, Routes, useNavigate
 } from 'react-router';
@@ -110,7 +112,9 @@ describe('useRouteHeadingFocus', () => {
 
     await goTo('/');
 
-    expect(await screen.findByRole('heading', { name: LIST_HEADING })).toBe(document.activeElement);
+    // The heading may show before the effect that gives it the focus has run
+    const heading = await screen.findByRole('heading', { name: LIST_HEADING });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
   });
 
   it('focuses the heading when going back to a plugin, and keeps the restored place', async () => {

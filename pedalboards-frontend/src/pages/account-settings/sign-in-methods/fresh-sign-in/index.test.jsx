@@ -58,7 +58,8 @@ describe('FreshSignIn', () => {
     const sent = screen.getByText('Check your inbox').closest('p');
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ email: 'lea@example.com' }));
     expect(sent.textContent).toBe('Check your inbox We sent a sign-in link to lea@example.com. It works once, for 15 minutes.');
-    expect(document.activeElement).toBe(sent);
+    // The answer arrives outside act: the effect that gives the focus may run after the text shows
+    await waitFor(() => expect(document.activeElement).toBe(sent));
     expect(screen.queryByRole('button')).toBeNull();
   });
 
