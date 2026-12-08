@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen, within
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
@@ -16,12 +16,14 @@ import setupStore from '../../redux/store';
 import { COMPARE_STORAGE_KEY } from '../../redux/compare/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { FAVOURITES_STORAGE_KEY } from '../../redux/favourites/constants';
+import { PAGE_SIZE } from './constants';
 
 // Services
 import { PedalboardService } from '../../services';
 
 // Test utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 // Components
 import PluginsPage from './index';
@@ -54,6 +56,9 @@ const SEARCH_DEBOUNCE_WAIT_MS = 1000;
 
 // Lets the answers of the requests started so far reach the store, and the page render them
 const flushAnswers = () => act(async () => {});
+
+// Placeholder cards in the grid, which stand for the plugins of a page while it loads
+const countPlaceholderCards = () => document.querySelectorAll('.plugin-card-placeholder').length;
 
 // Parameters of the page in a fetched URL
 const PAGE_PARAMS = ['page', 'pagesize'];
@@ -168,9 +173,9 @@ describe('PluginsPage', () => {
       </Provider>
     );
 
-    expect(screen.getByText(LOADING_TEXT)).toBeDefined();
+    expect(countPlaceholderCards()).toBe(PAGE_SIZE);
     expect(await screen.findByRole('link', { name: 'Echo' })).toBeDefined();
-    expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+    expect(countPlaceholderCards()).toBe(0);
   });
 
   it('keeps the order of the answer, which the API sorts on the printed labels', async () => {
@@ -295,7 +300,7 @@ describe('PluginsPage', () => {
       await openPluginAndComeBack();
 
       expect(window.fetch).toHaveBeenCalled();
-      expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+      expect(countPlaceholderCards()).toBe(0);
       expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
     });
 
@@ -326,7 +331,7 @@ describe('PluginsPage', () => {
 
       await act(async () => { navigate(-1); });
 
-      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
+      expect(countPlaceholderCards()).toBe(PAGE_SIZE);
     });
   });
 
@@ -354,7 +359,7 @@ describe('PluginsPage', () => {
       fireEvent.click(getPaginationButton('Next page'));
       await flushAnswers();
 
-      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
+      expect(countPlaceholderCards()).toBe(PAGE_SIZE);
       expect(document.activeElement).toBe(getList());
     });
 
@@ -426,7 +431,7 @@ describe('PluginsPage', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain(ERROR_TITLE);
     expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
-    expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+    expect(countPlaceholderCards()).toBe(0);
   });
 
   it('shows the plugins again once a new search answers', async () => {
@@ -676,13 +681,62 @@ describe('PluginsPage', () => {
     const getRegion = () => screen.getByRole('status');
     const statusText = () => getRegion().textContent;
 
-    it('reads the waiting before the first answer', async () => {
+    // Renders the page, then lets its region settle and read the text of the answer
+    const renderSettledPage = async (params) => {
+      await renderPage(params);
+      await waitPastLiveRegionSettling();
+    };
+
+    it('is in the page, empty, when the request of the first list starts', () => {
+      const regionTexts = [];
+      vi.spyOn(window, 'fetch').mockImplementation(() => {
+        regionTexts.push(screen.queryAllByRole('status').map(region => region.textContent));
+        return new Promise(() => {});
+      });
+
+      renderAt('/plugins');
+
+      expect(regionTexts).toEqual([['']]);
+    });
+
+    it('reads the waiting once settled, before the first answer', async () => {
       vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
       renderAt('/plugins');
-      // Lets the brands and the categories of the filters answer
-      await flushAnswers();
+      const region = getRegion();
 
-      expect(statusText()).toBe(LOADING_TEXT);
+      await waitFor(() => expect(region.textContent).toBe(LOADING_TEXT));
+      expect(getRegion()).toBe(region);
+    });
+
+    it('never reads a waiting that ends before it settles, only the answer', async () => {
+      const regionTexts = [];
+      const observer = new MutationObserver(() => regionTexts.push(statusText()));
+      vi.spyOn(window, 'fetch').mockImplementation(() => {
+        observer.observe(getRegion(), { childList: true, characterData: true, subtree: true });
+        return Promise.resolve(jsonResponse({ body: { data: [PLUGIN], count: 1, numberPages: 1 } }));
+      });
+
+      renderAt('/plugins');
+      await waitPastLiveRegionSettling();
+      observer.disconnect();
+
+      expect(regionTexts).toEqual(['1 plugin found']);
+    });
+
+    it('reads the count of a list that the store holds once settled, after coming back to it', async () => {
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
+      await act(async () => { navigate(`/plugin/${PLUGIN._id}`); });
+      const regionTexts = [];
+      // The list reloads behind the scenes, without an answer
+      window.fetch.mockImplementation(() => {
+        regionTexts.push(statusText());
+        return new Promise(() => {});
+      });
+
+      await act(async () => { navigate(-1); });
+
+      expect(regionTexts).toEqual(['']);
+      await waitFor(() => expect(statusText()).toBe('1 plugin found'));
     });
 
     it('is hidden from the eye', async () => {
@@ -696,19 +750,26 @@ describe('PluginsPage', () => {
       ['the plural for several', 2, '2 plugins found'],
       ['the plugins of all the pages', 25, '25 plugins found']
     ])('reads %s', async (description, totalCount, expected) => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN], totalCount });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN], totalCount });
 
       expect(statusText()).toBe(expected);
     });
 
     it('reads the empty text when no plugin matches', async () => {
-      await renderPage({ url: '/plugins?brand=MDA' });
+      await renderSettledPage({ url: '/plugins?brand=MDA' });
 
       expect(statusText()).toBe(`${FILTERS_TITLE}. No plugin ticks every box. Remove a filter to widen the search.`);
     });
 
+    it('reads nothing when the first list fails to load, leaving the failure to the alert', async () => {
+      await renderSettledPage({ url: '/plugins', status: SERVER_ERROR_STATUS });
+
+      expect(screen.getByRole('alert').textContent).toContain(ERROR_TITLE);
+      expect(statusText()).toBe('');
+    });
+
     it('stays the same element through a search, and reads the waiting until an answer of the same count', async () => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
       const region = getRegion();
       let answerSearch;
       window.fetch.mockImplementation(() => new Promise((resolve) => {
@@ -718,7 +779,7 @@ describe('PluginsPage', () => {
       fireEvent.submit(fillSearch({ value: 'Gx' }));
       await flushAnswers();
 
-      expect(screen.getByText(LOADING_TEXT)).toBeDefined();
+      expect(countPlaceholderCards()).toBe(PAGE_SIZE);
       expect(getRegion()).toBe(region);
       expect(region.textContent).toBe(LOADING_TEXT);
 
@@ -732,7 +793,7 @@ describe('PluginsPage', () => {
     });
 
     it('moves from the count to the empty text with the search', async () => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
       window.fetch.mockImplementation(() => Promise.resolve(jsonResponse({
         body: { data: [], count: 0, numberPages: 0 }
       })));
@@ -747,7 +808,7 @@ describe('PluginsPage', () => {
       ['the network fails', () => Promise.reject(new TypeError('Failed to fetch'))],
       ['the API answers an error', () => Promise.resolve(jsonResponse({ status: SERVER_ERROR_STATUS }))]
     ])('leaves the failure to the alert when %s', async (description, answer) => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
       window.fetch.mockImplementation(answer);
 
       fireEvent.submit(fillSearch({ value: 'Gx' }));
@@ -758,7 +819,7 @@ describe('PluginsPage', () => {
     });
 
     it('reads the count again once a search answers after a failure', async () => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
       window.fetch.mockRejectedValueOnce(new TypeError('offline'));
       fireEvent.submit(fillSearch({ value: 'Gx' }));
       await flushAnswers();
@@ -770,7 +831,7 @@ describe('PluginsPage', () => {
     });
 
     it('leaves the focus on the search input', async () => {
-      await renderPage({ url: '/plugins', plugins: [PLUGIN] });
+      await renderSettledPage({ url: '/plugins', plugins: [PLUGIN] });
       const input = screen.getByRole('searchbox');
       input.focus();
 

@@ -16,10 +16,11 @@ import PedalboardDetails from './index';
 
 // Test utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 // Constants
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
-import { LIVE_REGION_SETTLE_DELAY_MS, LOADING_STATUS_TEXT } from './constants';
+import { LOADING_STATUS_TEXT } from './constants';
 
 const LOADER_TEXT = 'Loading...';
 const EMPTY_STATE_TEXT = 'No data available';
@@ -315,14 +316,6 @@ describe('the status region', () => {
     await waitFor(() => expect(region.textContent).toBe(LOADING_STATUS_TEXT));
   };
 
-  // Lets the region settle, so that a text it is due to read would be in it by then, inside act
-  // since the page renders again when it settles
-  const waitPastSettling = async () => {
-    await act(() => new Promise((resolve) => {
-      setTimeout(resolve, LIVE_REGION_SETTLE_DELAY_MS * 2);
-    }));
-  };
-
   it('is in the page, empty, when the request of the plugin starts', () => {
     const regionTexts = [];
     vi.spyOn(window, 'fetch').mockImplementation(() => {
@@ -409,7 +402,7 @@ describe('the status region', () => {
     const region = getStatusRegion();
 
     expect(await screen.findByText(EMPTY_STATE_TEXT)).toBeDefined();
-    await waitPastSettling();
+    await waitPastLiveRegionSettling();
     expect(region.textContent).toBe('');
   });
 
@@ -418,7 +411,7 @@ describe('the status region', () => {
     renderAt('/plugin');
     const region = getStatusRegion();
 
-    await waitPastSettling();
+    await waitPastLiveRegionSettling();
 
     expect(region.textContent).toBe('');
     expect(window.fetch).not.toHaveBeenCalled();
@@ -430,7 +423,7 @@ describe('the status region', () => {
     const region = getStatusRegion();
     answerById['2']();
     expect(await screen.findByText('https://plugin/2')).toBeDefined();
-    await waitPastSettling();
+    await waitPastLiveRegionSettling();
     expect(region.textContent).toBe('');
 
     await navigate({ router, url: '/plugin/3' });
@@ -448,7 +441,7 @@ describe('the status region', () => {
     const router = renderAt('/plugin/does-not-exist');
     const region = getStatusRegion();
     await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING });
-    await waitPastSettling();
+    await waitPastLiveRegionSettling();
     expect(getStatusRegion()).toBe(region);
     expect(region.textContent).toBe('');
 

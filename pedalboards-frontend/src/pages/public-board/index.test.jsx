@@ -1,10 +1,10 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen, within
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import {
-  MemoryRouter, Route, Routes, useLocation
+  MemoryRouter, Route, Routes, useLocation, useNavigate
 } from 'react-router';
 
 // Redux
@@ -18,11 +18,12 @@ import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { PEDALS_LABEL } from '../../components/signal-chain/constants';
 import { TITLE_TEXT as NOT_FOUND_TITLE } from '../not-found/constants';
 import {
-  LINK_FAILED_TEXT, LOAD_ERROR_TEXT, PEDALS_ERROR_TEXT
+  LINK_FAILED_TEXT, LOAD_ERROR_TEXT, LOADING_TEXT, PEDALS_ERROR_TEXT
 } from './constants';
 
 // Utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 const MEMBER = {
   id: 'member-1', email: 'sam@example.com', name: 'Sam', image: null, role: 'member'
@@ -101,11 +102,13 @@ const stubClipboard = (writeText) => {
 
 describe('PublicBoard', () => {
   let location;
+  let navigate;
   let store;
 
-  // Keeps the location shown for the assertions
+  // Keeps the location shown for the assertions, and the navigation for a test that changes it
   const LocationSpy = () => {
     location = useLocation();
+    navigate = useNavigate();
     return null;
   };
 
@@ -287,7 +290,10 @@ describe('PublicBoard', () => {
       vi.spyOn(window, 'fetch').mockReturnValue(new Promise(() => {}));
       await renderPage();
 
-      expect(screen.getByText('Loading the pedalboard').getAttribute('role')).toBe('status');
+      const loading = document.querySelector('.public-board-loading');
+      expect(loading.textContent).toBe(LOADING_TEXT);
+      // The status region of the page reads the waiting, not the text shown
+      expect(loading.getAttribute('role')).toBeNull();
       expect(screen.getByRole('heading', { level: 1 }).className).toBe('visually-hidden');
       expect(document.title).toBe('Shared pedalboard - Pedalboards');
     });
@@ -600,6 +606,122 @@ describe('PublicBoard', () => {
       expect(screen.queryByRole('button', { name: 'Hide this board' })).toBeNull();
       expect(screen.getByRole('link', { name: 'Report this board' })).toBeDefined();
       expect(sentRequests()).not.toContain('GET /api/admin/boards/k7mq2x9pa4re');
+    });
+  });
+
+  describe('its status region', () => {
+    // The region of the page, the first status of the document, before those of the board and of
+    // the toast
+    const getStatusRegion = () => screen.queryAllByRole('status')[0];
+
+    // A route of answerRoutes that answers a board only when the test gives it
+    const holdBoard = () => {
+      const answers = [];
+      return {
+        route: () => new Promise((resolve) => {
+          answers.push(resolve);
+        }),
+        give: board => answers.forEach(answer => answer(jsonResponse({ body: { data: board } })))
+      };
+    };
+
+    it('is in the page, empty, when the request of the board starts', async () => {
+      const regionTexts = [];
+      vi.spyOn(window, 'fetch').mockImplementation(() => {
+        regionTexts.push(getStatusRegion()?.textContent);
+        return new Promise(() => {});
+      });
+      await renderPage();
+
+      expect(regionTexts).toEqual(['']);
+    });
+
+    it('reads the waiting once settled, while the board is read', async () => {
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': holdBoard().route });
+      await renderPage();
+
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
+    });
+
+    it('reads nothing once the board has loaded, in the same region', async () => {
+      const rig = holdBoard();
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': rig.route });
+      await renderPage();
+      const region = getStatusRegion();
+      await waitFor(() => expect(region.textContent).toBe(LOADING_TEXT));
+
+      await act(async () => rig.give(RIG));
+
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Funky wah rig');
+      expect(getStatusRegion()).toBe(region);
+      expect(region.textContent).toBe('');
+    });
+
+    it('never reads a waiting that ends before it settles', async () => {
+      answerRoutes();
+      await renderPage();
+
+      await waitPastLiveRegionSettling();
+
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads nothing when the board fails to load, leaving the failure to the alert', async () => {
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'down' }, status: 503 }) });
+      await renderPage();
+
+      await waitPastLiveRegionSettling();
+
+      expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads the waiting while a missing board waits for the session', async () => {
+      answerRoutes({ 'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'not found' }, status: 404 }) });
+      await renderPage({ account: { status: ACCOUNT_STATUS.LOADING, member: null } });
+
+      await waitPastLiveRegionSettling();
+
+      expect(screen.queryByRole('heading', { name: NOT_FOUND_TITLE })).toBeNull();
+      expect(getStatusRegion().textContent).toBe(LOADING_TEXT);
+    });
+
+    it('reads the waiting again, in the same region, for another board of the author', async () => {
+      const phaseLead = holdBoard();
+      answerRoutes({ 'GET /api/boards/p3xq8m2ka7rt': phaseLead.route });
+      await renderPage();
+      await waitPastLiveRegionSettling();
+      const region = getStatusRegion();
+      expect(region.textContent).toBe('');
+
+      const panel = screen.getByRole('complementary', { name: 'Other boards by Léa' });
+      fireEvent.click(within(panel).getByRole('link', { name: 'Phase lead' }));
+
+      expect(getStatusRegion()).toBe(region);
+      expect(region.textContent).toBe(LOADING_TEXT);
+      await act(async () => phaseLead.give(PHASE_LEAD));
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Phase lead');
+      expect(region.textContent).toBe('');
+    });
+
+    it('stays in the page beside the missing page, for the board of the next slug', async () => {
+      const phaseLead = holdBoard();
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { msg: 'not found' }, status: 404 }),
+        'GET /api/boards/p3xq8m2ka7rt': phaseLead.route
+      });
+      await renderPage();
+      await waitPastLiveRegionSettling();
+      const region = getStatusRegion();
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(NOT_FOUND_TITLE);
+      expect(region.textContent).toBe('');
+
+      act(() => navigate('/b/p3xq8m2ka7rt'));
+
+      expect(getStatusRegion()).toBe(region);
+      expect(region.textContent).toBe(LOADING_TEXT);
+      await act(async () => phaseLead.give(PHASE_LEAD));
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Phase lead');
     });
   });
 });

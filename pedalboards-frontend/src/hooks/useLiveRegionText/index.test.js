@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import useLiveRegionText from '.';
 
 // Constants
-import { LIVE_REGION_SETTLE_DELAY_MS } from '../../constants';
+import { LIVE_REGION_SETTLE_DELAY_MS } from './constants';
 
 const TEXT = 'Loading the plugin';
 

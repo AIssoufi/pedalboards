@@ -13,7 +13,7 @@ import {
 import NotFound from '../not-found';
 
 // Hooks
-import useLiveRegionText from './hooks/useLiveRegionText';
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import useRelatedPlugins from './hooks/useRelatedPlugins';
 
 // Services

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 // Constants
-import { LIVE_REGION_SETTLE_DELAY_MS } from '../../constants';
+import { LIVE_REGION_SETTLE_DELAY_MS } from './constants';
 
 /**
  * Gives the text of a live region that mounts with the component: none while the region is new,

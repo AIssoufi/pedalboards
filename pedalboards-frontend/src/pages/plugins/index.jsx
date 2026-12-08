@@ -14,6 +14,7 @@ import CatalogueToolbar from './catalogue-toolbar';
 import FiltersSheet from './filters-sheet';
 
 // Hooks
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import useMediaQuery from './hooks/useMediaQuery';
 
 // Redux
@@ -87,8 +88,9 @@ const ignoreFailure = () => {};
  * reloads it behind the scenes, so that the browser restores the scroll position. A page change,
  * or an action of a panel, moves the focus to the top of the list. A visually hidden status region
  * reads the waiting, then the results or the empty state, to a screen reader, which skips the
- * placeholder cards: it stays in the page, since a region added with its text may never be
- * announced, while the placeholders or the panels replace the grid.
+ * placeholder cards. Since a region added with its text may never be announced, it enters the page
+ * empty, takes its first text once settled, and stays while the placeholders or the panels replace
+ * the grid.
  */
 const PluginsPage = () => {
   const dispatch = useDispatch();
@@ -116,6 +118,12 @@ const PluginsPage = () => {
   const hasEmptyState = isCountKnown && pluginCount === 0 && emptyKind !== null;
   // The pages of the last answer do not belong to a failed request
   const shownPageCount = hasFailed ? 0 : pageCount;
+  // The region enters the page empty, then reads the waiting of the first list or its results
+  const statusText = useLiveRegionText({
+    text: buildResultsStatus({
+      pluginCount, isLoading, hasFailed, emptyText: buildEmptyStatus(query)
+    })
+  });
 
   // The brands and the categories change only with the data of the API: the store loads them once
   useEffect(() => {
@@ -244,11 +252,7 @@ const PluginsPage = () => {
           onSubmit={handleSearchSubmit}
         />
       </section>
-      <p className="visually-hidden" role="status">
-        {buildResultsStatus({
-          pluginCount, isLoading, hasFailed, emptyText: buildEmptyStatus(query)
-        })}
-      </p>
+      <p className="visually-hidden" role="status">{statusText}</p>
       <div className="catalogue">
         {!isNarrowLayout && (
           <aside className="catalogue-filters-column" aria-label={FILTERS_REGION_LABEL}>{filters}</aside>
