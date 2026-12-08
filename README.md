@@ -9,6 +9,7 @@ browse them, tweak their controls and chain them into your own signal path.
 
 [![CI](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml)
 [![Commit messages](https://github.com/AIssoufi/pedalboards/actions/workflows/commit-messages.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/commit-messages.yml)
+[![Live check](https://github.com/AIssoufi/pedalboards/actions/workflows/live-check.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/live-check.yml)
 ![Node.js 26](https://img.shields.io/badge/node-26-339933?logo=node.js&logoColor=white)
 ![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
 ![Cloudflare](https://img.shields.io/badge/hosted%20on-Cloudflare-F38020?logo=cloudflare&logoColor=white)
@@ -87,7 +88,7 @@ flowchart LR
 | [`pedalboards-frontend`](pedalboards-frontend) | The web app where visitors browse the plugins ([README](pedalboards-frontend/README.md)) |
 | [`pedalboards-core-service`](pedalboards-core-service) | The REST API of the plugins ([README](pedalboards-core-service/README.md)) |
 | [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, for the owner signed in on the site ([README](pedalboards-cms/README.md)) |
-| [`tools`](tools) | The commit message checks and the dev server check |
+| [`tools`](tools) | The commit message checks, the dev server check and the live check of the site |
 | [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions), the [design handoffs](docs/design/README.md) and the [AI agent workflow](docs/ai-workflow/overview.md) |
 
 ## Run it locally
@@ -155,6 +156,10 @@ The [README of the API](pedalboards-core-service/README.md) lists every paramete
   run in the CI; [Conventional Commits](https://www.conventionalcommits.org/) with a
   `Refs: PEDAL-<n>` trailer link every commit to its issue. The rules are in
   [`CLAUDE.md`](CLAUDE.md).
+- **Watched every hour.** The
+  [live check](https://github.com/AIssoufi/pedalboards/actions/workflows/live-check.yml) requests
+  the pages of the live site and the routes of its API, so that an outage of Cloudflare Pages, of
+  the Worker or of D1 shows between two deploys: GitHub emails the owner when a run fails.
 
 ## Author
 

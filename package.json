@@ -21,9 +21,11 @@
     "start:cms": "pnpm --filter pedalboards-cms start",
     "start": "pnpm --workspace-root run --parallel --no-bail \"/^start:(core-service|frontend|cms)$/\"",
     "prepare": "husky",
-    "test": "pnpm test:commit-messages && pnpm test:dev-server-check && pnpm --filter pedalboards-core-service test && CI=true pnpm --filter pedalboards-frontend --filter pedalboards-cms test",
+    "test": "pnpm test:commit-messages && pnpm test:dev-server-check && pnpm test:live-check && pnpm --filter pedalboards-core-service test && CI=true pnpm --filter pedalboards-frontend --filter pedalboards-cms test",
     "test:commit-messages": "node --test \"tools/commit-messages/**/*.test.mjs\"",
     "test:dev-server-check": "node --test \"tools/dev-server-check/**/*.test.mjs\"",
+    "test:live-check": "node --test \"tools/live-check/**/*.test.mjs\"",
+    "check:live-site": "node tools/live-check/check-live-site.mjs",
     "build": "pnpm --filter pedalboards-frontend --filter pedalboards-cms build",
     "lint": "pnpm --filter pedalboards-frontend --filter pedalboards-cms --filter pedalboards-core-service --filter pedalboards-tools lint",
     "check:dev-server": "pnpm --filter pedalboards-frontend --filter pedalboards-cms check:dev-server"
