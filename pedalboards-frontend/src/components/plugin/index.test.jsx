@@ -14,6 +14,8 @@ import { UNNAMED_PLUGIN_TITLE } from '../../utils/plugin-title/constants';
 
 const SCREENSHOT_URL = 'http://example.com/screenshot';
 const THUMBNAIL_URL = 'http://example.com/thumbnail';
+const COPY_200_URL = 'http://example.com/api/screenshots/abgate-200w-01234567.webp';
+const COPY_400_URL = 'http://example.com/api/screenshots/abgate-261w-89abcdef.webp';
 
 /**
  * Renders the plugin card in a router.
@@ -212,6 +214,46 @@ describe('picture', () => {
     const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, isScreenshotLazy: true });
 
     expect(getPicture(container).getAttribute('loading')).toBe('lazy');
+  });
+
+  it('offers the copies of the screenshot for the width of the pedal, and keeps the size of the screenshot', () => {
+    const container = renderPlugin({
+      screenshotUrl: SCREENSHOT_URL,
+      screenshotCopies: [{ url: COPY_400_URL, width: 261 }, { url: COPY_200_URL, width: 200 }],
+      imageWidth: 261,
+      imageHeight: 430,
+      isScreenshotLazy: true
+    });
+
+    const picture = getPicture(container);
+    expect(picture.getAttribute('src')).toBe(COPY_200_URL);
+    expect(picture.getAttribute('srcset')).toBe(`${COPY_200_URL} 200w, ${COPY_400_URL} 261w`);
+    expect(picture.getAttribute('sizes')).toBe('116px');
+    expect(picture.getAttribute('width')).toBe('261');
+    expect(picture.getAttribute('height')).toBe('430');
+    expect(picture.getAttribute('loading')).toBe('lazy');
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', []],
+    ['not a list', 'copies'],
+    ['made of invalid copies', [{ url: '', width: 200 }, { url: COPY_200_URL, width: 0 }, null]]
+  ])('shows the screenshot itself when its copies are %s', (_case, screenshotCopies) => {
+    const container = renderPlugin({ screenshotUrl: SCREENSHOT_URL, screenshotCopies });
+
+    const picture = getPicture(container);
+    expect(picture.getAttribute('src')).toBe(SCREENSHOT_URL);
+    expect(picture.hasAttribute('srcset')).toBe(false);
+    expect(picture.hasAttribute('sizes')).toBe(false);
+  });
+
+  it('ignores the copies of a missing screenshot and shows the thumbnail', () => {
+    const container = renderPlugin({ thumbnailUrl: THUMBNAIL_URL, screenshotCopies: [{ url: COPY_200_URL, width: 200 }] });
+
+    const picture = getPicture(container);
+    expect(picture.getAttribute('src')).toBe(THUMBNAIL_URL);
+    expect(picture.hasAttribute('srcset')).toBe(false);
   });
 });
 
