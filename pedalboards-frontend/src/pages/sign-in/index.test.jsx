@@ -13,12 +13,16 @@ import setupStore from '../../redux/store';
 
 // Utils
 import { jsonResponse } from '../../test-utils/fetch';
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 import { leaveForAdmin } from '../../utils/sign-in-link';
 
 vi.mock('../../utils/sign-in-link', async importOriginal => ({ ...await importOriginal(), leaveForAdmin: vi.fn() }));
 
 const SIGNED_OUT = { status: 'signedOut', member: null };
 const LEA = { name: 'Léa Martin', email: 'lea@example.com', role: 'member' };
+// A page of the admin, which sends a member here to sign in, then takes them back
+const ADMIN_PAGE = 'http://localhost:3002/plugins/abgate/edit';
+const ADMIN_SIGN_IN_URL = `/signin?next=${encodeURIComponent(ADMIN_PAGE)}`;
 
 /**
  * Renders the page in a router and a store, beside the page it may go back to.
@@ -64,6 +68,8 @@ const requestLink = async (email) => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  // A mock of vi.mock keeps its calls through restoreAllMocks
+  leaveForAdmin.mockClear();
 });
 
 it('names the tab, and tells what an account gives beside the card', () => {
@@ -104,16 +110,54 @@ it.each([
   expect(screen.getByText('Other page')).toBeDefined();
 });
 
-it('sends a visitor already signed in back to the admin page that sent them', () => {
-  const adminPage = 'http://localhost:3002/plugins/abgate/edit';
+it('sends a visitor already signed in back to the admin page that sent them', async () => {
+  const router = renderPage({ url: ADMIN_SIGN_IN_URL, account: { status: 'signedIn', member: LEA } });
 
-  const router = renderPage({
-    url: `/signin?next=${encodeURIComponent(adminPage)}`, account: { status: 'signedIn', member: LEA }
-  });
-
-  expect(leaveForAdmin).toHaveBeenCalledWith(adminPage);
-  expect(screen.getByRole('status').textContent).toBe('Opening the admin…');
+  expect(leaveForAdmin).toHaveBeenCalledWith(ADMIN_PAGE);
   expect(router.state.location.pathname).toBe('/signin');
+  expect(screen.getByText('Opening the admin…').getAttribute('role')).toBeNull();
+  // The region enters the page empty, even with the session already known, then reads the leaving
+  const region = screen.getByRole('status');
+  expect(region.textContent).toBe('');
+
+  await waitPastLiveRegionSettling();
+
+  expect(screen.getByRole('status')).toBe(region);
+  expect(region.textContent).toBe('Opening the admin…');
+});
+
+it('reads the leaving for the admin in the region it kept from its arrival, once the session is read', async () => {
+  let answerSession;
+  vi.spyOn(window, 'fetch').mockReturnValueOnce(new Promise((resolve) => { answerSession = resolve; }));
+  renderPage({ url: ADMIN_SIGN_IN_URL, account: { status: 'unknown', member: null } });
+
+  const region = screen.getByRole('status');
+  expect(region.textContent).toBe('');
+  await waitPastLiveRegionSettling();
+  expect(region.textContent).toBe('');
+  expect(getEmailField()).toBeDefined();
+  expect(leaveForAdmin).not.toHaveBeenCalled();
+
+  await act(async () => answerSession(jsonResponse({ body: { user: { ...LEA, status: 'active' }, session: {} } })));
+
+  expect(leaveForAdmin).toHaveBeenCalledWith(ADMIN_PAGE);
+  expect(screen.getByRole('status')).toBe(region);
+  expect(region.textContent).toBe('Opening the admin…');
+  expect(screen.queryByRole('textbox', { name: 'Email' })).toBeNull();
+});
+
+it.each([
+  ['a visitor signed out', SIGNED_OUT],
+  ['a visitor whose session says nothing', { status: 'unknown', member: null }]
+])('keeps its region silent for %s whom the admin sent', async (description, account) => {
+  answerFetches({ body: null });
+  renderPage({ url: ADMIN_SIGN_IN_URL, account });
+
+  await waitPastLiveRegionSettling();
+
+  expect(screen.getByRole('status').textContent).toBe('');
+  expect(getEmailField()).toBeDefined();
+  expect(leaveForAdmin).not.toHaveBeenCalled();
 });
 
 it('sends the link, then says where it went, and goes back to the form to change it', async () => {

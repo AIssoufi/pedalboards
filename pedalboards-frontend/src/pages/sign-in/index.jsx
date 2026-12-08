@@ -10,6 +10,7 @@ import SignInForm from './sign-in-form';
 
 // Hooks
 import useSignIn from './hooks/useSignIn';
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import useTurnstile from '../../hooks/useTurnstile';
 
 // Redux
@@ -49,7 +50,9 @@ const TURNSTILE_SITE_KEY = Env.get('turnstile_site_key') ?? '';
  * link by email, which also creates the account. Once signed in, the visitor goes back to the
  * page of its `next` parameter, the catalogue without one; a visitor already signed in goes
  * there at once. It shows the message of a sign-in that failed, which the API names in its
- * `error` parameter. Must be rendered inside a router and inside the Redux store.
+ * `error` parameter. A visually hidden status region, which enters the page empty and stays there,
+ * reads the leaving for the admin once the session is read. Must be rendered inside a router and
+ * inside the Redux store.
  */
 const SignIn = () => {
   const dispatch = useDispatch();
@@ -78,7 +81,12 @@ const SignIn = () => {
 
   const isSignedIn = status === ACCOUNT_STATUS.SIGNED_IN;
   // The admin sends the owner and the authors here, then takes them back once signed in
-  const isLeavingForAdmin = isSignedIn && isAdminAddress(nextPath);
+  const isNextOnAdmin = isAdminAddress(nextPath);
+  const isLeavingForAdmin = isSignedIn && isNextOnAdmin;
+  const isGoingBackOnSite = isSignedIn && !isNextOnAdmin;
+  // The session is often read after the page arrives: the region enters the page empty, then
+  // reads the leaving, even for a session the store already holds
+  const statusText = useLiveRegionText({ text: isLeavingForAdmin ? LEAVING_FOR_ADMIN_TEXT : '' });
 
   useEffect(() => {
     if (status === ACCOUNT_STATUS.UNKNOWN) dispatch(loadAccount());
@@ -93,10 +101,14 @@ const SignIn = () => {
     changeEmail();
   };
 
-  if (isLeavingForAdmin) return <p role="status">{LEAVING_FOR_ADMIN_TEXT}</p>;
-  if (isSignedIn) return <Navigate to={nextPath} replace />;
+  if (isGoingBackOnSite) return <Navigate to={nextPath} replace />;
 
-  return (
+  /**
+   * Renders the page of a visitor who signs in: what an account gives, then the card.
+   *
+   * @returns {JSX.Element} The page.
+   */
+  const renderPage = () => (
     <div className="sign-in-page">
       <title>{PAGE_TITLE}</title>
       <meta name="robots" content="noindex" />
@@ -154,6 +166,15 @@ const SignIn = () => {
         <div ref={containerRef} className="sign-in-turnstile" />
       </div>
     </div>
+  );
+
+  // The region stays in the page from its arrival, so that the leaving for the admin changes the
+  // text of a region already there rather than one born with its text
+  return (
+    <>
+      <p className="visually-hidden" role="status">{statusText}</p>
+      {isLeavingForAdmin ? <p>{LEAVING_FOR_ADMIN_TEXT}</p> : renderPage()}
+    </>
   );
 };
 
