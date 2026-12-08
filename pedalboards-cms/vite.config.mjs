@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { deprecations } from 'sass';
 
 // Port of the development server, the one the README and the root `start` script give the admin
 const DEV_SERVER_PORT = 3002;
@@ -23,6 +24,14 @@ const SHARED_FILES = [
 ];
 // The shared script that the <head> of the page loads
 const THEME_SCRIPT_PATH = '/theme-init.js';
+// Status of a deprecation that the installed Sass reports, rather than a future or obsolete one
+const ACTIVE_DEPRECATION_STATUS = 'active';
+// Every deprecation that Sass reports fails the build and the dev server rather than printing a
+// warning, which would hide the next ones (PEDAL-55), as in the site. An update of Sass that
+// deprecates a feature of the styles thus fails in its own pull request
+const FATAL_SASS_DEPRECATIONS = Object.values(deprecations)
+  .filter(({ status }) => status === ACTIVE_DEPRECATION_STATUS)
+  .map(({ id }) => id);
 
 /**
  * Reads a shared file of the site.
@@ -73,6 +82,9 @@ export default defineConfig({
     // Fails when the port is taken rather than moving to the next one, the port of another app
     strictPort: true,
     proxy: { [API_PATH]: LOCAL_API_ORIGIN }
+  },
+  css: {
+    preprocessorOptions: { scss: { fatalDeprecations: FATAL_SASS_DEPRECATIONS } }
   },
   build: {
     outDir: BUILD_FOLDER,
