@@ -7,6 +7,7 @@ import {
 	deleteSubmissionImages,
 	findPluginImage,
 	findPluginImageCopy,
+	keepPluginImageCopies,
 	savePluginImage,
 	savePluginImageCopies,
 	saveSubmissionImage,
@@ -16,7 +17,8 @@ import {
 	toImageCopyUrl,
 	toImageKey,
 	toImageUrl,
-	toSubmissionImageKey
+	toSubmissionImageKey,
+	toUploadedImageColumns
 } from './images.js';
 
 const { IMAGES: images } = env;
@@ -248,5 +250,52 @@ describe('deleteSubmissionImages', () => {
 	it('does nothing without a key', async () => {
 		await expect(deleteSubmissionImages({ images, keys: [null] })).resolves.toBeUndefined();
 		await expect(deleteSubmissionImages({ images, keys: [] })).resolves.toBeUndefined();
+	});
+});
+
+describe('toUploadedImageColumns', () => {
+	it('gives the image and each copy one version, with the width of each copy', () => {
+		const copies = [{ slot: 200, width: 200 }, { slot: 400, width: 261 }];
+
+		expect(toUploadedImageColumns({ origin: 'http://localhost:8080', id: 'gate', copies, version: 7 })).toEqual({
+			screenshotUrl: 'http://localhost:8080/api/images/gate?v=7',
+			screenshotCopies: [
+				{ url: 'http://localhost:8080/api/images/gate/copies/200?v=7', width: 200 },
+				{ url: 'http://localhost:8080/api/images/gate/copies/400?v=7', width: 261 }
+			]
+		});
+	});
+
+	it('gives no copies to an image without, and the time as its version by default', () => {
+		const { screenshotUrl, screenshotCopies } = toUploadedImageColumns({ origin: 'http://localhost:8080', id: 'gate', copies: [] });
+
+		expect(screenshotUrl).toMatch(/^http:\/\/localhost:8080\/api\/images\/gate\?v=\d+$/);
+		expect(screenshotCopies).toEqual([]);
+	});
+});
+
+describe('keepPluginImageCopies', () => {
+	it('puts the former copies back, and removes the new copy of a slot that had none', async () => {
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY] });
+		const putBack = await keepPluginImageCopies({ images, id: ID });
+		const newSmall = { slot: 200, width: 150, file: toImageCopyFile({ width: 150, size: 40 }) };
+		await savePluginImageCopies({ images, id: ID, copies: [newSmall, LARGE_COPY] });
+
+		await putBack();
+
+		const small = await findPluginImageCopy({ images, id: ID, slot: 200 });
+		expect(small.size).toBe(SMALL_COPY.file.size);
+		expect(small.httpMetadata.contentType).toBe('image/webp');
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
+	});
+
+	it('leaves no copy for an image that had none', async () => {
+		const putBack = await keepPluginImageCopies({ images, id: ID });
+		await savePluginImageCopies({ images, id: ID, copies: [SMALL_COPY, LARGE_COPY] });
+
+		await putBack();
+
+		expect(await findPluginImageCopy({ images, id: ID, slot: 200 })).toBeNull();
+		expect(await findPluginImageCopy({ images, id: ID, slot: 400 })).toBeNull();
 	});
 });

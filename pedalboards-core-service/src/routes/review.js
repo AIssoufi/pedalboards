@@ -1,8 +1,9 @@
 // Routes of the review of the proposals, under `/api/admin/submissions` (#298). The admin router
 // mounts them behind the checks of the owner. Approving a proposal puts its picture under the
 // plugin first, then writes the plugin, the proposal, the role of the author and the log in one
-// batch; a failed batch puts the former picture back (decision 0017). The author gets the decision
-// by email (#299).
+// batch; a failed batch puts the former picture back (decision 0017). The resized copies of the
+// picture, which the browser of the admin makes when approving, go with it (#387, decision 0021).
+// The author gets the decision by email (#299).
 import { Buffer } from 'node:buffer';
 
 import express, { Router } from 'express';
@@ -26,7 +27,11 @@ import {
 } from '../db/review.js';
 import { createNotifier, toDecisionEmail } from '../email.js';
 import { ConflictError } from '../errors.js';
-import { deleteSubmissionImages, toImageKey, toImageUrl } from '../storage/images.js';
+import {
+	deleteSubmissionImages, keepPluginImageCopies, savePluginImageCopies, toImageKey, toUploadedImageColumns
+} from '../storage/images.js';
+import { readImageCopies } from '../utils/image-copies.js';
+import { parseMultipartForm } from '../utils/multipart.js';
 import { toReviewChecks } from '../utils/review-checks.js';
 import { readDecision, readQueueStatus } from '../utils/review-input.js';
 
@@ -115,18 +120,22 @@ const toReviewItems = async ({ db, images, submissions }) => {
 };
 
 /**
- * Puts the picture of a proposal under its plugin, before the approval writes the plugin, and
- * gives what undoes it: the former picture comes back, or the copy goes.
+ * Puts the picture of a proposal and its resized copies under its plugin, before the approval
+ * writes the plugin, and gives what undoes it: the former picture and copies come back, or the
+ * new ones go.
  *
  * @param {Object} params
  * @param {R2Bucket} params.images - Bucket of the images.
  * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal approved.
  * @param {string} params.publicOrigin - Origin of the image addresses.
- * @returns {Promise<{ screenshotUrl?: string, undo: () => Promise<void> }>} The address of the
- *   public picture, none when the proposal keeps the former one, and its undo.
+ * @param {import('../utils/image-copies.js').ImageCopy[]} [params.copies=[]] - Copies of the picture,
+ *   which the browser of the admin made.
+ * @returns {Promise<{ screenshotUrl?: string, screenshotCopies?: Array<{ url: string, width: number }>,
+ *   undo: () => Promise<void> }>} The addresses of the public picture and of its copies, none when
+ *   the proposal keeps the former picture, and its undo.
  * @throws {ConflictError} When the proposed picture is gone from the bucket.
  */
-const publishImage = async ({ images, submission, publicOrigin }) => {
+const publishImage = async ({ images, submission, publicOrigin, copies = [] }) => {
 	if (!submission.hasImage) {
 		return { undo: async () => {} };
 	}
@@ -134,14 +143,20 @@ const publishImage = async ({ images, submission, publicOrigin }) => {
 	if (!proposed) {
 		throw new ConflictError(`The picture of the proposal ${submission.id} is missing`, { reply: MESSAGES.submissionImageMissing });
 	}
-	const publicKey = toImageKey(submission.pluginId);
+	const id = submission.pluginId;
+	const publicKey = toImageKey(id);
 	const former = await images.get(publicKey);
 	const formerBytes = former && await former.arrayBuffer();
+	const putFormerCopiesBack = await keepPluginImageCopies({ images, id });
 	await images.put(publicKey, await proposed.arrayBuffer(), { httpMetadata: proposed.httpMetadata });
-	const undo = former
-		? () => images.put(publicKey, formerBytes, { httpMetadata: former.httpMetadata })
-		: () => images.delete(publicKey);
-	return { screenshotUrl: toImageUrl({ origin: publicOrigin, id: submission.pluginId, version: Date.now() }), undo };
+	await savePluginImageCopies({ images, id, copies });
+	const undo = async () => {
+		await (former
+			? images.put(publicKey, formerBytes, { httpMetadata: former.httpMetadata })
+			: images.delete(publicKey));
+		await putFormerCopiesBack();
+	};
+	return { ...toUploadedImageColumns({ origin: publicOrigin, id, copies }), undo };
 };
 
 /**
@@ -154,19 +169,20 @@ const publishImage = async ({ images, submission, publicOrigin }) => {
  * @param {import('../db/review.js').ReviewedSubmission} params.submission - The proposal.
  * @param {string} params.actorId - Id of the owner.
  * @param {string} params.publicOrigin - Origin of the image addresses.
+ * @param {import('../utils/image-copies.js').ImageCopy[]} [params.copies] - Copies of the picture.
  * @returns {Promise<string>} One of DECISION_OUTCOMES.
  * @throws {ConflictError} When a plugin already holds the id of a new one, or the picture is gone.
  */
-const approveWithImage = async ({ db, images, submission, actorId, publicOrigin }) => {
+const approveWithImage = async ({ db, images, submission, actorId, publicOrigin, copies }) => {
 	// Checked before the picture moves, so that it never replaces the picture of another plugin
 	const isNew = submission.kind === SUBMISSION_KINDS.new;
 	if (isNew && await findPluginById({ db, id: submission.pluginId })) {
 		return DECISION_OUTCOMES.pluginTaken;
 	}
-	const { screenshotUrl, undo } = await publishImage({ images, submission, publicOrigin });
+	const { screenshotUrl, screenshotCopies, undo } = await publishImage({ images, submission, publicOrigin, copies });
 	let outcome;
 	try {
-		outcome = await approveSubmission({ db, submission, screenshotUrl, actorId });
+		outcome = await approveSubmission({ db, submission, screenshotUrl, screenshotCopies, actorId });
 	} catch (error) {
 		await undo();
 		throw error;
@@ -296,7 +312,8 @@ export const createReviewRouter = ({
 		res.send(Buffer.from(await image.arrayBuffer()));
 	});
 
-	router.post(DECISION_PATH, express.json({ limit: MAX_DECISION_BODY }), async (req, res) => {
+	// A JSON body, or a multipart form when an approval sends the copies of the picture
+	router.post(DECISION_PATH, parseMultipartForm, express.json({ limit: MAX_DECISION_BODY }), async (req, res) => {
 		const { submissionId } = req.params;
 		const { decision, note, updatedAt } = readDecision(req.body);
 		const submission = await findReviewedSubmission({ db, id: submissionId });
@@ -313,9 +330,11 @@ export const createReviewRouter = ({
 		if (submission.author.status === ACCOUNT_STATUSES.suspended) {
 			throw new ConflictError(`The author of ${submissionId} is suspended`, { reply: MESSAGES.authorSuspended });
 		}
+		const isApproval = decision === DECISIONS.approve;
+		const copies = await readImageCopies({ files: req.files, hasImage: isApproval && submission.hasImage });
 		const actorId = res.locals.member.id;
-		const outcome = decision === DECISIONS.approve
-			? await approveWithImage({ db, images, submission, actorId, publicOrigin })
+		const outcome = isApproval
+			? await approveWithImage({ db, images, submission, actorId, publicOrigin, copies })
 			: await answerSubmission({ db, submission, decision, status: DECISION_STATUSES[decision], note, actorId });
 		if (outcome !== DECISION_OUTCOMES.decided) {
 			throw new ConflictError(`The decision on ${submissionId} met a change: ${outcome}`, { reply: CONFLICT_REPLIES[outcome] });

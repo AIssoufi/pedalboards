@@ -256,17 +256,19 @@ const prepareStatusChange = ({ db, submission, status, note, dropsImage = false,
 /**
  * Prepares the write of the plugin of an approved proposal: the new plugin, credited to the author,
  * or the changes to their plugin, which applies only while the plugin is still theirs. A proposed
- * picture comes without resized copies, so it drops those of the former image.
+ * picture replaces the copies of the former image with its own, or with none.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
  * @param {ReviewedSubmission} params.submission - The proposal.
  * @param {string | undefined} params.screenshotUrl - Address of its picture once public, if it has one.
+ * @param {Array<{ url: string, width: number }>} [params.screenshotCopies] - Copies of that picture;
+ *   none by default.
  * @returns {D1PreparedStatement} The insert or the update.
  */
-const preparePluginWrite = ({ db, submission, screenshotUrl }) => {
-	const screenshotCopies = screenshotUrl === undefined ? undefined : [];
-	const columnValues = toColumnValues({ ...submission.fields, screenshotUrl, screenshotCopies });
+const preparePluginWrite = ({ db, submission, screenshotUrl, screenshotCopies = [] }) => {
+	const pictureCopies = screenshotUrl === undefined ? undefined : screenshotCopies;
+	const columnValues = toColumnValues({ ...submission.fields, screenshotUrl, screenshotCopies: pictureCopies });
 	const values = columnValues.map(([, value]) => value);
 	if (submission.kind === SUBMISSION_KINDS.new) {
 		const columns = ['id', ...columnValues.map(([column]) => column), 'memberId'];
@@ -365,12 +367,16 @@ export const answerSubmission = ({ db, submission, decision, status, note, actor
  * @param {D1Database} params.db - Database of the plugins and the accounts.
  * @param {ReviewedSubmission} params.submission - The proposal, as the owner reviewed it.
  * @param {string | undefined} params.screenshotUrl - Address of the public picture, if it has one.
+ * @param {Array<{ url: string, width: number }>} [params.screenshotCopies] - Its resized copies;
+ *   none by default.
  * @param {string} params.actorId - Id of the owner.
  * @param {Date} [params.now] - Time of the decision; now by default.
  * @returns {Promise<string>} One of DECISION_OUTCOMES: decided, or the change made in between.
  * @throws {DatabaseError} When D1 fails.
  */
-export const approveSubmission = ({ db, submission, screenshotUrl, actorId, now = new Date() }) => {
+export const approveSubmission = ({
+	db, submission, screenshotUrl, screenshotCopies, actorId, now = new Date()
+}) => {
 	const memberId = submission.author.id;
 	const change = { actorId, memberId, submissionId: submission.id, pluginId: submission.pluginId };
 	return runDecision({
@@ -379,7 +385,7 @@ export const approveSubmission = ({ db, submission, screenshotUrl, actorId, now 
 		statements: [
 			prepareStatusChange({ db, submission, status: SUBMISSION_STATUSES.approved, note: null, dropsImage: true, now }),
 			prepareGuardedLogEntry({ db, change: { ...change, action: LOG_ACTIONS.approve }, now }),
-			preparePluginWrite({ db, submission, screenshotUrl }),
+			preparePluginWrite({ db, submission, screenshotUrl, screenshotCopies }),
 			preparePluginWriteGuard({ db, id: submission.id }),
 			prepareMemberLogEntry({
 				db, change: { ...change, action: LOG_ACTIONS.makeAuthor }, condition: 'role = ?', values: [ROLES.member], now

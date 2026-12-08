@@ -8,14 +8,14 @@ import {
 	ADMIN_ORIGIN, signInByLink, toTestAuthSettings, toTestEmail
 } from '../../test/accounts.js';
 import { callServer } from '../../test/call-server.js';
-import { toImageFile } from '../../test/images.js';
+import { toImageCopyFile, toImageFile } from '../../test/images.js';
 import { MESSAGES, ROLES } from '../constants.js';
 import { listMemberLog } from '../db/admin-log.js';
 import { insertPlugin } from '../db/plugin-writes.js';
 import { findPluginById } from '../db/plugins.js';
 import { createSubmission } from '../db/submissions.js';
 import {
-	findPluginImage, saveSubmissionImage, toImageKey, toSubmissionImageKey
+	findPluginImage, findPluginImageCopy, saveSubmissionImage, toImageCopyKey, toImageKey, toSubmissionImageKey
 } from '../storage/images.js';
 import { createWorkerApp } from '../worker-app.js';
 import { toProposedPluginName } from './review.js';
@@ -159,14 +159,16 @@ const propose = async ({ id, authorId, kind, pluginId, fields, image = null, now
  * @param {string} params.path - Path and query under /api.
  * @param {string} [params.method] - HTTP method, GET by default.
  * @param {unknown} [params.json] - Body, sent as JSON.
+ * @param {FormData} [params.form] - Body, sent as a multipart form in place of JSON.
  * @param {Record<string, string>} [params.headers] - Headers, those of the owner by default.
  * @returns {Promise<{ status: number, headers: Headers, body: any }>} The answer.
  */
-const callApi = async ({ path, method = 'GET', json, headers = OWNER }) => {
+const callApi = async ({ path, method = 'GET', json, form, headers = OWNER }) => {
 	const response = await callServer({
 		port: REVIEW_SERVER_PORT,
 		path,
 		method,
+		form,
 		body: json === undefined ? undefined : JSON.stringify(json),
 		contentType: 'application/json',
 		headers
@@ -190,6 +192,24 @@ const decide = async ({ id, decision, updatedAt, headers }) => {
 	return callApi({
 		path: `/admin/submissions/${id}/decision`, method: 'POST', json: { ...decision, updatedAt: updatedAt ?? row?.updatedAt }, headers
 	});
+};
+
+/**
+ * Sends a decision on a proposal as the admin does when it approves a picture: a multipart form
+ * with the copies that the browser made of it.
+ *
+ * @param {Object} params
+ * @param {string} params.id - Id of the proposal.
+ * @param {Record<string, string>} params.decision - The decision and its note.
+ * @param {Record<string, File>} params.copies - The copies, by the name of their field.
+ * @returns {Promise<{ status: number, body: any }>} The answer.
+ */
+const decideWithCopies = async ({ id, decision, copies }) => {
+	const row = await db.prepare('SELECT updatedAt FROM submissions WHERE id = ?').bind(id).first();
+	const form = new FormData();
+	Object.entries({ ...decision, updatedAt: row.updatedAt }).forEach(([name, value]) => form.append(name, value));
+	Object.entries(copies).forEach(([name, file]) => form.append(name, file));
+	return callApi({ path: `/admin/submissions/${id}/decision`, method: 'POST', form });
 };
 
 /**
@@ -262,7 +282,8 @@ afterEach(async () => {
 	await db.prepare('DELETE FROM plugins WHERE id IN (?, ?)').bind(LEA_PLUGIN.id, NEW_PLUGIN_ID).run();
 	await db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(LEA.id, TOM.id).run();
 	await images.delete([
-		toImageKey(LEA_PLUGIN.id), toImageKey(NEW_PLUGIN_ID), toSubmissionImageKey(NEW_ID), toSubmissionImageKey(UPDATE_ID)
+		toImageKey(LEA_PLUGIN.id), toImageKey(NEW_PLUGIN_ID), toSubmissionImageKey(NEW_ID), toSubmissionImageKey(UPDATE_ID),
+		...[LEA_PLUGIN.id, NEW_PLUGIN_ID].flatMap(id => [200, 400].map(slot => toImageCopyKey({ imageKey: toImageKey(id), slot })))
 	]);
 });
 
@@ -577,6 +598,97 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(await readSubmission(UPDATE_ID)).toMatchObject({ status: 'pending' });
 		expect(await readBytes(toSubmissionImageKey(UPDATE_ID))).not.toBeNull();
 		expect(await readActions(LEA.id)).toEqual([]);
+	});
+
+	it('approves a new plugin with the copies of its picture, under the version of the picture', async () => {
+		const small = toImageCopyFile({ width: 200 });
+		const large = toImageCopyFile({ width: 400, size: 90 });
+
+		const { status } = await decideWithCopies({
+			id: NEW_ID, decision: { decision: 'approve' }, copies: { imageCopy200: small, imageCopy400: large }
+		});
+
+		expect(status).toBe(200);
+		const plugin = await findPluginById({ db, id: NEW_PLUGIN_ID });
+		const version = new URL(plugin.screenshotUrl).searchParams.get('v');
+		expect(plugin.screenshotCopies).toEqual([
+			{ url: `https://pedalboards.issoufi.fr/api/images/${NEW_PLUGIN_ID}/copies/200?v=${version}`, width: 200 },
+			{ url: `https://pedalboards.issoufi.fr/api/images/${NEW_PLUGIN_ID}/copies/400?v=${version}`, width: 400 }
+		]);
+		const largeCopy = await findPluginImageCopy({ images, id: NEW_PLUGIN_ID, slot: 400 });
+		expect(largeCopy.httpMetadata.contentType).toBe('image/webp');
+		expect(largeCopy.size).toBe(large.size);
+		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'approved', imageKey: null });
+	});
+
+	it('replaces the copies of the former picture with those of the approved one', async () => {
+		await images.put(toImageCopyKey({ imageKey: toImageKey(LEA_PLUGIN.id), slot: 400 }), new Uint8Array(12));
+		const picture = toImageFile({ type: 'image/png', size: 100 });
+		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
+		await propose({
+			id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: {}, image: picture, now: FIRST_DATE
+		});
+
+		const { status } = await decideWithCopies({
+			id: UPDATE_ID, decision: { decision: 'approve' }, copies: { imageCopy200: toImageCopyFile({ width: 150 }) }
+		});
+
+		expect(status).toBe(200);
+		const plugin = await findPluginById({ db, id: LEA_PLUGIN.id });
+		expect(plugin.screenshotCopies).toEqual([{ url: expect.stringContaining(`/api/images/${LEA_PLUGIN.id}/copies/200?v=`), width: 150 }]);
+		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 200 })).not.toBeNull();
+		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 400 })).toBeNull();
+	});
+
+	it('puts the former copies back when the approval meets a change', async () => {
+		const formerCopyKey = toImageCopyKey({ imageKey: toImageKey(LEA_PLUGIN.id), slot: 200 });
+		await images.put(formerCopyKey, new Uint8Array(12), { httpMetadata: { contentType: 'image/webp' } });
+		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
+		await propose({
+			id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: {}, image: toImageFile({ size: 100 }), now: FIRST_DATE
+		});
+		await db.prepare('UPDATE plugins SET memberId = ? WHERE id = ?').bind(TOM.id, LEA_PLUGIN.id).run();
+
+		const { status } = await decideWithCopies({
+			id: UPDATE_ID,
+			decision: { decision: 'approve' },
+			copies: { imageCopy200: toImageCopyFile({ width: 200 }), imageCopy400: toImageCopyFile({ width: 300 }) }
+		});
+
+		expect(status).toBe(409);
+		expect(await readBytes(formerCopyKey)).toEqual(new Uint8Array(12));
+		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 400 })).toBeNull();
+		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
+		expect((await findPluginById({ db, id: LEA_PLUGIN.id })).screenshotCopies).toEqual(LEA_PLUGIN.screenshotCopies);
+	});
+
+	it.each([
+		['copies of a proposal without a picture', UPDATE_ID, { decision: 'approve' }],
+		['copies with a request for changes', NEW_ID, { decision: 'ask_changes', note: 'Add the Tone control.' }],
+		['copies with a rejection', NEW_ID, { decision: 'reject', note: 'No.' }]
+	])('answers 400 to %s, and decides nothing', async (_case, id, decision) => {
+		const { status, body } = await decideWithCopies({ id, decision, copies: { imageCopy200: toImageCopyFile() } });
+
+		expect(status).toBe(400);
+		expect(body).toEqual({ msg: MESSAGES.invalidInput });
+		expect(await readSubmission(id)).toMatchObject({ status: 'pending' });
+	});
+
+	it('answers 400 to a copy that is not a WebP image of its slot, and decides nothing', async () => {
+		const { status } = await decideWithCopies({
+			id: NEW_ID, decision: { decision: 'approve' }, copies: { imageCopy200: toImageCopyFile({ width: 400 }) }
+		});
+
+		expect(status).toBe(400);
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
+		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'pending' });
+	});
+
+	it('takes a decision sent as a multipart form without copies', async () => {
+		const { status } = await decideWithCopies({ id: NEW_ID, decision: { decision: 'reject', note: 'No.' }, copies: {} });
+
+		expect(status).toBe(200);
+		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'rejected', note: 'No.' });
 	});
 
 	it('refuses a new plugin whose picture is gone from the bucket', async () => {

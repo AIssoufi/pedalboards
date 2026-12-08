@@ -10,7 +10,7 @@ import { findPluginById } from '../db/plugins.js';
 import { createNotifier } from '../email.js';
 import { ConflictError, InvalidInputError } from '../errors.js';
 import {
-	savePluginImage, savePluginImageCopies, setPluginImageAside, toImageCopyUrl, toImageUrl
+	savePluginImage, savePluginImageCopies, setPluginImageAside, toUploadedImageColumns
 } from '../storage/images.js';
 import { readImageCopies } from '../utils/image-copies.js';
 import { parseMultipartForm } from '../utils/multipart.js';
@@ -29,24 +29,8 @@ import { createReviewRouter } from './review.js';
  */
 const readUploadedImage = async (files) => {
 	const image = readPluginImage(files.image);
-	return { image, copies: await readImageCopies({ files, image }) };
+	return { image, copies: await readImageCopies({ files, hasImage: Boolean(image) }) };
 };
-
-/**
- * Gives the addresses of an image uploaded for a plugin and of its copies, under one version.
- *
- * @param {Object} params
- * @param {string} params.origin - Origin of the addresses, the one of the public site.
- * @param {string} params.id - Id of the plugin.
- * @param {import('../utils/image-copies.js').ImageCopy[]} params.copies - Copies of the image.
- * @param {number} [params.version] - Version of the image, the time of the upload by default.
- * @returns {{ screenshotUrl: string, screenshotCopies: Array<{ url: string, width: number }> }}
- *   The columns of the plugin that hold them.
- */
-const toUploadedImageColumns = ({ origin, id, copies, version = Date.now() }) => ({
-	screenshotUrl: toImageUrl({ origin, id, version }),
-	screenshotCopies: copies.map(({ slot, width }) => ({ url: toImageCopyUrl({ origin, id, slot, version }), width }))
-});
 
 /**
  * Builds the router of the admin routes, under `/api/admin`:

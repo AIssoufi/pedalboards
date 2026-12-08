@@ -64,6 +64,26 @@ export const toImageCopyUrl = ({ origin, id, slot, version }) => (
 );
 
 /**
+ * Gives the addresses of a new image of a plugin and of its copies, under one version.
+ *
+ * @param {Object} params
+ * @param {string} params.origin - Origin of the addresses, the one of the public site.
+ * @param {string} params.id - Id of the plugin.
+ * @param {Array<{ slot: number, width: number }>} params.copies - Copies of the image.
+ * @param {number} [params.version] - Version of the image, the time of the upload by default.
+ * @returns {{ screenshotUrl: string, screenshotCopies: Array<{ url: string, width: number }> }}
+ *   The columns of the plugin that hold them.
+ * @example
+ * toUploadedImageColumns({ origin: 'http://localhost:8080', id: 'gate', copies: [{ slot: 200, width: 150 }], version: 1 });
+ * // { screenshotUrl: 'http://localhost:8080/api/images/gate?v=1',
+ * //   screenshotCopies: [{ url: 'http://localhost:8080/api/images/gate/copies/200?v=1', width: 150 }] }
+ */
+export const toUploadedImageColumns = ({ origin, id, copies, version = Date.now() }) => ({
+	screenshotUrl: toImageUrl({ origin, id, version }),
+	screenshotCopies: copies.map(({ slot, width }) => ({ url: toImageCopyUrl({ origin, id, slot, version }), width }))
+});
+
+/**
  * Saves the image of a plugin, in place of its former one.
  *
  * @param {Object} params
@@ -108,6 +128,29 @@ export const savePluginImageCopies = async ({ images, id, copies }) => {
 	if (unusedKeys.length) {
 		await images.delete(unusedKeys);
 	}
+};
+
+/**
+ * Reads the copies of the image of a plugin, before new ones replace them, and gives what puts
+ * them back: each slot gets its former copy again, or none.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.id - Id of the plugin.
+ * @returns {Promise<() => Promise<void>>} The function that puts the former copies back.
+ */
+export const keepPluginImageCopies = async ({ images, id }) => {
+	const imageKey = toImageKey(id);
+	const formerCopies = await Promise.all(IMAGE_COPY_SLOTS.map(async (slot) => {
+		const key = toImageCopyKey({ imageKey, slot });
+		const copy = await images.get(key);
+		return { key, bytes: copy && await copy.arrayBuffer(), httpMetadata: copy?.httpMetadata };
+	}));
+	return async () => {
+		await Promise.all(formerCopies.map(({ key, bytes, httpMetadata }) => (
+			bytes ? images.put(key, bytes, { httpMetadata }) : images.delete(key)
+		)));
+	};
 };
 
 /**
