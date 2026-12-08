@@ -62,7 +62,13 @@ describe('DecisionForm', () => {
     await submit();
 
     expect(decide).toHaveBeenCalledWith({
-      id: 'proposal-1', decision: 'approve', note: undefined, updatedAt: '2026-12-06T10:00:00.000Z', hasImage: false, imageCopies: []
+      id: 'proposal-1',
+      decision: 'approve',
+      note: undefined,
+      updatedAt: '2026-12-06T10:00:00.000Z',
+      hasImage: false,
+      imageCopies: [],
+      imageSize: null
     });
     expect(onDecided).toHaveBeenCalledWith({ decision: 'approve', nextId: 'proposal-2' });
   });
@@ -115,7 +121,8 @@ describe('DecisionForm', () => {
       note: 'Add the Mix control.',
       updatedAt: '2026-12-06T10:00:00.000Z',
       hasImage: false,
-      imageCopies: []
+      imageCopies: [],
+      imageSize: null
     });
     expect(onDecided).toHaveBeenCalledWith({ decision: 'ask_changes', nextId: null });
   });

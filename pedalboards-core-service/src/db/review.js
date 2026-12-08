@@ -256,7 +256,7 @@ const prepareStatusChange = ({ db, submission, status, note, dropsImage = false,
 /**
  * Prepares the write of the plugin of an approved proposal: the new plugin, credited to the author,
  * or the changes to their plugin, which applies only while the plugin is still theirs. A proposed
- * picture replaces the copies of the former image with its own, or with none.
+ * picture replaces the copies and the size of the former image with its own, or with none.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
@@ -264,11 +264,18 @@ const prepareStatusChange = ({ db, submission, status, note, dropsImage = false,
  * @param {string | undefined} params.screenshotUrl - Address of its picture once public, if it has one.
  * @param {Array<{ url: string, width: number }>} [params.screenshotCopies] - Copies of that picture;
  *   none by default.
+ * @param {Partial<import('../utils/image-size.js').ImageSize>} [params.imageSize] - Size of that
+ *   picture; none by default.
  * @returns {D1PreparedStatement} The insert or the update.
  */
-const preparePluginWrite = ({ db, submission, screenshotUrl, screenshotCopies = [] }) => {
-	const pictureCopies = screenshotUrl === undefined ? undefined : screenshotCopies;
-	const columnValues = toColumnValues({ ...submission.fields, screenshotUrl, screenshotCopies: pictureCopies });
+const preparePluginWrite = ({ db, submission, screenshotUrl, screenshotCopies = [], imageSize = {} }) => {
+	const pictureColumns = screenshotUrl === undefined ? {} : {
+		screenshotUrl,
+		screenshotCopies,
+		imageWidth: imageSize?.imageWidth ?? null,
+		imageHeight: imageSize?.imageHeight ?? null
+	};
+	const columnValues = toColumnValues({ ...submission.fields, ...pictureColumns });
 	const values = columnValues.map(([, value]) => value);
 	if (submission.kind === SUBMISSION_KINDS.new) {
 		const columns = ['id', ...columnValues.map(([column]) => column), 'memberId'];
@@ -369,13 +376,15 @@ export const answerSubmission = ({ db, submission, decision, status, note, actor
  * @param {string | undefined} params.screenshotUrl - Address of the public picture, if it has one.
  * @param {Array<{ url: string, width: number }>} [params.screenshotCopies] - Its resized copies;
  *   none by default.
+ * @param {Partial<import('../utils/image-size.js').ImageSize>} [params.imageSize] - Its size in
+ *   pixels; none by default, which empties the size of the former image.
  * @param {string} params.actorId - Id of the owner.
  * @param {Date} [params.now] - Time of the decision; now by default.
  * @returns {Promise<string>} One of DECISION_OUTCOMES: decided, or the change made in between.
  * @throws {DatabaseError} When D1 fails.
  */
 export const approveSubmission = ({
-	db, submission, screenshotUrl, screenshotCopies, actorId, now = new Date()
+	db, submission, screenshotUrl, screenshotCopies, imageSize, actorId, now = new Date()
 }) => {
 	const memberId = submission.author.id;
 	const change = { actorId, memberId, submissionId: submission.id, pluginId: submission.pluginId };
@@ -385,7 +394,7 @@ export const approveSubmission = ({
 		statements: [
 			prepareStatusChange({ db, submission, status: SUBMISSION_STATUSES.approved, note: null, dropsImage: true, now }),
 			prepareGuardedLogEntry({ db, change: { ...change, action: LOG_ACTIONS.approve }, now }),
-			preparePluginWrite({ db, submission, screenshotUrl, screenshotCopies }),
+			preparePluginWrite({ db, submission, screenshotUrl, screenshotCopies, imageSize }),
 			preparePluginWriteGuard({ db, id: submission.id }),
 			prepareMemberLogEntry({
 				db, change: { ...change, action: LOG_ACTIONS.makeAuthor }, condition: 'role = ?', values: [ROLES.member], now

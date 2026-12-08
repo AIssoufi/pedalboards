@@ -11,10 +11,13 @@ import { toFormValues } from '../../utils';
 // Hooks
 import usePluginSave from './index';
 
-// Utils of the copies, whose making the tests choose
-import { makeImageCopies } from '../../../../utils/image-copies';
+// Utils of the size and the copies of a picture, whose reading the tests choose
+import { prepareImageUpload } from '../../../../utils/image-copies';
 
-vi.mock('../../../../utils/image-copies', () => ({ makeImageCopies: vi.fn() }));
+vi.mock('../../../../utils/image-copies', async importOriginal => ({
+  ...await importOriginal(),
+  prepareImageUpload: vi.fn()
+}));
 
 const AUTOFILTER = {
   _id: 'c-autofilter',
@@ -43,7 +46,7 @@ const readSentFields = formData => Object.fromEntries(formData.entries());
 
 describe('usePluginSave', () => {
   beforeEach(() => {
-    makeImageCopies.mockResolvedValue([]);
+    prepareImageUpload.mockResolvedValue({ size: null, copies: [] });
     vi.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({
       data: { _id: 'mda-overdrive', name: 'MDA Overdrive' }
     });
@@ -90,10 +93,12 @@ describe('usePluginSave', () => {
     expect(onSaved).toHaveBeenCalledExactlyOnceWith({ ...AUTOFILTER, brand: 'C*' });
   });
 
-  it('sends a chosen picture with the copies that the browser made of it', async () => {
+  it('sends a chosen picture with its size and the copies that the browser made of it', async () => {
     const picture = new File(['png'], 'gate.png', { type: 'image/png' });
     const copy = new File(['webp'], '200.webp', { type: 'image/webp' });
-    makeImageCopies.mockResolvedValue([{ field: 'imageCopy200', file: copy }]);
+    prepareImageUpload.mockResolvedValue({
+      size: { width: 261, height: 430 }, copies: [{ field: 'imageCopy200', file: copy }]
+    });
     const result = renderPluginSave({ plugin: AUTOFILTER });
 
     act(() => result.current.save({ ...toFormValues({ plugin: AUTOFILTER }), picture }));
@@ -104,13 +109,41 @@ describe('usePluginSave', () => {
 
     const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
 
-    expect(makeImageCopies).toHaveBeenCalledExactlyOnceWith(picture);
+    expect(prepareImageUpload).toHaveBeenCalledExactlyOnceWith(picture);
     expect(formData.get('image')).toBe(picture);
     expect(formData.get('imageCopy200')).toBe(copy);
+    expect(formData.get('imageWidth')).toBe('261');
+    expect(formData.get('imageHeight')).toBe('430');
     expect(result.current.isSaving).toBe(false);
   });
 
-  it('sends the picture alone when the browser made no copy of it', async () => {
+  it('sends the size of a picture that the browser read but could not copy, as Safari does', async () => {
+    const picture = new File(['png'], 'gate.png', { type: 'image/png' });
+    prepareImageUpload.mockResolvedValue({ size: { width: 985, height: 161 }, copies: [] });
+    const result = renderPluginSave({ isNew: true });
+
+    act(() => result.current.save({ ...OVERDRIVE_VALUES, picture }));
+    await flushPromises();
+
+    const [[formData]] = PedalboardService.createPlugin.mock.calls;
+
+    expect(readSentFields(formData)).toMatchObject({ image: picture, imageWidth: '985', imageHeight: '161' });
+    expect([...formData.keys()].filter(key => key.startsWith('imageCopy'))).toEqual([]);
+  });
+
+  it('sends no size without a picture, so that the plugin keeps the one of its image', async () => {
+    const result = renderPluginSave({ plugin: AUTOFILTER });
+
+    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    await flushPromises();
+
+    const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
+
+    expect(formData.has('imageWidth')).toBe(false);
+    expect(formData.has('imageHeight')).toBe(false);
+  });
+
+  it('sends the picture alone when the browser could neither read nor copy it', async () => {
     const picture = new File(['png'], 'gate.png', { type: 'image/png' });
     const result = renderPluginSave({ isNew: true });
 

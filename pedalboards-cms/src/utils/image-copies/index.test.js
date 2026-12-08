@@ -1,10 +1,28 @@
 // Utils
-import { makeImageCopies, planImageCopies, toImageCopyField } from '.';
+import {
+  planImageCopies, prepareImageUpload, toImageCopyField, toImageSize, toImageSizeFields
+} from '.';
 
 // Constants
 import { MAX_IMAGE_COPY_BYTES } from './constants';
 
 const PICTURE = new File(['png'], 'pedal.png', { type: 'image/png' });
+
+// What goes with a picture that the browser cannot decode
+const NO_UPLOAD = { size: null, copies: [] };
+
+// Sizes that are no size of whole pixels
+const INVALID_SIZES = [
+  ['no size', undefined],
+  ['an empty size', {}],
+  ['a width of 0', { width: 0, height: 100 }],
+  ['a negative height', { width: 100, height: -1 }],
+  ['a width with decimals', { width: 100.5, height: 100 }],
+  ['a width as text', { width: '400', height: 100 }],
+  ['NaN', { width: NaN, height: 100 }],
+  ['an infinite height', { width: 100, height: Infinity }],
+  ['null', { width: null, height: null }]
+];
 
 // A decoded picture of the given size, which tells when it is closed
 const toBitmap = ({ width, height }) => ({ width, height, close: vi.fn() });
@@ -40,18 +58,39 @@ describe('planImageCopies', () => {
     expect(planImageCopies(size)).toEqual(plans);
   });
 
-  it.each([
-    ['no size', undefined],
-    ['an empty size', {}],
-    ['a width of 0', { width: 0, height: 100 }],
-    ['a negative height', { width: 100, height: -1 }],
-    ['a width with decimals', { width: 100.5, height: 100 }],
-    ['a width as text', { width: '400', height: 100 }],
-    ['NaN', { width: NaN, height: 100 }],
-    ['null', { width: null, height: null }]
-  ])('plans no copy for %s', (_case, size) => {
+  it.each(INVALID_SIZES)('plans no copy for %s', (_case, size) => {
     expect(planImageCopies(size)).toEqual([]);
   });
+});
+
+describe('toImageSize', () => {
+  it.each([
+    ['a picture', { width: 261, height: 430 }],
+    ['a picture of one pixel', { width: 1, height: 1 }]
+  ])('gives the size of %s', (_case, size) => {
+    expect(toImageSize(size)).toEqual(size);
+  });
+
+  it('keeps the two sides alone', () => {
+    expect(toImageSize({ width: 261, height: 430, close: () => {} })).toEqual({ width: 261, height: 430 });
+  });
+
+  it.each(INVALID_SIZES)('gives no size for %s', (_case, size) => {
+    expect(toImageSize(size)).toBeNull();
+  });
+});
+
+describe('toImageSizeFields', () => {
+  it('names the two sides as the API reads them', () => {
+    expect(toImageSizeFields({ width: 261, height: 430 })).toEqual({ imageWidth: 261, imageHeight: 430 });
+  });
+
+  it.each([...INVALID_SIZES, ['null', null], ['a number', 430], ['a text', '261x430']])(
+    'gives no field for %s',
+    (_case, size) => {
+      expect(toImageSizeFields(size)).toEqual({});
+    }
+  );
 });
 
 describe('toImageCopyField', () => {
@@ -61,7 +100,7 @@ describe('toImageCopyField', () => {
   });
 });
 
-describe('makeImageCopies', () => {
+describe('prepareImageUpload', () => {
   let context;
   let writtenType;
 
@@ -80,8 +119,14 @@ describe('makeImageCopies', () => {
     vi.restoreAllMocks();
   });
 
+  it('gives the size of the decoded picture', async () => {
+    const { size } = await prepareImageUpload(PICTURE);
+
+    expect(size).toEqual({ width: 261, height: 430 });
+  });
+
   it('makes a WebP copy of each slot, at its size, and closes the decoded picture', async () => {
-    const copies = await makeImageCopies(PICTURE);
+    const { copies } = await prepareImageUpload(PICTURE);
 
     expect(copies.map(({ field, file }) => [field, file.name, file.type, file.size])).toEqual([
       ['imageCopy200', '200.webp', 'image/webp', 200],
@@ -98,21 +143,21 @@ describe('makeImageCopies', () => {
   it('makes one copy of a picture narrower than the first slot', async () => {
     createImageBitmap.mockResolvedValue(toBitmap({ width: 150, height: 247 }));
 
-    const copies = await makeImageCopies(PICTURE);
+    const { copies } = await prepareImageUpload(PICTURE);
 
     expect(copies.map(({ field }) => field)).toEqual(['imageCopy200']);
   });
 
-  it('makes no copy in a browser that writes another type in place of WebP', async () => {
+  it('makes no copy, but gives the size, in a browser that writes another type in place of WebP', async () => {
     writtenType = 'image/png';
 
-    expect(await makeImageCopies(PICTURE)).toEqual([]);
+    expect(await prepareImageUpload(PICTURE)).toEqual({ size: { width: 261, height: 430 }, copies: [] });
   });
 
-  it('makes no copy when the browser gives no canvas to draw on', async () => {
+  it('makes no copy, but gives the size, when the browser gives no canvas to draw on', async () => {
     context = null;
 
-    expect(await makeImageCopies(PICTURE)).toEqual([]);
+    expect(await prepareImageUpload(PICTURE)).toEqual({ size: { width: 261, height: 430 }, copies: [] });
   });
 
   it('leaves out a copy that the browser fails to write', async () => {
@@ -120,7 +165,7 @@ describe('makeImageCopies', () => {
       callback(this.width === 200 ? null : new Blob(['webp'], { type: 'image/webp' }));
     });
 
-    const copies = await makeImageCopies(PICTURE);
+    const { copies } = await prepareImageUpload(PICTURE);
 
     expect(copies.map(({ field }) => field)).toEqual(['imageCopy400']);
   });
@@ -128,7 +173,7 @@ describe('makeImageCopies', () => {
   it('leaves out a copy whose drawing throws, and still closes the decoded picture', async () => {
     context.drawImage.mockImplementationOnce(() => { throw new Error('drawing failed'); });
 
-    const copies = await makeImageCopies(PICTURE);
+    const { copies } = await prepareImageUpload(PICTURE);
 
     expect(copies.map(({ field }) => field)).toEqual(['imageCopy400']);
     expect((await createImageBitmap.mock.results[0].value).close).toHaveBeenCalledOnce();
@@ -143,34 +188,35 @@ describe('makeImageCopies', () => {
       callback(new Blob([new Uint8Array(size)], { type: 'image/webp' }));
     });
 
-    const copies = await makeImageCopies(PICTURE);
+    const { copies } = await prepareImageUpload(PICTURE);
 
     expect(copies.map(({ field }) => field)).toEqual(fields);
   });
 
-  it('makes no copy of a picture that the browser cannot decode', async () => {
+  it('makes no copy nor size of a picture that the browser cannot decode', async () => {
     createImageBitmap.mockRejectedValue(new DOMException('Unsupported image', 'InvalidStateError'));
 
-    expect(await makeImageCopies(PICTURE)).toEqual([]);
+    expect(await prepareImageUpload(PICTURE)).toEqual(NO_UPLOAD);
   });
 
-  it('makes no copy in a browser without createImageBitmap', async () => {
+  it('makes no copy nor size in a browser without createImageBitmap', async () => {
     vi.stubGlobal('createImageBitmap', undefined);
 
-    expect(await makeImageCopies(PICTURE)).toEqual([]);
+    expect(await prepareImageUpload(PICTURE)).toEqual(NO_UPLOAD);
   });
 
-  it('makes no copy of a decoded picture without a size', async () => {
+  it('makes no copy nor size of a decoded picture without a size, and closes it', async () => {
     createImageBitmap.mockResolvedValue(toBitmap({ width: 0, height: 0 }));
 
-    expect(await makeImageCopies(PICTURE)).toEqual([]);
+    expect(await prepareImageUpload(PICTURE)).toEqual(NO_UPLOAD);
     expect(HTMLCanvasElement.prototype.toBlob).not.toHaveBeenCalled();
+    expect((await createImageBitmap.mock.results[0].value).close).toHaveBeenCalledOnce();
   });
 
   it.each([undefined, null, '', 'pedal.png', {}, { type: 'image/png' }])(
-    'makes no copy of %j, which is no picture',
+    'makes no copy nor size of %j, which is no picture',
     async (picture) => {
-      expect(await makeImageCopies(picture)).toEqual([]);
+      expect(await prepareImageUpload(picture)).toEqual(NO_UPLOAD);
       expect(createImageBitmap).not.toHaveBeenCalled();
     }
   );

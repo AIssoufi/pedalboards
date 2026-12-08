@@ -60,7 +60,8 @@ const REFUSED_CASES = [
 	['a member who is not the owner', MEMBER, 403, MESSAGES.roleRequired]
 ];
 
-// Plugin that each test starts with. The tests share the local D1 and R2, so each one cleans up
+// Plugin that each test starts with, with the size of a seed screenshot. The tests share the local
+// D1 and R2, so each one cleans up
 const FIXTURE = {
 	id: 'fixture-fuzz',
 	name: 'Fixture Fuzz',
@@ -68,8 +69,15 @@ const FIXTURE = {
 	brand: 'Fixture',
 	categories: ['Distortion'],
 	author: { name: 'Fixture' },
-	controlPorts: [{ name: 'Gain', min: 0, max: 1, default: 0.5 }]
+	controlPorts: [{ name: 'Gain', min: 0, max: 1, default: 0.5 }],
+	imageWidth: 985,
+	imageHeight: 161
 };
+
+// Size of an uploaded image, as the admin sends it with the image, and as the API stores it
+const IMAGE_SIZE_FIELDS = { imageWidth: '261', imageHeight: '430' };
+const IMAGE_SIZE = { imageWidth: 261, imageHeight: 430 };
+const NO_IMAGE_SIZE = { imageWidth: null, imageHeight: null };
 
 // The id that the create form below gives
 const NEW_ID = 'new-gate';
@@ -267,6 +275,25 @@ describe('POST /api/admin/plugins', () => {
 		expect(await findPluginImageCopy({ images, id: NEW_ID, slot: 200 })).toBeNull();
 	});
 
+	it('creates a plugin with the size of its image', async () => {
+		const { status, body } = await callApi({
+			method: 'POST',
+			path: '/admin/plugins',
+			form: toForm({ ...FORM_FIELDS, image: PNG, imageCopy200: SMALL_COPY, ...IMAGE_SIZE_FIELDS })
+		});
+
+		expect(status).toBe(201);
+		expect(body.data).toMatchObject(IMAGE_SIZE);
+		expect(await findPluginById({ db, id: NEW_ID })).toMatchObject(IMAGE_SIZE);
+	});
+
+	it('creates a plugin without a size when the browser could not read that of its image', async () => {
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG }) });
+
+		expect(status).toBe(201);
+		expect(body.data).toMatchObject(NO_IMAGE_SIZE);
+	});
+
 	it.each([
 		['no image', {}],
 		['an empty file input', { image: new File([], '', { type: 'application/octet-stream' }) }]
@@ -276,6 +303,7 @@ describe('POST /api/admin/plugins', () => {
 		expect(status).toBe(201);
 		expect(body.data.screenshotUrl).toBe('');
 		expect(body.data.screenshotCopies).toEqual([]);
+		expect(body.data).toMatchObject(NO_IMAGE_SIZE);
 		expect(await findPluginImage({ images, id: NEW_ID })).toBeNull();
 	});
 
@@ -305,7 +333,12 @@ describe('POST /api/admin/plugins', () => {
 		['an image larger than 5 MiB', { ...FORM_FIELDS, image: new File([new Uint8Array(MAX_PLUGIN_IMAGE_BYTES + 1)], 'gate.png', { type: 'image/png' }) }],
 		['copies without an image', { ...FORM_FIELDS, imageCopy200: SMALL_COPY }],
 		['a copy that is not WebP', { ...FORM_FIELDS, image: PNG, imageCopy200: PNG }],
-		['a copy wider than its slot', { ...FORM_FIELDS, image: PNG, imageCopy200: LARGE_COPY }]
+		['a copy wider than its slot', { ...FORM_FIELDS, image: PNG, imageCopy200: LARGE_COPY }],
+		['a size without an image', { ...FORM_FIELDS, ...IMAGE_SIZE_FIELDS }],
+		['a width of 0', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageWidth: '0' }],
+		['a height with decimals', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageHeight: '430.5' }],
+		['an empty width', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageWidth: '' }],
+		['a width alone', { ...FORM_FIELDS, image: PNG, imageWidth: '261' }]
 	])('answers 400 to a form with %s, and creates nothing', async (title, fields) => {
 		const definedFields = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
 		const countBefore = await countPlugins({ db, filters: {} });
@@ -379,6 +412,24 @@ describe('PUT /api/admin/plugins/:id', () => {
 		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 400 })).toBeNull();
 	});
 
+	it('replaces the size of the former image with the one of the new image', async () => {
+		const { status, body } = await callApi({
+			method: 'PUT',
+			path: `/admin/plugins/${FIXTURE.id}`,
+			form: toForm({ image: PNG, ...IMAGE_SIZE_FIELDS })
+		});
+
+		expect(status).toBe(200);
+		expect(body.data).toMatchObject({ ...IMAGE_SIZE, label: FIXTURE.label });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toMatchObject(IMAGE_SIZE);
+	});
+
+	it('empties the size of the former image when the new one comes without', async () => {
+		const { body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG }) });
+
+		expect(body.data).toMatchObject(NO_IMAGE_SIZE);
+	});
+
 	it('drops the copies of the former image when the new one comes without', async () => {
 		await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ image: PNG, imageCopy200: SMALL_COPY }) });
 
@@ -388,16 +439,18 @@ describe('PUT /api/admin/plugins/:id', () => {
 		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).toBeNull();
 	});
 
-	it('keeps the image and its copies when the form changes only the text', async () => {
+	it('keeps the image, its copies and its size when the form changes only the text', async () => {
 		const { body: uploaded } = await callApi({
 			method: 'PUT',
 			path: `/admin/plugins/${FIXTURE.id}`,
-			form: toForm({ image: PNG, imageCopy200: SMALL_COPY })
+			form: toForm({ image: PNG, imageCopy200: SMALL_COPY, ...IMAGE_SIZE_FIELDS })
 		});
 
 		const { body } = await callApi({ method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ label: 'Big Fuzz' }) });
 
-		expect(body.data).toMatchObject({ screenshotUrl: uploaded.data.screenshotUrl, screenshotCopies: uploaded.data.screenshotCopies });
+		expect(body.data).toMatchObject({
+			screenshotUrl: uploaded.data.screenshotUrl, screenshotCopies: uploaded.data.screenshotCopies, ...IMAGE_SIZE
+		});
 		expect(await findPluginImageCopy({ images, id: FIXTURE.id, slot: 200 })).not.toBeNull();
 	});
 
@@ -410,6 +463,7 @@ describe('PUT /api/admin/plugins/:id', () => {
 
 		expect(body.data.screenshotUrl).toBe('');
 		expect(body.data.label).toBe('Big Fuzz');
+		expect(body.data).toMatchObject({ imageWidth: FIXTURE.imageWidth, imageHeight: FIXTURE.imageHeight });
 	});
 
 	it('answers 404 to an unknown plugin and stores no image', async () => {
@@ -428,7 +482,10 @@ describe('PUT /api/admin/plugins/:id', () => {
 		['a pedalboard count with decimals', { pedalboardCount: '1.5' }],
 		['an image that is not one', { image: new File(['<html>'], 'page.html', { type: 'text/html' }) }],
 		['copies without an image', { label: 'Big Fuzz', imageCopy200: SMALL_COPY }],
-		['a copy that is not a WebP image', { image: PNG, imageCopy400: new File([PNG_BYTES], 'copy.webp', { type: 'image/webp' }) }]
+		['a copy that is not a WebP image', { image: PNG, imageCopy400: new File([PNG_BYTES], 'copy.webp', { type: 'image/webp' }) }],
+		['a size without an image', { label: 'Big Fuzz', ...IMAGE_SIZE_FIELDS }],
+		['a negative height', { image: PNG, ...IMAGE_SIZE_FIELDS, imageHeight: '-430' }],
+		['a height alone', { image: PNG, imageHeight: '430' }]
 	])('answers 400 to a form with %s, and changes nothing', async (title, fields) => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 

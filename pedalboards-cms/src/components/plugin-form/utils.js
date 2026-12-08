@@ -1,5 +1,6 @@
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
+import { toImageSizeFields } from '../../utils/image-copies';
 
 // Constants
 import {
@@ -309,11 +310,15 @@ const isImageCopy = copy => isNonBlankText(copy?.field) && copy.file instanceof 
  * @param {Partial<PluginFormValues>} [params.values] - Values of the form.
  * @param {unknown} [params.author] - Author of the plugin, whose other fields stay.
  * @param {unknown} [params.imageCopies=[]] - Resized copies of the chosen picture, from
- *   makeImageCopies, sent with it.
+ *   prepareImageUpload, sent with it.
+ * @param {unknown} [params.imageSize] - Size of the chosen picture in pixels, from
+ *   prepareImageUpload, sent with it as `imageWidth` and `imageHeight` (#388).
  * @returns {FormData} The fields, the categories joined by commas, the author and the controls
- *   as JSON, and the picture with its copies when one was chosen.
+ *   as JSON, and the picture with its copies and its size when one was chosen.
  */
-export const buildPluginFormData = ({ values, author, imageCopies = [] } = {}) => {
+export const buildPluginFormData = ({
+  values, author, imageCopies = [], imageSize
+} = {}) => {
   const formValues = toFormValues({ plugin: {} });
   const {
     name, label, brand, version, uri, description, categories, authorName, authorAvatarUrl,
@@ -341,6 +346,7 @@ export const buildPluginFormData = ({ values, author, imageCopies = [] } = {}) =
   formData.append('image', picture);
   const copies = Array.isArray(imageCopies) ? imageCopies : [];
   copies.filter(isImageCopy).forEach(({ field, file }) => formData.append(field, file));
+  Object.entries(toImageSizeFields(imageSize)).forEach(([field, value]) => formData.append(field, String(value)));
 
   return formData;
 };

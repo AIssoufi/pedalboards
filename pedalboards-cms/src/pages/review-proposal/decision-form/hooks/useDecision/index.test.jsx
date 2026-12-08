@@ -10,10 +10,16 @@ import { render } from '../../../../../test-utils';
 // Hooks
 import useDecision from '.';
 
-// Utils of the copies, whose making the tests choose
-import { makeImageCopies } from '../../../../../utils/image-copies';
+// Utils of the size and the copies of a picture, whose reading the tests choose
+import { prepareImageUpload } from '../../../../../utils/image-copies';
 
-vi.mock('../../../../../utils/image-copies', () => ({ makeImageCopies: vi.fn() }));
+vi.mock('../../../../../utils/image-copies', async importOriginal => ({
+  ...await importOriginal(),
+  prepareImageUpload: vi.fn()
+}));
+
+// What goes with a decision that approves no picture
+const NO_UPLOAD_FIELDS = { imageCopies: [], imageSize: null };
 
 const DECISION = {
   id: 'proposal-1', decision: 'approve', updatedAt: '2026-12-06T10:00:00.000Z'
@@ -34,7 +40,7 @@ const renderDecision = () => {
 
 describe('useDecision', () => {
   beforeEach(() => {
-    makeImageCopies.mockResolvedValue([]);
+    prepareImageUpload.mockResolvedValue({ size: null, copies: [] });
   });
 
   afterEach(() => {
@@ -52,18 +58,19 @@ describe('useDecision', () => {
       outcome = await result.current.send(DECISION);
     });
 
-    expect(decide).toHaveBeenCalledWith({ ...DECISION, imageCopies: [] });
+    expect(decide).toHaveBeenCalledWith({ ...DECISION, ...NO_UPLOAD_FIELDS });
     expect(outcome).toEqual({ isDone: true, nextId: 'proposal-2' });
     expect(result.current).toMatchObject({ isSending: false, failure: null });
     expect(onDecided).toHaveBeenCalledTimes(1);
     window.removeEventListener('pedalboards:review-decided', onDecided);
   });
 
-  it('approves a picture with the copies that the browser made of it', async () => {
+  it('approves a picture with its size and the copies that the browser made of it', async () => {
     const picture = new Blob(['png'], { type: 'image/png' });
     const copies = [{ field: 'imageCopy200', file: new File(['webp'], '200.webp', { type: 'image/webp' }) }];
+    const size = { width: 261, height: 430 };
     vi.spyOn(ReviewService, 'getImage').mockResolvedValue(picture);
-    makeImageCopies.mockResolvedValue(copies);
+    prepareImageUpload.mockResolvedValue({ size, copies });
     const decide = vi.spyOn(ReviewService, 'decide').mockResolvedValue({ data: { nextId: null } });
     const result = renderDecision();
 
@@ -72,8 +79,10 @@ describe('useDecision', () => {
     });
 
     expect(ReviewService.getImage).toHaveBeenCalledExactlyOnceWith('proposal-1');
-    expect(makeImageCopies).toHaveBeenCalledExactlyOnceWith(picture);
-    expect(decide).toHaveBeenCalledWith({ ...DECISION, hasImage: true, imageCopies: copies });
+    expect(prepareImageUpload).toHaveBeenCalledExactlyOnceWith(picture);
+    expect(decide).toHaveBeenCalledWith({
+      ...DECISION, hasImage: true, imageCopies: copies, imageSize: size
+    });
   });
 
   it.each([
@@ -81,7 +90,7 @@ describe('useDecision', () => {
     ['an approval that does not say', DECISION],
     ['a request for changes', { ...DECISION, decision: 'ask_changes', note: 'More.', hasImage: true }],
     ['a rejection', { ...DECISION, decision: 'reject', note: 'No.', hasImage: true }]
-  ])('makes no copies for %s', async (_case, decision) => {
+  ])('reads no size and makes no copies for %s', async (_case, decision) => {
     vi.spyOn(ReviewService, 'getImage');
     const decide = vi.spyOn(ReviewService, 'decide').mockResolvedValue({ data: {} });
     const result = renderDecision();
@@ -91,7 +100,7 @@ describe('useDecision', () => {
     });
 
     expect(ReviewService.getImage).not.toHaveBeenCalled();
-    expect(decide).toHaveBeenCalledWith({ ...decision, imageCopies: [] });
+    expect(decide).toHaveBeenCalledWith({ ...decision, ...NO_UPLOAD_FIELDS });
   });
 
   it('approves a picture alone when it does not load', async () => {
@@ -103,8 +112,8 @@ describe('useDecision', () => {
       await result.current.send({ ...DECISION, hasImage: true });
     });
 
-    expect(makeImageCopies).toHaveBeenCalledExactlyOnceWith(null);
-    expect(decide).toHaveBeenCalledWith({ ...DECISION, hasImage: true, imageCopies: [] });
+    expect(prepareImageUpload).toHaveBeenCalledExactlyOnceWith(null);
+    expect(decide).toHaveBeenCalledWith({ ...DECISION, hasImage: true, ...NO_UPLOAD_FIELDS });
   });
 
   it.each([null, '', 7, undefined])('reads the next id %j as none', async (nextId) => {

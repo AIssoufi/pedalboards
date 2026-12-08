@@ -376,13 +376,42 @@ describe('buildPluginFormData', () => {
     expect(formData.get('imageCopy400')).toBe(large);
   });
 
-  it('sends no copies without a chosen picture', () => {
+  it('sends the size of the chosen picture beside it, as text', () => {
+    const picture = makePicture();
+
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture }, imageSize: { width: 261, height: 430 } });
+
+    expect(formData.get('image')).toBe(picture);
+    expect(formData.get('imageWidth')).toBe('261');
+    expect(formData.get('imageHeight')).toBe('430');
+  });
+
+  it('sends no copies nor size without a chosen picture', () => {
     const imageCopies = [{ field: 'imageCopy200', file: new File(['small'], '200.webp') }];
 
-    const formData = buildPluginFormData({ values: { name: 'Gate', picture: null }, imageCopies });
+    const formData = buildPluginFormData({
+      values: { name: 'Gate', picture: null }, imageCopies, imageSize: { width: 261, height: 430 }
+    });
 
     expect(formData.has('image')).toBe(false);
     expect(formData.has('imageCopy200')).toBe(false);
+    expect(formData.has('imageWidth')).toBe(false);
+    expect(formData.has('imageHeight')).toBe(false);
+  });
+
+  it.each([
+    ['no size', undefined],
+    ['a null size', null],
+    ['a width of 0', { width: 0, height: 430 }],
+    ['a height with decimals', { width: 261, height: 430.5 }],
+    ['a width as text', { width: '261', height: 430 }],
+    ['a width alone', { width: 261 }],
+    ['a size that is no object', '261x430']
+  ])('sends the picture without a size with %s', (_case, imageSize) => {
+    const formData = buildPluginFormData({ values: { name: 'Gate', picture: makePicture() }, imageSize });
+
+    expect(formData.has('imageWidth')).toBe(false);
+    expect(formData.has('imageHeight')).toBe(false);
   });
 
   it.each([

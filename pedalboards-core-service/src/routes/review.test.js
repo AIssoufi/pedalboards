@@ -86,7 +86,9 @@ const LEA_PLUGIN = {
 	categories: ['Distortion'],
 	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }],
 	screenshotUrl: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher?v=1',
-	screenshotCopies: [{ url: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher/copies/200?v=1', width: 200 }]
+	screenshotCopies: [{ url: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher/copies/200?v=1', width: 200 }],
+	imageWidth: 985,
+	imageHeight: 161
 };
 const LEA_PICTURE = toImageFile({ type: 'image/png', size: 80 });
 
@@ -492,13 +494,14 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(status).toBe(200);
 		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
 			name: 'LM Bitcrusher', brand: 'LM Audio', description: CHANGES.description, controlPorts: CHANGES.controlPorts,
-			screenshotUrl: LEA_PLUGIN.screenshotUrl, screenshotCopies: LEA_PLUGIN.screenshotCopies
+			screenshotUrl: LEA_PLUGIN.screenshotUrl, screenshotCopies: LEA_PLUGIN.screenshotCopies,
+			imageWidth: LEA_PLUGIN.imageWidth, imageHeight: LEA_PLUGIN.imageHeight
 		});
 		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
 		expect(await readActions(LEA.id)).toEqual(['approve']);
 	});
 
-	it('approves a new picture of a plugin in place of the former one, without its copies', async () => {
+	it('approves a new picture of a plugin in place of the former one, without its copies nor its size', async () => {
 		const picture = toImageFile({ type: 'image/jpeg', size: 120 });
 		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
 		await propose({
@@ -512,6 +515,14 @@ describe('POST /admin/submissions/:id/decision', () => {
 		const plugin = await findPluginById({ db, id: LEA_PLUGIN.id });
 		expect(plugin.screenshotUrl).not.toBe(LEA_PLUGIN.screenshotUrl);
 		expect(plugin.screenshotCopies).toEqual([]);
+		expect(plugin).toMatchObject({ imageWidth: null, imageHeight: null });
+	});
+
+	it('approves a new plugin with the size of its picture, sent as JSON without copies', async () => {
+		const { status } = await decide({ id: NEW_ID, decision: { decision: 'approve', imageWidth: 261, imageHeight: 430 } });
+
+		expect(status).toBe(200);
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toMatchObject({ imageWidth: 261, imageHeight: 430, screenshotCopies: [] });
 	});
 
 	it.each([['ask_changes', 'changes_requested'], ['reject', 'rejected']])(
@@ -621,7 +632,7 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(await readSubmission(NEW_ID)).toMatchObject({ status: 'approved', imageKey: null });
 	});
 
-	it('replaces the copies of the former picture with those of the approved one', async () => {
+	it('replaces the copies and the size of the former picture with those of the approved one', async () => {
 		await images.put(toImageCopyKey({ imageKey: toImageKey(LEA_PLUGIN.id), slot: 400 }), new Uint8Array(12));
 		const picture = toImageFile({ type: 'image/png', size: 100 });
 		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
@@ -630,11 +641,14 @@ describe('POST /admin/submissions/:id/decision', () => {
 		});
 
 		const { status } = await decideWithCopies({
-			id: UPDATE_ID, decision: { decision: 'approve' }, copies: { imageCopy200: toImageCopyFile({ width: 150 }) }
+			id: UPDATE_ID,
+			decision: { decision: 'approve', imageWidth: '150', imageHeight: '247' },
+			copies: { imageCopy200: toImageCopyFile({ width: 150 }) }
 		});
 
 		expect(status).toBe(200);
 		const plugin = await findPluginById({ db, id: LEA_PLUGIN.id });
+		expect(plugin).toMatchObject({ imageWidth: 150, imageHeight: 247 });
 		expect(plugin.screenshotCopies).toEqual([{ url: expect.stringContaining(`/api/images/${LEA_PLUGIN.id}/copies/200?v=`), width: 150 }]);
 		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 200 })).not.toBeNull();
 		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 400 })).toBeNull();
@@ -651,7 +665,7 @@ describe('POST /admin/submissions/:id/decision', () => {
 
 		const { status } = await decideWithCopies({
 			id: UPDATE_ID,
-			decision: { decision: 'approve' },
+			decision: { decision: 'approve', imageWidth: '300', imageHeight: '200' },
 			copies: { imageCopy200: toImageCopyFile({ width: 200 }), imageCopy400: toImageCopyFile({ width: 300 }) }
 		});
 
@@ -659,7 +673,9 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(await readBytes(formerCopyKey)).toEqual(new Uint8Array(12));
 		expect(await findPluginImageCopy({ images, id: LEA_PLUGIN.id, slot: 400 })).toBeNull();
 		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
-		expect((await findPluginById({ db, id: LEA_PLUGIN.id })).screenshotCopies).toEqual(LEA_PLUGIN.screenshotCopies);
+		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
+			screenshotCopies: LEA_PLUGIN.screenshotCopies, imageWidth: LEA_PLUGIN.imageWidth, imageHeight: LEA_PLUGIN.imageHeight
+		});
 	});
 
 	it.each([
@@ -672,6 +688,23 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(status).toBe(400);
 		expect(body).toEqual({ msg: MESSAGES.invalidInput });
 		expect(await readSubmission(id)).toMatchObject({ status: 'pending' });
+	});
+
+	it.each([
+		['a size of a proposal without a picture', UPDATE_ID, { decision: 'approve', imageWidth: 261, imageHeight: 430 }],
+		['a size with a rejection', NEW_ID, { decision: 'reject', note: 'No.', imageWidth: 261, imageHeight: 430 }],
+		['a width of 0', NEW_ID, { decision: 'approve', imageWidth: 0, imageHeight: 430 }],
+		['a height with decimals', NEW_ID, { decision: 'approve', imageWidth: 261, imageHeight: 430.5 }],
+		['a width in a text that is no number', NEW_ID, { decision: 'approve', imageWidth: 'wide', imageHeight: 430 }],
+		['a null height', NEW_ID, { decision: 'approve', imageWidth: 261, imageHeight: null }],
+		['a width alone', NEW_ID, { decision: 'approve', imageWidth: 261 }]
+	])('answers 400 to %s, and decides nothing', async (_case, id, decision) => {
+		const { status, body } = await decide({ id, decision });
+
+		expect(status).toBe(400);
+		expect(body).toEqual({ msg: MESSAGES.invalidInput });
+		expect(await readSubmission(id)).toMatchObject({ status: 'pending' });
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toBeNull();
 	});
 
 	it('answers 400 to a copy that is not a WebP image of its slot, and decides nothing', async () => {

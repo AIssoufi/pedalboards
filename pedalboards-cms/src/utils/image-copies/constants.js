@@ -8,6 +8,9 @@ export const IMAGE_COPY_SLOTS = Object.freeze([200, 400]);
 /** Start of the name of the form field of a copy, which ends with its slot: `imageCopy200` */
 export const IMAGE_COPY_FIELD_PREFIX = 'imageCopy';
 
+/** Names of the form fields of the size of the picture, which the API saves with it (#388) */
+export const IMAGE_SIZE_FIELDS = Object.freeze({ width: 'imageWidth', height: 'imageHeight' });
+
 /** Type of the copies */
 export const IMAGE_COPY_TYPE = 'image/webp';
 
@@ -19,3 +22,9 @@ export const MAX_IMAGE_COPY_BYTES = 512 * 1024;
 
 /** Smoothing of the canvas that draws a copy: the best that the browser has */
 export const IMAGE_COPY_SMOOTHING = 'high';
+
+/**
+ * What goes with a picture that the browser cannot decode, or with a decision that approves no
+ * picture: neither a size nor copies
+ */
+export const NO_IMAGE_UPLOAD = Object.freeze({ size: null, copies: Object.freeze([]) });

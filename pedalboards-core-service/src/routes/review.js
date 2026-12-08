@@ -2,7 +2,8 @@
 // mounts them behind the checks of the owner. Approving a proposal puts its picture under the
 // plugin first, then writes the plugin, the proposal, the role of the author and the log in one
 // batch; a failed batch puts the former picture back (decision 0017). The resized copies of the
-// picture, which the browser of the admin makes when approving, go with it (#387, decision 0021).
+// picture, which the browser of the admin makes when approving, go with it (#387, decision 0021),
+// and so does its size (#388).
 // The author gets the decision by email (#299).
 import { Buffer } from 'node:buffer';
 
@@ -31,6 +32,7 @@ import {
 	deleteSubmissionImages, keepPluginImageCopies, savePluginImageCopies, toImageKey, toUploadedImageColumns
 } from '../storage/images.js';
 import { readImageCopies } from '../utils/image-copies.js';
+import { readImageSize } from '../utils/image-size.js';
 import { parseMultipartForm } from '../utils/multipart.js';
 import { toReviewChecks } from '../utils/review-checks.js';
 import { readDecision, readQueueStatus } from '../utils/review-input.js';
@@ -170,10 +172,11 @@ const publishImage = async ({ images, submission, publicOrigin, copies = [] }) =
  * @param {string} params.actorId - Id of the owner.
  * @param {string} params.publicOrigin - Origin of the image addresses.
  * @param {import('../utils/image-copies.js').ImageCopy[]} [params.copies] - Copies of the picture.
+ * @param {Partial<import('../utils/image-size.js').ImageSize>} [params.size] - Size of the picture.
  * @returns {Promise<string>} One of DECISION_OUTCOMES.
  * @throws {ConflictError} When a plugin already holds the id of a new one, or the picture is gone.
  */
-const approveWithImage = async ({ db, images, submission, actorId, publicOrigin, copies }) => {
+const approveWithImage = async ({ db, images, submission, actorId, publicOrigin, copies, size }) => {
 	// Checked before the picture moves, so that it never replaces the picture of another plugin
 	const isNew = submission.kind === SUBMISSION_KINDS.new;
 	if (isNew && await findPluginById({ db, id: submission.pluginId })) {
@@ -182,7 +185,7 @@ const approveWithImage = async ({ db, images, submission, actorId, publicOrigin,
 	const { screenshotUrl, screenshotCopies, undo } = await publishImage({ images, submission, publicOrigin, copies });
 	let outcome;
 	try {
-		outcome = await approveSubmission({ db, submission, screenshotUrl, screenshotCopies, actorId });
+		outcome = await approveSubmission({ db, submission, screenshotUrl, screenshotCopies, imageSize: size, actorId });
 	} catch (error) {
 		await undo();
 		throw error;
@@ -312,7 +315,8 @@ export const createReviewRouter = ({
 		res.send(Buffer.from(await image.arrayBuffer()));
 	});
 
-	// A JSON body, or a multipart form when an approval sends the copies of the picture
+	// A JSON body, or a multipart form when an approval sends the copies of the picture; either
+	// may give the size of the picture with its approval
 	router.post(DECISION_PATH, parseMultipartForm, express.json({ limit: MAX_DECISION_BODY }), async (req, res) => {
 		const { submissionId } = req.params;
 		const { decision, note, updatedAt } = readDecision(req.body);
@@ -331,10 +335,12 @@ export const createReviewRouter = ({
 			throw new ConflictError(`The author of ${submissionId} is suspended`, { reply: MESSAGES.authorSuspended });
 		}
 		const isApproval = decision === DECISIONS.approve;
-		const copies = await readImageCopies({ files: req.files, hasImage: isApproval && submission.hasImage });
+		const approvesPicture = isApproval && submission.hasImage;
+		const copies = await readImageCopies({ files: req.files, hasImage: approvesPicture });
+		const size = readImageSize({ body: req.body, hasImage: approvesPicture });
 		const actorId = res.locals.member.id;
 		const outcome = isApproval
-			? await approveWithImage({ db, images, submission, actorId, publicOrigin, copies })
+			? await approveWithImage({ db, images, submission, actorId, publicOrigin, copies, size })
 			: await answerSubmission({ db, submission, decision, status: DECISION_STATUSES[decision], note, actorId });
 		if (outcome !== DECISION_OUTCOMES.decided) {
 			throw new ConflictError(`The decision on ${submissionId} met a change: ${outcome}`, { reply: CONFLICT_REPLIES[outcome] });
