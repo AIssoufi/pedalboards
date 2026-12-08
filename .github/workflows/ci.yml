@@ -106,9 +106,9 @@ jobs:
       - name: Check the bundle
         run: pnpm run check:bundle
 
-  # The commitlint rule, the hook script, the dev server check and the live check of the
-  # repository. Their tests run in the Commit messages workflow, in the Frontend and CMS jobs and in
-  # the Live check workflow
+  # The commitlint rule, the hook script, the dev server check, the live check and the audit check
+  # of the repository. Their tests run in the Commit messages workflow, in the Frontend and CMS jobs,
+  # in the Live check workflow and, for the audit check, here
   tools:
     name: Repository tools
     runs-on: ubuntu-latest
@@ -130,6 +130,17 @@ jobs:
         run: pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools
       - name: Lint
         run: pnpm run lint
+      - name: Test the audit check
+        run: pnpm --workspace-root run test:audit-check
+      # pnpm audit reads the lockfile of the whole workspace, whatever the install, and exits 1 as
+      # soon as it reports an advisory: the next step decides. When the registry fails, the report
+      # stays empty and the next step fails too
+      - name: Audit the dependencies
+        run: pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
+      # Only the CMS may reach a vulnerable package (#128): prints each path of an advisory that
+      # starts from another app, from tools or from the root, and fails when there is one
+      - name: Check the audit paths
+        run: pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"
 
   # Opens the build of the frontend in Chromium and WebKit, at the width of a phone, with the API
   # and the pictures answered from fixtures: fails on a sideways scroll or a console error

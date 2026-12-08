@@ -88,7 +88,7 @@ flowchart LR
 | [`pedalboards-frontend`](pedalboards-frontend) | The web app where visitors browse the plugins ([README](pedalboards-frontend/README.md)) |
 | [`pedalboards-core-service`](pedalboards-core-service) | The REST API of the plugins ([README](pedalboards-core-service/README.md)) |
 | [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, for the owner signed in on the site ([README](pedalboards-cms/README.md)) |
-| [`tools`](tools) | The commit message checks, the dev server check and the live check of the site |
+| [`tools`](tools) | The commit message checks, the dev server check, the live check of the site and the audit check of the dependencies |
 | [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions), the [design handoffs](docs/design/README.md) and the [AI agent workflow](docs/ai-workflow/overview.md) |
 
 ## Run it locally
@@ -156,8 +156,8 @@ The [README of the API](pedalboards-core-service/README.md) lists every paramete
   issue, is built by an agent session of its own on its own branch, checked in a browser and
   covered by tests, then merged by that session once the CI is green. The
   [AI agent workflow](docs/ai-workflow/overview.md) describes the whole loop.
-- **Checked on every pull request.** Tests, lint, builds, bundle checks, a dev server check and a
-  smoke test of the frontend in Chromium and WebKit run in the CI;
+- **Checked on every pull request.** Tests, lint, builds, bundle checks, a dev server check, an
+  audit of the dependencies and a smoke test of the frontend in Chromium and WebKit run in the CI;
   [Conventional Commits](https://www.conventionalcommits.org/) with a `Refs: PEDAL-<n>` trailer
   link every commit to its issue. The rules are in [`CLAUDE.md`](CLAUDE.md).
 - **Watched every hour.** The

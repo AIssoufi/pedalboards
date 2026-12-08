@@ -12,6 +12,8 @@
 **/build
 # report of `pnpm report:bundle` in the frontend
 **/bundle-report.html
+# report of `pnpm audit --json` that `pnpm check:audit-paths` reads
+/audit.json
 
 # local state of wrangler, such as `wrangler pages dev` at the root
 **/.wrangler
