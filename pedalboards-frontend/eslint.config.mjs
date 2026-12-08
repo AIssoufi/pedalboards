@@ -13,6 +13,8 @@ const PUBLIC_SCRIPT_FILES = ['public/**/*.js'];
 const TEST_FILES = ['**/*.test.{js,jsx,mjs}'];
 // Scripts and configuration files, run by Node.js
 const NODE_FILES = ['scripts/**/*.mjs', '*.config.mjs'];
+// Smoke test, run by Playwright in Node.js, which sends some of its functions to the browser
+const SMOKE_FILES = ['smoke/**/*.mjs'];
 
 // Presets that only apply to the React code of the app
 const REACT_PRESETS = [
@@ -51,6 +53,10 @@ export default [
   {
     files: NODE_FILES,
     languageOptions: { globals: globals.node }
+  },
+  {
+    files: SMOKE_FILES,
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }
   },
   {
     files: PUBLIC_SCRIPT_FILES,

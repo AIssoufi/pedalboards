@@ -17,6 +17,7 @@ Run them in this folder, or from the root with `pnpm --filter pedalboards-fronte
 | `pnpm lint`             | Lints the app with ESLint, and fails on any warning                      |
 | `pnpm check:dev-server` | Starts the dev server on a free port and checks that it serves the app   |
 | `pnpm check:bundle`     | Fails when the scripts of `build/` hold development-only code, its stylesheets a `data:` URL, or its `_headers` lacks a required header; run `pnpm build` first |
+| `pnpm test:smoke`       | Serves `build/` and opens it with Playwright in Chromium and WebKit, 390 px wide, with the API answered from `smoke/fixtures`; fails on a sideways scroll or a console error. Run `pnpm build` first |
 | `pnpm report:bundle`    | Builds the app and writes `bundle-report.html`, the share of each package and module in its scripts |
 | `pnpm generate:sitemap` | Writes `public/sitemap.xml` from `data/plugins.json` of the core service |
 | `pnpm generate:icons`   | Writes the install icons `public/icon-192.png` and `public/icon-512.png`, the iOS home screen icon `public/apple-touch-icon.png` and the tab icon `public/favicon.ico`, drawn by `scripts/icons.mjs` and encoded by `scripts/png.mjs` and `scripts/ico.mjs` |
@@ -33,8 +34,13 @@ Run them in this folder, or from the root with `pnpm --filter pedalboards-fronte
 - The store checks in development and in the tests only that the state is never mutated and
   holds only serializable values (Redux Toolkit): the production build leaves these checks out,
   and `pnpm check:bundle` fails when they ship.
-- The CI runs `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm check:bundle` and
-  `pnpm check:dev-server`.
+- `pnpm test:smoke` needs the browsers of Playwright, installed once with
+  `pnpm exec playwright install chromium webkit`. It serves the build on a free port, or the one
+  of `SMOKE_PORT`, and leaves the traces of its failed tests in `test-results/`. A new call of the
+  API on the pages it opens needs its answer in `smoke/fixture-api.mjs`, or the test fails with
+  a 501 ([decision 0019](../docs/decisions/0019-a-smoke-test-in-real-browsers.md)).
+- The CI runs `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm check:bundle`,
+  `pnpm check:dev-server` and, in a job of its own, `pnpm test:smoke`.
 
 ## Environment variables
 

@@ -130,3 +130,42 @@ jobs:
         run: pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools
       - name: Lint
         run: pnpm run lint
+
+  # Opens the build of the frontend in Chromium and WebKit, at the width of a phone, with the API
+  # and the pictures answered from fixtures: fails on a sideways scroll or a console error
+  # (docs/decisions/0019-a-smoke-test-in-real-browsers.md)
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pedalboards-frontend
+    steps:
+      - uses: actions/checkout@v7
+      # Installs the pnpm version of the packageManager field of package.json
+      - uses: pnpm/action-setup@v6
+      # Current Node.js LTS, pinned by .nvmrc so that a new LTS is adopted on purpose
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # The packages of the frontend only, which builds and serves itself
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter pedalboards-frontend
+      # The browsers of the Playwright version of the lockfile, with the system libraries they
+      # need. Chromium in its headless shell only, the one that headless tests run
+      - name: Install the browsers
+        run: pnpm exec playwright install --with-deps --only-shell chromium webkit
+      - name: Build
+        run: CI=true pnpm run build
+      - name: Smoke test
+        run: pnpm run test:smoke
+      # The trace of each failed test, to replay it with `pnpm exec playwright show-trace`
+      - name: Keep the traces of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-traces
+          path: pedalboards-frontend/test-results
+          retention-days: 7

@@ -64,7 +64,7 @@ browse them, tweak their controls and chain them into your own signal path.
 
 | Part | Tools |
 | --- | --- |
-| Frontend | React 19, Redux Toolkit 2, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
+| Frontend | React 19, Redux Toolkit 2, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library, and in Chromium and WebKit with Playwright |
 | API | Express 5 in a Cloudflare Worker, on a Cloudflare D1 database, tested with Vitest 5 in the Workers runtime |
 | CMS | React 19, React Router 8, Sass, built with Vite 8, tested with Vitest 5 and Testing Library |
 | Hosting | Cloudflare Pages for the frontend and the admin, Cloudflare Workers for the API |
@@ -120,6 +120,10 @@ The API runs on a local D1 database that its migrations fill, with no Cloudflare
 | `pnpm test` | Runs every test suite once |
 | `pnpm lint` | Lints the frontend, the CMS, the API and the tools, as the CI does |
 | `pnpm build` | Builds the frontend and the CMS |
+| `pnpm test:smoke` | Opens the built frontend in Chromium and WebKit, 390 px wide, with fixture data, and fails on a sideways scroll or a console error |
+
+`pnpm test:smoke` reads the build: run `pnpm build` first, and install the two browsers once
+with `pnpm --filter pedalboards-frontend exec playwright install chromium webkit`.
 
 The [development guide](docs/development.md) explains the workspace, the Node.js version, the
 commit checks, the CI and the deployment in detail.
@@ -152,10 +156,10 @@ The [README of the API](pedalboards-core-service/README.md) lists every paramete
   issue, is built by an agent session of its own on its own branch, checked in a browser and
   covered by tests, then merged by that session once the CI is green. The
   [AI agent workflow](docs/ai-workflow/overview.md) describes the whole loop.
-- **Checked on every pull request.** Tests, lint, builds, bundle checks and a dev server check
-  run in the CI; [Conventional Commits](https://www.conventionalcommits.org/) with a
-  `Refs: PEDAL-<n>` trailer link every commit to its issue. The rules are in
-  [`CLAUDE.md`](CLAUDE.md).
+- **Checked on every pull request.** Tests, lint, builds, bundle checks, a dev server check and a
+  smoke test of the frontend in Chromium and WebKit run in the CI;
+  [Conventional Commits](https://www.conventionalcommits.org/) with a `Refs: PEDAL-<n>` trailer
+  link every commit to its issue. The rules are in [`CLAUDE.md`](CLAUDE.md).
 - **Watched every hour.** The
   [live check](https://github.com/AIssoufi/pedalboards/actions/workflows/live-check.yml) requests
   the pages of the live site and the routes of its API, so that an outage of Cloudflare Pages, of

@@ -1,0 +1,125 @@
+// Dependencies
+import net from 'node:net';
+
+// Utils
+import {
+  describeConsoleMessage, findFreePort, isApiUrl, measureSidewaysScroll
+} from './utils.mjs';
+
+const VIEWPORT_WIDTH = 390;
+
+/**
+ * Gives the root element of jsdom, which has no layout, the widths of a page.
+ *
+ * @param {Object} params
+ * @param {number} params.scrollWidth - Width of the content of the page.
+ * @param {number} [params.clientWidth] - Width of the viewport.
+ */
+const setPageWidths = ({ scrollWidth, clientWidth = VIEWPORT_WIDTH }) => {
+  Object.defineProperty(document.documentElement, 'scrollWidth', { configurable: true, value: scrollWidth });
+  Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: clientWidth });
+};
+
+/**
+ * Adds an element to the page, whose right edge jsdom gives at the asked place.
+ *
+ * @param {Object} params
+ * @param {string} params.tag - Tag of the element.
+ * @param {string[]} [params.classes] - Classes of the element.
+ * @param {number} params.right - Right edge of the element, in pixels from the left of the page.
+ */
+const addElement = ({ tag, classes = [], right }) => {
+  const element = document.createElement(tag);
+  element.classList.add(...classes);
+  element.getBoundingClientRect = () => ({ right });
+  document.body.append(element);
+};
+
+describe('isApiUrl', () => {
+  it.each([
+    'https://pedalboards.issoufi.fr/api/plugins?page=1',
+    'http://127.0.0.1:4173/api/auth/get-session',
+    'https://example.com/api/'
+  ])('takes %s for the API', (url) => {
+    expect(isApiUrl(new URL(url))).toBe(true);
+  });
+
+  it.each([
+    'https://api.moddevices.com/v2/lv2/plugins/1/screenshot/',
+    'http://127.0.0.1:4173/plugins',
+    'http://127.0.0.1:4173/apis/plugins',
+    'http://127.0.0.1:4173/api',
+    'http://127.0.0.1:4173/plugin/api/x'
+  ])('does not take %s for the API', (url) => {
+    expect(isApiUrl(new URL(url))).toBe(false);
+  });
+});
+
+describe('describeConsoleMessage', () => {
+  it('gives the text of the message and its URL', () => {
+    const message = { text: () => 'Failed to load resource', location: () => ({ url: 'https://x.test/a' }) };
+
+    expect(describeConsoleMessage(message)).toBe('Failed to load resource (https://x.test/a)');
+  });
+
+  it.each([undefined, ''])('gives the text alone for the URL %s', (url) => {
+    const message = { text: () => 'boom', location: () => ({ url }) };
+
+    expect(describeConsoleMessage(message)).toBe('boom');
+  });
+});
+
+describe('measureSidewaysScroll', () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    delete document.documentElement.scrollWidth;
+    delete document.documentElement.clientWidth;
+  });
+
+  it('measures no sideways scroll for a page as wide as the viewport', () => {
+    setPageWidths({ scrollWidth: VIEWPORT_WIDTH });
+    addElement({ tag: 'main', right: VIEWPORT_WIDTH });
+
+    expect(measureSidewaysScroll(5)).toEqual({ overflow: 0, overflowingElements: [] });
+  });
+
+  it('measures the extra width and names the elements that stick out, by tag and classes', () => {
+    setPageWidths({ scrollWidth: 616 });
+    addElement({ tag: 'main', right: VIEWPORT_WIDTH });
+    addElement({ tag: 'article', classes: ['plugin-card', 'is-wide'], right: 616 });
+    addElement({ tag: 'img', right: VIEWPORT_WIDTH + 1 });
+
+    expect(measureSidewaysScroll(5)).toEqual({
+      overflow: 226,
+      overflowingElements: ['article.plugin-card.is-wide', 'img']
+    });
+  });
+
+  it('names the first elements only, up to the maximum', () => {
+    setPageWidths({ scrollWidth: 500 });
+    ['a', 'b', 'c'].forEach(tag => addElement({ tag, right: 500 }));
+
+    expect(measureSidewaysScroll(2).overflowingElements).toEqual(['a', 'b']);
+  });
+
+  it('measures an overflow that no element explains, hidden or out of the body', () => {
+    setPageWidths({ scrollWidth: 400 });
+
+    expect(measureSidewaysScroll(5)).toEqual({ overflow: 10, overflowingElements: [] });
+  });
+});
+
+describe('findFreePort', () => {
+  it('gives a port above 0 that a server can listen on', async () => {
+    const port = await findFreePort();
+    const server = net.createServer();
+
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, '127.0.0.1', resolve);
+    });
+    await new Promise(resolve => server.close(resolve));
+
+    expect(port).toBeGreaterThan(0);
+  });
+});

@@ -25,6 +25,7 @@
     "test:commit-messages": "node --test \"tools/commit-messages/**/*.test.mjs\"",
     "test:dev-server-check": "node --test \"tools/dev-server-check/**/*.test.mjs\"",
     "test:live-check": "node --test \"tools/live-check/**/*.test.mjs\"",
+    "test:smoke": "pnpm --filter pedalboards-frontend test:smoke",
     "check:live-site": "node tools/live-check/check-live-site.mjs",
     "build": "pnpm --filter pedalboards-frontend --filter pedalboards-cms build",
     "lint": "pnpm --filter pedalboards-frontend --filter pedalboards-cms --filter pedalboards-core-service --filter pedalboards-tools lint",

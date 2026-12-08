@@ -27,7 +27,7 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI runs them:
 
 - In `pedalboards-frontend`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
-  `pnpm run check:bundle`, `pnpm run check:dev-server`.
+  `pnpm run check:bundle`, `pnpm run check:dev-server`, `pnpm run test:smoke`.
 - In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
 - In `pedalboards-core-service`: `pnpm run lint`, `pnpm test`, `pnpm run build`,
@@ -35,10 +35,15 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
 - In `tools`: `pnpm run lint`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`.
 
-- `check:bundle` reads the build: run it after `pnpm run build`.
+- `check:bundle` and `test:smoke` read the build: run them after `pnpm run build`.
+- `test:smoke` opens the build in Chromium and WebKit with Playwright, the API answered from
+  `smoke/fixtures`; install the browsers once with `pnpm exec playwright install chromium webkit`
+  ([decision 0019](docs/decisions/0019-a-smoke-test-in-real-browsers.md)). A new API call of the
+  pages it opens needs its answer in `smoke/fixture-api.mjs`.
 - From the root, `pnpm test` runs every test suite, `pnpm lint` lints the frontend, the CMS, the
   core service and `tools/`, as the CI does, and `pnpm build` builds the frontend and the CMS;
-  the bundle checks run in their package.
+  the bundle checks run in their package, and `pnpm test:smoke` runs the smoke test of the
+  frontend.
 
 ## Code
 
