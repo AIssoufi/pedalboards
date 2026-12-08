@@ -40,7 +40,7 @@ commits and the title of each pull request again.
 The `CI` workflow runs on each pull request and each push to `master`
 ([#24](https://github.com/AIssoufi/pedalboards/issues/24),
 [decision 0004](../decisions/0004-github-actions-ci.md)): lint, tests, builds and bundle checks of
-the frontend, the CMS and the core service, as the
+the frontend, the CMS and the core service, and the lint of `tools`, as the
 [development guide](../development.md#continuous-integration) lists them. A ticket session runs
 the same scripts before its pull request.
 
