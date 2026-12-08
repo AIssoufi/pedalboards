@@ -5,6 +5,8 @@
 
 # testing
 **/coverage
+# results and traces of the smoke test of the frontend
+**/test-results
 
 # production
 **/build

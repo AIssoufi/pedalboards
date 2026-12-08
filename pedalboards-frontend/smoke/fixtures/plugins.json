@@ -1,0 +1,310 @@
+[
+  {
+    "_id": "abgate",
+    "brand": "Antanas",
+    "description": "",
+    "imageHeight": 430,
+    "imageWidth": 261,
+    "label": "abGate",
+    "name": "abGate",
+    "pedalboardCount": 0,
+    "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4b9fe770cb318f9cd2d72/screenshot/",
+    "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4b9fe770cb318f9cd2d72/thumbnail/",
+    "uri": "http://hippie.lt/lv2/gate",
+    "version": "1:0.0-10",
+    "author": {
+      "avatarUrl": "https://www.gravatar.com/avatar/e7c1b3ed6a64673e8b790eb78febb8a9",
+      "name": "Antanas Bruzas"
+    },
+    "categories": [
+      "Dynamics",
+      "Gate"
+    ],
+    "controlPorts": [
+      {
+        "default": 0.5,
+        "max": 1,
+        "min": 0,
+        "name": "Switch"
+      },
+      {
+        "default": -70,
+        "max": 12,
+        "min": -70,
+        "name": "Threshold"
+      },
+      {
+        "default": 30,
+        "max": 500,
+        "min": 0.10000000149011612,
+        "name": "Attack"
+      },
+      {
+        "default": 500,
+        "max": 3000,
+        "min": 5,
+        "name": "Hold"
+      },
+      {
+        "default": 1000,
+        "max": 4000,
+        "min": 5,
+        "name": "Decay"
+      },
+      {
+        "default": -90,
+        "max": -20,
+        "min": -90,
+        "name": "Range"
+      }
+    ],
+    "stable": true
+  },
+  {
+    "_id": "gxmultibanddelay",
+    "brand": "Guitarix",
+    "description": "A delay that makes it possible to delay every frequency band individually, with crossovers\n\n*Unofficial documentation",
+    "imageHeight": 644,
+    "imageWidth": 457,
+    "label": "GxMultiBandDelay",
+    "name": "GxMultiBandDelay",
+    "pedalboardCount": 0,
+    "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bd1b770cb318f9cd480c/screenshot/",
+    "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bd1b770cb318f9cd480c/thumbnail/",
+    "uri": "http://guitarix.sourceforge.net/plugins/gx_mbdelay_#_mbdelay_",
+    "version": "1:28.3-19",
+    "author": {
+      "avatarUrl": "https://www.gravatar.com/avatar/3a933b49dccd44f90affcadfc5f4bb79",
+      "name": "Guitarix team"
+    },
+    "categories": [
+      "Delay"
+    ],
+    "controlPorts": [
+      {
+        "default": 30,
+        "max": 360,
+        "min": 24,
+        "name": "DELAY1"
+      },
+      {
+        "default": 60,
+        "max": 360,
+        "min": 24,
+        "name": "DELAY2"
+      },
+      {
+        "default": 90,
+        "max": 360,
+        "min": 24,
+        "name": "DELAY3"
+      },
+      {
+        "default": 120,
+        "max": 360,
+        "min": 24,
+        "name": "DELAY4"
+      },
+      {
+        "default": 150,
+        "max": 360,
+        "min": 24,
+        "name": "DELAY5"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 1,
+        "name": "FEEDBACK1"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 1,
+        "name": "FEEDBACK2"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 1,
+        "name": "FEEDBACK3"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 1,
+        "name": "FEEDBACK4"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 1,
+        "name": "FEEDBACK5"
+      },
+      {
+        "default": -10,
+        "max": 2,
+        "min": -40,
+        "name": "GAIN1"
+      },
+      {
+        "default": -5,
+        "max": 2,
+        "min": -40,
+        "name": "GAIN2"
+      },
+      {
+        "default": -2,
+        "max": 2,
+        "min": -40,
+        "name": "GAIN3"
+      },
+      {
+        "default": 0,
+        "max": 2,
+        "min": -40,
+        "name": "GAIN4"
+      },
+      {
+        "default": -10,
+        "max": 2,
+        "min": -40,
+        "name": "GAIN5"
+      },
+      {
+        "default": 80,
+        "max": 20000,
+        "min": 20,
+        "name": "LOW SHELF"
+      },
+      {
+        "default": 210,
+        "max": 20000,
+        "min": 20,
+        "name": "CROSSOVER_B2_B3"
+      },
+      {
+        "default": 1700,
+        "max": 20000,
+        "min": 20,
+        "name": "CROSSOVER_B3_B4"
+      },
+      {
+        "default": 5000,
+        "max": 20000,
+        "min": 20,
+        "name": "CROSSOVER_B4_B5"
+      },
+      {
+        "default": 0,
+        "max": 4,
+        "min": -70,
+        "name": "V1"
+      },
+      {
+        "default": 0,
+        "max": 4,
+        "min": -70,
+        "name": "V2"
+      },
+      {
+        "default": 0,
+        "max": 4,
+        "min": -70,
+        "name": "V3"
+      },
+      {
+        "default": 0,
+        "max": 4,
+        "min": -70,
+        "name": "V4"
+      },
+      {
+        "default": 0,
+        "max": 4,
+        "min": -70,
+        "name": "V5"
+      }
+    ],
+    "stable": true
+  },
+  {
+    "_id": "nekobi",
+    "brand": "DISTRHO",
+    "description": "Simple single-oscillator synth based on the Roland TB-303.",
+    "imageHeight": 161,
+    "imageWidth": 985,
+    "label": "Nekobi",
+    "name": "Nekobi",
+    "pedalboardCount": 0,
+    "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3669/screenshot/",
+    "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/56c4bbfb770cb318f9cd3669/thumbnail/",
+    "uri": "http://distrho.sf.net/plugins/Nekobi",
+    "version": "1:2.1-12",
+    "author": {
+      "avatarUrl": "https://www.gravatar.com/avatar/none",
+      "name": "Sean Bolton, falkTX"
+    },
+    "categories": [
+      "Generator",
+      "Instrument"
+    ],
+    "controlPorts": [
+      {
+        "default": 0,
+        "max": 1,
+        "min": 0,
+        "name": "Waveform"
+      },
+      {
+        "default": 0,
+        "max": 12,
+        "min": -12,
+        "name": "Tuning"
+      },
+      {
+        "default": 25,
+        "max": 100,
+        "min": 0,
+        "name": "Cutoff"
+      },
+      {
+        "default": 25,
+        "max": 95,
+        "min": 0,
+        "name": "VCF Resonance"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 0,
+        "name": "Env Mod"
+      },
+      {
+        "default": 75,
+        "max": 100,
+        "min": 0,
+        "name": "Decay"
+      },
+      {
+        "default": 25,
+        "max": 100,
+        "min": 0,
+        "name": "Accent"
+      },
+      {
+        "default": 75,
+        "max": 100,
+        "min": 0,
+        "name": "Volume"
+      },
+      {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "name": "Enabled"
+      }
+    ],
+    "stable": true
+  }
+]
