@@ -37,6 +37,20 @@ test('the plugins page lists the plugins', async ({ page }) => {
   await expectNoSidewaysScroll(page);
 });
 
+test('the cards load a resized copy of each screenshot, never the full screenshot', async ({ page }) => {
+  await page.goto('/plugins');
+
+  for (const { label, screenshotCopies } of FIXTURE_PLUGINS) {
+    const picture = page.getByRole('article').filter({ has: getCardTitle({ page, label }) }).locator('img');
+    // The pictures below the first row load once they near the viewport
+    await picture.scrollIntoViewIfNeeded();
+    await expect(picture).toHaveJSProperty('complete', true);
+    const loadedUrl = await picture.evaluate(image => image.currentSrc);
+
+    expect(screenshotCopies.map(({ url }) => url), `copy loaded by the card of ${label}`).toContain(loadedUrl);
+  }
+});
+
 test('a search lists the plugins found', async ({ page }) => {
   await page.goto('/plugins');
   await page.getByRole('searchbox', { name: 'Search plugins' }).fill(SEARCHED_TEXT);

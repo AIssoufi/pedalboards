@@ -9,7 +9,7 @@ import FIXTURE_PLUGINS from './fixtures/plugins.json' with { type: 'json' };
 
 // Utils
 import { answerApiRequest } from './fixture-api.mjs';
-import { drawPicture } from './fixture-picture.mjs';
+import { drawPicture, listPictureUrls } from './fixture-picture.mjs';
 import { describeConsoleMessage, isApiUrl, measureSidewaysScroll } from './utils.mjs';
 
 // Constants
@@ -17,10 +17,11 @@ import {
   API_HEADERS, MAX_OVERFLOWING_ELEMENTS, OUTSIDE_REQUEST_ERROR, PICTURE_CONTENT_TYPE
 } from './constants.mjs';
 
-/** URLs of the pictures of the fixture plugins, their screenshots and their thumbnails. */
-const PICTURE_URLS = new Set(
-  FIXTURE_PLUGINS.flatMap(({ screenshotUrl, thumbnailUrl }) => [screenshotUrl, thumbnailUrl])
-);
+/**
+ * URLs of the pictures of the fixture plugins: their screenshots, the copies of their screenshots
+ * and their thumbnails.
+ */
+const PICTURE_URLS = new Set(listPictureUrls(FIXTURE_PLUGINS));
 
 /**
  * Answers a request of the API from the fixture plugins.
@@ -61,8 +62,9 @@ const test = base.extend({
       errors.push(`${OUTSIDE_REQUEST_ERROR}: ${route.request().url()}`);
       return route.abort();
     });
-    await page.route(url => PICTURE_URLS.has(url.href), answerPicture);
     await page.route(isApiUrl, answerFromFixtures);
+    // After the API, so tried before it: the copies of the screenshots sit under /api/screenshots
+    await page.route(url => PICTURE_URLS.has(url.href), answerPicture);
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(describeConsoleMessage(message));
     });
