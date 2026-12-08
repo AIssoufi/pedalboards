@@ -82,7 +82,8 @@ export const APPLE_TOUCH_ICON_SIZE = 180;
 
 /**
  * Page color of the dark theme, `--pb-bg` of src/styles/tokens.css: the background of the icons,
- * the theme and background colors of the manifest, and the `theme-color` of index.html
+ * the theme and background colors of the manifest, and the `theme-color` of index.html in the dark
+ * theme
  */
 export const ICON_BACKGROUND_COLOR = '#0C0C0E';
 

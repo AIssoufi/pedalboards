@@ -1,6 +1,6 @@
 // Constants
 import {
-  DEFAULT_THEME, THEME, THEME_ATTRIBUTE, THEME_STORAGE_KEY
+  DEFAULT_THEME, THEME, THEME_ATTRIBUTE, THEME_COLOR, THEME_COLOR_SELECTOR, THEME_STORAGE_KEY
 } from './constants';
 
 /** Every theme of the site */
@@ -44,8 +44,31 @@ const readDocumentTheme = (root = document.documentElement) => (
 );
 
 /**
- * Shows a theme on the page and keeps it in the storage for the next visits, which
- * public/theme-init.js reads before the first paint.
+ * Gives the address bar of phone browsers the page color of a theme, through the `theme-color` tag
+ * of the page, which the browsers read again when it changes. A page without the tag is left as
+ * it is.
+ *
+ * @param {Object} params
+ * @param {unknown} params.theme - Theme shown; any other value counts as the default theme.
+ * @param {Element} [params.root] - Root element of the page, which holds the tag in its <head>.
+ *   @default document.documentElement
+ * @returns {string | null} The color given to the bar, or null without the tag.
+ */
+const applyThemeColor = ({ theme, root = document.documentElement }) => {
+  const themeColorTag = root?.querySelector?.(THEME_COLOR_SELECTOR);
+
+  if (!themeColorTag) {
+    return null;
+  }
+
+  const color = THEME_COLOR[toTheme(theme)];
+  themeColorTag.setAttribute('content', color);
+  return color;
+};
+
+/**
+ * Shows a theme on the page, gives the browser bar its color, and keeps the theme in the storage
+ * for the next visits, which public/theme-init.js reads before the first paint.
  *
  * @param {Object} params
  * @param {unknown} params.theme - Theme to show; any other value shows the default theme.
@@ -60,6 +83,7 @@ const applyTheme = ({
 }) => {
   const shownTheme = toTheme(theme);
   root.setAttribute(THEME_ATTRIBUTE, shownTheme);
+  applyThemeColor({ theme: shownTheme, root });
 
   try {
     getStorage().setItem(THEME_STORAGE_KEY, shownTheme);
@@ -71,5 +95,5 @@ const applyTheme = ({
 };
 
 export {
-  applyTheme, getOtherTheme, isTheme, readDocumentTheme, toTheme
+  applyTheme, applyThemeColor, getOtherTheme, isTheme, readDocumentTheme, toTheme
 };
