@@ -44,14 +44,21 @@ export const findScreenshotCopies = ({ screenshotUrl, origin, copyList = SCREENS
 };
 
 /**
- * Gives a plugin of the API the copies of its screenshot, in `screenshotCopies`.
+ * Gives a plugin of the API the copies of its screenshot, in `screenshotCopies`: those that the
+ * admin made of an uploaded image and the database holds (decision 0021), or else those of its
+ * seed screenshot.
  *
  * @param {Object} params
  * @param {Record<string, unknown>} params.plugin - Plugin, from toPlugin.
  * @param {string} [params.origin] - Origin of the API, PUBLIC_ORIGIN.
  * @returns {Record<string, unknown>} The plugin with its copies, an empty list when it has none.
  */
-export const addScreenshotCopies = ({ plugin, origin }) => ({
-	...plugin,
-	screenshotCopies: findScreenshotCopies({ screenshotUrl: plugin.screenshotUrl, origin })
-});
+export const addScreenshotCopies = ({ plugin, origin }) => {
+	const hasStoredCopies = Array.isArray(plugin.screenshotCopies) && plugin.screenshotCopies.length > 0;
+	return {
+		...plugin,
+		screenshotCopies: hasStoredCopies
+			? plugin.screenshotCopies
+			: findScreenshotCopies({ screenshotUrl: plugin.screenshotUrl, origin })
+	};
+};

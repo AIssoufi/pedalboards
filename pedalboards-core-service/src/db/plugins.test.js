@@ -138,7 +138,7 @@ describe('toOrderByClause', () => {
 });
 
 describe('toPlugin', () => {
-	it('gives the id as _id, parses the JSON columns and turns stable into a boolean', () => {
+	it('gives the id as _id, parses the JSON columns, turns stable into a boolean, and gives no copies to a row without', () => {
 		const row = {
 			id: 'mda-overdrive',
 			name: 'MDA Overdrive',
@@ -152,10 +152,20 @@ describe('toPlugin', () => {
 			_id: 'mda-overdrive',
 			name: 'MDA Overdrive',
 			stable: true,
+			screenshotCopies: [],
 			author: { name: 'MDA' },
 			categories: ['Distortion'],
 			controlPorts: [{ name: 'Drive', min: 0, max: 1, default: 0 }]
 		});
+	});
+
+	it('parses the copies of an uploaded image that the row holds', () => {
+		const copies = [{ url: 'https://pedalboards.issoufi.fr/api/images/a/copies/200?v=1', width: 200 }];
+		const row = {
+			id: 'a', screenshotCopies: JSON.stringify(copies), author: '{}', categories: '[]', controlPorts: '[]'
+		};
+
+		expect(toPlugin(row).screenshotCopies).toEqual(copies);
 	});
 
 	it('turns a stable column of 0 into false', () => {

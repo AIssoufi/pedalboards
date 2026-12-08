@@ -94,4 +94,29 @@ describe('addScreenshotCopies', () => {
 		expect(addScreenshotCopies({ plugin: { _id: 'none' }, origin: ORIGIN }))
 			.toEqual({ _id: 'none', screenshotCopies: [] });
 	});
+
+	it('keeps the copies that the database holds for an uploaded image', () => {
+		const storedCopies = [{ url: `${ORIGIN}/api/images/gate/copies/200?v=1`, width: 200 }];
+		const plugin = { _id: 'gate', screenshotUrl: `${ORIGIN}/api/images/gate?v=1`, screenshotCopies: storedCopies };
+
+		expect(addScreenshotCopies({ plugin, origin: ORIGIN })).toEqual(plugin);
+	});
+
+	it('prefers the stored copies to those of the seed screenshot', () => {
+		const storedCopies = [{ url: `${ORIGIN}/api/images/abgate/copies/200?v=1`, width: 200 }];
+		const plugin = { _id: 'abgate', screenshotUrl: plugins[0].screenshotUrl, screenshotCopies: storedCopies };
+
+		expect(addScreenshotCopies({ plugin, origin: ORIGIN }).screenshotCopies).toBe(storedCopies);
+	});
+
+	it.each([
+		['an empty list', []],
+		['no list', '[]'],
+		['null', null]
+	])('gives the seed copies to a plugin whose stored copies are %s', (_case, screenshotCopies) => {
+		const plugin = { _id: 'abgate', screenshotUrl: plugins[0].screenshotUrl, screenshotCopies };
+
+		expect(addScreenshotCopies({ plugin, origin: ORIGIN }).screenshotCopies)
+			.toEqual(findScreenshotCopies({ screenshotUrl: plugins[0].screenshotUrl, origin: ORIGIN }));
+	});
 });

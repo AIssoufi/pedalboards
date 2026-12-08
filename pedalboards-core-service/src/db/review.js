@@ -255,7 +255,8 @@ const prepareStatusChange = ({ db, submission, status, note, dropsImage = false,
 
 /**
  * Prepares the write of the plugin of an approved proposal: the new plugin, credited to the author,
- * or the changes to their plugin, which applies only while the plugin is still theirs.
+ * or the changes to their plugin, which applies only while the plugin is still theirs. A proposed
+ * picture comes without resized copies, so it drops those of the former image.
  *
  * @param {Object} params
  * @param {D1Database} params.db - Database of the plugins.
@@ -264,7 +265,8 @@ const prepareStatusChange = ({ db, submission, status, note, dropsImage = false,
  * @returns {D1PreparedStatement} The insert or the update.
  */
 const preparePluginWrite = ({ db, submission, screenshotUrl }) => {
-	const columnValues = toColumnValues({ ...submission.fields, screenshotUrl });
+	const screenshotCopies = screenshotUrl === undefined ? undefined : [];
+	const columnValues = toColumnValues({ ...submission.fields, screenshotUrl, screenshotCopies });
 	const values = columnValues.map(([, value]) => value);
 	if (submission.kind === SUBMISSION_KINDS.new) {
 		const columns = ['id', ...columnValues.map(([column]) => column), 'memberId'];

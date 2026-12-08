@@ -1,8 +1,11 @@
 // Images of the plugins, in the R2 bucket `pedalboards-images` of the deployed Worker, and in the
 // one that wrangler simulates on disk for the local entry (src/local.js). The pictures of the
-// proposals of the members sit beside them, under a prefix that no public route serves.
+// proposals of the members sit beside them, under a prefix that no public route serves. An image
+// that the admin uploads keeps its resized copies under its own key: `plugins/<id>/copies/200`
+// (decision 0021).
 import {
-	DELETED_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE, SUBMISSION_IMAGE_KEY_PREFIX
+	DELETED_IMAGE_KEY_PREFIX, IMAGE_COPY_PATH, IMAGE_COPY_SLOTS, PLUGIN_IMAGE_KEY_PREFIX, PLUGIN_IMAGE_ROUTE,
+	SUBMISSION_IMAGE_KEY_PREFIX
 } from '../constants.js';
 
 /**
@@ -35,6 +38,32 @@ export const toDeletedImageKey = id => `${DELETED_IMAGE_KEY_PREFIX}${id}`;
 export const toImageUrl = ({ origin, id, version }) => `${origin}/api${PLUGIN_IMAGE_ROUTE}/${encodeURIComponent(id)}?v=${version}`;
 
 /**
+ * Gives the key of the copy of one slot of an image, under the key of the image.
+ *
+ * @param {Object} params
+ * @param {string} params.imageKey - Key of the image, from toImageKey or toDeletedImageKey.
+ * @param {number} params.slot - Slot of the copy, one of IMAGE_COPY_SLOTS.
+ * @returns {string} The key, such as `plugins/mda-overdrive/copies/200`.
+ */
+export const toImageCopyKey = ({ imageKey, slot }) => `${imageKey}${IMAGE_COPY_PATH}/${slot}`;
+
+/**
+ * Gives the address that serves the copy of one slot of the image of a plugin, with the version
+ * of the image.
+ *
+ * @param {Object} params
+ * @param {string} params.origin - Origin of the API, such as `http://localhost:8080`.
+ * @param {string} params.id - Id of the plugin.
+ * @param {number} params.slot - Slot of the copy, one of IMAGE_COPY_SLOTS.
+ * @param {number} params.version - Version of the image, such as the time of its upload.
+ * @returns {string} The address, such as
+ *   `http://localhost:8080/api/images/mda-overdrive/copies/200?v=1`.
+ */
+export const toImageCopyUrl = ({ origin, id, slot, version }) => (
+	`${origin}/api${PLUGIN_IMAGE_ROUTE}/${encodeURIComponent(id)}${IMAGE_COPY_PATH}/${slot}?v=${version}`
+);
+
+/**
  * Saves the image of a plugin, in place of its former one.
  *
  * @param {Object} params
@@ -58,6 +87,41 @@ export const savePluginImage = async ({ images, id, image }) => {
 export const findPluginImage = ({ images, id }) => images.get(toImageKey(id));
 
 /**
+ * Saves the copies of the image of a plugin, and deletes those of its former image that the new
+ * one has not: an image sent without copies leaves none.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.id - Id of the plugin.
+ * @param {import('../utils/image-copies.js').ImageCopy[]} params.copies - Copies of the new image.
+ * @returns {Promise<void>} Resolves once every slot holds its new copy, or none.
+ */
+export const savePluginImageCopies = async ({ images, id, copies }) => {
+	const imageKey = toImageKey(id);
+	const isUnusedSlot = slot => !copies.some(copy => copy.slot === slot);
+	const unusedKeys = IMAGE_COPY_SLOTS.filter(isUnusedSlot).map(slot => toImageCopyKey({ imageKey, slot }));
+	await Promise.all(copies.map(async ({ slot, file }) => images.put(
+		toImageCopyKey({ imageKey, slot }),
+		await file.arrayBuffer(),
+		{ httpMetadata: { contentType: file.type } }
+	)));
+	if (unusedKeys.length) {
+		await images.delete(unusedKeys);
+	}
+};
+
+/**
+ * Reads the copy of one slot of the image of a plugin.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.id - Id of the plugin.
+ * @param {number} params.slot - Slot of the copy, one of IMAGE_COPY_SLOTS.
+ * @returns {Promise<R2ObjectBody | null>} The copy, or null when the image has none of this slot.
+ */
+export const findPluginImageCopy = ({ images, id, slot }) => images.get(toImageCopyKey({ imageKey: toImageKey(id), slot }));
+
+/**
  * Deletes the image of a plugin, if it has one.
  *
  * @param {Object} params
@@ -68,9 +132,28 @@ export const findPluginImage = ({ images, id }) => images.get(toImageKey(id));
 export const deletePluginImage = ({ images, id }) => images.delete(toImageKey(id));
 
 /**
- * Sets the image of a deleted plugin aside, under `deleted/`, with its type, so that a restore of
- * the database within 7 days finds it again: R2 cannot rename a key, so the image is copied, then
- * deleted. A plugin without an image sets nothing aside.
+ * Moves an object of the bucket to another key, with its type: R2 cannot rename a key, so it is
+ * copied, then deleted. A missing object moves nothing.
+ *
+ * @param {Object} params
+ * @param {R2Bucket} params.images - Bucket of the images.
+ * @param {string} params.from - Key of the object.
+ * @param {string} params.to - Its new key.
+ * @returns {Promise<void>} Resolves once it is moved.
+ */
+const moveImage = async ({ images, from, to }) => {
+	const image = await images.get(from);
+	if (!image) {
+		return;
+	}
+	await images.put(to, await image.arrayBuffer(), { httpMetadata: image.httpMetadata });
+	await images.delete(from);
+};
+
+/**
+ * Sets the image of a deleted plugin aside, under `deleted/`, with its type and its copies, so
+ * that a restore of the database within 7 days finds them again. A plugin without an image sets
+ * nothing aside.
  *
  * @param {Object} params
  * @param {R2Bucket} params.images - Bucket of the images.
@@ -78,12 +161,14 @@ export const deletePluginImage = ({ images, id }) => images.delete(toImageKey(id
  * @returns {Promise<void>}
  */
 export const setPluginImageAside = async ({ images, id }) => {
-	const image = await findPluginImage({ images, id });
-	if (!image) {
-		return;
-	}
-	await images.put(toDeletedImageKey(id), await image.arrayBuffer(), { httpMetadata: image.httpMetadata });
-	await deletePluginImage({ images, id });
+	const imageKey = toImageKey(id);
+	const deletedKey = toDeletedImageKey(id);
+	await Promise.all(IMAGE_COPY_SLOTS.map(slot => moveImage({
+		images,
+		from: toImageCopyKey({ imageKey, slot }),
+		to: toImageCopyKey({ imageKey: deletedKey, slot })
+	})));
+	await moveImage({ images, from: imageKey, to: deletedKey });
 };
 
 /**

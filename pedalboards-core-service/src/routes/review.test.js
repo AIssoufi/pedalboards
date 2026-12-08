@@ -85,7 +85,8 @@ const LEA_PLUGIN = {
 	author: { name: 'Léa Martin', avatarUrl: '' },
 	categories: ['Distortion'],
 	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }],
-	screenshotUrl: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher?v=1'
+	screenshotUrl: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher?v=1',
+	screenshotCopies: [{ url: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher/copies/200?v=1', width: 200 }]
 };
 const LEA_PICTURE = toImageFile({ type: 'image/png', size: 80 });
 
@@ -470,13 +471,13 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(status).toBe(200);
 		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
 			name: 'LM Bitcrusher', brand: 'LM Audio', description: CHANGES.description, controlPorts: CHANGES.controlPorts,
-			screenshotUrl: LEA_PLUGIN.screenshotUrl
+			screenshotUrl: LEA_PLUGIN.screenshotUrl, screenshotCopies: LEA_PLUGIN.screenshotCopies
 		});
 		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
 		expect(await readActions(LEA.id)).toEqual(['approve']);
 	});
 
-	it('approves a new picture of a plugin in place of the former one', async () => {
+	it('approves a new picture of a plugin in place of the former one, without its copies', async () => {
 		const picture = toImageFile({ type: 'image/jpeg', size: 120 });
 		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
 		await propose({
@@ -487,7 +488,9 @@ describe('POST /admin/submissions/:id/decision', () => {
 
 		expect(status).toBe(200);
 		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(picture));
-		expect((await findPluginById({ db, id: LEA_PLUGIN.id })).screenshotUrl).not.toBe(LEA_PLUGIN.screenshotUrl);
+		const plugin = await findPluginById({ db, id: LEA_PLUGIN.id });
+		expect(plugin.screenshotUrl).not.toBe(LEA_PLUGIN.screenshotUrl);
+		expect(plugin.screenshotCopies).toEqual([]);
 	});
 
 	it.each([['ask_changes', 'changes_requested'], ['reject', 'rejected']])(
