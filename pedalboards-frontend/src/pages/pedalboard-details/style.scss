@@ -16,7 +16,8 @@ $state-min-height: 265px;
   }
 }
 
-// The loader, the error and the empty state, in a box of their own
+// The error and the empty state, in a box of their own. The loader has none: it takes the place of
+// the details
 .details-state {
   max-width: $state-max-width;
   min-height: $state-min-height;

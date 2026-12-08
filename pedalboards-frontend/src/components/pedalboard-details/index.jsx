@@ -2,12 +2,12 @@
 import { Link } from 'react-router';
 
 // Components
-import Loader from '../loader';
 import ControlsPanel from './controls-panel';
 import DetailsActions from './details-actions';
 import DetailsBreadcrumb from './details-breadcrumb';
 import InfoBoxes from './info-boxes';
 import PairsWellWith from './pairs-well-with';
+import PedalboardDetailsLoading from '../pedalboard-details-loading';
 import PluginStage from './plugin-stage';
 import ReportLink from '../report-link';
 
@@ -91,13 +91,7 @@ const PedalboardDetails = ({
   description = '', relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
   onFavouriteToggle, isCompared = false, onCompareToggle, isLoading = false
 }) => {
-  if (isLoading) {
-    return (
-      <div className="pedalboard-details-loading">
-        <Loader isAnnounced={false} />
-      </div>
-    );
-  }
+  if (isLoading) return <PedalboardDetailsLoading />;
 
   const { name: authorName = '' } = author || {};
   const categoryList = toPluginCategories(categories);

@@ -91,6 +91,48 @@ const navigate = async ({ router, url }) => {
 const readPageTitles = () => screen.queryAllByRole('heading', { level: 1 })
   .map(heading => heading.textContent);
 
+/**
+ * Renders the page at '/plugin/2' with the chunk of its details held: the page loads again, so
+ * that its lazy import meets the held module, and shows the loader of its fallback meanwhile.
+ * Fetches are left to the test.
+ *
+ * @returns {Promise<Object>} The container of the render, and `releaseDetails`, which loads the
+ *   real details in the chunk and resolves once the page has rendered them.
+ */
+const renderWithHeldDetails = async () => {
+  let resolveChunk;
+  const heldChunk = new Promise((resolve) => {
+    resolveChunk = resolve;
+  });
+  vi.doMock('../../components/pedalboard-details', () => heldChunk);
+  onTestFinished(() => {
+    vi.doUnmock('../../components/pedalboard-details');
+  });
+  vi.resetModules();
+  const { default: PageWithHeldDetails } = await import('./index');
+  // The modules load again, so the page reads the context of their own react-redux
+  const { Provider: FreshProvider } = await import('react-redux');
+  const { default: setupFreshStore } = await import('../../redux/store');
+  const router = createMemoryRouter(
+    [{ path: '/plugin/:id', element: <PageWithHeldDetails /> }],
+    { initialEntries: ['/plugin/2'] }
+  );
+
+  const { container } = render(
+    <FreshProvider store={setupFreshStore()}>
+      <RouterProvider router={router} />
+    </FreshProvider>
+  );
+  const releaseDetails = async () => {
+    const details = await vi.importActual('../../components/pedalboard-details');
+    await act(async () => {
+      resolveChunk(details);
+      await heldChunk;
+    });
+  };
+  return { container, releaseDetails };
+};
+
 describe('the title of the page', () => {
   it('names the page generically while the plugin loads', async () => {
     holdFetch();
@@ -298,6 +340,81 @@ it('shows an error message, not a blank app, when the details fail to load', asy
   expect(readPageTitles()).toEqual(['Plugin']);
 });
 
+describe('the loader', () => {
+  // Class of the box of the error and the empty state
+  const STATE_BOX_SELECTOR = '.details-state';
+
+  // Place of the details while they load, which holds the loader
+  const LOADING_PLACE_SELECTOR = '.pedalboard-details-loading';
+
+  // What the page shows below its status region, the visually hidden title included
+  const readDetailsMarkup = container => container.querySelector('.details-container').innerHTML;
+
+  it('takes the place of the details, without a box, while the chunk of the details loads', async () => {
+    holdFetch();
+    const { container } = await renderWithHeldDetails();
+
+    const loaderText = await screen.findByText(LOADER_TEXT);
+
+    expect(loaderText.closest(LOADING_PLACE_SELECTOR)).not.toBeNull();
+    expect(container.querySelector(STATE_BOX_SELECTOR)).toBeNull();
+    expect(readPageTitles()).toEqual(['Plugin']);
+  });
+
+  it('stays where it is when the chunk of the details arrives before the plugin', async () => {
+    const answerById = holdFetch();
+    const { container, releaseDetails } = await renderWithHeldDetails();
+    const chunkLoaderText = await screen.findByText(LOADER_TEXT);
+    const chunkMarkup = readDetailsMarkup(container);
+
+    await releaseDetails();
+
+    // Another loader, the one of the details, in the very same markup
+    const fetchLoaderText = screen.getByText(LOADER_TEXT);
+    expect(fetchLoaderText).not.toBe(chunkLoaderText);
+    expect(readDetailsMarkup(container)).toBe(chunkMarkup);
+    answerById['2']({ label: 'abGate' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'abGate' })).toBeDefined();
+    expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+  });
+
+  it('stays where it is when the plugin arrives before the chunk of the details', async () => {
+    const answerById = holdFetch();
+    const { releaseDetails } = await renderWithHeldDetails();
+    await screen.findByText(LOADER_TEXT);
+
+    answerById['2']({ label: 'abGate' });
+    // The tab names the plugin once the page has its answer
+    await waitFor(() => expect(document.title).toBe('abGate - Pedalboards'));
+
+    expect(screen.getByText(LOADER_TEXT).closest(LOADING_PLACE_SELECTOR)).not.toBeNull();
+    await releaseDetails();
+    expect(await screen.findByRole('heading', { level: 1, name: 'abGate' })).toBeDefined();
+    expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+  });
+
+  it('takes the place of the details, without a box, while the plugin is fetched', async () => {
+    holdFetch();
+    renderAt('/plugin/2');
+
+    expect(screen.getByText(LOADER_TEXT).closest(LOADING_PLACE_SELECTOR)).not.toBeNull();
+    expect(document.querySelector(STATE_BOX_SELECTOR)).toBeNull();
+  });
+
+  it.each([
+    ['the error', () => vi.spyOn(window, 'fetch').mockRejectedValue(new TypeError('offline')), () => screen.findByRole('alert')],
+    ['the empty state', () => mockFetch(() => undefined), () => screen.findByText(EMPTY_STATE_TEXT)]
+  ])('leaves the box to %s', async (description, answer, findState) => {
+    answer();
+    renderAt('/plugin/2');
+
+    const state = await findState();
+
+    expect(state.closest(STATE_BOX_SELECTOR)).not.toBeNull();
+    expect(screen.queryByText(LOADER_TEXT)).toBeNull();
+  });
+});
+
 describe('the status region', () => {
   // Fails each fetch when the test says so, as a lost connection would
   const holdFailingFetch = () => {
@@ -341,28 +458,8 @@ describe('the status region', () => {
   });
 
   it('stays the only status while the chunk of the details loads', async () => {
-    // The chunk of the details never arrives: the page loads again, so that its lazy import meets
-    // the held module, and shows the loader of its fallback meanwhile
-    vi.doMock('../../components/pedalboard-details', () => new Promise(() => {}));
-    onTestFinished(() => {
-      vi.doUnmock('../../components/pedalboard-details');
-    });
-    vi.resetModules();
-    const { default: PageWithHeldDetails } = await import('./index');
-    // The modules load again, so the page reads the context of their own react-redux
-    const { Provider: FreshProvider } = await import('react-redux');
-    const { default: setupFreshStore } = await import('../../redux/store');
     holdFetch();
-    const router = createMemoryRouter(
-      [{ path: '/plugin/:id', element: <PageWithHeldDetails /> }],
-      { initialEntries: ['/plugin/2'] }
-    );
-
-    render(
-      <FreshProvider store={setupFreshStore()}>
-        <RouterProvider router={router} />
-      </FreshProvider>
-    );
+    await renderWithHeldDetails();
     const region = getStatusRegion();
     await waitForLoadingStatus(region);
 
