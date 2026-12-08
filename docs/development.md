@@ -47,10 +47,12 @@ site is deployed. The conventions that contributors and coding agents follow are
 | `pnpm test:commit-messages` | Runs the tests of the [commit message](#commit-messages) tools     |
 | `pnpm test:dev-server-check`| Runs the tests of the helpers of the dev server check              |
 | `pnpm test:live-check`      | Runs the tests of the [live check](#live-check)                    |
+| `pnpm test:audit-check`     | Runs the tests of the [audit check](#audit-check)                  |
 | `pnpm build`                | Builds the frontend and the CMS                                    |
 | `pnpm lint`                 | Lints the frontend, the CMS, the API and `tools`, failing on any warning |
 | `pnpm check:dev-server`     | Checks that the dev servers of the frontend and the CMS start and serve them |
 | `pnpm check:live-site`      | Checks that the live site and its API answer, as the [live check](#live-check) does |
+| `pnpm check:audit-paths <report>` | Fails when the report of `pnpm audit --json` reaches a vulnerable package through another project than the CMS, as the [audit check](#audit-check) does |
 
 - `pnpm start` keeps the other processes running when one of them stops (`--no-bail`), as
   `concurrently` did.
@@ -111,7 +113,7 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 | Frontend         | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
-| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint` |
+| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
 | Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, `pnpm exec playwright install --with-deps --only-shell chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
@@ -146,8 +148,8 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
   root. It picks a free port, or the one of `SMOKE_PORT`.
 - The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
   `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
-  the Frontend and CMS jobs, in the commit messages workflow and in the [live check](#live-check)
-  workflow.
+  the Frontend and CMS jobs, in the commit messages workflow, in the [live check](#live-check)
+  workflow and, for the [audit check](#audit-check), in the Repository tools job.
 - To reproduce a failing job, run its steps in the app's folder, or in `tools`.
 
 The [commit messages workflow](../.github/workflows/commit-messages.yml) runs for every pull request
@@ -198,6 +200,25 @@ it. Its job, Live check, needs no install:
   activity in it. The Enable workflow button of its page in the Actions tab turns it back on.
 - To check another route, add it to `CHECKS`; the tests of `tools/live-check` check that each
   route appears once and that its expectation is known.
+
+### Audit check
+
+The Repository tools job of the CI keeps the known vulnerabilities in the CMS, where #113 and
+#128 left the last ones: a new dependency, or the optional peer of a test tool, that brings a
+vulnerable package into another app fails the pull request.
+
+1. `pnpm audit --json` writes the report of the whole lockfile, whatever the install, into
+   `$RUNNER_TEMP/audit.json`. Its exit code is ignored: it is 1 as soon as there is an advisory,
+   and also when the registry fails, which leaves the report empty.
+2. `pnpm check:audit-paths <report>`
+   ([`tools/audit-check`](../tools/audit-check/check-audit-paths.mjs)) reads each path of each
+   advisory, such as `pedalboards-cms>vite>esbuild`, and prints a `FAIL` line for every path
+   whose first step is not `pedalboards-cms`: another app, `tools`, or `.`, the root. It fails
+   when there is one, and when the report is empty or unreadable.
+
+To run it locally: `pnpm audit --json > audit.json`, then `pnpm check:audit-paths audit.json`
+from the root. The CMS is the only project allowed in `ALLOWED_PROJECT` of
+[`tools/audit-check/constants.mjs`](../tools/audit-check/constants.mjs).
 
 ## Deployment
 
