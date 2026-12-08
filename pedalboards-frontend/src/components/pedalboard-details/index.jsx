@@ -41,6 +41,7 @@ import './style.scss';
  *
  * @typedef {Object} PedalboardDetailsProps
  * @property {boolean} [isLoading=false] - Shows the loader in place of the details while truthy.
+ *   The loader is no status: the page of the plugin reads the waiting in its own status region.
  * @property {string} [_id=''] - Identifier of the plugin, from which the stage and the controls
  *   start afresh.
  * @property {{ name?: string }} [author={}] - Author of the plugin, above its title.
@@ -90,7 +91,13 @@ const PedalboardDetails = ({
   description = '', relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
   onFavouriteToggle, isCompared = false, onCompareToggle, isLoading = false
 }) => {
-  if (isLoading) return <div className="pedalboard-details-loading"><Loader /></div>;
+  if (isLoading) {
+    return (
+      <div className="pedalboard-details-loading">
+        <Loader isAnnounced={false} />
+      </div>
+    );
+  }
 
   const { name: authorName = '' } = author || {};
   const categoryList = toPluginCategories(categories);

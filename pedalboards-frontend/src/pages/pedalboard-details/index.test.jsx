@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen
+  act, fireEvent, render, screen, waitFor
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
@@ -19,6 +19,7 @@ import { jsonResponse } from '../../test-utils/fetch';
 
 // Constants
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
+import { LIVE_REGION_SETTLE_DELAY_MS, LOADING_STATUS_TEXT } from './constants';
 
 const LOADER_TEXT = 'Loading...';
 const EMPTY_STATE_TEXT = 'No data available';
@@ -294,6 +295,170 @@ it('shows an error message, not a blank app, when the details fail to load', asy
   expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
   expect(readPageTitles()).toEqual(['Plugin']);
+});
+
+describe('the status region', () => {
+  // Fails each fetch when the test says so, as a lost connection would
+  const holdFailingFetch = () => {
+    const failures = [];
+    vi.spyOn(window, 'fetch').mockImplementation(() => new Promise((resolve, reject) => {
+      failures.push(() => reject(new TypeError('offline')));
+    }));
+    return () => failures.forEach(fail => fail());
+  };
+
+  // The only status of the page, which throws when there are several
+  const getStatusRegion = () => screen.getByRole('status');
+
+  // Waits until the region reads the waiting, once it has settled in the page
+  const waitForLoadingStatus = async (region) => {
+    await waitFor(() => expect(region.textContent).toBe(LOADING_STATUS_TEXT));
+  };
+
+  // Lets the region settle, so that a text it is due to read would be in it by then, inside act
+  // since the page renders again when it settles
+  const waitPastSettling = async () => {
+    await act(() => new Promise((resolve) => {
+      setTimeout(resolve, LIVE_REGION_SETTLE_DELAY_MS * 2);
+    }));
+  };
+
+  it('is in the page, empty, when the request of the plugin starts', () => {
+    const regionTexts = [];
+    vi.spyOn(window, 'fetch').mockImplementation(() => {
+      regionTexts.push(screen.queryAllByRole('status').map(region => region.textContent));
+      return new Promise(() => {});
+    });
+
+    renderAt('/plugin/2');
+
+    expect(regionTexts).toEqual([['']]);
+  });
+
+  it('reads the waiting while the plugin loads, as the only status of the page', async () => {
+    holdFetch();
+    renderAt('/plugin/2');
+    const region = getStatusRegion();
+
+    await waitForLoadingStatus(region);
+
+    expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+    expect(screen.getAllByRole('status')).toEqual([region]);
+    expect(region.className).toBe('visually-hidden');
+  });
+
+  it('stays the only status while the chunk of the details loads', async () => {
+    // The chunk of the details never arrives: the page loads again, so that its lazy import meets
+    // the held module, and shows the loader of its fallback meanwhile
+    vi.doMock('../../components/pedalboard-details', () => new Promise(() => {}));
+    onTestFinished(() => {
+      vi.doUnmock('../../components/pedalboard-details');
+    });
+    vi.resetModules();
+    const { default: PageWithHeldDetails } = await import('./index');
+    // The modules load again, so the page reads the context of their own react-redux
+    const { Provider: FreshProvider } = await import('react-redux');
+    const { default: setupFreshStore } = await import('../../redux/store');
+    holdFetch();
+    const router = createMemoryRouter(
+      [{ path: '/plugin/:id', element: <PageWithHeldDetails /> }],
+      { initialEntries: ['/plugin/2'] }
+    );
+
+    render(
+      <FreshProvider store={setupFreshStore()}>
+        <RouterProvider router={router} />
+      </FreshProvider>
+    );
+    const region = getStatusRegion();
+    await waitForLoadingStatus(region);
+
+    expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+    expect(screen.getAllByRole('status')).toEqual([region]);
+  });
+
+  it('reads nothing once the plugin has loaded, in the same region', async () => {
+    const answerById = holdFetch();
+    renderAt('/plugin/2');
+    const region = getStatusRegion();
+    await waitForLoadingStatus(region);
+
+    answerById['2']({ label: 'abGate' });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'abGate' })).toBeDefined();
+    expect(getStatusRegion()).toBe(region);
+    expect(region.textContent).toBe('');
+  });
+
+  it('reads nothing when the plugin fails to load, leaving the failure to the alert', async () => {
+    const failFetches = holdFailingFetch();
+    renderAt('/plugin/2');
+    const region = getStatusRegion();
+    await waitForLoadingStatus(region);
+
+    failFetches();
+
+    expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+    expect(getStatusRegion()).toBe(region);
+    expect(region.textContent).toBe('');
+  });
+
+  it('reads nothing when the answer holds no plugin', async () => {
+    mockFetch(() => undefined);
+    renderAt('/plugin/2');
+    const region = getStatusRegion();
+
+    expect(await screen.findByText(EMPTY_STATE_TEXT)).toBeDefined();
+    await waitPastSettling();
+    expect(region.textContent).toBe('');
+  });
+
+  it('reads nothing on a route without an id, which fetches nothing', async () => {
+    mockFetch(() => undefined);
+    renderAt('/plugin');
+    const region = getStatusRegion();
+
+    await waitPastSettling();
+
+    expect(region.textContent).toBe('');
+    expect(window.fetch).not.toHaveBeenCalled();
+  });
+
+  it('reads the waiting again, in the same region, for the plugin of a new id', async () => {
+    const answerById = holdFetch();
+    const router = renderAt('/plugin/2');
+    const region = getStatusRegion();
+    answerById['2']();
+    expect(await screen.findByText('https://plugin/2')).toBeDefined();
+    await waitPastSettling();
+    expect(region.textContent).toBe('');
+
+    await navigate({ router, url: '/plugin/3' });
+
+    expect(getStatusRegion()).toBe(region);
+    expect(region.textContent).toBe(LOADING_STATUS_TEXT);
+    answerById['3']();
+    expect(await screen.findByText('https://plugin/3')).toBeDefined();
+    expect(region.textContent).toBe('');
+  });
+
+  it('stays in the page beside the missing page, for the next plugin of the route', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValueOnce(jsonResponse({ status: NOT_FOUND_STATUS }));
+    const answerById = holdFetch();
+    const router = renderAt('/plugin/does-not-exist');
+    const region = getStatusRegion();
+    await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING });
+    await waitPastSettling();
+    expect(getStatusRegion()).toBe(region);
+    expect(region.textContent).toBe('');
+
+    await navigate({ router, url: '/plugin/3' });
+
+    expect(getStatusRegion()).toBe(region);
+    expect(region.textContent).toBe(LOADING_STATUS_TEXT);
+    answerById['3']();
+    expect(await screen.findByText('https://plugin/3')).toBeDefined();
+  });
 });
 
 describe('the title of the tab', () => {
