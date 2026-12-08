@@ -12,7 +12,7 @@ import { CONFLICT_STATUS, NO_SAVED_PLUGIN_MESSAGE } from '../../constants';
 
 // Utils
 import { buildPluginFormData, toPluginId } from '../../utils';
-import { makeImageCopies } from '../../../../utils/image-copies';
+import { prepareImageUpload } from '../../../../utils/image-copies';
 
 /**
  * @typedef {object} PluginSave
@@ -40,7 +40,8 @@ const readSavedPlugin = response => {
 /**
  * Saves the plugin form: it creates the plugin, or changes the plugin it edits, then gives the
  * plugin that the API saved. A new plugin whose name gives the id of another tells that id. A
- * chosen picture goes with the resized copies that the browser makes of it (decision 0021).
+ * chosen picture goes with its size and the resized copies that the browser makes of it (decision
+ * 0021, #388).
  *
  * @param {Object} [params]
  * @param {Object} [params.plugin] - Plugin that the form edits, whose author keeps its other
@@ -73,8 +74,10 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
     setIsSaving(true);
     setConflictId('');
     setErrorMessage('');
-    makeImageCopies(values?.picture).then((imageCopies) => (
-      sendForm(buildPluginFormData({ values, author: plugin?.author, imageCopies }))
+    prepareImageUpload(values?.picture).then(({ size, copies }) => (
+      sendForm(buildPluginFormData({
+        values, author: plugin?.author, imageCopies: copies, imageSize: size
+      }))
     )).then(response => {
       const savedPlugin = readSavedPlugin(response);
       if (!savedPlugin) {

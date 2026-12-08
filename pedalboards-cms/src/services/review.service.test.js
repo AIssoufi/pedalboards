@@ -119,6 +119,46 @@ describe('ReviewService', () => {
 
       expect(readSentRequest().body).toBe('{"decision":"approve","updatedAt":"2026-12-06T10:00:00.000Z"}');
     });
+
+    it('posts the size of the approved picture after its copies in the form, as text', async () => {
+      const copy = new File(['webp'], '200.webp', { type: 'image/webp' });
+
+      await ReviewService.decide({
+        id: '4b0c',
+        decision: 'approve',
+        updatedAt: '2026-12-06T10:00:00.000Z',
+        imageCopies: [{ field: 'imageCopy200', file: copy }],
+        imageSize: { width: 261, height: 430 }
+      });
+
+      const { body } = readSentRequest();
+      expect([...body.keys()]).toEqual(['decision', 'updatedAt', 'imageCopy200', 'imageWidth', 'imageHeight']);
+      expect(body.get('imageWidth')).toBe('261');
+      expect(body.get('imageHeight')).toBe('430');
+    });
+
+    it('posts the size of an approved picture without copies in the JSON, as numbers', async () => {
+      await ReviewService.decide({
+        id: '4b0c', decision: 'approve', updatedAt: '2026-12-06T10:00:00.000Z', imageSize: { width: 985, height: 161 }
+      });
+
+      expect(JSON.parse(readSentRequest().body)).toEqual({
+        decision: 'approve', updatedAt: '2026-12-06T10:00:00.000Z', imageWidth: 985, imageHeight: 161
+      });
+    });
+
+    it.each([
+      ['a null size', null],
+      ['a width of 0', { width: 0, height: 161 }],
+      ['a height as text', { width: 985, height: '161' }],
+      ['a size that is no object', 'big']
+    ])('posts no size with %s', async (_case, imageSize) => {
+      await ReviewService.decide({
+        id: '4b0c', decision: 'approve', updatedAt: '2026-12-06T10:00:00.000Z', imageSize
+      });
+
+      expect(readSentRequest().body).toBe('{"decision":"approve","updatedAt":"2026-12-06T10:00:00.000Z"}');
+    });
   });
 
   describe('getImage', () => {

@@ -3,6 +3,7 @@ import { RequestHelper } from '../helpers';
 
 // Utils
 import { Env } from '../utils';
+import { toImageSizeFields } from '../utils/image-copies';
 import { isUsablePluginId } from './utils';
 
 // Constants
@@ -27,6 +28,8 @@ import { READ_OPTIONS } from '../helpers/constants';
  *   makes first.
  * @property {Array<import('../utils/image-copies').ImageCopy>} [imageCopies] - Copies of the
  *   picture approved, sent with the decision (decision 0021).
+ * @property {import('../utils/image-copies').ImageSize | null} [imageSize] - Size of the picture
+ *   approved, sent with the decision as `imageWidth` and `imageHeight` (#388).
  */
 
 /**
@@ -111,23 +114,29 @@ class ReviewService {
 
   /**
    * Sends a decision on a proposal: as JSON, or as a form with the copies of the approved picture
-   * when there are some.
+   * when there are some. The size of the approved picture, when known, goes with either.
    * @param {Decision} params the decision
    * @returns {Promise<Object>} the answer of the service, with `{ submission, nextId }` in `data`
    */
   async decide(params) {
     const {
-      id, decision, note, updatedAt, imageCopies
+      id, decision, note, updatedAt, imageCopies, imageSize
     } = params || {};
     const url = `${this.buildReviewUrl(id)}${DECISION_PATH_END}`;
     const copies = Array.isArray(imageCopies) ? imageCopies : [];
-    if (copies.length === 0) return RequestHelper.sendJson({ url, json: { decision, note, updatedAt } });
+    const sizeFields = toImageSizeFields(imageSize);
+    if (copies.length === 0) {
+      return RequestHelper.sendJson({
+        url, json: { decision, note, updatedAt, ...sizeFields }
+      });
+    }
 
     const body = new FormData();
     Object.entries({ decision, note, updatedAt })
       .filter(([, value]) => typeof value === 'string')
       .forEach(([field, value]) => body.append(field, value));
     copies.forEach(({ field, file }) => body.append(field, file));
+    Object.entries(sizeFields).forEach(([field, value]) => body.append(field, String(value)));
 
     return RequestHelper.post({ url, body });
   }

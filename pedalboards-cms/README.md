@@ -97,7 +97,8 @@ not show. A new picture goes with WebP copies of it, 200 and 400 pixels wide at 
 browser makes on save and that the cards of the site load in its place
 ([decision 0021](../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)).
 Safari cannot write WebP, so a picture saved from Safari goes alone, and the cards load it
-whole.
+whole. Every browser sends the width and the height of the new picture with it, which the cards
+reserve before it loads ([#388](https://github.com/AIssoufi/pedalboards/issues/388)).
 
 ### Author space
 
@@ -128,11 +129,12 @@ proposal, its author, when it was sent or answered and how many automatic checks
 `/review/:submissionId` shows what the proposal changes beside the site, field by field and
 control by control, or every field of a new plugin; its automatic checks in sentences; its picture
 and its author. The owner approves and publishes it, asks for changes or rejects it: the last two
-need a note. Approving a picture first makes its WebP copies, as the plugin form does, except
-from Safari. The author gets the decision by email, with the note, and reads it on the proposal.
-The decision names the version reviewed: when the author sent a new one meanwhile, the page offers
-to load it again. Once saved, the card leads to the next proposal waiting. An answered proposal
-shows the decision and its note. A suspended author first needs to be restored on `/members`.
+need a note. Approving a picture first reads its size and makes its WebP copies, as the plugin
+form does, the copies except from Safari. The author gets the decision by email, with the note,
+and reads it on the proposal. The decision names the version reviewed: when the author sent a new
+one meanwhile, the page offers to load it again. Once saved, the card leads to the next proposal
+waiting. An answered proposal shows the decision and its note. A suspended author first needs to
+be restored on `/members`.
 
 `/members` lists the members whose name or email holds the search, the owner first, with their
 role, their boards, the plugins credited to them and their status. The owner makes a member an

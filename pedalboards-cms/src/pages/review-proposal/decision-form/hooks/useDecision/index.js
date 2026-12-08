@@ -10,23 +10,26 @@ import { RequestHelper } from '../../../../../helpers';
 // Constants
 import { CONFLICT_STATUS, DECISIONS } from '../../constants';
 import { REVIEW_DECIDED_EVENT } from '../../../../../utils/review/constants';
+import { NO_IMAGE_UPLOAD } from '../../../../../utils/image-copies/constants';
 
 // Utils
-import { makeImageCopies } from '../../../../../utils/image-copies';
+import { prepareImageUpload } from '../../../../../utils/image-copies';
 
 /**
- * Makes the copies of the picture that a decision approves: the browser loads the proposed
- * picture and writes its WebP copies, which the API publishes with it (decision 0021). Any other
- * decision, a proposal without a picture or a picture that does not load gets none.
+ * Prepares the size and the copies of the picture that a decision approves: the browser loads the
+ * proposed picture, reads its size and writes its WebP copies, which the API publishes with it
+ * (decision 0021, #388). Any other decision, a proposal without a picture or a picture that does
+ * not load gets neither.
  *
  * @param {import('../../../../../services/review.service').Decision} decision - The decision.
- * @returns {Promise<Array<import('../../../../../utils/image-copies').ImageCopy>>} The copies.
+ * @returns {Promise<import('../../../../../utils/image-copies').ImageUpload>} The size and the
+ *   copies.
  */
-const makeApprovalCopies = async (decision) => {
+const prepareApprovalUpload = async (decision) => {
   const approvesPicture = decision?.decision === DECISIONS.approve && decision?.hasImage === true;
-  if (!approvesPicture) return [];
+  if (!approvesPicture) return NO_IMAGE_UPLOAD;
 
-  return makeImageCopies(await ReviewService.getImage(decision.id));
+  return prepareImageUpload(await ReviewService.getImage(decision.id));
 };
 
 /**
@@ -56,8 +59,8 @@ const useDecision = () => {
     setIsSending(true);
     setFailure(null);
     try {
-      const imageCopies = await makeApprovalCopies(decision);
-      const answer = await ReviewService.decide({ ...decision, imageCopies });
+      const { size, copies } = await prepareApprovalUpload(decision);
+      const answer = await ReviewService.decide({ ...decision, imageCopies: copies, imageSize: size });
       const nextId = answer?.data?.nextId;
       window.dispatchEvent(new Event(REVIEW_DECIDED_EVENT));
 
