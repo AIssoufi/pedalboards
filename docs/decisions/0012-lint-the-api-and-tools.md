@@ -46,5 +46,6 @@
 - ESLint 11 is due to remove `indent`: the core service then needs `@stylistic/eslint-plugin` or
   no tab check.
 - `commitlint.config.mjs` and the other files of the root stay out of the lint.
-- The CI does not run these two lints yet: `.github/workflows` changes in a later pull request of
-  [#191](https://github.com/AIssoufi/pedalboards/issues/191).
+- The CI runs both lints since a later pull request of
+  [#191](https://github.com/AIssoufi/pedalboards/issues/191): a Lint step in the Core service
+  job, and a Repository tools job that installs only the packages of the root and of `tools`.

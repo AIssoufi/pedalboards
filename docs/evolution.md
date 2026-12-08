@@ -490,7 +490,8 @@ Decision: [0011. Adopt Node.js 26 LTS](decisions/0011-node-26-lts.md)
 frontend and a check of the tabs of the API. `tools` becomes a workspace package to hold its
 ESLint, which the preflight check of Create React App 2 refuses at the root. The first run found
 three errors and no bug: two `Buffer` that the `worker` globals of ESLint do not list, and the
-`next` argument that Express needs on `sendError`.
+`next` argument that Express needs on `sendError`. A later pull request of
+[#191](https://github.com/AIssoufi/pedalboards/issues/191) runs both lints in the CI.
 
 Measured on 2026-11-01 on an Apple M3, with Node.js 26.13.0 and pnpm 12.14.0, the medians of 3
 runs with the package store warm. The audit counts the advisories of the whole workspace.

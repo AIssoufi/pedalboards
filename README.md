@@ -117,7 +117,7 @@ The API runs on a local D1 database that its migrations fill, with no Cloudflare
 | `pnpm start:frontend` | Starts the frontend only (also `start:core-service`, `start:cms`) |
 | `pnpm start:core-service:local` | Starts the local API of the CMS, whose admin and account routes take a fixed member, the owner by default |
 | `pnpm test` | Runs every test suite once |
-| `pnpm lint` | Lints the frontend, the API and the tools |
+| `pnpm lint` | Lints the frontend, the CMS, the API and the tools, as the CI does |
 | `pnpm build` | Builds the frontend and the CMS |
 
 The [development guide](docs/development.md) explains the workspace, the Node.js version, the

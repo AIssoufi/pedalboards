@@ -102,13 +102,14 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 The [CI workflow](../.github/workflows/ci.yml) runs on the Node.js version of `.nvmrc` for every
 pull request to `master` and every push to `master`, with one job per app, which caches the pnpm
-store:
+store, and one job for `tools`, which does not:
 
-| Job          | Steps                                                                           |
-|--------------|---------------------------------------------------------------------------------|
-| Frontend     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
-| CMS          | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
-| Core service | `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
+| Job              | Steps                                                                       |
+|------------------|-----------------------------------------------------------------------------|
+| Frontend         | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
+| CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
+| Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
+| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
   migrations fill. `pnpm run build` bundles the Worker into `dist` without publishing it, and
@@ -126,7 +127,10 @@ store:
   interactive output.
 - `pnpm run check:dev-server` starts the dev server of the app on a free port, checks that the
   page answers with HTML and each of its scripts with JavaScript, then stops it.
-- To reproduce a failing job, run its steps in the app's folder.
+- The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
+  `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
+  the Frontend and CMS jobs and in the commit messages workflow.
+- To reproduce a failing job, run its steps in the app's folder, or in `tools`.
 
 The [commit messages workflow](../.github/workflows/commit-messages.yml) runs for every pull request
 to `master`, and again when its title changes. Its job, Commit messages:

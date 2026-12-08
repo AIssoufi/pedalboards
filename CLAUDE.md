@@ -29,13 +29,15 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
 - In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
-- In `pedalboards-core-service`: `pnpm test`, `pnpm run build`, `pnpm run check:bundle`.
+- In `pedalboards-core-service`: `pnpm run lint`, `pnpm test`, `pnpm run build`,
+  `pnpm run check:bundle`.
+- In `tools`: `pnpm run lint`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`.
 
 - `check:bundle` reads the build: run it after `pnpm run build`.
 - From the root, `pnpm test` runs every test suite, `pnpm lint` lints the frontend, the CMS, the
-  core service and `tools/` (the CI lints the two apps) and `pnpm build` builds the frontend and
-  the CMS; the bundle checks run in their package.
+  core service and `tools/`, as the CI does, and `pnpm build` builds the frontend and the CMS;
+  the bundle checks run in their package.
 
 ## Code
 

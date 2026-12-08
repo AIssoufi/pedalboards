@@ -42,10 +42,11 @@ two pull requests, as #30 did with [#76](https://github.com/AIssoufi/pedalboards
 ## 6. The checks
 
 Each pull request runs two GitHub Actions workflows. `CI` runs the lint, the tests, the build,
-the bundle check and the dev server check of the frontend and of the CMS, and the tests, the build
-and the bundle check of the core service. `Commit messages` tests the commit message tools, then
-runs commitlint on every commit and on the title. Cloudflare Pages builds a preview of the branch
-and posts its URL as a comment. A failure is fixed on the branch by the session.
+the bundle check and the dev server check of the frontend and of the CMS, the lint, the tests, the
+build and the bundle check of the core service, and the lint of `tools`. `Commit messages` tests
+the commit message tools, then runs commitlint on every commit and on the title. Cloudflare Pages
+builds a preview of the branch and posts its URL as a comment. A failure is fixed on the branch
+by the session.
 
 ## 7. The merge
 
