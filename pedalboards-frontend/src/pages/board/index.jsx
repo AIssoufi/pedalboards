@@ -16,6 +16,7 @@ import ShareDialog from './share-dialog';
 import SignalChain from '../../components/signal-chain';
 
 // Hooks
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 import useAccountSave from './hooks/useAccountSave';
 
@@ -106,6 +107,8 @@ const BoardPage = () => {
   const knownPedals = board.pedals.filter(({ id }) => !missingIds.includes(id));
   const selectedIndex = slots.findIndex(slot => slot.id === selectedId);
   const pageName = isShared ? SHARED_PAGE_NAME : PAGE_NAME;
+  // The pedals load from the first render: the region enters the page empty, then reads the waiting
+  const statusText = useLiveRegionText({ text: isLoading ? LOADING_TEXT : '' });
 
   // Runs after each render: it waits for the one without the removed pedal, then finds the remove
   // buttons left
@@ -219,7 +222,7 @@ const BoardPage = () => {
         onSave={handleSave}
         onCopy={handleCopy}
       />
-      <p className="visually-hidden" role="status">{isLoading ? LOADING_TEXT : ''}</p>
+      <p className="visually-hidden" role="status">{statusText}</p>
       <SignalChain
         ref={chainRef}
         slots={slots}

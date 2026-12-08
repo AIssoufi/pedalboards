@@ -8,6 +8,7 @@ import CompareEmpty from './compare-empty';
 import CompareTable from './compare-table';
 
 // Hooks
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 
 // Redux
@@ -67,6 +68,8 @@ const ComparePage = () => {
   const ids = hasLinkIds ? parseCompareIds(searchParams.get(COMPARE_IDS_PARAM)) : toCompareIds(selectionIds);
   const { plugins, isLoading, hasFailed } = usePluginsOfIds(ids);
   const hasPlugins = plugins.length > 0;
+  // The plugins load from the first render: the region enters the page empty, then reads the waiting
+  const statusText = useLiveRegionText({ text: isLoading ? LOADING_TEXT : '' });
 
   // Runs after each render, since the store and the URL drop the column in two renders: it waits
   // for the one without the column, then finds the buttons left
@@ -132,7 +135,7 @@ const ComparePage = () => {
           </Link>
         )}
       </div>
-      <p className="visually-hidden" role="status">{isLoading ? LOADING_TEXT : ''}</p>
+      <p className="visually-hidden" role="status">{statusText}</p>
       <div ref={contentRef}>{renderContent()}</div>
     </div>
   );

@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen, within
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import {
@@ -20,6 +20,9 @@ import { COMPARE_STORAGE_KEY } from '../../redux/compare/constants';
 // Components
 import ComparePage from '.';
 
+// Utils
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
+
 const PORT = { name: 'Gain', min: 0, max: 1 };
 const ABGATE = {
   _id: 'abgate', label: 'abGate', brand: 'Antanas', controlPorts: [PORT]
@@ -33,6 +36,7 @@ const AUTOFILTER = {
 const PLUGINS = [ABGATE, DISTORTION, AUTOFILTER];
 
 const LOAD_ERROR_TEXT = 'Could not load the plugins to compare, try again later.';
+const LOADING_TEXT = 'Loading plugins';
 
 // Lets the answers of the requests started so far reach the page
 const flushAnswers = () => act(async () => {});
@@ -218,20 +222,70 @@ describe('ComparePage', () => {
     });
   });
 
-  it('reads the waiting to screen readers while the plugins load', async () => {
-    PedalboardService.findPluginsByIds.mockImplementation(() => new Promise(() => {}));
-    await renderPage({ selection: toSelection([ABGATE]) });
+  describe('its status region', () => {
+    // The only status of the page, which throws when there are several
+    const getStatusRegion = () => screen.getByRole('status');
 
-    expect(screen.getByRole('status').textContent).toBe('Loading plugins');
-    expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.queryByText('Nothing to compare yet')).toBeNull();
-  });
+    it('is in the page, empty, when the request of the plugins starts', async () => {
+      const regionTexts = [];
+      PedalboardService.findPluginsByIds.mockImplementation(() => {
+        regionTexts.push(screen.queryAllByRole('status').map(region => region.textContent));
+        return new Promise(() => {});
+      });
+      await renderPage({ selection: toSelection([ABGATE]) });
 
-  it('says so when the plugins fail to load', async () => {
-    PedalboardService.findPluginsByIds.mockRejectedValue(new Error('offline'));
-    await renderPage({ selection: toSelection([ABGATE]) });
+      expect(regionTexts).toEqual([['']]);
+    });
 
-    expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
-    expect(screen.getByRole('status').textContent).toBe('');
+    it('reads the waiting once settled, while the plugins load', async () => {
+      PedalboardService.findPluginsByIds.mockImplementation(() => new Promise(() => {}));
+      await renderPage({ selection: toSelection([ABGATE]) });
+
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
+      expect(screen.queryByRole('table')).toBeNull();
+      expect(screen.queryByText('Nothing to compare yet')).toBeNull();
+    });
+
+    it('reads nothing once the plugins have loaded, in the same region', async () => {
+      let answer;
+      PedalboardService.findPluginsByIds.mockImplementation(() => new Promise((resolve) => {
+        answer = resolve;
+      }));
+      await renderPage({ selection: toSelection([ABGATE]) });
+      const region = getStatusRegion();
+      await waitFor(() => expect(region.textContent).toBe(LOADING_TEXT));
+
+      await act(async () => answer({ data: [ABGATE] }));
+
+      expect(columnNames()).toEqual(['abGate']);
+      expect(getStatusRegion()).toBe(region);
+      expect(region.textContent).toBe('');
+    });
+
+    it('never reads a waiting that ends before it settles', async () => {
+      await renderPage({ selection: toSelection([ABGATE]) });
+
+      await waitPastLiveRegionSettling();
+
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads nothing when there is nothing to compare', async () => {
+      await renderPage();
+
+      await waitPastLiveRegionSettling();
+
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads nothing when the plugins fail to load, leaving the failure to the alert', async () => {
+      PedalboardService.findPluginsByIds.mockRejectedValue(new Error('offline'));
+      await renderPage({ selection: toSelection([ABGATE]) });
+
+      await waitPastLiveRegionSettling();
+
+      expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+      expect(getStatusRegion().textContent).toBe('');
+    });
   });
 });

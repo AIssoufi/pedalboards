@@ -19,6 +19,7 @@ import OtherBoards from './other-boards';
 import ReportLink from '../../components/report-link';
 
 // Hooks
+import useLiveRegionText from '../../hooks/useLiveRegionText';
 import usePluginsOfIds from '../../hooks/usePluginsOfIds';
 import useBoardCopy from './hooks/useBoardCopy';
 import useBoardHiding from './hooks/useBoardHiding';
@@ -82,8 +83,9 @@ const PENDING_ACCOUNT_STATUSES = Object.freeze([ACCOUNT_STATUS.UNKNOWN, ACCOUNT_
  * board shows the missing page, as does a board that the owner hid, to anyone but the owner. Under
  * the description, everyone may report the board by email, but the owner, who hides the board of
  * another member there with a reason (decisions P8 and C3 of the accounts design). A banner above
- * the board they hid gives the reason and shows it again. Must be rendered inside a router and
- * inside the Redux store.
+ * the board they hid gives the reason and shows it again. A visually hidden status region, which
+ * enters the page empty and stays there, reads the waiting while the board loads. Must be rendered
+ * inside a router and inside the Redux store.
  */
 const PublicBoard = () => {
   const { slug = '' } = useParams();
@@ -109,14 +111,16 @@ const PublicBoard = () => {
   const pathname = buildPublicBoardPathname(slug) ?? PUBLIC_BOARD_PATHNAME;
   const toastContents = useMemo(() => buildToastContents(pathname), [pathname]);
   const linkState = linkCopy?.slug === slug ? linkCopy.state : null;
+  // A board missing for anyone may be one that the owner hid: the page waits for the session
+  const isMissing = status === BOARD_STATUSES.NOT_FOUND;
+  const isNotFoundShown = isMissing && !isAccountPending;
+  const isBoardWaiting = status === BOARD_STATUSES.LOADING || (isMissing && isAccountPending);
+  // The board loads from the first render: the region enters the page empty, then reads the waiting
+  const statusText = useLiveRegionText({ text: isBoardWaiting ? LOADING_TEXT : '' });
 
   useEffect(() => {
     if (accountStatus === ACCOUNT_STATUS.UNKNOWN) dispatch(loadAccount());
   }, [accountStatus, dispatch]);
-
-  // A board missing for anyone may be one that the owner hid: the page waits for the session
-  const isMissing = status === BOARD_STATUSES.NOT_FOUND;
-  if (isMissing && !isAccountPending) return <NotFound />;
 
   const copyLink = async () => {
     try {
@@ -224,38 +228,46 @@ const PublicBoard = () => {
         </>
       );
     }
+    // The status region of the page reads the waiting
     return (
       <>
         {PLACEHOLDER_HEADING}
-        <p className="public-board-loading" role="status">{LOADING_TEXT}</p>
+        <p className="public-board-loading">{LOADING_TEXT}</p>
       </>
     );
   };
 
+  // The region stays in the page beside the missing page too, so that the board of the next slug
+  // changes the text of a region already there rather than one born with its text
   return (
-    <div className="public-board-page">
-      <title>{board ? buildPageTitle(toShownBoardName(board.name)) : LOADING_TITLE}</title>
-      <link rel="canonical" href={buildCanonicalUrl(pathname)} />
-      <DetailsBreadcrumb title={PAGE_NAME} />
-      {renderContent()}
-      <BoardToast
-        notice={notice}
-        boardName={notice?.boardName}
-        contents={toastContents}
-        failedOutcomes={FAILED_COPY_OUTCOMES}
-        onDismiss={() => setNotice(null)}
-      />
-      {hiding.dialog && (
-        <HideBoardDialog
-          reason={hiding.dialog.reason}
-          isBusy={hiding.dialog.isBusy}
-          error={hiding.dialog.error}
-          onReasonChange={hiding.changeReason}
-          onConfirm={hiding.hide}
-          onCancel={hiding.cancel}
-        />
+    <>
+      <p className="visually-hidden" role="status">{statusText}</p>
+      {isNotFoundShown ? <NotFound /> : (
+        <div className="public-board-page">
+          <title>{board ? buildPageTitle(toShownBoardName(board.name)) : LOADING_TITLE}</title>
+          <link rel="canonical" href={buildCanonicalUrl(pathname)} />
+          <DetailsBreadcrumb title={PAGE_NAME} />
+          {renderContent()}
+          <BoardToast
+            notice={notice}
+            boardName={notice?.boardName}
+            contents={toastContents}
+            failedOutcomes={FAILED_COPY_OUTCOMES}
+            onDismiss={() => setNotice(null)}
+          />
+          {hiding.dialog && (
+            <HideBoardDialog
+              reason={hiding.dialog.reason}
+              isBusy={hiding.dialog.isBusy}
+              error={hiding.dialog.error}
+              onReasonChange={hiding.changeReason}
+              onConfirm={hiding.hide}
+              onCancel={hiding.cancel}
+            />
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 };
 

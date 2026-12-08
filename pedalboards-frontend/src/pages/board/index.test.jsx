@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  act, fireEvent, render, screen, within
+  act, fireEvent, render, screen, waitFor, within
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import {
@@ -22,8 +22,11 @@ import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { CHAIN_LABEL, PEDALS_LABEL } from '../../components/signal-chain/constants';
 import { NAME_LABEL } from './board-head/constants';
 import {
-  EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, LOAD_ERROR_TEXT, REMOVE_MISSING_TEXT
+  EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, LOAD_ERROR_TEXT, LOADING_TEXT, REMOVE_MISSING_TEXT
 } from './constants';
+
+// Utils
+import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 const ABGATE = { _id: 'abgate', label: 'abGate', brand: 'Antanas', categories: ['Dynamics'], uri: 'urn:abgate' };
 const AUTOFILTER = { _id: 'c-autofilter', label: 'AutoFilter', brand: 'CAPS', categories: ['Filter'], uri: 'urn:autofilter' };
@@ -455,6 +458,81 @@ describe('BoardPage', () => {
       await renderPage({ url: '/board?chain=abgate,abgate~off,c-autofilter' });
 
       expect(getSlotTitles()).toEqual(['abGate', 'AutoFilter']);
+    });
+  });
+
+  describe('its status region', () => {
+    // The region of the page, beside those of the rack and of the toast
+    const getStatusRegion = () => document.querySelector('.board-page > p[role="status"]');
+
+    // Holds the answer of the pedals until the test gives it
+    const holdPedals = () => {
+      const answers = [];
+      PedalboardService.findPluginsByIds.mockImplementation(() => new Promise((resolve) => {
+        answers.push(resolve);
+      }));
+      return () => answers.forEach(answer => answer({ data: CATALOGUE }));
+    };
+
+    it('is in the page, empty, when the request of the pedals starts', async () => {
+      const regionTexts = [];
+      PedalboardService.findPluginsByIds.mockImplementation(() => {
+        regionTexts.push(getStatusRegion()?.textContent);
+        return new Promise(() => {});
+      });
+      await renderPage();
+
+      expect(regionTexts).toEqual(['']);
+    });
+
+    it.each([
+      ['the own board', '/board'],
+      ['a shared link', '/board?name=Rig&chain=abgate,rkr-distortion~off']
+    ])('reads the waiting once settled, while the pedals of %s load', async (description, url) => {
+      holdPedals();
+      await renderPage({ url });
+
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
+      expect(within(getChain()).getByText(LOADING_TEXT)).toBeDefined();
+    });
+
+    it('reads nothing once the pedals have loaded, in the same region', async () => {
+      const answerPedals = holdPedals();
+      await renderPage();
+      const region = getStatusRegion();
+      await waitFor(() => expect(region.textContent).toBe(LOADING_TEXT));
+
+      await act(async () => answerPedals());
+
+      expect(getSlotTitles()).toEqual(['abGate', 'AutoFilter', 'Distortion']);
+      expect(getStatusRegion()).toBe(region);
+      expect(region.textContent).toBe('');
+    });
+
+    it('never reads a waiting that ends before it settles', async () => {
+      await renderPage();
+
+      await waitPastLiveRegionSettling();
+
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads nothing for an empty board, which loads no pedal', async () => {
+      await renderPage({ board: null });
+
+      await waitPastLiveRegionSettling();
+
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('reads nothing when the pedals fail to load, leaving the failure to the alert', async () => {
+      PedalboardService.findPluginsByIds.mockRejectedValue(new Error('offline'));
+      await renderPage();
+
+      await waitPastLiveRegionSettling();
+
+      expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+      expect(getStatusRegion().textContent).toBe('');
     });
   });
 });
