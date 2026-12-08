@@ -379,7 +379,13 @@ pnpm --filter pedalboards-core-service exec wrangler login
    pnpm --filter pedalboards-core-service exec wrangler r2 object put pedalboards-images/plugins/<id> --file picture --content-type image/png --remote
    ```
 
-   `--file picture` writes and reads the file `picture` in `pedalboards-core-service`.
+   `--file picture` writes and reads the file `picture` in `pedalboards-core-service`. A picture
+   uploaded with its resized copies (decision
+   [0021](decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)) has them in
+   `deleted/<id>/copies/200` and `deleted/<id>/copies/400`: bring each one back the same way, to
+   `plugins/<id>/copies/<slot>`, with `--content-type image/webp`. Without them, the cards show a
+   broken picture: either bring them back, or upload the picture again in the admin, which makes
+   new copies.
 5. To cancel the restore, go back to the bookmark of step 1:
 
    ```bash

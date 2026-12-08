@@ -25,6 +25,7 @@ and the admin routes to the owner signed in on the site, on `pedalboards.issoufi
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
 | `GET /api/facets` | `{ msg, data: { brands, categories } }`: each brand and each category, as `{ name, count }`, with its number of plugins |
 | `GET /api/images/:id` | The image that the admin uploaded for a plugin, with its type, or a `404` |
+| `GET /api/images/:id/copies/:slot` | The WebP copy of that image for the slot `200` or `400`, which the browser of the admin made, or a `404` |
 | `GET /api/screenshots/:file` | A resized WebP copy of a seed screenshot, such as `abgate-200w-d3e57da8.webp`, or the JSON `404` of an unknown route |
 | `GET /api/boards/:slug` | `{ msg, data: { slug, name, description, pedals, updatedAt, author: { name }, otherBoards } }`: a public pedalboard, with the display name of its author and up to 6 of their other public boards as `{ slug, name, pedalCount }`, or a `404` |
 
@@ -58,9 +59,11 @@ and the admin routes to the owner signed in on the site, on `pedalboards.issoufi
 - Each plugin of `/api/plugins` and `/api/plugin/:id` carries `screenshotCopies`, the resized
   copies of its screenshot as `{ url, width }`, narrowest first: 200 and 400 pixels wide, or the
   width of the screenshot when it is narrower. The cards of the site load them in place of the
-  PNG files of `api.moddevices.com`. A screenshot that `data/screenshot-copies.json` does not
-  list, such as one that the owner uploaded, gets an empty list. Their addresses start with
-  `PUBLIC_ORIGIN`.
+  PNG files of `api.moddevices.com`. An image that the owner uploaded gets the copies that the
+  admin sent with it, which the column `screenshotCopies` holds (decision
+  [0021](../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)). Any other
+  screenshot that `data/screenshot-copies.json` does not list gets an empty list. Their addresses
+  start with `PUBLIC_ORIGIN`.
 - `/api/screenshots/*` are static assets of the Worker, the files of `public/api/screenshots`:
   Cloudflare serves them before the Worker runs, with the headers of `public/_headers`, so
   `Cache-Control: public, max-age=31536000, immutable`, since each name holds a hash of its
@@ -69,7 +72,8 @@ and the admin routes to the owner signed in on the site, on `pedalboards.issoufi
   fails, `500` otherwise, and a JSON `404` for an unknown route.
 - Every answer carries `X-Content-Type-Options: nosniff`. A successful `GET` or `HEAD` of
   `/api/plugins`, `/api/plugins/count`, `/api/plugin/:id` and `/api/facets`, and a plugin picture
-  of `/api/images/:id`, send `Cache-Control: public, max-age=60`, so that a browser spares D1;
+  of `/api/images/:id` or one of its copies, send `Cache-Control: public, max-age=60`, so that a
+  browser spares D1;
   every other answer, errors included, sends `no-store`. The admin reads with
   `cache: 'no-store'`, so that the owner sees a plugin as they just saved it, and a new picture
   gets a new address (`?v=`).
@@ -117,10 +121,17 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
   objects).
 - An `image` file, PNG, JPEG, GIF or WebP of at most 5 MiB, goes into the R2 bucket
   `pedalboards-images`, and `screenshotUrl` becomes its address on the public site
-  (`PUBLIC_ORIGIN`), never on the admin host. A form stops at 6 MiB.
-- A bad field answers `400`, as the read routes do.
-- A delete moves the image of the plugin to `deleted/<id>`, where a lifecycle rule of the bucket
-  removes it after 7 days: a restore of the database within that window finds it again
+  (`PUBLIC_ORIGIN`), never on the admin host.
+- With it, the `imageCopy200` and `imageCopy400` files are its WebP copies, at most 200 and 400
+  pixels wide and 512 KiB each, which the browser of the admin makes. The API reads their width
+  from their WebP header, keeps them in R2 under `plugins/<id>/copies/<slot>`, and gives their
+  addresses in `screenshotCopies`, under the version of the image. A new image without a copy for
+  a slot deletes the former copy of that slot. A form stops at 7 MiB.
+- A bad field answers `400`, as the read routes do; so do copies without an image, and a copy
+  that is not a WebP image of its slot.
+- A delete moves the image of the plugin to `deleted/<id>`, and its copies to
+  `deleted/<id>/copies/<slot>`, where a lifecycle rule of the bucket removes them after 7 days: a
+  restore of the database within that window finds them again
   ([Undo a change](../docs/development.md#undo-a-change)).
 
 ### Review and members
@@ -311,6 +322,9 @@ serves the sign-in on D1 ([`src/auth.js`](src/auth.js)):
 - [`migrations/0012_correct_wov_image_size.sql`](migrations/0012_correct_wov_image_size.sql)
   gives `wov` the real size of its screenshot on a database that `0002` seeded before the fix,
   and leaves any other size, such as one that the owner set in the admin.
+- [`migrations/0013_add_screenshot_copies.sql`](migrations/0013_add_screenshot_copies.sql) adds
+  `plugins.screenshotCopies`, the copies of an image that the owner uploads, as JSON, empty for
+  every plugin until then.
 - A change to the data after the deployment goes into a new migration: D1 applies each migration
   once. Write `data/plugins.json` and `0002` again too, so that a new database gets the same rows.
 - [`data/screenshot-copies.json`](data/screenshot-copies.json) lists the copies of each seed

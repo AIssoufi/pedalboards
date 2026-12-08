@@ -93,7 +93,11 @@ does on a reload. A created plugin opens in its edit form; each save ends with a
 
 Any other address leads to the first page of the space of the member. Saved without a new
 picture, an edited plugin keeps its own, as it keeps the fields of its author that the form does
-not show.
+not show. A new picture goes with WebP copies of it, 200 and 400 pixels wide at most, that the
+browser makes on save and that the cards of the site load in its place
+([decision 0021](../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)).
+Safari cannot write WebP, so a picture saved from Safari goes alone, and the cards load it
+whole.
 
 ### Author space
 
