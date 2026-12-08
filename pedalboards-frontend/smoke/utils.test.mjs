@@ -3,7 +3,7 @@ import net from 'node:net';
 
 // Utils
 import {
-  describeConsoleMessage, findFreePort, isApiUrl, measureSidewaysScroll
+  describeConsoleMessage, findFreePort, isApiUrl, isPluginApiUrl, measureSidewaysScroll
 } from './utils.mjs';
 
 const VIEWPORT_WIDTH = 390;
@@ -52,6 +52,26 @@ describe('isApiUrl', () => {
     'http://127.0.0.1:4173/plugin/api/x'
   ])('does not take %s for the API', (url) => {
     expect(isApiUrl(new URL(url))).toBe(false);
+  });
+});
+
+describe('isPluginApiUrl', () => {
+  it.each([
+    'https://pedalboards.issoufi.fr/api/plugin/abgate',
+    'http://127.0.0.1:4173/api/plugin/a%2Fb%20c',
+    'http://127.0.0.1:4173/api/plugin/abgate?fields=all'
+  ])('takes %s for the route of one plugin', (url) => {
+    expect(isPluginApiUrl(new URL(url))).toBe(true);
+  });
+
+  it.each([
+    'https://pedalboards.issoufi.fr/api/plugins?page=1',
+    'http://127.0.0.1:4173/api/plugin/',
+    'http://127.0.0.1:4173/api/plugin/abgate/related',
+    'http://127.0.0.1:4173/plugin/abgate',
+    'http://127.0.0.1:4173/api/facets'
+  ])('does not take %s for the route of one plugin', (url) => {
+    expect(isPluginApiUrl(new URL(url))).toBe(false);
   });
 });
 

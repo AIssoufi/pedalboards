@@ -2,7 +2,9 @@
 import net from 'node:net';
 
 // Constants
-import { ANY_FREE_PORT, API_PATH_PREFIX, PREVIEW_HOST } from './constants.mjs';
+import {
+  ANY_FREE_PORT, API_PATH_PREFIX, PLUGIN_PATHNAME_PATTERN, PREVIEW_HOST
+} from './constants.mjs';
 
 /**
  * Asks the system for a free TCP port by listening on any free port, then releases it.
@@ -28,6 +30,14 @@ const findFreePort = () => new Promise((resolve, reject) => {
  * @returns {boolean} Whether its path starts with /api/.
  */
 const isApiUrl = url => url.pathname.startsWith(API_PATH_PREFIX);
+
+/**
+ * Tells whether a URL is the route of the API that answers one plugin, on any origin.
+ *
+ * @param {URL} url - URL of a request.
+ * @returns {boolean} Whether its path is /api/plugin/ followed by an id.
+ */
+const isPluginApiUrl = url => PLUGIN_PATHNAME_PATTERN.test(url.pathname);
 
 /**
  * Measures the sideways scroll of the page, run in the browser: how much wider the page is than
@@ -65,5 +75,6 @@ export {
   describeConsoleMessage,
   findFreePort,
   isApiUrl,
+  isPluginApiUrl,
   measureSidewaysScroll
 };

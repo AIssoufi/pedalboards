@@ -1,11 +1,12 @@
 // Smoke test of the built frontend in a real browser, on a phone-sized viewport: the plugins page,
 // a search and the page of each fixture plugin show their plugins, without a sideways scroll or
-// an error in the console
+// an error in the console, and the loader of a plugin page fills the width of its details
 
 // Utils
 import {
   expect, expectNoSidewaysScroll, FIXTURE_PLUGINS, test
 } from './smoke-test.mjs';
+import { isPluginApiUrl } from './utils.mjs';
 
 /** Text searched by name, which only the abGate fixture plugin holds. */
 const SEARCHED_TEXT = 'gate';
@@ -15,6 +16,15 @@ const FOUND_PLUGIN = FIXTURE_PLUGINS.find(({ label }) => label === 'abGate');
 
 /** Fixture plugins that the search leaves out. */
 const OTHER_PLUGINS = FIXTURE_PLUGINS.filter(plugin => plugin !== FOUND_PLUGIN);
+
+/** Plugin whose page the test of the loader opens. */
+const [WAITED_PLUGIN] = FIXTURE_PLUGINS;
+
+/** Place of the details of a plugin while it loads, which holds the loader. */
+const DETAILS_LOADING_SELECTOR = '.pedalboard-details-loading';
+
+/** The loader in that place. */
+const DETAILS_LOADER_SELECTOR = `${DETAILS_LOADING_SELECTOR} > .loader-container`;
 
 /**
  * Finds the card of a plugin by its title, which its label gives.
@@ -72,3 +82,27 @@ for (const { _id, label } of FIXTURE_PLUGINS) {
     await expectNoSidewaysScroll(page);
   });
 }
+
+test('the loader of a plugin page fills the width of its details', async ({ page }) => {
+  let holdPluginRequest;
+  const heldPluginRequest = new Promise((resolve) => {
+    holdPluginRequest = resolve;
+  });
+  // Tried before the fixture routes, so the plugin waits for the end of the measure
+  await page.route(isPluginApiUrl, holdPluginRequest, { times: 1 });
+  await page.goto(`/plugin/${encodeURIComponent(WAITED_PLUGIN._id)}`);
+
+  const loader = page.locator(DETAILS_LOADER_SELECTOR);
+  await expect(loader).toBeVisible();
+  const [loaderBox, detailsBox] = await Promise.all([
+    loader.boundingBox(),
+    page.locator(DETAILS_LOADING_SELECTOR).boundingBox()
+  ]);
+  expect(loaderBox.width).toBe(detailsBox.width);
+
+  // The fixtures answer the plugin, which replaces the loader
+  await (await heldPluginRequest).fallback();
+  await expect(page.getByRole('heading', { level: 1, name: WAITED_PLUGIN.label, exact: true }))
+    .toBeVisible();
+  await expect(loader).toHaveCount(0);
+});
