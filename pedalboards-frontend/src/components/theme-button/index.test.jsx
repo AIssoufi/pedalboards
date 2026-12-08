@@ -4,7 +4,9 @@ import {
 } from '@testing-library/react';
 
 // Constants
-import { THEME, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../../utils/theme/constants';
+import {
+  THEME, THEME_ATTRIBUTE, THEME_COLOR, THEME_COLOR_SELECTOR, THEME_STORAGE_KEY
+} from '../../utils/theme/constants';
 import { THEME_BUTTON_LABELS } from './constants';
 
 import ThemeButton from './index';
@@ -30,6 +32,7 @@ describe('ThemeButton', () => {
     cleanup();
     window.localStorage.clear();
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+    document.querySelectorAll(THEME_COLOR_SELECTOR).forEach(tag => tag.remove());
   });
 
   it('names the light theme and shows a sun in the dark theme', () => {
@@ -79,6 +82,23 @@ describe('ThemeButton', () => {
 
     expect(screen.getByRole('button', { name: SWITCH_TO_LIGHT })).toBeDefined();
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(THEME.DARK);
+  });
+
+  it('gives the browser bar the page color of the theme of each switch', () => {
+    // The theme-color tag of index.html, in the color of the dark theme
+    const themeColorTag = document.createElement('meta');
+    themeColorTag.setAttribute('name', 'theme-color');
+    themeColorTag.setAttribute('content', THEME_COLOR[THEME.DARK]);
+    document.head.append(themeColorTag);
+    const readBarColor = () => document.querySelector(THEME_COLOR_SELECTOR).getAttribute('content');
+    setShownTheme(THEME.DARK);
+    render(<ThemeButton />);
+
+    fireEvent.click(screen.getByRole('button', { name: SWITCH_TO_LIGHT }));
+    expect(readBarColor()).toBe(THEME_COLOR[THEME.LIGHT]);
+
+    fireEvent.click(screen.getByRole('button', { name: SWITCH_TO_DARK }));
+    expect(readBarColor()).toBe(THEME_COLOR[THEME.DARK]);
   });
 
   it('hides its icon from screen readers, which read its name', () => {

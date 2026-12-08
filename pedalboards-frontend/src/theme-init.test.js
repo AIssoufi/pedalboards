@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 
 // Constants
-import { THEME, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './utils/theme/constants';
+import {
+  THEME, THEME_ATTRIBUTE, THEME_COLOR, THEME_COLOR_SELECTOR, THEME_STORAGE_KEY
+} from './utils/theme/constants';
 
 /** Path of the script, as index.html loads it from the root of the site */
 const INIT_SCRIPT_PATHNAME = '/theme-init.js';
@@ -21,11 +23,27 @@ const runInitScript = () => (0, eval)(INIT_SCRIPT);
 
 const readShownTheme = () => document.documentElement.getAttribute(THEME_ATTRIBUTE);
 
+/**
+ * Puts the theme-color tag of index.html in the <head> of the page of the test, with no color, so
+ * that each test sees the color the script writes.
+ */
+const addThemeColorTag = () => {
+  const tag = document.createElement('meta');
+  tag.setAttribute('name', 'theme-color');
+  tag.setAttribute('content', '');
+  document.head.append(tag);
+};
+
+const readBarColor = () => (
+  document.querySelector(THEME_COLOR_SELECTOR)?.getAttribute('content') ?? null
+);
+
 describe('the theme script of public/', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     window.localStorage.clear();
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+    document.querySelectorAll(THEME_COLOR_SELECTOR).forEach(tag => tag.remove());
   });
 
   it('shows the dark theme when nothing is saved', () => {
@@ -75,6 +93,55 @@ describe('the theme script of public/', () => {
     runInitScript();
 
     expect(() => (0, eval)('theme')).toThrow(ReferenceError);
+    expect(() => (0, eval)('themeColors')).toThrow(ReferenceError);
+    expect(() => (0, eval)('themeColorTag')).toThrow(ReferenceError);
+  });
+
+  describe('the browser bar', () => {
+    beforeEach(addThemeColorTag);
+
+    it('gives the bar the page color of the dark theme when nothing is saved', () => {
+      runInitScript();
+
+      expect(readBarColor()).toBe(THEME_COLOR[THEME.DARK]);
+    });
+
+    it.each(Object.values(THEME))('gives the bar the page color of the saved %s theme', (theme) => {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+      runInitScript();
+
+      expect(readBarColor()).toBe(THEME_COLOR[theme]);
+    });
+
+    it.each(['Light', 'blue', ''])(
+      'gives the bar the page color of the dark theme for the saved value %j',
+      (value) => {
+        window.localStorage.setItem(THEME_STORAGE_KEY, value);
+
+        runInitScript();
+
+        expect(readBarColor()).toBe(THEME_COLOR[THEME.DARK]);
+      }
+    );
+
+    it('gives the bar the page color of the dark theme when the storage is blocked', () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      });
+
+      runInitScript();
+
+      expect(readBarColor()).toBe(THEME_COLOR[THEME.DARK]);
+    });
+  });
+
+  it('still shows the theme on a page without the theme-color tag', () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, THEME.LIGHT);
+
+    expect(runInitScript).not.toThrow();
+    expect(readShownTheme()).toBe(THEME.LIGHT);
+    expect(readBarColor()).toBeNull();
   });
 });
 

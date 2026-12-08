@@ -1,10 +1,10 @@
 // Constants
 import {
-  DEFAULT_THEME, THEME, THEME_ATTRIBUTE, THEME_STORAGE_KEY
+  DEFAULT_THEME, THEME, THEME_ATTRIBUTE, THEME_COLOR, THEME_COLOR_SELECTOR, THEME_STORAGE_KEY
 } from './constants';
 
 import {
-  applyTheme, getOtherTheme, isTheme, readDocumentTheme, toTheme
+  applyTheme, applyThemeColor, getOtherTheme, isTheme, readDocumentTheme, toTheme
 } from './index';
 
 // Values that name no theme: a wrong case, spaces, an empty or a missing value, other types
@@ -21,6 +21,22 @@ const createStorage = () => {
     values,
     setItem: vi.fn((key, value) => values.set(key, value))
   };
+};
+
+/**
+ * Builds a root element whose <head> holds the theme-color tag of index.html, with no color.
+ *
+ * @returns {{ root: HTMLElement, tag: HTMLMetaElement }} The root element and its tag.
+ */
+const createPageWithThemeColor = () => {
+  const root = document.createElement('html');
+  const head = document.createElement('head');
+  const tag = document.createElement('meta');
+  tag.setAttribute('name', 'theme-color');
+  tag.setAttribute('content', '');
+  head.append(tag);
+  root.append(head);
+  return { root, tag };
 };
 
 describe('isTheme', () => {
@@ -84,7 +100,62 @@ describe('readDocumentTheme', () => {
   });
 });
 
+describe('applyThemeColor', () => {
+  it.each(Object.values(THEME))('gives the bar the page color of the %s theme', (theme) => {
+    const { root, tag } = createPageWithThemeColor();
+
+    expect(applyThemeColor({ theme, root })).toBe(THEME_COLOR[theme]);
+    expect(tag.getAttribute('content')).toBe(THEME_COLOR[theme]);
+  });
+
+  it('follows each switch of the theme', () => {
+    const { root, tag } = createPageWithThemeColor();
+
+    applyThemeColor({ theme: THEME.LIGHT, root });
+    applyThemeColor({ theme: THEME.DARK, root });
+
+    expect(tag.getAttribute('content')).toBe(THEME_COLOR[THEME.DARK]);
+  });
+
+  it.each(BAD_VALUES)('gives the bar the color of the default theme for %j', (value) => {
+    const { root, tag } = createPageWithThemeColor();
+
+    expect(applyThemeColor({ theme: value, root })).toBe(THEME_COLOR[DEFAULT_THEME]);
+    expect(tag.getAttribute('content')).toBe(THEME_COLOR[DEFAULT_THEME]);
+  });
+
+  it('leaves a page without the tag as it is', () => {
+    const root = document.createElement('html');
+
+    expect(applyThemeColor({ theme: THEME.LIGHT, root })).toBeNull();
+    expect(root.innerHTML).toBe('');
+  });
+
+  it.each([null, {}, 'html'])('does nothing for the root %j', (root) => {
+    expect(applyThemeColor({ theme: THEME.LIGHT, root })).toBeNull();
+  });
+
+  it('defaults to the root element of the page', () => {
+    const { tag } = createPageWithThemeColor();
+    document.head.append(tag);
+
+    applyThemeColor({ theme: THEME.LIGHT });
+
+    expect(document.querySelector(THEME_COLOR_SELECTOR).getAttribute('content'))
+      .toBe(THEME_COLOR[THEME.LIGHT]);
+    tag.remove();
+  });
+});
+
 describe('applyTheme', () => {
+  it('gives the browser bar the page color of the theme it shows', () => {
+    const { root, tag } = createPageWithThemeColor();
+
+    applyTheme({ theme: THEME.LIGHT, root, getStorage: createStorage });
+
+    expect(tag.getAttribute('content')).toBe(THEME_COLOR[THEME.LIGHT]);
+  });
+
   it('shows the theme on the root element and stores it', () => {
     const root = document.createElement('html');
     const storage = createStorage();

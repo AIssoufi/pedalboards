@@ -265,9 +265,13 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   on that color. The tab icon, `favicon.ico` at 16, 32 and 48 px, and the 180 px home screen
   icon of iOS, `apple-touch-icon.png`, show the same drawing. `pnpm generate:icons` in
   `pedalboards-frontend` writes them all, and the tests of the frontend fail while a committed
-  icon differs from the drawing of `scripts/icons.mjs`. The `theme-color` tag of
+  icon differs from the drawing of `scripts/icons.mjs`. The one `theme-color` tag of
   [`index.html`](../pedalboards-frontend/index.html) gives the address bar of phone browsers the
-  same `#0C0C0E`, in both themes, and a test fails when it leaves the color of the manifest.
+  page color of the theme shown, so that the bar continues the page: `#0C0C0E` in the dark
+  theme, `#F5F4F0` in the light one. `public/theme-init.js` sets it before the first paint and the
+  theme button at each switch, from `THEME_COLOR` of `src/utils/theme/constants.js`; a test fails
+  when a color leaves `--pb-bg` of its theme, or when the tag starts with another color than the
+  manifest.
 - Pages answers an unknown path with `index.html`, so deep links such as `/plugin/<id>` load the
   app, which shows its missing page, marked `noindex`, for a path it has no route for and for a
   plugin id that the API answers with a 404. The exception is `/assets/`:
