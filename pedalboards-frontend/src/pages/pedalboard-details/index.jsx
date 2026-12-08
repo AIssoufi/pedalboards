@@ -13,6 +13,7 @@ import {
 import NotFound from '../not-found';
 
 // Hooks
+import useLiveRegionText from './hooks/useLiveRegionText';
 import useRelatedPlugins from './hooks/useRelatedPlugins';
 
 // Services
@@ -22,6 +23,9 @@ import {
 import { selectBoardPedalIds, toggleBoardPedal } from '../../redux/board/slice';
 import { selectComparedIds, toggleCompare } from '../../redux/compare/slice';
 import { selectFavouriteIds, toggleFavourite } from '../../redux/favourites/slice';
+
+// Constants
+import { LOADING_STATUS_TEXT } from './constants';
 
 // Utils
 import { buildCanonicalUrl } from '../../utils/canonical-url';
@@ -55,11 +59,12 @@ const LOAD_ERROR_CONTENT = (
   </div>
 );
 
-// Shown while the chunk of the details loads
+// Shown while the chunk of the details loads. The status region of the page reads the waiting,
+// so the loader is no second status
 const LOADING_CONTENT = (
   <div className="details-state">
     {PAGE_TITLE}
-    <Loader />
+    <Loader isAnnounced={false} />
   </div>
 );
 
@@ -78,9 +83,11 @@ const EMPTY_CONTENT = (
  * plugin is fetched, then its details, an empty state when the answer holds no plugin, the
  * missing page when the API knows no plugin of that id, where retrying cannot help, or an error
  * message when the request or the chunk of the details fails otherwise. The label of the plugin
- * titles the page; a visually hidden "Plugin" title replaces it in every other case. The
- * details keep the plugin among the favourites and in the compare selection of the store, and
- * show the plugins of its first category that pair well with it, fetched once it has loaded.
+ * titles the page; a visually hidden "Plugin" title replaces it in every other case. A visually
+ * hidden status region, kept in the page whatever it shows, reads the waiting while the plugin is
+ * fetched and nothing otherwise, so the loaders are no status of their own. The details keep the
+ * plugin among the favourites and in the compare selection of the store, and show the plugins of
+ * its first category that pair well with it, fetched once it has loaded.
  */
 const PedalboardDetailsPage = () => {
   const { id: pluginId } = useParams();
@@ -103,6 +110,9 @@ const PedalboardDetailsPage = () => {
   const boardIds = useSelector(selectBoardPedalIds);
   const [firstCategory] = toPluginCategories(plugin?.categories);
   const relatedPlugins = useRelatedPlugins({ pluginId: plugin ? pluginId : undefined, category: firstCategory });
+  // Reads the waiting while the plugin is fetched, then nothing: after a change of route the
+  // heading of the details takes the focus, and a failure has its own alert
+  const statusText = useLiveRegionText({ text: isFetching ? LOADING_STATUS_TEXT : '' });
 
   useEffect(() => {
     // A route without an id names no plugin, so the page shows its empty state at once
@@ -152,17 +162,22 @@ const PedalboardDetailsPage = () => {
     return EMPTY_CONTENT;
   };
 
-  // The missing page titles the tab and the page itself
-  if (isNotFound) return <NotFound />;
-
+  // The region stays in the page beside the missing page too, so that the next plugin of the
+  // route changes the text of a region already there rather than one born with its text
   return (
-    <div className="pedalboard-details-wrapper">
-      <title>{buildPageTitle(isLabelShown ? plugin.label : PAGE_NAME)}</title>
-      <link rel="canonical" href={buildCanonicalUrl(buildPluginPathname(pluginId))} />
-      <div className="details-container">
-        {renderContent()}
-      </div>
-    </div>
+    <>
+      <p className="visually-hidden" role="status">{statusText}</p>
+      {/* The missing page titles the tab and the page itself */}
+      {isNotFound ? <NotFound /> : (
+        <div className="pedalboard-details-wrapper">
+          <title>{buildPageTitle(isLabelShown ? plugin.label : PAGE_NAME)}</title>
+          <link rel="canonical" href={buildCanonicalUrl(buildPluginPathname(pluginId))} />
+          <div className="details-container">
+            {renderContent()}
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

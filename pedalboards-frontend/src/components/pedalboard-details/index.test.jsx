@@ -226,6 +226,13 @@ it('shows the loader in place of the details while loading', () => {
   expect(screen.queryByText('Gx Overdrive')).toBeNull();
 });
 
+it('leaves the waiting to the status region of the page, with a loader that is no status', () => {
+  renderDetails({ isLoading: true });
+
+  expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+  expect(screen.queryByRole('status')).toBeNull();
+});
+
 describe('the report of the plugin', () => {
   /**
    * Reads the subject and the body of the email of the report link.
