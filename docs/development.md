@@ -46,9 +46,11 @@ site is deployed. The conventions that contributors and coding agents follow are
 | `pnpm test`                 | Runs the tests below, then those of the three apps, once           |
 | `pnpm test:commit-messages` | Runs the tests of the [commit message](#commit-messages) tools     |
 | `pnpm test:dev-server-check`| Runs the tests of the helpers of the dev server check              |
+| `pnpm test:live-check`      | Runs the tests of the [live check](#live-check)                    |
 | `pnpm build`                | Builds the frontend and the CMS                                    |
 | `pnpm lint`                 | Lints the frontend, the CMS, the API and `tools`, failing on any warning |
 | `pnpm check:dev-server`     | Checks that the dev servers of the frontend and the CMS start and serve them |
+| `pnpm check:live-site`      | Checks that the live site and its API answer, as the [live check](#live-check) does |
 
 - `pnpm start` keeps the other processes running when one of them stops (`--no-bail`), as
   `concurrently` did.
@@ -129,7 +131,8 @@ store, and one job for `tools`, which does not:
   page answers with HTML and each of its scripts with JavaScript, then stops it.
 - The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
   `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
-  the Frontend and CMS jobs and in the commit messages workflow.
+  the Frontend and CMS jobs, in the commit messages workflow and in the [live check](#live-check)
+  workflow.
 - To reproduce a failing job, run its steps in the app's folder, or in `tools`.
 
 The [commit messages workflow](../.github/workflows/commit-messages.yml) runs for every pull request
@@ -149,6 +152,37 @@ Dependabot opens its pull requests each week ([config](../.github/dependabot.yml
   recommended config move together;
 - one for the `@fortawesome/*` packages, majors included, since the core, the icons and the React
   component share their version.
+
+### Live check
+
+The [live check workflow](../.github/workflows/live-check.yml) checks the live site and its API
+between two deploys, so that an outage of Cloudflare Pages, of the Worker route or of D1 does not
+wait for a visitor. It runs every hour at minute 17, on demand (the Run workflow button of its
+page in the Actions tab, or `gh workflow run live-check.yml`), and on the pull requests that change
+it. Its job, Live check, needs no install:
+
+1. runs `node --run test:live-check`;
+2. runs `node --run check:live-site`, which requests each route of `CHECKS` in
+   [`tools/live-check/constants.mjs`](../tools/live-check/constants.mjs) on
+   [pedalboards.issoufi.fr](https://pedalboards.issoufi.fr), prints one line per route and fails
+   when one of them does not answer as expected:
+
+| Route | Expected answer |
+| --- | --- |
+| `/`, `/plugins`, `/plugin/abgate` | HTTP 200 and an HTML page with a `<title>` |
+| `/api/plugins?page=1&pagesize=10` | HTTP 200 and JSON whose `data` is an array |
+| `/api/plugins/count` | HTTP 200 and JSON whose `data` is a number above 0 |
+| `/api/plugin/abgate` | HTTP 200 and JSON whose `data` is an object |
+| `/api/plugin/does-not-exist` | HTTP 404 |
+
+- A route that fails gets two more attempts, 5 seconds apart, as `curl --retry 2` would, so that
+  an outage of a few seconds does not fail the run. Each attempt waits 15 seconds at most.
+- GitHub emails a failed scheduled run to the last person who changed its `cron` line, the
+  owner, unless the notification settings of that account turn off the emails of Actions.
+- GitHub turns off the scheduled workflows of a public repository after 60 days without any
+  activity in it. The Enable workflow button of its page in the Actions tab turns it back on.
+- To check another route, add it to `CHECKS`; the tests of `tools/live-check` check that each
+  route appears once and that its expectation is known.
 
 ## Deployment
 

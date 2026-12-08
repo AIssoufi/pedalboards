@@ -44,6 +44,15 @@ the frontend, the CMS and the core service, and the lint of `tools`, as the
 [development guide](../development.md#continuous-integration) lists them. A ticket session runs
 the same scripts before its pull request.
 
+## The live check
+
+The `Live check` workflow requests the pages of the live site and the routes of its API every
+hour, and GitHub emails the owner when a run fails
+([#127](https://github.com/AIssoufi/pedalboards/issues/127)). Its routes and the answers they
+must give are in `tools/live-check/constants.mjs`, as the
+[development guide](../development.md#live-check) lists them. It runs on the pull requests that
+change it, so a ticket session that adds a route sees it pass before the merge.
+
 ## Cloudflare
 
 Cloudflare Pages builds a preview of each branch, which anyone can open, and deploys `master` to
