@@ -13,6 +13,7 @@ import {
 	savePluginImage, savePluginImageCopies, setPluginImageAside, toUploadedImageColumns
 } from '../storage/images.js';
 import { readImageCopies } from '../utils/image-copies.js';
+import { readImageSize } from '../utils/image-size.js';
 import { parseMultipartForm } from '../utils/multipart.js';
 import { readPluginChanges, readPluginForm, readPluginImage } from '../utils/plugin-form.js';
 import { createHiddenBoardsRouter } from './hidden-boards.js';
@@ -20,25 +21,46 @@ import { createMembersRouter } from './members.js';
 import { createReviewRouter } from './review.js';
 
 /**
- * Reads the image of a plugin form and its resized copies.
+ * Reads the image of a plugin form, its resized copies and its size.
  *
- * @param {Record<string, unknown>} files - Files of the form, by name.
- * @returns {Promise<{ image: File | null, copies: import('../utils/image-copies.js').ImageCopy[] }>}
- *   The image, null when the form has none, and its copies.
- * @throws {InvalidInputError} When the image or a copy is refused.
+ * @param {Object} params
+ * @param {Record<string, unknown>} params.files - Files of the form, by name.
+ * @param {Record<string, unknown>} params.body - Text fields of the form.
+ * @returns {Promise<{
+ *   image: File | null,
+ *   copies: import('../utils/image-copies.js').ImageCopy[],
+ *   size: Partial<import('../utils/image-size.js').ImageSize>
+ * }>} The image, null when the form has none, its copies and its size.
+ * @throws {InvalidInputError} When the image, a copy or the size is refused.
  */
-const readUploadedImage = async (files) => {
+const readUploadedImage = async ({ files, body }) => {
 	const image = readPluginImage(files.image);
-	return { image, copies: await readImageCopies({ files, hasImage: Boolean(image) }) };
+	const hasImage = Boolean(image);
+	return { image, copies: await readImageCopies({ files, hasImage }), size: readImageSize({ body, hasImage }) };
 };
+
+/**
+ * Gives the columns of a new image of a plugin: its addresses, those of its copies, and its size.
+ *
+ * @param {Object} params
+ * @param {string} params.origin - Origin of the addresses, the one of the public site.
+ * @param {string} params.id - Id of the plugin.
+ * @param {File | null} params.image - The new image, null when the form has none.
+ * @param {import('../utils/image-copies.js').ImageCopy[]} params.copies - Copies of the image.
+ * @param {Partial<import('../utils/image-size.js').ImageSize>} params.size - Size of the image.
+ * @returns {Record<string, unknown>} The columns, none without a new image.
+ */
+const toImageColumns = ({ origin, id, image, copies, size }) => (
+	image ? { ...toUploadedImageColumns({ origin, id, copies }), ...size } : {}
+);
 
 /**
  * Builds the router of the admin routes, under `/api/admin`:
  * - `GET /me`: the signed-in owner;
- * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file and its
- *   resized copies, `imageCopy200` and `imageCopy400`;
- * - `PUT /plugins/:id`: changes the fields that the form gives, and the image and its copies when
- *   it has one;
+ * - `POST /plugins`: creates a plugin from a multipart form, with an optional `image` file, its
+ *   resized copies, `imageCopy200` and `imageCopy400`, and its size, `imageWidth` and `imageHeight`;
+ * - `PUT /plugins/:id`: changes the fields that the form gives, and the image, its copies and its
+ *   size when it has one;
  * - `DELETE /plugins/:id`: deletes a plugin, and sets its image aside for the restore window;
  * - `/submissions`: the review of the proposals (routes/review.js);
  * - `/members`: the members (routes/members.js);
@@ -83,8 +105,8 @@ export const createAdminRouter = ({
 
 	router.post(`${ADMIN_ROUTE}/plugins`, parseMultipartForm, async (req, res) => {
 		const plugin = readPluginForm(req.body);
-		const { image, copies } = await readUploadedImage(req.files);
-		const imageColumns = image ? toUploadedImageColumns({ origin: publicOrigin, id: plugin.id, copies }) : {};
+		const { image, copies, size } = await readUploadedImage({ files: req.files, body: req.body });
+		const imageColumns = toImageColumns({ origin: publicOrigin, id: plugin.id, image, copies, size });
 		const isCreated = await insertPlugin({ db, plugin: { ...plugin, ...imageColumns } });
 		if (!isCreated) {
 			throw new ConflictError(`The id ${plugin.id} is taken`);
@@ -97,10 +119,10 @@ export const createAdminRouter = ({
 
 	router.put(`${ADMIN_ROUTE}/plugins/:id`, parseMultipartForm, async (req, res) => {
 		const { id } = req.params;
-		const { image, copies } = await readUploadedImage(req.files);
+		const { image, copies, size } = await readUploadedImage({ files: req.files, body: req.body });
 		const changes = {
 			...readPluginChanges(req.body),
-			...(image ? toUploadedImageColumns({ origin: publicOrigin, id, copies }) : {})
+			...toImageColumns({ origin: publicOrigin, id, image, copies, size })
 		};
 		const hasChanges = Object.keys(changes).length > 0;
 		if (!hasChanges) {

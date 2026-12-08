@@ -115,7 +115,10 @@ export const DEFAULT_PLUGIN_ORDER = 'label';
 /** Order of the plugin lists by default: by the printed label whatever the case, then by id */
 export const PLUGIN_ORDER_BY = PLUGIN_ORDERS[DEFAULT_PLUGIN_ORDER];
 
-/** Columns that the write routes may set: the id, the stability flag and the image size stay as they are */
+/**
+ * Columns that the write routes may set: the id and the stability flag stay as they are, and the
+ * image size changes with a new image only (#388)
+ */
 export const PLUGIN_WRITABLE_COLUMNS = [
 	'name',
 	'label',
@@ -126,6 +129,8 @@ export const PLUGIN_WRITABLE_COLUMNS = [
 	'pedalboardCount',
 	'screenshotUrl',
 	'screenshotCopies',
+	'imageWidth',
+	'imageHeight',
 	'author',
 	'categories',
 	'controlPorts'
