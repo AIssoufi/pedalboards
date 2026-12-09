@@ -16,18 +16,19 @@ directly: what the owner says there comes first.
 
 ## The designer
 
-The designer, Claude in a design tool, draws the screens. It writes each design package in
-[`docs/design/`](../design/README.md): a brief, the tickets it proposes, the screenshots and the
-mockup files. It does not write the code of the apps.
-
-When the owner settles a question after a package, the designer adds a dated "Decisions since this
-package" section at the top of the package's `README.md`. That section wins over the rest of the
-brief and over the screenshots.
+The designer, Claude in a design tool, draws the screens. It makes each design package: a brief,
+the tickets it proposes, the screenshots and the mockup files. It writes the package outside the
+repository and announces it with an issue labelled `design-package`, the only issue it opens; a
+coding session copies it into [`docs/design/`](../design/README.md#how-a-package-arrives). It does
+not write the code of the apps, and it edits no file of the repository.
 
 The designer also answers the deviations of the ticket sessions labelled `needs-designer`, on
 their GitHub issues: a comment with a `Décision :` line, then it closes the issue when the
-provisional choice stays, or removes `needs-designer` when a change is wanted. Its guide, in
-French, is [`docs/deviations/README.md`](../deviations/README.md).
+provisional choice stays, or removes `needs-designer` when a change is wanted. A decision that
+changes a design source says what changes; the session that applies it updates the source in its
+pull request, and a decision taken after a package goes in a dated "Decisions since this package"
+section at the top of the package's `README.md`, which wins over the rest of the brief and over
+the screenshots. Its guide, in French, is [`docs/deviations/README.md`](../deviations/README.md).
 
 ## The master session
 
