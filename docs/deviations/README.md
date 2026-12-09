@@ -36,7 +36,7 @@ propriétaire) :
 | le choix provisoire reste | `gh issue close <n>` |
 | un changement est à faire | `gh issue edit <n> --remove-label needs-designer` |
 | il faut le propriétaire | `gh issue edit <n> --remove-label needs-designer --add-label needs-owner` |
-| livrer un nouveau paquet | `gh issue create --label design-package --title "Paquet de design : <nom>"` |
+| livrer un nouveau paquet | `gh issue create --label design-package --title "Paquet de design : <nom>" --body "<dossier, fichiers, ce qu'ils remplacent>"` |
 
 Sans terminal, les mêmes actions se font sur github.com.
 
