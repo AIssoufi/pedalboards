@@ -17,9 +17,10 @@ directly: what the owner says there comes first.
 ## The designer
 
 The designer, Claude in a design tool, draws the screens. It makes each design package: a brief,
-the tickets it proposes, the screenshots and the mockup files, which a coding session commits in
-[`docs/design/`](../design/README.md). It does not write the code of the apps, and it edits no
-file of the repository.
+the tickets it proposes, the screenshots and the mockup files. It writes the package outside the
+repository and announces it with an issue labelled `design-package`, the only issue it opens; a
+coding session copies it into [`docs/design/`](../design/README.md#how-a-package-arrives). It does
+not write the code of the apps, and it edits no file of the repository.
 
 The designer also answers the deviations of the ticket sessions labelled `needs-designer`, on
 their GitHub issues: a comment with a `Décision :` line, then it closes the issue when the

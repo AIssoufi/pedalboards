@@ -17,10 +17,12 @@ The designer edits no file of the repository, not even in the owner's local chec
 left on that disk never reaches GitHub. What the designer decides arrives on GitHub, and a coding
 session puts it in this folder through a pull request, like any other change.
 
-1. A new package is handed over outside the repository, on the canvas or as an archive. A coding
-   session opens an issue for it, then commits the folder on that issue's branch with its
-   `Refs: PEDAL-<n>` trailer. The tickets of the package (`TICKETS.md`) become issues in the
-   usual way.
+1. A new package (a brief, its `TICKETS.md`, the screenshots, the mockups) is written outside
+   every repository, in `~/Design/pedalboards/<YYYY-MM-DD>-<name>/`. The designer then opens an
+   issue `Paquet de design : <name>`, labelled `design-package`, which gives that folder, the list
+   of its files and what they replace: the only issue the designer opens. The master starts a
+   session that copies the package into this folder without changing its files, through a pull
+   request that closes that issue. The tickets the package announces are opened afterwards.
 2. A decision taken after a package arrives as a comment holding a `Décision :` line, on an issue
    labelled `deviation`. When it changes a design source (a mockup, a screenshot, the tokens, a
    design document), the comment says what changes, precisely enough to be applied as it stands.
