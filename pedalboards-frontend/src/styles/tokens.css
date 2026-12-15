@@ -56,7 +56,7 @@
   --pb-accent-tint-soft: rgba(255, 178, 36, 0.08);  /* selected option of a menu */
   --pb-focus: #FFB224;            /* keyboard focus ring */
   --pb-halo: rgba(255, 178, 36, 0.28);          /* hover halo of a toggle button */
-  --pb-accent-glow: rgba(255, 178, 36, 0.6);    /* glow of the LED dot of the logo */
+  --pb-accent-glow: rgba(255, 178, 36, 0.6);    /* glow of the LED dot of the admin logo */
 
   /* Status */
   --pb-led-on: #FF4D3D;           /* pedal LED, effect on */

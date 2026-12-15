@@ -65,6 +65,19 @@ describe('links', () => {
     expect(screen.getByRole('link', { name: 'Pedalboards' }).getAttribute('href')).toBe('/plugins');
   });
 
+  it('shows the mark of the logo right before the name, hidden from screen readers', async () => {
+    await renderHeader();
+
+    const logo = screen.getByRole('link', { name: 'Pedalboards' });
+    const mark = logo.firstChild;
+    expect(mark.tagName.toLowerCase()).toBe('svg');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.getAttribute('width')).toBe('28');
+    expect(mark.nextSibling.textContent).toBe('Pedalboards');
+    expect(logo.textContent).toBe('Pedalboards');
+    expect(logo.querySelector('.site-logo-led')).toBeNull();
+  });
+
   it('lists the catalogue, the pedalboard, then the compare page, in the main navigation', async () => {
     await renderHeader();
 

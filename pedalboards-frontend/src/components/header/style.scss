@@ -5,7 +5,6 @@ $header-wide-min-width: 900px;
 $header-max-width: 1360px;
 // Side of the menu button and height of the links, the minimum target size of a phone with a margin
 $header-control-size: 40px;
-$logo-led-size: 10px;
 
 .site-header {
   background-color: var(--pb-bg);
@@ -29,10 +28,13 @@ $logo-led-size: 10px;
   }
 }
 
+// A line of text rather than a flex row: the mark drops below the baseline so that the name sits
+// on the bottom of its knob, with no gap, the side space being in the box of the mark. A line
+// height of 1 keeps the line as tall as the mark
 .site-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
   color: var(--pb-text);
   border-radius: var(--pb-radius-tag);
   font-family: var(--pb-font-display);
@@ -48,16 +50,6 @@ $logo-led-size: 10px;
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
-
-// Amber LED of the logo, lit
-.site-logo-led {
-  flex: none;
-  width: $logo-led-size;
-  height: $logo-led-size;
-  background-color: var(--pb-accent);
-  border-radius: 50%;
-  box-shadow: 0 0 10px 2px var(--pb-accent-glow);
 }
 
 // Buttons and links of the header that look like secondary buttons
