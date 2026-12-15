@@ -47,21 +47,26 @@ The name is Space Grotesk Bold drawn as outlines, so the files need no font.
   and add no glow, shadow or outline.
 - The mark is the same on both themes; only the colour of the name changes.
 
+## What it replaces
+
+- The lit dot in front of the name, in the header of the site and in the sidebar of the admin.
+  The screenshots and `design-source/` of the `redesign`, `admin` and `accounts` packages still
+  show the dot: this package wins over them. The design canvas already shows the new mark on
+  every screen.
+- The favicon and the app icons of both apps (`public/favicon.ico`, `apple-touch-icon.png`,
+  `icon-192.png`, `icon-512.png`).
+- The e-mails keep their text logo, with no image, as decided in the `accounts` package.
+
+## In this package
+
+- `svg/`, `png/`, `favicon.ico`: the files of the table above.
+- `screenshots/logo-board.png`: the "Logo" page of the canvas.
+- `design-source/Logo.dc.html`: that page's source, for exact values. Never copy its structure.
+
 ## Tickets
 
-1. **Header of the site.** Replace the lit dot (`.site-logo-led`) with the mark: an inline SVG
-   from `svg/mark.svg`, 28 px square, `aria-hidden="true"`, right before the name. The name
-   stays live text (`SITE_NAME`, Space Grotesk 700, 20 px) so the link keeps its accessible name
-   and its hover colour, which changes the name only, never the mark. No gap between the SVG box
-   and the name: the side space is in the viewBox. The baseline of the name lines up with the
-   bottom of the knob (y 44 of 64). Remove `--pb-accent-glow` if nothing else uses it.
-2. **Favicon and manifest.** Replace `public/favicon.ico`, `public/apple-touch-icon.png`,
-   `public/icon-192.png` and `public/icon-512.png` with the files of this package, add
-   `favicon.svg` with `<link rel="icon" type="image/svg+xml">` before the `.ico`, and add
-   `icon-maskable-512.png` to `manifest.json` with `"purpose": "maskable"`.
-3. **Admin.** The same mark in front of the name in the sidebar of the CMS, and the same icons.
-4. **README and social preview.** Put the logo at the top of the README of the repository, with
-   `<picture>` choosing `logo-light-bg` or `logo-dark-bg` by `prefers-color-scheme`, and redraw
-   `social-preview.jpg` with the new logo.
-
-The e-mails keep their text logo (no image), as decided for the accounts package.
+1. #405 Site header: the mark in place of the lit dot.
+2. #406 Site favicon, app icons and manifest.
+3. #407 Admin: the mark in the sidebar, and the icons.
+4. #408 The logo at the top of the README.
+5. #409 The social preview redrawn with the new logo.
