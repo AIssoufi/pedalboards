@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 // Components
 import AccountMenu from './account-menu';
+import LogoMark from '../logo-mark';
 import NavItem from './nav-item';
 import ThemeButton from '../theme-button';
 
@@ -37,10 +38,11 @@ import './style.scss';
 const ADMIN_ORIGIN = Env.get('backend');
 
 /**
- * Bar at the top of every page: the logo, which leads to the catalogue, the main navigation, the
- * button that switches the theme, and the account: Sign in, or the menu of the member. My
- * pedalboard counts the pedals of the board in a badge. On small screens a menu button shows and
- * hides the navigation. Must be rendered inside a router and inside the Redux store.
+ * Bar at the top of every page: the logo, its mark and the name of the site in live text, which
+ * leads to the catalogue, the main navigation, the button that switches the theme, and the
+ * account: Sign in, or the menu of the member. My pedalboard counts the pedals of the board in a
+ * badge. On small screens a menu button shows and hides the navigation. Must be rendered inside a
+ * router and inside the Redux store.
  */
 const Header = () => {
   const {
@@ -52,7 +54,7 @@ const Header = () => {
     <header className="site-header">
       <div className="site-header-content">
         <Link className="site-logo" to={PLUGINS_PATHNAME}>
-          <span className="site-logo-led" aria-hidden="true" />
+          <LogoMark />
           {SITE_NAME}
         </Link>
         <button
