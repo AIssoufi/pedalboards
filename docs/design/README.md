@@ -8,6 +8,7 @@ Issoufi ADAM. The coding agent builds from it; the designer does not write the a
 | [`redesign/`](redesign/README.md) | The "studio dark" redesign of the site, with the light theme | Site |
 | [`admin/`](admin/README.md) | The admin (CMS) and putting it online | Admin (CMS) |
 | [`accounts/`](accounts/README.md) | Member accounts, plugin authors, owner review, privacy pages | Accounts and cookies |
+| [`logo/`](logo/README.md) | The logo, app icons and favicon | Logo |
 
 Live canvas (owner's account): https://claude.ai/artifact/CNh6Br2WNeNp5dq1JAozd8
 
