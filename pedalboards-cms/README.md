@@ -156,9 +156,11 @@ name of the plugin takes the focus. Any other failed request shows the message o
 ## Look
 
 The CMS shares the design of the site: its fonts, the tokens of
-[`tokens.css`](../pedalboards-frontend/src/styles/tokens.css), its theme button and its favicon,
-with the dark and the light theme that the site keeps in `localStorage`. It adds the colors of
-the delete actions, the errors, the confirmations and the proposals sent back for changes in
+[`tokens.css`](../pedalboards-frontend/src/styles/tokens.css), its theme button, with the dark and
+the light theme that the site keeps in `localStorage`, and its logo: the mark before the name in
+the side bar, and the tab and iOS home screen icons, which [`vite.config.mjs`](vite.config.mjs)
+serves from the `public/` folder of the site. It adds the colors of the delete actions, the
+errors, the confirmations and the proposals sent back for changes in
 [`src/styles/tokens-admin.css`](src/styles/tokens-admin.css).
 
 ## Scripts
