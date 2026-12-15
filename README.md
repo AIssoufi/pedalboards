@@ -1,6 +1,12 @@
 <div align="center">
 
-# Pedalboards
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark-bg.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo-light-bg.png">
+    <img src="docs/images/logo-light-bg.png" alt="Pedalboards" height="40">
+  </picture>
+</h1>
 
 **Find the pedal. Build the board.**
 
