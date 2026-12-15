@@ -1,0 +1,18 @@
+// The mark is the same on both themes: the accent, and the ink used on it for the knob face. Its
+// colours never follow the text, so a link that changes colour on hover changes its name only
+.logo-mark {
+  flex: none;
+}
+
+.logo-mark-ink {
+  fill: var(--pb-accent);
+}
+
+.logo-mark-face {
+  fill: var(--pb-on-accent);
+}
+
+.logo-mark-pointer {
+  fill: none;
+  stroke: var(--pb-accent);
+}
