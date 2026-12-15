@@ -12,14 +12,20 @@ const LOCAL_API_ORIGIN = 'http://localhost:8080';
 const API_PATH = '/api';
 // Folder of the production build, the output folder that Cloudflare Pages publishes
 const BUILD_FOLDER = 'build';
-// Folder of the files that the site serves as they are, some of which the admin shares
-const SITE_PUBLIC_FOLDER = new URL('../pedalboards-frontend/public/', import.meta.url);
+// Folder of the files that the site serves as they are, some of which the admin shares. The path
+// stays a variable: Vite rewrites `new URL` around a literal path into the URL of an asset, which
+// the tests of this configuration could not read
+const SITE_PUBLIC_PATH = '../pedalboards-frontend/public/';
+const SITE_PUBLIC_FOLDER = new URL(SITE_PUBLIC_PATH, import.meta.url);
 // Files of the site that the admin serves at the same address, rather than keeping copies:
-// - the tab icon;
+// - the tab icon, as a vector and at 16, 32 and 48 px, and the home screen icon of iOS: the mark of
+//   the logo, as on the site;
 // - the script that sets the theme before the first paint. It reads the same `pb-theme` key, so
 //   both apps open in the theme last picked on either.
 const SHARED_FILES = [
+  { fileName: 'favicon.svg', contentType: 'image/svg+xml' },
   { fileName: 'favicon.ico', contentType: 'image/x-icon' },
+  { fileName: 'apple-touch-icon.png', contentType: 'image/png' },
   { fileName: 'theme-init.js', contentType: 'text/javascript' }
 ];
 // The shared script that the <head> of the page loads

@@ -1,5 +1,9 @@
+// Components
+import LogoMark from 'pedalboards-frontend/src/components/logo-mark';
+
 // Constants
 import { ADMIN_BADGE, BRAND_NAME } from '../sidebar/constants';
+import { LOGO_MARK_SIZE } from './constants';
 
 // Utils
 import { isNonEmptyText } from '../../../utils/text';
@@ -18,7 +22,8 @@ import './style.scss';
 
 /**
  * Screen of the admin in place of its pages, while it asks who is signed in, or for a person who
- * cannot open them: the logo, a heading, a sentence and actions, in the middle of the window.
+ * cannot open them: the logo, its mark then the name in live text and the Admin badge, a heading, a
+ * sentence and actions, in the middle of the window.
  *
  * @param {SessionScreenProps} props
  * @returns {import('react').ReactElement} The screen.
@@ -29,7 +34,7 @@ const SessionScreen = ({
   <main className="session-screen" aria-busy={isBusy}>
     <div className="session-screen-card">
       <p className="session-screen-brand">
-        <span className="session-screen-led" aria-hidden="true" />
+        <LogoMark size={LOGO_MARK_SIZE} />
         {BRAND_NAME}
         <span className="session-screen-badge">{ADMIN_BADGE}</span>
       </p>

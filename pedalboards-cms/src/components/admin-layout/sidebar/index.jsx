@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 
 // Components
 import LineIcon from '../../line-icon';
+import LogoMark from 'pedalboards-frontend/src/components/logo-mark';
 import MemberCard from './member-card';
 import SignOutButton from '../sign-out-button';
 import ThemeButton from 'pedalboards-frontend/src/components/theme-button';
@@ -30,11 +31,11 @@ import './style.scss';
  */
 
 /**
- * Side bar of every page of the admin: the logo, the links to the pages of the space of the member
- * and to the site, then who is signed in, the sign-out button and the theme button. The owner gets
- * the space of the catalogue, with the count of the proposals waiting beside the review queue; a
- * member or an author gets the author space. On a phone it becomes a bar at the top, whose menu
- * button shows the rest.
+ * Side bar of every page of the admin: the logo, its mark then the name in live text and the badge
+ * of the space, the links to the pages of the space of the member and to the site, then who is
+ * signed in, the sign-out button and the theme button. The owner gets the space of the catalogue,
+ * with the count of the proposals waiting beside the review queue; a member or an author gets the
+ * author space. On a phone it becomes a bar at the top, whose menu button shows the rest.
  *
  * @param {SidebarProps} props
  * @returns {import('react').ReactElement} The side bar.
@@ -50,7 +51,7 @@ const Sidebar = ({ member = null }) => {
     <aside className="sidebar">
       <div className="sidebar-top">
         <NavLink to={toHomePath(member)} className="sidebar-brand">
-          <span className="sidebar-brand-led" aria-hidden="true" />
+          <LogoMark />
           {BRAND_NAME}
           <span className="sidebar-badge">{badge}</span>
         </NavLink>

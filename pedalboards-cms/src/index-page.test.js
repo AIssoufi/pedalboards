@@ -24,7 +24,18 @@ describe('the page of the admin', () => {
     expect(PAGE_TEMPLATE).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 
-  it('shows the icon of the site in the tab', () => {
-    expect(PAGE_TEMPLATE).toContain('<link rel="icon" href="/favicon.ico"');
+  it('shows the icon of the site in the tab, as a vector first, then at 16, 32 and 48 px', () => {
+    const svgIcon = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+    const icoIcon = '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">';
+
+    expect(PAGE_TEMPLATE).toContain(svgIcon);
+    expect(PAGE_TEMPLATE).toContain(icoIcon);
+    // In the order of the site: the vector first, the .ico for the browsers that read no SVG
+    expect(PAGE_TEMPLATE.indexOf(svgIcon)).toBeLessThan(PAGE_TEMPLATE.indexOf(icoIcon));
+  });
+
+  it('gives the home screen of iOS the 180 px icon of the site', () => {
+    expect(PAGE_TEMPLATE)
+      .toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">');
   });
 });

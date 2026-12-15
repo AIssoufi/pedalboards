@@ -10,7 +10,7 @@ import {
   REVIEW_QUEUE_PATH
 } from '../../../utils/admin-paths/constants';
 
-/** Name of the app, beside the LED of the logo */
+/** Name of the app, in live text after the mark of the logo */
 export const BRAND_NAME = 'Pedalboards';
 
 
