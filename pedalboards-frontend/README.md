@@ -20,7 +20,6 @@ Run them in this folder, or from the root with `pnpm --filter pedalboards-fronte
 | `pnpm test:smoke`       | Serves `build/` and opens it with Playwright in Chromium and WebKit, 390 px wide, with the API answered from `smoke/fixtures` and the headers of `_headers` on its pages; fails on a sideways scroll or a console error, such as a violation of the Content Security Policy. Run `pnpm build` first |
 | `pnpm report:bundle`    | Builds the app and writes `bundle-report.html`, the share of each package and module in its scripts |
 | `pnpm generate:sitemap` | Writes `public/sitemap.xml` from `data/plugins.json` of the core service |
-| `pnpm generate:icons`   | Writes the install icons `public/icon-192.png` and `public/icon-512.png`, the iOS home screen icon `public/apple-touch-icon.png` and the tab icon `public/favicon.ico`, drawn by `scripts/icons.mjs` and encoded by `scripts/png.mjs` and `scripts/ico.mjs` |
 
 - `pnpm dev` fails when port 3001 is taken, rather than moving to 3002, the port of the CMS.
 - `pnpm dev` sends the requests of `/api` on its own origin, those of the account, to the local

@@ -261,11 +261,12 @@ origin ([decision record](decisions/0005-cloudflare-pages-and-d1-worker.md)):
   https://pedalboards.issoufi.fr with no query string, on a preview deployment too, so the
   filters and the pages of the list share one address for search engines.
 - [`manifest.json`](../pedalboards-frontend/public/manifest.json) gives the installed app the
-  page color of the dark theme, `#0C0C0E`, and 192 and 512 px icons: the amber LED of the logo
-  on that color. The tab icon, `favicon.ico` at 16, 32 and 48 px, and the 180 px home screen
-  icon of iOS, `apple-touch-icon.png`, show the same drawing. `pnpm generate:icons` in
-  `pedalboards-frontend` writes them all, and the tests of the frontend fail while a committed
-  icon differs from the drawing of `scripts/icons.mjs`. The one `theme-color` tag of
+  page color of the dark theme, `#0C0C0E`, 192 and 512 px icons of the logo mark on that color,
+  and a 512 px maskable one, which launchers crop to their own shape. The tab icon,
+  `favicon.svg`, with `favicon.ico` at 16, 32 and 48 px for the browsers that read no SVG, and
+  the 180 px home screen icon of iOS, `apple-touch-icon.png`, show the same mark. They are copies
+  of the files of the [logo package](design/logo/README.md), and the tests of the frontend fail
+  while an icon of `public/` differs from its file there. The one `theme-color` tag of
   [`index.html`](../pedalboards-frontend/index.html) gives the address bar of phone browsers the
   page color of the theme shown, so that the bar continues the page: `#0C0C0E` in the dark
   theme, `#F5F4F0` in the light one. `public/theme-init.js` sets it before the first paint and the
