@@ -55,6 +55,26 @@ describe('Sidebar', () => {
     expect(brand.getAttribute('href')).toBe('/plugins');
   });
 
+  it.each([
+    ['the owner', OWNER, '/plugins', 'Admin'],
+    ['an author', AUTHOR, '/my-plugins', 'Author'],
+    ['nobody signed in', null, '/my-plugins', 'Author']
+  ])('shows %s the mark of the logo right before the name, hidden from screen readers', (
+    _title, member, path, badge
+  ) => {
+    const { container } = renderSidebarAt(path, member);
+    const brand = container.querySelector('.sidebar-brand');
+    const mark = brand.firstChild;
+
+    expect(mark.tagName.toLowerCase()).toBe('svg');
+    expect(mark.getAttribute('class')).toBe('logo-mark');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.getAttribute('width')).toBe('28');
+    expect(mark.nextSibling.textContent).toBe('Pedalboards');
+    expect(brand.lastChild.textContent).toBe(badge);
+    expect(brand.querySelector('.sidebar-brand-led')).toBeNull();
+  });
+
   it('links to the pages of the admin and to the site, in a named navigation', () => {
     const { container } = renderSidebarAt('/plugins');
 

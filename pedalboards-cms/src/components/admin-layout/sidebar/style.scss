@@ -4,10 +4,8 @@
 $sidebar-min-width: 240px;
 $sidebar-max-width: 280px;
 
-// Side of the LED of the logo, and the reach of its glow
-$led-size: 10px;
-$led-glow-blur: 10px;
-$led-glow-spread: 2px;
+// Space between the name and the badge of the space
+$badge-gap: 10px;
 
 // Height of a link, the minimum target size of a phone, and of the sign-out link
 $link-height: 44px;
@@ -56,10 +54,13 @@ $sign-out-height: 40px;
   }
 }
 
+// A line of text, as the logo of the site: the mark drops below the baseline so that the name sits
+// on the bottom of its knob, with no gap, the side space being in the box of the mark. A line
+// height of 1 keeps the line as tall as the mark
 .sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
   color: var(--pb-text);
   font-family: var(--pb-font-display);
   font-size: 20px;
@@ -67,17 +68,14 @@ $sign-out-height: 40px;
   text-decoration: none;
 }
 
-.sidebar-brand-led {
-  flex: none;
-  width: $led-size;
-  height: $led-size;
-  background-color: var(--pb-accent);
-  border-radius: 50%;
-  box-shadow: 0 0 $led-glow-blur $led-glow-spread var(--pb-accent-glow);
-}
-
+// Centered on the lowercase letters of the name. Its own line height keeps the height it had before
+// the brand became a line of text of height 1
 .sidebar-badge {
+  display: inline-block;
+  margin-left: $badge-gap;
+  vertical-align: middle;
   padding: 2px 7px;
+  line-height: normal;
   color: var(--pb-on-accent);
   background-color: var(--pb-accent);
   border-radius: var(--pb-radius-tag);

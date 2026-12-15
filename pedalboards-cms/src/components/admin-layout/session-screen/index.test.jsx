@@ -27,6 +27,21 @@ describe('SessionScreen', () => {
     expect(queryByRole('heading')).toBeNull();
   });
 
+  it('shows the mark of the logo right before the name, at the proportions of the logo', () => {
+    const { container } = render(<SessionScreen />);
+    const brand = container.querySelector('.session-screen-brand');
+    const mark = brand.firstChild;
+
+    expect(mark.tagName.toLowerCase()).toBe('svg');
+    expect(mark.getAttribute('class')).toBe('logo-mark');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    // 1.4 times the 18 px name, as the 28 px mark of the side bar is to its 20 px name
+    expect(mark.getAttribute('width')).toBe('25.2');
+    expect(mark.getAttribute('height')).toBe('25.2');
+    expect(mark.nextSibling.textContent).toBe('Pedalboards');
+    expect(brand.querySelector('.session-screen-led')).toBeNull();
+  });
+
   it('shows the logo alone without texts', () => {
     const { container } = render(<SessionScreen />);
 
