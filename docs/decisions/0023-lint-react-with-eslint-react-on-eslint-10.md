@@ -32,8 +32,12 @@
 - In the frontend and the CMS:
   - `@eslint-react/eslint-plugin` 5.30 replaces `eslint-plugin-react`, with its `recommended`
     preset, the one for JavaScript. Its peer range accepts any ESLint, and it needs `typescript`
-    as a peer: `typescript` 6.0 becomes a dev dependency of both apps, for the lint alone, since
+    as a peer: `typescript` becomes a dev dependency of both apps, for the lint alone, since
     typescript-eslint 8.76, which @eslint-react builds on, accepts TypeScript below 6.1 only;
+  - that dependency is `npm:@typescript/typescript6@^6.0.2`, the package that Microsoft publishes
+    for the tools that still need the API of TypeScript 6.0, as in calculator and issoufi.fr: it
+    only exists in 6.x, so Dependabot never proposes TypeScript 7 in its place
+    ([#436](https://github.com/AIssoufi/pedalboards/issues/436));
   - `eslint-plugin-jsx-a11y-x` 0.2.1 replaces `eslint-plugin-jsx-a11y`: its `recommended` preset
     holds the same 31 rules, with the same options, under the prefix `jsx-a11y-x/`, so the 8
     `eslint-disable` comments of the frontend now name that prefix;
@@ -112,8 +116,9 @@ problem with the former rule:
   `eslint-plugin-react` and `eslint-plugin-jsx-a11y` pulled, and 50 came in, mostly the packages
   of @eslint-react, of typescript-eslint and of ESLint 10. `pnpm audit` reports nothing, before
   and after.
-- `typescript` stays on 6.0 until typescript-eslint accepts TypeScript 7: an update to 7, which
-  Dependabot will propose, falls outside its peer range `>=4.8.4 <6.1.0`.
+- The lint stays on TypeScript 6.0 until typescript-eslint accepts TypeScript 7, whose peer range
+  is `>=4.8.4 <6.1.0`; a ticket labelled `blocked` waits for that release. To go back to the
+  plain package: `"typescript": "~6.0.3"` in both `package.json`, then `pnpm install`.
 - ESLint 11 is still due to remove `indent`, which the core service keeps for its tabs
   ([0012](0012-lint-the-api-and-tools.md)).
 - The figures of the lint and the install are in the

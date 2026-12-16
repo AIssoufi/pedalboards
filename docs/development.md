@@ -246,8 +246,9 @@ so that each check of `eslint-plugin-react`, which they used until ESLint 10, st
 - `pedalboards/jsx-no-duplicate-props`, a local rule that reports a prop given twice.
 
 `typescript` is a dev dependency of both apps only because @eslint-react declares it as a peer;
-the code stays in JavaScript. `pnpm test:eslint-react` runs the tests of these rules, which lint
-JSX snippets with them.
+the code stays in JavaScript. It is `npm:@typescript/typescript6`, which only exists in 6.x, since
+typescript-eslint accepts TypeScript below 6.1 only: Dependabot never proposes TypeScript 7 for
+it. `pnpm test:eslint-react` runs the tests of these rules, which lint JSX snippets with them.
 
 ## Deployment
 
