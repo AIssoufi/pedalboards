@@ -3,6 +3,18 @@
 The logo of Pedalboards, designed on 15 December 2026. The canvas page "Logo" of the design
 canvas shows it whole (owner account).
 
+## Decisions since this package (16 December 2026)
+
+These win over the rest of this brief.
+
+- **Social preview.** `pedalboards-frontend/public/social-preview.jpg` is a capture of the site,
+  not the logo alone on the page colour (#421, which replaces the card of #409). It is
+  https://pedalboards.issoufi.fr/plugins, signed out, with `prefers-color-scheme: dark`, in a
+  1200 x 630 window at scale 1, the top of the page once the pictures of the pedals have loaded:
+  the header with the logo, the title, the search, the category filters and the first row of
+  pedals, saved as a JPEG of 1200 x 630. Its `og:image:alt` is "The catalogue of Pedalboards in
+  its dark theme: the logo, a search bar, category filters and plugins shown as effect pedals".
+
 ## The idea
 
 A lowercase p whose bowl is a pedal knob, turned up. The stem drops below the line like the

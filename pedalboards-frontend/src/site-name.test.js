@@ -3,6 +3,9 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 
 const PREVIEW_IMAGE_PATH = '../public/social-preview.jpg';
+// The text of the designer's decision #421, which describes what the capture shows
+const PREVIEW_IMAGE_ALT = 'The catalogue of Pedalboards in its dark theme: the logo, a search bar, '
+  + 'category filters and plugins shown as effect pedals';
 
 // The marker that opens every JPEG, then the signature: that marker and the prefix of the next one
 const START_OF_IMAGE = [0xFF, 0xD8];
@@ -111,8 +114,8 @@ describe('the link preview of the site', () => {
     expect(page.head.querySelectorAll('meta[property="og:url"]')).toHaveLength(0);
   });
 
-  it('describes the preview image for screen readers', () => {
-    expect(readMeta('meta[property="og:image:alt"]')).toMatch(/\S/);
+  it('describes the preview image, a capture of the catalogue, for screen readers', () => {
+    expect(readMeta('meta[property="og:image:alt"]')).toBe(PREVIEW_IMAGE_ALT);
   });
 
   it('ships the preview image that the tags name, at the size they declare', () => {
