@@ -1,8 +1,14 @@
+@use '../../../styles/accessibility' as *;
 @use '../../../styles/layout' as *;
 
 // Width of the side bar, between the mockup's narrowest and widest
 $sidebar-min-width: 240px;
 $sidebar-max-width: 280px;
+
+// Widest screen where the menu button shows its icon alone, in a square as wide as it is tall, as
+// the menu button of the site: the logo, the badge and a named button no longer fit on one line
+// there (#419)
+$icon-menu-button-max-width: 359px;
 
 // Space between the name and the badge of the space
 $badge-gap: 10px;
@@ -107,6 +113,19 @@ $sign-out-height: 40px;
 
   @media (max-width: $top-bar-max-width) {
     display: flex;
+  }
+
+  @media (max-width: $icon-menu-button-max-width) {
+    justify-content: center;
+    width: $sign-out-height;
+    padding: 0;
+  }
+}
+
+// Screen readers still name the button by its text when the screen shows the icon alone
+.sidebar-menu-button-text {
+  @media (max-width: $icon-menu-button-max-width) {
+    @include visually-hidden;
   }
 }
 
