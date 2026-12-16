@@ -1,9 +1,16 @@
+import eslintReact from '@eslint-react/eslint-plugin';
 import js from '@eslint/js';
 import { importX } from 'eslint-plugin-import-x';
-import jsxA11y from 'eslint-plugin-jsx-a11y';
-import react from 'eslint-plugin-react';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+
+import {
+  PLUGIN_NAME,
+  REACT_RULES,
+  localReactPlugin,
+  turnOffRulesCheckedByReactHooks
+} from '../tools/eslint-react/index.mjs';
 
 // Files of the app, run in the browser
 const APP_FILES = ['src/**/*.{js,jsx}'];
@@ -18,15 +25,22 @@ const SMOKE_FILES = ['smoke/**/*.mjs'];
 
 // Presets that only apply to the React code of the app
 const REACT_PRESETS = [
-  react.configs.flat.recommended,
-  // React 19 needs no React import for JSX
-  react.configs.flat['jsx-runtime'],
-  jsxA11y.flatConfigs.recommended,
+  eslintReact.configs.recommended,
+  jsxA11y.configs.recommended,
   reactHooks.configs.flat.recommended
 ];
 
+// The rules of @eslint-react that eslint-plugin-react-hooks, the plugin of the React team, also
+// has: off, so that a problem of the hooks is reported once
+const RULES_CHECKED_BY_REACT_HOOKS = turnOffRulesCheckedByReactHooks({
+  eslintReactRuleNames: Object.keys(eslintReact.rules),
+  reactHooksRuleNames: Object.keys(reactHooks.rules)
+});
+
 // The recommended presets of ESLint and of its React, hooks, accessibility and import plugins, in
-// place of airbnb, which has no flat config (docs/decisions/0008-eslint-flat-config.md)
+// place of airbnb, which has no flat config (docs/decisions/0008-eslint-flat-config.md), with the
+// rules that keep each check of eslint-plugin-react since ESLint 10
+// (docs/decisions/0023-lint-react-with-eslint-react-on-eslint-10.md)
 export default [
   { ignores: ['build/', '.wrangler/'] },
   js.configs.recommended,
@@ -35,15 +49,15 @@ export default [
   {
     files: APP_FILES,
     languageOptions: { globals: globals.browser },
+    plugins: { [PLUGIN_NAME]: localReactPlugin },
     settings: {
-      react: { version: 'detect' },
       'import-x/resolver': { node: { extensions: ['.js', '.jsx'] } }
     },
     rules: {
+      ...RULES_CHECKED_BY_REACT_HOOKS,
+      ...REACT_RULES,
       // An import cycle already broke a test suite, whose module was still undefined when it ran
-      'import-x/no-cycle': 'error',
-      // The props are typed with JSDoc typedefs, since prop-types left the app (decision 0009)
-      'react/prop-types': 'off'
+      'import-x/no-cycle': 'error'
     }
   },
   {

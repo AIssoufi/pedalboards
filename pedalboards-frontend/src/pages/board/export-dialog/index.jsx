@@ -52,7 +52,7 @@ const ExportDialog = ({ json = '', fileName = '', onClose }) => {
   return (
     <ModalDialog className="export-dialog" title={EXPORT_TITLE} description={EXPORT_DESCRIPTION} onClose={onClose}>
       {/* The box scrolls when the chain is long, so the keyboard must reach it */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
       <pre className="export-dialog-code" role="region" aria-label={CODE_LABEL} tabIndex={0}>{json}</pre>
       <p className="export-dialog-status" role="status">
         {downloadState === DOWNLOAD_STATES.FAILED ? DOWNLOAD_ERROR_TEXT : ''}

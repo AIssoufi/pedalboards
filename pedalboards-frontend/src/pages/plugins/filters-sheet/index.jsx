@@ -73,7 +73,7 @@ const FiltersSheet = ({ activeCount = 0, showResultsText = SHOW_RESULTS_TEXT, ch
       </button>
       {/* The panel takes the keys and the clicks of the dialog, which reads them for the
           backdrop and Escape */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions */}
       <dialog
         ref={dialogRef}
         id={dialogId}

@@ -16,7 +16,7 @@ import './style.scss';
  */
 const StorageTable = () => (
   // A region that scrolls takes the focus, so that the keyboard can scroll it (WCAG 2.1.1)
-  // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+  // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
   <div className="storage-table-frame" role="region" aria-label={STORAGE_TABLE_LABEL} tabIndex={0}>
     <table className="storage-table">
       <caption className="visually-hidden">{STORAGE_TABLE_LABEL}</caption>

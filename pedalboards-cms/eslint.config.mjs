@@ -1,9 +1,16 @@
+import eslintReact from '@eslint-react/eslint-plugin';
 import js from '@eslint/js';
 import { importX } from 'eslint-plugin-import-x';
-import jsxA11y from 'eslint-plugin-jsx-a11y';
-import react from 'eslint-plugin-react';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+
+import {
+  PLUGIN_NAME,
+  REACT_RULES,
+  localReactPlugin,
+  turnOffRulesCheckedByReactHooks
+} from '../tools/eslint-react/index.mjs';
 
 // Files of the app, run in the browser
 const APP_FILES = ['src/**/*.{js,jsx}'];
@@ -14,14 +21,19 @@ const NODE_FILES = ['scripts/**/*.mjs', '*.config.mjs'];
 
 // Presets that only apply to the React code of the app
 const REACT_PRESETS = [
-  react.configs.flat.recommended,
-  // React 19 needs no React import for JSX
-  react.configs.flat['jsx-runtime'],
-  jsxA11y.flatConfigs.recommended,
+  eslintReact.configs.recommended,
+  jsxA11y.configs.recommended,
   reactHooks.configs.flat.recommended
 ];
 
-// The same presets as the site (docs/decisions/0008-eslint-flat-config.md)
+// The rules of @eslint-react that eslint-plugin-react-hooks also has: off, as on the site
+const RULES_CHECKED_BY_REACT_HOOKS = turnOffRulesCheckedByReactHooks({
+  eslintReactRuleNames: Object.keys(eslintReact.rules),
+  reactHooksRuleNames: Object.keys(reactHooks.rules)
+});
+
+// The same presets and React rules as the site (docs/decisions/0008-eslint-flat-config.md,
+// docs/decisions/0023-lint-react-with-eslint-react-on-eslint-10.md)
 export default [
   { ignores: ['build/'] },
   js.configs.recommended,
@@ -30,15 +42,15 @@ export default [
   {
     files: APP_FILES,
     languageOptions: { globals: globals.browser },
+    plugins: { [PLUGIN_NAME]: localReactPlugin },
     settings: {
-      react: { version: 'detect' },
       'import-x/resolver': { node: { extensions: ['.js', '.jsx'] } }
     },
     rules: {
+      ...RULES_CHECKED_BY_REACT_HOOKS,
+      ...REACT_RULES,
       // An import cycle can leave a module undefined when a test runs it
-      'import-x/no-cycle': 'error',
-      // The props are typed with JSDoc typedefs, as on the site (decision 0009)
-      'react/prop-types': 'off'
+      'import-x/no-cycle': 'error'
     }
   },
   {

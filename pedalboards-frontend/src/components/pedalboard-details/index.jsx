@@ -135,6 +135,8 @@ const PedalboardDetails = ({
           </div>
           {paragraphs.length > 0 && (
             <div className="details-description">
+              {/* The paragraphs never move, and two of them may hold the same text */}
+              {/* eslint-disable-next-line @eslint-react/no-array-index-key -- see above */}
               {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
           )}

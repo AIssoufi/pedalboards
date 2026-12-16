@@ -114,7 +114,7 @@ const SelectMenu = ({
         <div className="select-menu-popover">
           {title && <p id={titleId} className="select-menu-title">{title}</p>}
           {/* The keys of the focused option bubble here, from the buttons that hold the focus */}
-          {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+          {/* eslint-disable-next-line jsx-a11y-x/interactive-supports-focus */}
           <div
             id={listId}
             role="listbox"

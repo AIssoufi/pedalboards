@@ -79,7 +79,7 @@ const Header = () => {
         </button>
         {/* Hidden on small screens until the button opens it, always shown on wide ones. It only
           listens to the clicks of its links, which Enter fires too, to close once one is followed */}
-        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions */}
         <div
           id={MENU_PANEL_ID}
           className={isOpen ? 'site-menu open' : 'site-menu'}
