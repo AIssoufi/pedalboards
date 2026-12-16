@@ -66,7 +66,8 @@ tool. Build real components that follow the repository conventions.
   "Sort by" dropdown.
 - Grid of cards (auto fill, min 230 px): stage with the pedal on a soft radial light, name,
   brand, category tags, heart button (favourite), "Add to board" button (becomes "On your board"
-  in amber tint), "Compare" checkbox.
+  in amber tint), "Compare" checkbox; the "Compare" checkbox moves under the button when both do
+  not fit side by side.
 - Pagination: previous, numbered pages, next; the current page in amber.
 - Compare tray: sticky at the bottom as soon as one plugin is ticked: "2 selected abGate,
   Distortion", Clear, "Compare side by side". Ticking a fifth plugin drops the oldest.
