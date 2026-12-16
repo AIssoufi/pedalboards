@@ -110,9 +110,10 @@ jobs:
       - name: Check the bundle
         run: pnpm run check:bundle
 
-  # The commitlint rule, the hook script, the dev server check, the live check and the audit check
-  # of the repository. Their tests run in the Commit messages workflow, in the Frontend and CMS jobs,
-  # in the Live check workflow and, for the audit check, here
+  # The commitlint rule, the hook script, the dev server check, the live check, the audit check and
+  # the React lint rules of the repository. Their tests run in the Commit messages workflow, in the
+  # Frontend and CMS jobs, in the Live check workflow and, for the audit check and the React lint
+  # rules, here
   tools:
     name: Repository tools
     runs-on: ubuntu-latest
@@ -136,6 +137,10 @@ jobs:
         run: pnpm run lint
       - name: Test the audit check
         run: pnpm --workspace-root run test:audit-check
+      # The rules that the lint of the frontend and the CMS adds to @eslint-react, with the ESLint
+      # of the tools (docs/decisions/0023-lint-react-with-eslint-react-on-eslint-10.md)
+      - name: Test the React lint rules
+        run: pnpm --workspace-root run test:eslint-react
       # pnpm audit reads the lockfile of the whole workspace, whatever the install, and exits 1 as
       # soon as it reports an advisory: the next step decides. When the registry fails, the report
       # stays empty and the next step fails too
