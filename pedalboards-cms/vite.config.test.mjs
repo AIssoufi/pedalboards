@@ -54,11 +54,37 @@ const SHARED_ICONS = [
 const UNSHARED_ICON_PATHS = ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 // A tab or home screen icon that the page links, and the path it links, without its leading slash
 const ICON_LINK_PATTERN = /<link rel="(?:icon|apple-touch-icon)" href="\/([^"]+)"/g;
+// The values of the CI variable outside the CI, unset or empty, and those that a CI sets
+const LOCAL_SETTINGS = [
+  { setting: 'unset', ci: undefined },
+  { setting: 'empty', ci: '' }
+];
+const CI_SETTINGS = [
+  { setting: 'true', ci: 'true' },
+  { setting: '1', ci: '1' }
+];
+const LOCAL_MAX_WORKERS = 2;
+// The pools of Vitest that keep the modules of every test file of a worker until its memory limit
+const VM_POOLS = ['vmThreads', 'vmForks'];
 
 // A path rather than a URL, which jsdom would resolve against the address of its page
 const readProjectFile = relativePath => readFileSync(join(import.meta.dirname, relativePath));
 
 const readSiteFile = fileName => readProjectFile(`${SITE_PUBLIC_PATH}${fileName}`);
+
+/**
+ * Loads the configuration again, with the CI variable given, since it reads it once on import.
+ *
+ * @param {string | undefined} ci - Value of the CI variable, undefined to unset it.
+ * @returns {Promise<import('vite').UserConfig>} The configuration.
+ */
+const loadConfig = async ci => {
+  vi.stubEnv('CI', ci);
+  vi.resetModules();
+  const { default: freshConfig } = await import('./vite.config.mjs');
+
+  return freshConfig;
+};
 
 /**
  * Runs the build step of the plugin.
@@ -161,6 +187,34 @@ describe('vite.config.mjs', () => {
 
       expect(linkedIcons).toEqual(SHARED_ICONS.map(({ fileName }) => fileName));
       expect(emittedNames).toEqual(expect.arrayContaining(linkedIcons));
+    });
+  });
+
+  describe('test workers', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it.each(LOCAL_SETTINGS)(
+      'runs 2 test files at once outside the CI, CI $setting',
+      async ({ ci }) => {
+        expect((await loadConfig(ci)).test.maxWorkers).toBe(LOCAL_MAX_WORKERS);
+      }
+    );
+
+    it.each(CI_SETTINGS)(
+      'keeps the number of workers of Vitest in the CI, CI $setting',
+      async ({ ci }) => {
+        expect((await loadConfig(ci)).test.maxWorkers).toBeUndefined();
+      }
+    );
+
+    it('never runs a vm pool without a memory limit for each worker', () => {
+      const isVmPool = VM_POOLS.includes(config.test.pool);
+      const hasMemoryLimit = Boolean(config.test.vmMemoryLimit);
+      const isUnboundedVmPool = isVmPool && !hasMemoryLimit;
+
+      expect(isUnboundedVmPool).toBe(false);
     });
   });
 });

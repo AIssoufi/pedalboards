@@ -22,12 +22,25 @@ const PREVIEW_START_TIMEOUT_MS = 30_000;
 // Set by the CI
 const IS_CI = Boolean(process.env.CI);
 
+// The browsers of the smoke test, each a project of Playwright
+const BROWSER_PROJECTS = [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: PHONE_VIEWPORT } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: PHONE_VIEWPORT } }
+];
+// Outside the CI, the server of the agents shares its few threads between every session: the
+// smoke test runs in Chromium alone, one test at a time, and the CI runs both browsers with its
+// own number of workers (docs/decisions/0022-targeted-checks-locally-full-suites-in-the-ci.md)
+const LOCAL_BROWSER_PROJECTS = BROWSER_PROJECTS.filter(({ name }) => name === 'chromium');
+const LOCAL_WORKERS = 1;
+
 // The smoke test of the build (docs/decisions/0019-a-smoke-test-in-real-browsers.md): `pnpm run
 // build` first, then `pnpm run test:smoke`
 export default defineConfig({
   testDir: 'smoke',
   testMatch: '*.smoke.mjs',
   fullyParallel: true,
+  // Undefined in the CI: the default of Playwright, half of the threads of the runner
+  workers: IS_CI ? undefined : LOCAL_WORKERS,
   // A test.only left in a commit would skip the others without a word
   forbidOnly: IS_CI,
   // The annotations of GitHub show a failure in the pull request; the list shows the progress
@@ -37,10 +50,7 @@ export default defineConfig({
     // Kept for a failed test only, to replay it from the artifact of the CI
     trace: 'retain-on-failure'
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: PHONE_VIEWPORT } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: PHONE_VIEWPORT } }
-  ],
+  projects: IS_CI ? BROWSER_PROJECTS : LOCAL_BROWSER_PROJECTS,
   // Serves the build as Cloudflare Pages does, each route answered by index.html. Never a server
   // already running, which may serve another build
   webServer: {
