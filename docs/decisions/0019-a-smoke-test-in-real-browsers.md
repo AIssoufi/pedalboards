@@ -1,7 +1,8 @@
 # 0019. A smoke test of the frontend build in Chromium and WebKit
 
 - Date: 2026-12-08
-- Status: Accepted
+- Status: Accepted, amended by [0022](0022-targeted-checks-locally-full-suites-in-the-ci.md) for
+  the browsers and the workers outside the CI, and the cache of the browsers in the CI
 
 ## Context
 

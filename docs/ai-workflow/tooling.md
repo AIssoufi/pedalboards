@@ -11,11 +11,21 @@ of the agentic architecture docs. This page covers what is specific to this repo
 session per ticket. Claude Code loads the root [`CLAUDE.md`](../../CLAUDE.md) into every session,
 so it holds the conventions and the pitfalls that the code does not show, one line each.
 
-## cmux
+## The fleet
 
-[cmux](https://github.com/manaflow-ai/cmux) is the terminal: one workspace per session, named after
-its ticket (`PEDAL-47`) in the color of the repository, a browser split where a ticket session
-checks its change, and the messages a ticket session sends its master.
+Every session runs on the owner's server, in its own window of the tmux session `fleet`, named
+after its role or its ticket: `pedalboards` for the master, `PEDAL-47` for a ticket, `designer`
+for the designer. Each one runs with Remote Control, so that the owner follows it and answers it
+from his phone. The sessions send each other messages with the SendMessage tool of Claude Code,
+addressed by those names: the master receives one `DONE:` or `WAITING:` line from each ticket
+session.
+
+The server has no screen: a ticket session checks its change in a headless Chromium, WebKit or
+Firefox that it drives with [`playwright-cli`](https://github.com/microsoft/playwright-cli), in a
+browser session named after its ticket. The server shares its 4 threads between every session, so
+a session runs each heavy command, a build, the smoke test or a full suite, through the `heavy.sh`
+script of the agents, which lets two of them run at once on the whole server (see
+[Checks](checks.md#on-the-server-and-in-the-ci)).
 
 ## Worktrunk
 
@@ -40,9 +50,11 @@ commits and the title of each pull request again.
 The `CI` workflow runs on each pull request and each push to `master`
 ([#24](https://github.com/AIssoufi/pedalboards/issues/24),
 [decision 0004](../decisions/0004-github-actions-ci.md)): lint, tests, builds and bundle checks of
-the frontend, the CMS and the core service, and the lint of `tools`, as the
-[development guide](../development.md#continuous-integration) lists them. A ticket session runs
-the same scripts before its pull request.
+the frontend, the CMS and the core service, the lint of `tools`, the audit of the dependencies and
+the smoke test, as the [development guide](../development.md#continuous-integration) lists them.
+It is the only place where every check runs: a ticket session runs on the server only the checks
+that its change touches ([Checks](checks.md#on-the-server-and-in-the-ci)), and waits for the CI
+in the background.
 
 ## The live check
 

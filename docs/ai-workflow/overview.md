@@ -34,7 +34,7 @@ what each ticket checks and where the trail is kept.
 | --- | --- |
 | [Roles](roles.md) | The owner, the designer, the master session and the ticket sessions |
 | [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a merged pull request, and the deviations on the way |
-| [Checks](checks.md) | The browser check, the tests and what blocks a merge |
+| [Checks](checks.md) | The browser check, the tests, what runs on the server and in the CI, and what blocks a merge |
 | [Traces](traces.md) | Where to find the trail of every decision |
 | [Tooling](tooling.md) | The tools the agents work with on this repository |
 
