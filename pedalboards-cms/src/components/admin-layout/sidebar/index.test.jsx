@@ -211,6 +211,20 @@ describe('Sidebar', () => {
   });
 
   describe('menu on a phone', () => {
+    // Under 360 px the style hides the text of the button and shows its icon alone (#419): screen
+    // readers still read the text, which names the button
+    it.each([
+      ['the owner', OWNER],
+      ['an author', AUTHOR]
+    ])('names its button Menu by a text that the style can hide, for %s', (_, member) => {
+      const view = renderSidebarAt('/', member);
+      const menuButton = view.getByRole('button', { name: 'Menu' });
+
+      expect(menuButton).toBe(readMenuButton(view.container));
+      expect(menuButton.hasAttribute('aria-label')).toBe(false);
+      expect(menuButton.querySelector('.sidebar-menu-button-text').textContent).toBe('Menu');
+    });
+
     it('starts closed', () => {
       const { container } = renderSidebarAt('/plugins');
 

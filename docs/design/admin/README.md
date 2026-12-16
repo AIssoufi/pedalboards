@@ -18,6 +18,10 @@ UI, one issue per change, `Refs: PEDAL-<n>`, visual test at 390 px and 1280 px).
 - The sign-in of this package (Cloudflare Access, or the `Login` screen) is replaced by the site
   sign-in of the accounts package: the admin checks the `owner` role. Cloudflare Access was
   removed on 6 December 2026. See `../accounts/README.md`.
+- 16 December 2026, under 360 px of width: the menu button of the top bar shows its icon alone, in
+  a 40 px square, and screen readers still name it "Menu"; the mark, the name and the badge keep
+  their size, and nothing changes from 360 px to 767 px
+  ([#419](https://github.com/AIssoufi/pedalboards/issues/419)).
 
 ## What is in the package
 

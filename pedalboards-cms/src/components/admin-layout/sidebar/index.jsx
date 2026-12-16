@@ -63,7 +63,7 @@ const Sidebar = ({ member = null }) => {
           onClick={toggle}
         >
           <LineIcon path={LINE_ICONS.menu} />
-          {MENU_BUTTON_TEXT}
+          <span className="sidebar-menu-button-text">{MENU_BUTTON_TEXT}</span>
         </button>
       </div>
       <div id={MENU_ID} className="sidebar-menu" data-open={isOpen}>
