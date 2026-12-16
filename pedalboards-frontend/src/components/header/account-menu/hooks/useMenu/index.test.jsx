@@ -27,7 +27,7 @@ const Harness = () => {
         Account
       </button>
       {isOpen && (
-        // eslint-disable-next-line jsx-a11y/interactive-supports-focus -- its items take the focus
+        // eslint-disable-next-line jsx-a11y-x/interactive-supports-focus -- its items take the focus
         <div ref={menuRef} role="menu" onKeyDown={onMenuKeyDown}>
           <button type="button" role="menuitem" tabIndex={-1}>One</button>
           <button type="button" role="menuitem" tabIndex={-1}>Two</button>

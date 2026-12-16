@@ -142,7 +142,7 @@ export const serveBoardPage = async ({ request, db, fetchPage = (url, init) => f
 	if (!page.ok) return page;
 
 	const slug = readBoardPageSlug(pathname);
-	let board = null;
+	let board;
 	try {
 		board = slug ? await findPublicBoard({ db, slug }) : null;
 	} catch (error) {

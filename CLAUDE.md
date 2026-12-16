@@ -14,8 +14,8 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
   deployed Worker serves the read routes, the account routes behind the session of the site, and
   the admin routes behind the owner role; `start:local` serves them under a fixed local member.
 - `tools/`: the commitlint rule, the hook script, the dev server check, the hourly live check of
-  the site and the audit check, tested with `node --test`. A workspace package so that it holds its
-  own ESLint, as each app does.
+  the site, the audit check and the React lint rules that the frontend and the CMS import, tested
+  with `node --test`. A workspace package so that it holds its own ESLint, as each app does.
 - `docs/decisions/`: the decision records; `docs/evolution.md`: the measured steps of the stack.
 - `docs/ai-workflow/`: how the agents work here ([overview](docs/ai-workflow/overview.md)).
 - `docs/design/`: the design handoffs, one folder per package ([README](docs/design/README.md)).
@@ -55,7 +55,7 @@ never in a loop. The CI runs, in each package (to reproduce a failing job, run i
   `pnpm run build`, `pnpm run check:bundle`.
 - In `tools`: `pnpm run lint`.
 - At the root: `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`,
-  `pnpm test:audit-check`, then `pnpm audit --json > audit.json` and
+  `pnpm test:audit-check`, `pnpm test:eslint-react`, then `pnpm audit --json > audit.json` and
   `pnpm check:audit-paths audit.json`, which fails when an advisory reaches a package through
   another project than `pedalboards-cms`.
 

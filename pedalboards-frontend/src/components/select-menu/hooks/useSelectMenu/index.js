@@ -41,7 +41,7 @@ const useSelectMenu = ({ options, value, onChange }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
-  const optionRefs = useRef([]);
+  const optionElementsRef = useRef([]);
   const selectedIndex = getSelectedIndex({ options, value });
 
   const open = useCallback(() => {
@@ -96,12 +96,12 @@ const useSelectMenu = ({ options, value, onChange }) => {
   };
 
   const setOptionRef = useCallback(({ index, element }) => {
-    optionRefs.current[index] = element;
+    optionElementsRef.current[index] = element;
   }, []);
 
   // The active option of an open menu takes the focus
   useEffect(() => {
-    if (isOpen) optionRefs.current[activeIndex]?.focus();
+    if (isOpen) optionElementsRef.current[activeIndex]?.focus();
   }, [isOpen, activeIndex]);
 
   // A press outside the menu closes it, and leaves the focus where the press puts it

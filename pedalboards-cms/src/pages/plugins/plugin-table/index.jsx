@@ -48,6 +48,7 @@ const PluginTable = ({
           {showsSkeleton && SKELETON_ROW_KEYS.map(key => <SkeletonRow key={key} />)}
           {rows.map((plugin, index) => (
             <PluginRow
+              // eslint-disable-next-line @eslint-react/no-array-index-key -- only a row without an id
               key={plugin?._id ?? index}
               plugin={plugin}
               siteUrl={siteUrl}

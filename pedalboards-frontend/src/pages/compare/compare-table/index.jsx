@@ -59,7 +59,7 @@ const CompareTable = ({
 
   return (
     // The box scrolls on a phone, so the keyboard must reach it
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
     <div className="compare-table-box" role="region" aria-label={TABLE_REGION_LABEL} tabIndex={0}>
       <table className="compare-table" style={{ [COLUMNS_PROPERTY]: pluginList.length }}>
         <caption className="visually-hidden">{TABLE_CAPTION}</caption>

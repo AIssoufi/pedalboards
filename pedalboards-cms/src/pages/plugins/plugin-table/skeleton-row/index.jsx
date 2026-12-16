@@ -16,6 +16,7 @@ const SkeletonRow = () => (
       <td key={shapes.join('-')}>
         <span className="skeleton-row-shapes">
           {shapes.map((shape, index) => (
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- a fixed list that repeats a shape
             <span key={`${shape}-${index}`} className={`skeleton-row-shape ${shape}`} />
           ))}
         </span>

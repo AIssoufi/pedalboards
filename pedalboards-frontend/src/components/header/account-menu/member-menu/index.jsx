@@ -99,7 +99,7 @@ const MemberMenu = ({ member, adminOrigin = null, onSignOut }) => {
             <span className="account-menu-role">{ROLE_LABELS[role]}</span>
           </div>
           {/* Its items take the focus, with the arrows that it listens to */}
-          {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+          {/* eslint-disable-next-line jsx-a11y-x/interactive-supports-focus */}
           <div
             ref={menuRef}
             id={MENU_ID}
