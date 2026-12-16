@@ -48,6 +48,7 @@ site is deployed. The conventions that contributors and coding agents follow are
 | `pnpm test:dev-server-check`| Runs the tests of the helpers of the dev server check              |
 | `pnpm test:live-check`      | Runs the tests of the [live check](#live-check)                    |
 | `pnpm test:audit-check`     | Runs the tests of the [audit check](#audit-check)                  |
+| `pnpm test:eslint-react`    | Runs the tests of the [React lint rules](#react-lint-rules)        |
 | `pnpm build`                | Builds the frontend and the CMS                                    |
 | `pnpm lint`                 | Lints the frontend, the CMS, the API and `tools`, failing on any warning |
 | `pnpm check:dev-server`     | Checks that the dev servers of the frontend and the CMS start and serve them |
@@ -113,7 +114,7 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 | Frontend         | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
-| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
+| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm --workspace-root run test:eslint-react`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
 | Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, the browsers restored from the cache of their Playwright version, or `pnpm exec playwright install --only-shell chromium webkit` when it misses, `pnpm exec playwright install-deps chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
@@ -157,7 +158,8 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 - The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
   `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
   the Frontend and CMS jobs, in the commit messages workflow, in the [live check](#live-check)
-  workflow and, for the [audit check](#audit-check), in the Repository tools job.
+  workflow and, for the [audit check](#audit-check) and the [React lint rules](#react-lint-rules),
+  in the Repository tools job.
 - To reproduce a failing job, run its steps in the app's folder, or in `tools`.
 
 The [commit messages workflow](../.github/workflows/commit-messages.yml) runs for every pull request
@@ -227,6 +229,25 @@ vulnerable package into another app fails the pull request.
 To run it locally: `pnpm audit --json > audit.json`, then `pnpm check:audit-paths audit.json`
 from the root. The CMS is the only project allowed in `ALLOWED_PROJECT` of
 [`tools/audit-check/constants.mjs`](../tools/audit-check/constants.mjs).
+
+### React lint rules
+
+The frontend and the CMS lint their React code on ESLint 10 with the recommended presets of
+`@eslint-react/eslint-plugin`, `eslint-plugin-jsx-a11y-x` and `eslint-plugin-react-hooks`
+([decision 0023](decisions/0023-lint-react-with-eslint-react-on-eslint-10.md)). Both
+`eslint.config.mjs` import the rest from [`tools/eslint-react`](../tools/eslint-react/index.mjs),
+so that each check of `eslint-plugin-react`, which they used until ESLint 10, still runs:
+
+- the rules of @eslint-react that replace one of its rules, raised to errors;
+- `no-restricted-imports`, `no-restricted-properties` and `no-restricted-syntax` for what no rule
+  of @eslint-react checks in JavaScript: an anonymous component exported by default, the APIs
+  that React 19 removed, string refs, `isMounted`, a straight quote in a JSX text and a `render`
+  method without `return`;
+- `pedalboards/jsx-no-duplicate-props`, a local rule that reports a prop given twice.
+
+`typescript` is a dev dependency of both apps only because @eslint-react declares it as a peer;
+the code stays in JavaScript. `pnpm test:eslint-react` runs the tests of these rules, which lint
+JSX snippets with them.
 
 ## Deployment
 
