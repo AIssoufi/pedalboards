@@ -36,6 +36,32 @@ const DEPRECATED_STYLESHEETS = [
 // A stylesheet without Sass, which needs no module
 const PLAIN_STYLESHEET = '.plain {\n  color: var(--pb-text);\n}';
 const EMPTY_STYLESHEET = '';
+// The values of the CI variable outside the CI, unset or empty, and those that a CI sets
+const LOCAL_SETTINGS = [
+  { setting: 'unset', ci: undefined },
+  { setting: 'empty', ci: '' }
+];
+const CI_SETTINGS = [
+  { setting: 'true', ci: 'true' },
+  { setting: '1', ci: '1' }
+];
+const LOCAL_MAX_WORKERS = 2;
+// The pools of Vitest that keep the modules of every test file of a worker until its memory limit
+const VM_POOLS = ['vmThreads', 'vmForks'];
+
+/**
+ * Loads the configuration again, with the CI variable given, since it reads it once on import.
+ *
+ * @param {string | undefined} ci - Value of the CI variable, undefined to unset it.
+ * @returns {Promise<import('vite').UserConfig>} The configuration.
+ */
+const loadConfig = async ci => {
+  vi.stubEnv('CI', ci);
+  vi.resetModules();
+  const { default: freshConfig } = await import('./vite.config.mjs');
+
+  return freshConfig;
+};
 
 /**
  * Compiles a stylesheet with the options of the site.
@@ -61,6 +87,34 @@ describe('vite.config.mjs', () => {
 
     it.each(DEPRECATED_STYLESHEETS)('fails on $feature rather than warning', ({ code, page }) => {
       expect(() => compile(code)).toThrow(page);
+    });
+  });
+
+  describe('test workers', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it.each(LOCAL_SETTINGS)(
+      'runs 2 test files at once outside the CI, CI $setting',
+      async ({ ci }) => {
+        expect((await loadConfig(ci)).test.maxWorkers).toBe(LOCAL_MAX_WORKERS);
+      }
+    );
+
+    it.each(CI_SETTINGS)(
+      'keeps the number of workers of Vitest in the CI, CI $setting',
+      async ({ ci }) => {
+        expect((await loadConfig(ci)).test.maxWorkers).toBeUndefined();
+      }
+    );
+
+    it('never runs a vm pool without a memory limit for each worker', () => {
+      const isVmPool = VM_POOLS.includes(config.test.pool);
+      const hasMemoryLimit = Boolean(config.test.vmMemoryLimit);
+      const isUnboundedVmPool = isVmPool && !hasMemoryLimit;
+
+      expect(isUnboundedVmPool).toBe(false);
     });
   });
 });

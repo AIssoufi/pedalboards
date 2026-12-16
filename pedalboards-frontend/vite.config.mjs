@@ -23,6 +23,17 @@ const ACTIVE_DEPRECATION_STATUS = 'active';
 const FATAL_SASS_DEPRECATIONS = Object.values(deprecations)
   .filter(({ status }) => status === ACTIVE_DEPRECATION_STATUS)
   .map(({ id }) => id);
+// Set by the CI, which runs every test suite on runners of its own
+const IS_CI = Boolean(process.env.CI);
+// Test files that run at once outside the CI: the server of the agents shares its few threads
+// between every session, while the CI keeps the default of Vitest
+// (docs/decisions/0022-targeted-checks-locally-full-suites-in-the-ci.md)
+const LOCAL_MAX_WORKERS = 2;
+// Heap of a worker of the vmThreads pool past which Vitest replaces it, between two test files:
+// the pool keeps the modules of every file that a worker ran, and its default limit, the memory
+// of the machine divided by the workers, let the tests of the site reach 2.3 GB on the server.
+// 512 MB brought them to 1.4 GB in the same time, while 256 MB slowed them down (decision 0022)
+const VM_MEMORY_LIMIT = '512MB';
 
 export default defineConfig({
   plugins: [
@@ -54,8 +65,11 @@ export default defineConfig({
     // describe, it, expect and vi without an import, as the Jest globals were
     globals: true,
     // Creates jsdom once per worker and keeps each test file apart: the default pool, creating it
-    // once per file, made the tests three times slower
+    // once per file, made the tests three times slower, and six times on the server in 2026-12
     pool: 'vmThreads',
+    vmMemoryLimit: VM_MEMORY_LIMIT,
+    // Undefined in the CI: the default of Vitest
+    maxWorkers: IS_CI ? undefined : LOCAL_MAX_WORKERS,
     setupFiles: ['./src/test-utils/setup.js']
   }
 });

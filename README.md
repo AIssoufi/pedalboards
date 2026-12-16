@@ -127,10 +127,15 @@ The API runs on a local D1 database that its migrations fill, with no Cloudflare
 | `pnpm test` | Runs every test suite once |
 | `pnpm lint` | Lints the frontend, the CMS, the API and the tools, as the CI does |
 | `pnpm build` | Builds the frontend and the CMS |
-| `pnpm test:smoke` | Opens the built frontend in Chromium and WebKit, 390 px wide, with fixture data and the headers of `_headers`, and fails on a sideways scroll or a console error, such as a violation of the Content Security Policy |
+| `pnpm test:smoke` | Opens the built frontend in Chromium, and in WebKit too in the CI, 390 px wide, with fixture data and the headers of `_headers`, and fails on a sideways scroll or a console error, such as a violation of the Content Security Policy |
 
-`pnpm test:smoke` reads the build: run `pnpm build` first, and install the two browsers once
-with `pnpm --filter pedalboards-frontend exec playwright install chromium webkit`.
+`pnpm test:smoke` reads the build: run `pnpm build` first, and install Chromium once with
+`pnpm --filter pedalboards-frontend exec playwright install chromium`.
+
+Locally, Vitest runs 2 test files at once and the smoke test one test at a time, in Chromium
+alone, so that a full run leaves room for the rest of the machine. Before a pull request, run the
+lint and the tests related to the change (`pnpm vitest related --run <files>` in its package):
+the CI runs every suite, the builds, the smoke test in both browsers and the audit on each push.
 
 The [development guide](docs/development.md) explains the workspace, the Node.js version, the
 commit checks, the CI and the deployment in detail.

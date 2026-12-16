@@ -2,7 +2,9 @@
 
 - Date: 2026-10-20
 - Status: Accepted, amended by [0007](0007-in-house-tooltip-and-loader.md) for the
-  `packageExtensions` of `react-redux` and `react-tippy`
+  `packageExtensions` of `react-redux` and `react-tippy`, and by
+  [0022](0022-targeted-checks-locally-full-suites-in-the-ci.md) for the memory limit of the
+  `vmThreads` pool and the workers of Vitest outside the CI
 
 ## Context
 

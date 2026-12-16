@@ -168,10 +168,27 @@ jobs:
       # The packages of the frontend only, which builds and serves itself
       - name: Install
         run: pnpm install --frozen-lockfile --filter pedalboards-frontend
-      # The browsers of the Playwright version of the lockfile, with the system libraries they
-      # need. Chromium in its headless shell only, the one that headless tests run
-      - name: Install the browsers
-        run: pnpm exec playwright install --with-deps --only-shell chromium webkit
+      # The browsers of the Playwright version of the lockfile, which pins their builds: the key of
+      # their cache
+      - name: Read the Playwright version
+        id: playwright
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-webkit
+      # Chromium in its headless shell only, the one that headless tests run
+      - name: Download the browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --only-shell chromium webkit
+      # The system libraries that the browsers need, WebKit's above all, which the runner image
+      # lacks and the cache does not hold
+      - name: Install the system libraries of the browsers
+        run: pnpm exec playwright install-deps chromium webkit
       - name: Build
         run: CI=true pnpm run build
       - name: Smoke test

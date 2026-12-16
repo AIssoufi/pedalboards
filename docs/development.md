@@ -114,7 +114,7 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 | CMS              | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service     | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 | Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
-| Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, `pnpm exec playwright install --with-deps --only-shell chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
+| Smoke test       | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, the browsers restored from the cache of their Playwright version, or `pnpm exec playwright install --only-shell chromium webkit` when it misses, `pnpm exec playwright install-deps chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 
 - The core service runs its tests with Vitest in the Workers runtime, against a local D1 that the
   migrations fill. `pnpm run build` bundles the Worker into `dist` without publishing it, and
@@ -129,7 +129,10 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
   stylesheets hold a `data:` URL, or when its `_headers` file lacks a security or cache header,
   `X-Robots-Tag` included.
 - Both apps run Vitest once (`vitest run`); `CI=true` tells it that it runs in a CI, with no
-  interactive output.
+  interactive output and the number of workers that Vitest picks. Elsewhere, Vitest runs 2 test
+  files at once, in the frontend, the CMS and the core service, so that a run leaves room for the
+  other sessions of the server that runs the agents
+  ([decision 0022](decisions/0022-targeted-checks-locally-full-suites-in-the-ci.md)).
 - `pnpm run check:dev-server` starts the dev server of the app on a free port, checks that the
   page answers with HTML and each of its scripts with JavaScript, then stops it.
 - The Smoke test job serves the build of the frontend with `vite preview` and opens it with
@@ -142,10 +145,15 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
   failed tests in the `smoke-test-traces` artifact for 7 days: download it, then
   `pnpm exec playwright show-trace <trace.zip>` replays a test step by step
   ([decision 0019](decisions/0019-a-smoke-test-in-real-browsers.md)).
-- To run the smoke test locally, install the browsers once with
-  `pnpm exec playwright install chromium webkit` in `pedalboards-frontend`, then run
+- The job keeps the browsers in the cache of GitHub Actions, keyed on the Playwright version of
+  the lockfile, so it downloads them only when that version changes; it installs the system
+  libraries of WebKit on every run, which the cache does not hold.
+- To run the smoke test locally, install Chromium once with
+  `pnpm exec playwright install chromium` in `pedalboards-frontend`, then run
   `pnpm run build` and `pnpm run test:smoke` there, or `pnpm build` and `pnpm test:smoke` at the
-  root. It picks a free port, or the one of `SMOKE_PORT`.
+  root. It picks a free port, or the one of `SMOKE_PORT`. Outside the CI it runs Chromium alone,
+  one test at a time; `CI=true pnpm run test:smoke` runs WebKit too, as the CI does, once
+  `pnpm exec playwright install webkit` has installed it.
 - The Repository tools job installs only the packages of the root and of `tools`: the ESLint of
   `tools`, and the commitlint that its tests import from the root. The tests of `tools` run in
   the Frontend and CMS jobs, in the commit messages workflow, in the [live check](#live-check)

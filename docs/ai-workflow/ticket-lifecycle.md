@@ -14,9 +14,10 @@ later is added as a comment that starts with "Added to this ticket" or "Added sc
 ## 2. The ticket session and its branch
 
 The master session starts a ticket session on the ticket: a new Git worktree on a branch named
-after the ticket (`PEDAL-47` for issue #47), started from `master`, and a cmux workspace of its
-own. The session is told only `Traite le ticket PEDAL-47.`: it reads the issue, its comments and
-the root `CLAUDE.md` for the rest.
+after the ticket (`PEDAL-47` for issue #47), started from `master`, and a window of its own in the
+tmux session `fleet` of the owner's server, named after the ticket. The session is told only
+`Traite le ticket PEDAL-47.`: it reads the issue, its comments and the root `CLAUDE.md` for the
+rest.
 
 ## 3. The commits
 
@@ -29,8 +30,8 @@ branch holds no merge commit.
 ## 4. The browser check and the tests
 
 Before the pull request, the session runs the app of its worktree on its own port, checks each
-acceptance criterion in a browser, and turns what it checked into tests (see
-[Checks](checks.md)).
+acceptance criterion in a headless browser, turns what it checked into tests, and runs the checks
+that its change touches, leaving the full suites to the CI (see [Checks](checks.md)).
 
 ## 5. The pull request
 
@@ -44,10 +45,12 @@ two pull requests, as #30 did with [#76](https://github.com/AIssoufi/pedalboards
 
 Each pull request runs two GitHub Actions workflows. `CI` runs the lint, the tests, the build,
 the bundle check and the dev server check of the frontend and of the CMS, the lint, the tests, the
-build and the bundle check of the core service, and the lint of `tools`. `Commit messages` tests
-the commit message tools, then runs commitlint on every commit and on the title. Cloudflare Pages
-builds a preview of the branch and posts its URL as a comment. A failure is fixed on the branch
-by the session.
+build and the bundle check of the core service, the lint of `tools`, the audit of the dependencies
+and the smoke test of the frontend in Chromium and WebKit. `Commit messages` tests the commit
+message tools, then runs commitlint on every commit and on the title. Cloudflare Pages builds a
+preview of the branch and posts its URL as a comment. These are the full checks, which the session
+does not run again on the server: it waits for them in the background, then fixes a failure on
+the branch.
 
 ## 7. The merge
 

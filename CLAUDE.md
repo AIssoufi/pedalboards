@@ -24,10 +24,31 @@ A store of audio plugins: a pnpm workspace of three apps and `tools` on Node.js 
 
 ## Commands
 
-Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI runs them:
+Install once from the root: `pnpm install --frozen-lockfile`.
+
+Locally, check only what the change touches: the server shares its 4 threads between every
+session, and the CI runs everything on each push
+([decision 0022](docs/decisions/0022-targeted-checks-locally-full-suites-in-the-ci.md)). Run each
+heavy command (a build, the smoke test, a full suite) through
+`~/.claude/skills/verify-and-merge/scripts/heavy.sh <command>`, in the background.
+
+- The lint of the touched package: `pnpm run lint` in its folder.
+- The tests that the changed files reach: `pnpm vitest related --run <files>` in
+  `pedalboards-frontend`, `pedalboards-cms` or `pedalboards-core-service` (2 workers outside the
+  CI), or the `pnpm test:<tool>` of a changed tool of `tools/` at the root.
+- In `pedalboards-core-service`, `pnpm run check:screenshots` when the routes or the screenshot
+  copies change.
+- A smoke test added or changed: `pnpm run build`, then `pnpm exec playwright test <spec>` in
+  `pedalboards-frontend`, both through `heavy.sh`; locally it runs Chromium alone, one worker.
+- A build, with its `check:bundle`, only when the change can break it: a Vite or Wrangler
+  configuration, a dependency, an import or an asset that only the build resolves.
+
+Never run the whole CI locally, and wait for it in the background (`gh pr checks <pr> --watch`),
+never in a loop. The CI runs, in each package (to reproduce a failing job, run its steps there):
 
 - In `pedalboards-frontend`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
-  `pnpm run check:bundle`, `pnpm run check:dev-server`, `pnpm run test:smoke`.
+  `pnpm run check:bundle`, `pnpm run check:dev-server`, `pnpm run test:smoke` (Chromium and
+  WebKit).
 - In `pedalboards-cms`: `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`,
   `pnpm run check:bundle`, `pnpm run check:dev-server`.
 - In `pedalboards-core-service`: `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`,
@@ -39,14 +60,15 @@ Install once from the root: `pnpm install --frozen-lockfile`. Then, as the CI ru
   another project than `pedalboards-cms`.
 
 - `check:bundle` and `test:smoke` read the build: run them after `pnpm run build`.
-- `test:smoke` opens the build in Chromium and WebKit with Playwright, the API answered from
-  `smoke/fixtures`; install the browsers once with `pnpm exec playwright install chromium webkit`
+- `test:smoke` opens the build with Playwright, the API answered from `smoke/fixtures`: in
+  Chromium and WebKit in the CI, in Chromium alone with one worker elsewhere, where
+  `pnpm exec playwright install chromium` installs it once
   ([decision 0019](docs/decisions/0019-a-smoke-test-in-real-browsers.md)). A new API call of the
   pages it opens needs its answer in `smoke/fixture-api.mjs`.
 - From the root, `pnpm test` runs every test suite, `pnpm lint` lints the frontend, the CMS, the
   core service and `tools/`, as the CI does, and `pnpm build` builds the frontend and the CMS;
   the bundle checks run in their package, and `pnpm test:smoke` runs the smoke test of the
-  frontend.
+  frontend. Each is a full run: leave it to the CI.
 
 ## Code
 
