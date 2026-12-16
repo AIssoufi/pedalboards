@@ -5,6 +5,9 @@ $pedal-height: 190px;
 $pedal-max-width: 75%;
 // Lift of a hovered card
 $card-hover-lift: -2px;
+// Width of the "Add to board" button around "On your board", the longer of its labels: 97 px in
+// Inter 600 at 14 px, its padding of 16 px on each side and its border
+$board-button-min-width: 131px;
 
 .plugin-card {
   position: relative;
@@ -122,18 +125,24 @@ $card-hover-lift: -2px;
   font-size: 13px;
 }
 
-// The controls at the foot of the card, which stay at the bottom of cards of the same row
+// The controls at the foot of the card, which stay at the bottom of cards of the same row. When
+// they do not fit side by side, the "Compare" checkbox moves under the button, aligned left, and
+// the gap also separates the two lines
 .plugin-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
   padding-top: 4px;
 }
 
-// "Add to board" takes the width that the "Compare" checkbox leaves
+// "Add to board" takes the free width of its line, the whole width of the card once "Compare"
+// sits under it, and never gets narrower than its label and its padding. It keeps the width of
+// its longer label in both states, so that the cards of a row move "Compare" together, and a
+// click never moves it
 .plugin-card-board {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: $board-button-min-width;
 }
 
 .plugin-card-tags {
