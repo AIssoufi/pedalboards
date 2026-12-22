@@ -4,8 +4,7 @@ This package holds the design of the new admin of Pedalboards, the app that crea
 deletes the plugins (today `pedalboards-cms`), and what it takes to **put it online**. The owner,
 Issoufi ADAM, wants it deployed, while today it runs locally only.
 
-- Design canvas (owner's account), page "Admin (CMS)":
-  https://claude.ai/artifact/CNh6Br2WNeNp5dq1JAozd8
+- Design canvas: the design artifact of the project, page "Admin (CMS)"
 - Repository: https://github.com/AIssoufi/pedalboards
 
 It follows the "studio dark" redesign of the site (issue #231 and its tickets, decision record
@@ -28,7 +27,6 @@ UI, one issue per change, `Refs: PEDAL-<n>`, visual test at 390 px and 1280 px).
 | Path | What it is |
 | --- | --- |
 | `README.md` | This brief: going online, screens, behaviour, data |
-| `TICKETS.md` | The issues to open, in order, with their acceptance criteria |
 | `design/tokens-admin.css` | The few tokens the admin adds to `src/styles/tokens.css` of the site |
 | `screenshots/` | Every screen and state at 1440 px, dark, and two in light |
 | `design-source/` | The mockup files: exact values and intended behaviour, not production code |

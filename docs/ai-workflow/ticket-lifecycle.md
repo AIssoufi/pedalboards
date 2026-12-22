@@ -11,6 +11,12 @@ criteria, and a `Priority` (`P0` to `P3`) on the maintainer's private project bo
 later is added as a comment that starts with "Added to this ticket" or "Added scope", as on
 [#30](https://github.com/AIssoufi/pedalboards/issues/30).
 
+The issues are the only home of the tickets and of the backlog. A new design brings its own: the
+designer announces the package with an issue labelled `design-package` and puts its screens in the
+design artifact of the project; a session opens one issue per ticket of the package, then closes
+the issue of the package. Nothing is copied into the repository
+([How a package arrives](../design/README.md#how-a-package-arrives)).
+
 ## 2. The ticket session and its branch
 
 The master session starts a ticket session on the ticket: a new Git worktree on a branch named
@@ -91,6 +97,4 @@ label stays on closed issues, so
 lists every choice made alone. The designer's guide is
 [`docs/deviations/README.md`](../deviations/README.md).
 
-Until December 2026, the deviations were written in `docs/deviations/<KEY>.md`. Those files are
-an archive: nobody writes or answers there any more, and their entries still waiting for an
-answer were moved to issues.
+The issues are the only home of the deviations: no file of the repository holds one.
