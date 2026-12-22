@@ -156,7 +156,7 @@ the owner only, signed in on the site:
 
 Try it:
 [pedalboards.issoufi.fr/api/plugin/abgate](https://pedalboards.issoufi.fr/api/plugin/abgate).
-The [README of the API](pedalboards-core-service/README.md) lists every parameter.
+The [read routes](pedalboards-core-service/docs/read-routes.md) list every parameter.
 
 ## How the project is built
 

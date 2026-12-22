@@ -2,8 +2,8 @@
 // behind Cloudflare Access (decision 0014). Its root directory is pedalboards-cms, so that Pages
 // reads this file rather than the one of the site at the repository root. Its build command
 // installs the workspace, whose lockfile is at the root, then builds the admin
-// (docs/development.md). The API is the Worker of pedalboards-core-service, which also answers
-// admin.pedalboards.issoufi.fr/api/*.
+// (docs/development/online-admin.md). The API is the Worker of pedalboards-core-service, which
+// also answers admin.pedalboards.issoufi.fr/api/*.
 {
   "$schema": "../pedalboards-core-service/node_modules/wrangler/config-schema.json",
   "name": "pedalboards-admin",

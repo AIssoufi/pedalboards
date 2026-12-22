@@ -64,6 +64,6 @@
 - The cards of a plugin whose proposed picture the owner approves from Chrome, Edge or Firefox
   load its copies too ([#387](https://github.com/AIssoufi/pedalboards/issues/387)).
 - Restoring a deleted plugin within 7 days brings back its copies from `deleted/<id>/copies/`,
-  as its image ([Undo a change](../development.md#undo-a-change)).
+  as its image ([Undo a change](../development/undo-a-change.md)).
 - Undoing this decision is a revert: the images stay served, the cards load them whole, and the
   column `screenshotCopies` stays empty for the seed plugins.

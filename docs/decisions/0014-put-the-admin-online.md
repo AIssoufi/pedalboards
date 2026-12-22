@@ -87,7 +87,7 @@
 - Deleting a plugin moves its picture to `deleted/<id>` rather than erasing it, and a lifecycle
   rule of the bucket removes those after 7 days. So a restore within the window brings back a
   plugin with its picture.
-- `docs/development.md` writes the steps down
+- [Undo a change](../development/undo-a-change.md) writes the steps down
   ([#261](https://github.com/AIssoufi/pedalboards/issues/261)).
 
 ## Alternatives considered
