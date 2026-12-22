@@ -27,7 +27,7 @@ const LEDE = (
 const CONTACT_LINK = <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>;
 
 // Sections of the page, in their order. The durations are those of the API and of its providers:
-// decision 0017 and the "Member accounts" part of docs/development.md
+// decision 0017 and pedalboards-core-service/docs/sign-in.md
 const SECTIONS = [
   {
     id: 'who',

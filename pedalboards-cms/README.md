@@ -14,7 +14,7 @@ runs against the local API.
 1. From the root, start the local API, on a local D1 and an R2 bucket that wrangler simulates,
    with no Cloudflare account. It has no sign-in: a fixed owner calls its admin routes. Add
    `--var LOCAL_ROLE:author` or `--var LOCAL_ROLE:member` to open the admin as someone else
-   ([README of the API](../pedalboards-core-service/README.md#local-api)).
+   ([Local API](../pedalboards-core-service/docs/local-api.md)).
 
    ```bash
    pnpm start:core-service:local
@@ -31,8 +31,8 @@ runs against the local API.
 - Its production build ([`.env.production`](.env.production)) leaves `VITE_CORE_SERVICE` empty,
   so the CMS calls the API on its own origin, and links to the site at `VITE_FRONTEND`,
   `https://pedalboards.issoufi.fr`.
-- The [README of the API](../pedalboards-core-service/README.md#admin-routes) describes the
-  routes under `/api/admin` and the form fields that the CMS sends.
+- [Admin routes](../pedalboards-core-service/docs/admin-routes.md) describes the routes under
+  `/api/admin` and the form fields that the CMS sends.
 
 ## Pages
 

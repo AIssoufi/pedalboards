@@ -33,7 +33,7 @@ script of the agents, which lets two of them run at once on the whole server (se
 of each ticket, and removes them after the merge. This repository has no Worktrunk hooks of its
 own (no `.config/wt.toml`): a ticket session installs the workspace with
 `pnpm install --frozen-lockfile`, as the CI does
-([development guide](../development.md#continuous-integration)), and serves its app on the port
+([development guide](../development/ci.md)), and serves its app on the port
 Worktrunk derives from its branch (`wt step eval '{{ branch | hash_port }}'`).
 
 ## commitlint and the ticket reference
@@ -51,7 +51,7 @@ The `CI` workflow runs on each pull request and each push to `master`
 ([#24](https://github.com/AIssoufi/pedalboards/issues/24),
 [decision 0004](../decisions/0004-github-actions-ci.md)): lint, tests, builds and bundle checks of
 the frontend, the CMS and the core service, the lint of `tools`, the audit of the dependencies and
-the smoke test, as the [development guide](../development.md#continuous-integration) lists them.
+the smoke test, as the [development guide](../development/ci.md) lists them.
 It is the only place where every check runs: a ticket session runs on the server only the checks
 that its change touches ([Checks](checks.md#on-the-server-and-in-the-ci)), and waits for the CI
 in the background.
@@ -62,7 +62,7 @@ The `Live check` workflow requests the pages of the live site and the routes of 
 hour, and GitHub emails the owner when a run fails
 ([#127](https://github.com/AIssoufi/pedalboards/issues/127)). Its routes and the answers they
 must give are in `tools/live-check/constants.mjs`, as the
-[development guide](../development.md#live-check) lists them. It runs on the pull requests that
+[development guide](../development/live-check.md) lists them. It runs on the pull requests that
 change it, so a ticket session that adds a route sees it pass before the merge.
 
 ## Cloudflare

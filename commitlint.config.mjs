@@ -1,5 +1,5 @@
 // Commitlint configuration: Conventional Commits, each naming its ticket in a `Refs` trailer.
-// See the "Commit messages" section of the README.
+// See docs/development/commit-messages.md.
 import {
   RULE_CONDITIONS,
   RULE_LEVELS,
