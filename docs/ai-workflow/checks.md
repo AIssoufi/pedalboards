@@ -34,7 +34,7 @@ agents, for instance:
 
 The owner's server runs every session of the fleet on 4 threads, while the CI runs every check
 again on each push. So a session runs on the server only the checks of what it changed, with the
-commands of the root [`CLAUDE.md`](../../CLAUDE.md):
+commands of the [`run-pedalboards`](../../.claude/skills/run-pedalboards/SKILL.md) skill:
 
 - the lint of the package it changed;
 - the tests that its changed files reach, with `pnpm vitest related --run <files>` in the

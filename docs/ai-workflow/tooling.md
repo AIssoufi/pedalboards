@@ -10,6 +10,9 @@ of the agentic architecture docs. This page covers what is specific to this repo
 [Claude Code](https://claude.com/claude-code) runs every agent: the master session and one
 session per ticket. Claude Code loads the root [`CLAUDE.md`](../../CLAUDE.md) into every session,
 so it holds the conventions and the pitfalls that the code does not show, one line each.
+How to install, run, check and stop the three apps is in the
+[`run-pedalboards`](../../.claude/skills/run-pedalboards/SKILL.md) skill, which a session reads
+only when it needs it.
 
 ## The fleet
 
