@@ -5,7 +5,7 @@ This package holds everything needed to rebuild the frontend of Pedalboards
 a near black interface where the pedals stand out like real objects, with an amber accent that
 recalls a pedal LED. The owner, Issoufi ADAM, has approved this design.
 
-- Live design canvas (owner's account): https://claude.ai/artifact/CNh6Br2WNeNp5dq1JAozd8
+- Live design canvas: the design artifact of the project
 - Repository: https://github.com/AIssoufi/pedalboards
 - Current site: https://pedalboards.issoufi.fr
 
@@ -13,14 +13,13 @@ Read the root `CLAUDE.md` of the repository first: its rules win over anything h
 plain JavaScript with JSDoc, one kebab-case folder per component with `index.jsx`,
 `index.test.jsx` and `style.scss`, English everywhere, no em dash in the UI, one GitHub issue
 per change, Conventional Commits with `Refs: PEDAL-<n>`, and a visual test at 390 px and 1280 px
-for every visible change. `TICKETS.md` proposes the issues in order.
+for every visible change.
 
 ## What is in the package
 
 | Path | What it is |
 | --- | --- |
 | `README.md` | This brief: decisions, screens, behaviour, data, gaps |
-| `TICKETS.md` | The issues to open, in order, each with its acceptance criteria |
 | `readme/` | The new GitHub README, the development guide it links to, and its pictures (ticket 12) |
 | `design/tokens.css` | Every color, font, radius and timing, for the dark and the light theme |
 | `screenshots/` | Full renders of every screen and state, 1440 px wide |

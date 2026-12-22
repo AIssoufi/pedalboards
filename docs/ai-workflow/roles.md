@@ -19,9 +19,11 @@ fleet or from his phone with Remote Control: what the owner says there comes fir
 The designer, a Claude session in the window `designer` of the fleet, draws the screens of every
 repository of the owner. It has each design package made by a session of its own: a brief, the
 tickets it proposes, the screenshots and the mockup files. It writes the package outside the
-repository and announces it with an issue labelled `design-package`, the only issue it opens; a
-coding session copies it into [`docs/design/`](../design/README.md#how-a-package-arrives). It does
-not write the code of the apps, and it edits no file of the repository.
+repository, announces it with an issue labelled `design-package`, the only issue it opens, and
+puts its screens in the design artifact of the project, their only source. A session then opens
+one issue per ticket of the package ([How a package
+arrives](../design/README.md#how-a-package-arrives)). The designer does not write the code of the
+apps, and it edits no file of the repository.
 
 The designer also answers the deviations of the ticket sessions labelled `needs-designer`, on
 their GitHub issues: a comment with a `Décision :` line, then it closes the issue when the

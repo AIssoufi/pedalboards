@@ -5,8 +5,8 @@ the owner reviews, and the **privacy, terms and cookie** pieces that accounts br
 the two earlier packages: the "studio dark" redesign of the site and the online admin. The owner,
 Issoufi ADAM, has approved the direction.
 
-- Design canvas (owner's account): https://claude.ai/artifact/CNh6Br2WNeNp5dq1JAozd8, pages
-  "Accounts and cookies" and "Admin (CMS)" (row "Roles: plugin authors and owner review").
+- Design canvas: the design artifact of the project, pages "Accounts and cookies" and
+  "Admin (CMS)" (row "Roles: plugin authors and owner review").
 - Repository: https://github.com/AIssoufi/pedalboards
 
 Read the root `CLAUDE.md` first: its rules win over anything here (JavaScript with JSDoc, one
@@ -80,7 +80,6 @@ These win over the rest of this brief and over the screenshots.
 | Path | What it is |
 | --- | --- |
 | `README.md` | This brief |
-| `TICKETS.md` | The issues to open, in order, with their acceptance criteria |
 | `screenshots/site/` | Sign in, account menu, save prompt, my pedalboards, shared board, settings, cookies, legal pages |
 | `screenshots/admin/` | Author space, propose a plugin, changes requested, review queue and decision, members |
 | `design-source/` | The mockup files: exact values and intended behaviour, not production code |
