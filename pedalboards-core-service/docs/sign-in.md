@@ -1,5 +1,9 @@
 # Sign-in, sessions and roles
 
+How the sign-in of the members works, with GitHub, Google or a link by email. Its routes are in
+[Accounts of the members](member-routes.md), and the steps that set it up in
+[Member accounts](../../docs/development/sign-in-settings.md).
+
 - **Session**: a random id in the `__Secure-pb_session` cookie, `HttpOnly`, `Secure`,
   `SameSite=Lax`, on the domain `pedalboards.issoufi.fr` (`COOKIE_DOMAIN`), so that the admin
   host receives it too. It lasts 30 days, renewed once a day while the member comes back, and
@@ -32,4 +36,3 @@
   browser), the expired sign-in links (with the address they went to) and the rate limit records
   and sign-in emails older than an hour, which Better Auth would only delete when it reads them
   again. The privacy page of the site promises that they go within a day.
-- `pnpm check:bundle` also fails when the bundle lacks the session and origin checks.

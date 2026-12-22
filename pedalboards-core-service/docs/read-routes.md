@@ -1,5 +1,8 @@
 # Read routes
 
+The routes that everyone may call, with no session. The routes of a signed-in member are in
+[Accounts of the members](member-routes.md).
+
 | Route | Answer |
 | --- | --- |
 | `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by label whatever the case of ASCII letters, then by id |
@@ -14,6 +17,8 @@
 | `GET /api/images/:id/copies/:slot` | The WebP copy of that image for the slot `200` or `400`, which the browser of the admin made, or a `404` |
 | `GET /api/screenshots/:file` | A resized WebP copy of a seed screenshot, such as `abgate-200w-d3e57da8.webp`, or the JSON `404` of an unknown route |
 | `GET /api/boards/:slug` | `{ msg, data: { slug, name, description, pedals, updatedAt, author: { name }, otherBoards } }`: a public pedalboard, with the display name of its author and up to 6 of their other public boards as `{ slug, name, pedalCount }`, or a `404` |
+
+## Search and sort
 
 - `page` and `pagesize` fall back to 1 and 10 unless they are integers of at least 1, and
   `pagesize` stops at 100.
@@ -37,11 +42,17 @@
 - `GET /api/facets` sorts each list by name whatever the case of ASCII letters, merges the names
   that only differ by that case, and leaves out the empty ones. Its counts are those of the
   facets: `count` plugins answer `brand=<name>`.
+
+## Public pedalboards
+
 - `GET /api/boards/:slug` answers the same `404` to a private pedalboard, a deleted one, one that
   the owner hid, one of a suspended member and a slug that the API cannot draw, so that it tells
-  nothing of them. The other boards of the author leave out the hidden ones too. It
-  gives neither the id of the board nor anything of its author but the display name, empty when
+  nothing of them. The other boards of the author leave out the hidden ones too.
+- It gives neither the id of the board nor anything of its author but the display name, empty when
   they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
+
+## Copies of the screenshots
+
 - Each plugin of `/api/plugins` and `/api/plugin/:id` carries `screenshotCopies`, the resized
   copies of its screenshot as `{ url, width }`, narrowest first: 200 and 400 pixels wide, or the
   width of the screenshot when it is narrower. The cards of the site load them in place of the
@@ -55,12 +66,14 @@
   Cloudflare serves them before the Worker runs, with the headers of `public/_headers`, so
   `Cache-Control: public, max-age=31536000, immutable`, since each name holds a hash of its
   file, and `X-Content-Type-Options: nosniff`. A path that no file matches goes on to the Worker.
+
+## Errors and headers
+
 - Errors are short JSON messages, never a stack: `400` for bad input, `503` when the database
   fails, `500` otherwise, and a JSON `404` for an unknown route.
 - Every answer carries `X-Content-Type-Options: nosniff`. A successful `GET` or `HEAD` of
   `/api/plugins`, `/api/plugins/count`, `/api/plugin/:id` and `/api/facets`, and a plugin picture
   of `/api/images/:id` or one of its copies, send `Cache-Control: public, max-age=60`, so that a
-  browser spares D1;
-  every other answer, errors included, sends `no-store`. The admin reads with
-  `cache: 'no-store'`, so that the owner sees a plugin as they just saved it, and a new picture
-  gets a new address (`?v=`).
+  browser spares D1. Every other answer sends `no-store`: errors, public boards, the account and
+  admin routes. The admin reads with `cache: 'no-store'`, so that the owner sees a plugin as they
+  just saved it, and a new picture gets a new address (`?v=`).

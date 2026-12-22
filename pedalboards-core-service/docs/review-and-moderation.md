@@ -1,6 +1,6 @@
 # Review and moderation
 
-## Review and members
+## Review of the proposals
 
 - The automatic checks of an open proposal look at what the site holds at review time: the
   controls (a name, and a default between min and max), the id (free for a new plugin, still on
@@ -12,14 +12,20 @@
   id, a plugin credited to someone else, a new version of the proposal), the former picture comes
   back and nothing else changes. Then the private picture goes.
 - The copies of the proposed picture, which the browser of the admin makes when approving, go
-  under the plugin with it, checked as those of the plugin form, and `screenshotCopies` takes
-  their addresses; the former copies come back with the former picture. An approval without
-  copies, from Safari for one, empties `screenshotCopies`. Copies sent with another decision, or
-  for a proposal without a picture, answer `400`
+  under the plugin with it, checked as those of the [plugin form](admin-routes.md#plugin-form),
+  and `screenshotCopies` takes their addresses; the former copies come back with the former
+  picture. An approval without copies, from Safari for one, empties `screenshotCopies`. Copies
+  sent with another decision, or for a proposal without a picture, answer `400`
   ([decision 0021](../../docs/decisions/0021-copies-of-the-uploaded-images-made-in-the-browser.md)).
+
+## Suspended members
+
 - The open proposals of a suspended member are paused: they leave the queue and its counts, and a
   decision on them answers `409` until the owner restores the account. Suspending a member also
   ends their sessions.
+
+## Log of the admin
+
 - The `admin_log` table keeps every decision, every change of a role or a status, and every
   public board hidden or shown again, with the owner, the member, the proposal, the plugin and the
   board, but no note and no reason. Triggers refuse to change or delete a row; deleting an account

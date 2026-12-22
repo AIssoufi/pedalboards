@@ -2,8 +2,8 @@
 
 Robots that build link previews read the HTML of a page without running its scripts. So the Worker
 also serves `pedalboards.issoufi.fr/b/*`
-([decision 0018](../../docs/decisions/0018-link-previews-of-the-public-pedalboards.md)): it reads the
-page of the site at `/`, which its routes do not cover, from Cloudflare Pages, and writes the
+([decision 0018](../../docs/decisions/0018-link-previews-of-the-public-pedalboards.md)): it reads
+the page of the site at `/`, which its routes do not cover, from Cloudflare Pages, and writes the
 title, the description and the Open Graph tags of the board into it with `HTMLRewriter`. The site
 then draws the page as for any other address.
 

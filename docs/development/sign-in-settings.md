@@ -4,8 +4,8 @@
 with GitHub, Google or a link by email. The owner creates the applications and the keys below, and
 sets the secrets of the Worker on their own machine: the repository holds no secret and no email
 address. Until `BETTER_AUTH_SECRET` is set, the sign-in answers `503` and nothing else changes.
-Apply steps 1 to 5 before the sign-in screen goes live
-([#293](https://github.com/AIssoufi/pedalboards/issues/293)).
+[Sign-in, sessions and roles](../../pedalboards-core-service/docs/sign-in.md) describes how the
+sign-in works.
 
 ## Sign-in settings
 
@@ -17,8 +17,7 @@ Apply steps 1 to 5 before the sign-in screen goes live
 2. **Google.** In the Google Cloud console, create a project `Pedalboards`, then open Google Auth
    Platform:
    - Branding: app name `Pedalboards`, your support email, the authorized domain `issoufi.fr`.
-     Add the links of the privacy page and of the terms once they are online
-     ([#290](https://github.com/AIssoufi/pedalboards/issues/290));
+     Add the links of the privacy page and of the terms;
    - Audience: External, then Publish app. The sign-in asks for `openid`, `email` and `profile`
      only, which need no review by Google;
    - Clients: create a Web application client, with the authorized JavaScript origin
@@ -65,8 +64,8 @@ curl -s -X POST https://pedalboards.issoufi.fr/api/auth/sign-in/social -H 'Conte
 
 ## The owner role
 
-Once the sign-in screen is live, sign in on the site once, with the method of your choice. Then
-give your own account the `owner` role, in place of `<your address>`:
+Sign in on the site once, with the method of your choice. Then give your own account the `owner`
+role, with your address in place of `<your address>`:
 
 ```bash
 pnpm --filter pedalboards-core-service exec wrangler d1 execute pedalboards --remote --command "UPDATE users SET role = 'owner' WHERE email = '<your address>'"

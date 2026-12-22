@@ -12,9 +12,9 @@ Dependabot opens its pull requests each week ([config](../../.github/dependabot.
 
 ## Audit check
 
-The Repository tools job of the CI keeps the known vulnerabilities in the CMS, where #113 and
-#128 left the last ones: a new dependency, or the optional peer of a test tool, that brings a
-vulnerable package into another app fails the pull request.
+The Repository tools job of the CI allows the known vulnerabilities in the CMS only: a new
+dependency, or the optional peer of a test tool, that brings a vulnerable package into another app
+fails the pull request.
 
 1. `pnpm audit --json` writes the report of the whole lockfile, whatever the install, into
    `$RUNNER_TEMP/audit.json`. Its exit code is ignored: it is 1 as soon as there is an advisory,

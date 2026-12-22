@@ -1,11 +1,11 @@
 # Online admin
 
-[Decision record 0014](../decisions/0014-put-the-admin-online.md) put the admin online, behind
-Cloudflare Access. Since [decision record 0017](../decisions/0017-member-accounts-and-plugin-authors.md)
-([#297](https://github.com/AIssoufi/pedalboards/issues/297)), the owner signs in on the site, whose
-session the admin shares, and the admin routes of the API check the `owner` role. The owner applies
-these settings in the Cloudflare dashboard: the repository holds no Cloudflare token, no email
-address and no secret.
+The owner signs in on the site, whose session the admin shares, and the admin routes of the API
+check the [`owner` role](sign-in-settings.md#the-owner-role) (decision records
+[0014](../decisions/0014-put-the-admin-online.md) and
+[0017](../decisions/0017-member-accounts-and-plugin-authors.md)). The owner applies these settings
+in the Cloudflare dashboard: the repository holds no Cloudflare token, no email address and no
+secret.
 
 ## Cloudflare settings
 
@@ -41,8 +41,10 @@ address and no secret.
    of its previews finds no API there, and the session cookie of the site does not reach it: it
    opens no page.
 
-To check the admin routes, ask for one without a session: the API answers `401`, and the
-admin page loads, then leaves for the sign-in of the site.
+## Check the admin
+
+Ask for an admin route without a session: the API answers `401`, and the admin page loads, then
+leaves for the sign-in of the site.
 
 ```bash
 curl -s https://pedalboards.issoufi.fr/api/admin/me
@@ -52,17 +54,3 @@ curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
 Then open https://admin.pedalboards.issoufi.fr and sign in on the site: the side bar shows your
 name, or your email until you set one. Edit a plugin, save, and open its page on the site with the
 On the site link: it shows the change.
-
-## Leaving Cloudflare Access
-
-The admin signs in through the site since
-[#297](https://github.com/AIssoufi/pedalboards/issues/297). Once the owner's account had the
-`owner` role (above), the two Access applications of the admin were deleted on 6 December 2026, in
-Zero Trust, Access, Applications: `Pedalboards admin`, which also covered
-`pedalboards.issoufi.fr/api/admin` and the `pages.dev` addresses of the admin, and
-`Pedalboards admin icon`. An admin page without a session now shows the sign-in of the site, and
-an admin route of the API answers `401`:
-
-```bash
-curl -sI https://admin.pedalboards.issoufi.fr/plugins | head -3
-```

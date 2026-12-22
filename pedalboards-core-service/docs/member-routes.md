@@ -2,7 +2,8 @@
 
 Members sign in with GitHub, Google or a one-time link by email, with no password
 ([decision record](../../docs/decisions/0017-member-accounts-and-plugin-authors.md)). Better Auth
-serves the sign-in on D1 ([`src/auth.js`](../src/auth.js)):
+serves the sign-in on D1 ([`src/auth.js`](../src/auth.js)), which
+[Sign-in, sessions and roles](sign-in.md) describes:
 
 | Route | Answer |
 | --- | --- |
