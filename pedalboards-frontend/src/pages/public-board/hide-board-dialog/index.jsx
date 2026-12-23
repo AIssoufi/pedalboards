@@ -27,7 +27,7 @@ import './style.scss';
 
 /**
  * Window in which the owner hides a public board: what it does, and the required reason that its
- * author reads in an email (decision P8 of the accounts design). Its field takes the focus, and its
+ * author reads in an email (decision 0024, P8). Its field takes the focus, and its
  * button waits for a reason.
  *
  * @param {HideBoardDialogProps} props

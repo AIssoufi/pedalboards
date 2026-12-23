@@ -20,18 +20,17 @@ The designer, a Claude session in the window `designer` of the fleet, draws the 
 repository of the owner. It has each design package made by a session of its own: a brief, the
 tickets it proposes, the screenshots and the mockup files. It writes the package outside the
 repository, announces it with an issue labelled `design-package`, the only issue it opens, and
-puts its screens in the design artifact of the project, their only source. A session then opens
-one issue per ticket of the package ([How a package
-arrives](../design/README.md#how-a-package-arrives)). The designer does not write the code of the
-apps, and it edits no file of the repository.
+puts its screens in the mockups of the project, which with its design system are two private
+design artifacts, the only source of the design. A session then opens one issue per ticket of the
+package ([the designer's guide](../deviations/README.md), "Livrer un nouveau paquet"). The designer
+does not write the code of the apps, and it edits no file of the repository.
 
 The designer also answers the deviations of the ticket sessions labelled `needs-designer`, on
 their GitHub issues: a comment with a `Décision :` line, then it closes the issue when the
 provisional choice stays, or removes `needs-designer` when a change is wanted. A decision that
-changes a design source says what changes; the session that applies it updates the source in its
-pull request, and a decision taken after a package goes in a dated "Decisions since this package"
-section at the top of the package's `README.md`, which wins over the rest of the brief and over
-the screenshots. Its guide, in French, is [`docs/deviations/README.md`](../deviations/README.md).
+changes the design says what changes: the designer has already changed the mockups or the design
+system, and the session that applies it changes the code only. Its guide, in French, is
+[`docs/deviations/README.md`](../deviations/README.md).
 
 ## The master session
 

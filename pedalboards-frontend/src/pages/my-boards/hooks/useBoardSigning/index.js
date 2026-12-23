@@ -31,7 +31,7 @@ import { toNameSaveErrorMessage } from '../../../../utils/display-name';
 
 /**
  * Keeps the window that a member without a display name sees before a pedalboard goes public
- * (decision P9 of the accounts package). The name stays optional: a blank one goes on at once, a
+ * (decision 0024, P9). The name stays optional: a blank one goes on at once, a
  * typed one is saved first, and the window stays open with the reason when it cannot be.
  *
  * @param {Object} [params]

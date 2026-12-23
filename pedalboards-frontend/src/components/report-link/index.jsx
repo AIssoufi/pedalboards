@@ -21,8 +21,8 @@ import './style.scss';
 
 /**
  * Link that reports a public board or a plugin to the owner by email, shown to every visitor
- * (decisions P1 and P10 of the accounts design, after article 16 of the EU Digital Services Act).
- * No queue keeps the reports: the owner answers each one.
+ * (`docs/development/reports.md`, after article 16 of the EU Digital Services Act). No queue keeps
+ * the reports: the owner answers each one.
  *
  * @param {ReportLinkProps} props
  */

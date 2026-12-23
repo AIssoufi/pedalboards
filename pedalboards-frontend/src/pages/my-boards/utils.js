@@ -31,7 +31,7 @@ export const isSameBoard = ({ accountBoard, board }) => accountBoard.name === to
 
 /**
  * Tells whether anyone can see the page of a pedalboard: a public one that the owner did not hide
- * (decision P8 of the accounts design).
+ * (decision 0024, P8).
  *
  * @param {{ isPublic?: boolean, isHidden?: boolean } | null | undefined} board - The pedalboard.
  * @returns {boolean} Whether its page is shown.

@@ -1,6 +1,6 @@
 /**
- * Texts of the window that a member without a display name sees before a board goes public:
- * decision P9 of the accounts package, `docs/design/accounts/README.md`
+ * Texts of the window that a member without a display name sees before a board goes public: P9 of
+ * `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
  */
 export const SIGN_BOARD_TEXTS = Object.freeze({
   TITLE: 'Sign your public board?',

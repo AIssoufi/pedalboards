@@ -1,7 +1,7 @@
 /**
  * Text of the button with which the owner hides the public board of another member, where
- * everyone else sees "Report this board": decision C3 of the accounts package,
- * `docs/design/accounts/README.md`
+ * everyone else sees "Report this board": C3 of
+ * `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
  */
 export const HIDE_TEXT = 'Hide this board';
 

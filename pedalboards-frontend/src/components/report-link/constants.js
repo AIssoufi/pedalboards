@@ -5,8 +5,8 @@ import { CONTACT_EMAIL } from '../../constants/owner';
 export const DEFAULT_REPORT_TEXT = 'Report';
 
 /**
- * Parts of the email of a report, of a public board or of a plugin: decisions P1 and P10 of the
- * accounts package, `docs/design/accounts/README.md`
+ * Parts of the email of a report, of a public board or of a plugin, as
+ * `docs/development/reports.md` describes it
  */
 export const REPORT_SUBJECT_START = 'Report: ';
 export const REPORT_QUESTION = 'Why should it be removed?';

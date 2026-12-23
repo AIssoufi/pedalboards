@@ -33,10 +33,11 @@
 
 ## Hidden boards
 
-- The owner hides a public pedalboard from its page on the site (#334, decision P8 of the
-  [accounts design](../../docs/design/accounts/README.md)). It then answers `404` to everyone else,
-  its link preview included, and leaves the other boards of its author. The reason stays on the
-  board, which keeps its visibility: showing it again makes it public as it was.
+- The owner hides a public pedalboard from its page on the site (#334,
+  [decision 0024](../../docs/decisions/0024-design-decisions-of-the-member-accounts.md), P8). It
+  then answers `404` to everyone else, its link preview included, and leaves the other boards of
+  its author. The reason stays on the board, which keeps its visibility: showing it again makes it
+  public as it was.
 - Its author still lists it, with `isHidden` and the reason, and may rename or delete it, but its
   visibility answers `409` until the owner shows it again.
 - Hiding and showing again each write a row of the log and send the author an email: the reason

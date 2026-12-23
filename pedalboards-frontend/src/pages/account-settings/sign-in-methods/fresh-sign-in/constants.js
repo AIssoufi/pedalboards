@@ -36,7 +36,7 @@ export const FRESH_SIGN_IN_STATUSES = Object.freeze({
   SENT: 'sent'
 });
 
-/** Texts of the button: decision P6 of the accounts package, `docs/design/accounts/README.md`. */
+/** Texts of the button: P6 of `docs/decisions/0024-design-decisions-of-the-member-accounts.md`. */
 export const SIGN_IN_AGAIN_TEXT = 'Sign in again';
 export const OPENING_TEXT_START = 'Opening';
 export const SENDING_TEXT = 'Sending the link…';

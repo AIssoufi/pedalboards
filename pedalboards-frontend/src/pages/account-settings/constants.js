@@ -58,9 +58,8 @@ export const PLUGINS_TEXTS = Object.freeze({
 });
 
 /**
- * Sentence of an author once the API gives the count of their plugins, from the design of the
- * accounts package (`docs/design/accounts/design-source/site/AccountSettings.dc.html`): "You are
- * the author of 2 plugins.", then the review.
+ * Sentence of an author once the API gives the count of their plugins, from the mockups of the
+ * account settings: "You are the author of 2 plugins.", then the review.
  */
 export const AUTHOR_COUNT_TEXT_START = 'You are the author of';
 export const PLUGIN_WORD = 'plugin';

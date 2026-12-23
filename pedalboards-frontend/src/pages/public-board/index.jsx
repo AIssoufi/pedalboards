@@ -83,7 +83,7 @@ const PENDING_ACCOUNT_STATUSES = Object.freeze([ACCOUNT_STATUS.UNKNOWN, ACCOUNT_
  * their account, and a signed-out visitor is asked to sign in first. A private, deleted or unknown
  * board shows the missing page, as does a board that the owner hid, to anyone but the owner. Under
  * the description, everyone may report the board by email, but the owner, who hides the board of
- * another member there with a reason (decisions P8 and C3 of the accounts design). A banner above
+ * another member there with a reason (decision 0024, P8 and C3). A banner above
  * the board they hid gives the reason and shows it again. A visually hidden status region, which
  * enters the page empty and stays there, reads the waiting while the board loads. Must be rendered
  * inside a router and inside the Redux store.

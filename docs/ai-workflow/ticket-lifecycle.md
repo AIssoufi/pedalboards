@@ -13,9 +13,9 @@ later is added as a comment that starts with "Added to this ticket" or "Added sc
 
 The issues are the only home of the tickets and of the backlog. A new design brings its own: the
 designer announces the package with an issue labelled `design-package` and puts its screens in the
-design artifact of the project; a session opens one issue per ticket of the package, then closes
-the issue of the package. Nothing is copied into the repository
-([How a package arrives](../design/README.md#how-a-package-arrives)).
+mockups of the project, a private design artifact; a session opens one issue per ticket of the
+package, then closes the issue of the package. Nothing is copied into the repository
+([the designer's guide](../deviations/README.md), "Livrer un nouveau paquet").
 
 ## 2. The ticket session and its branch
 

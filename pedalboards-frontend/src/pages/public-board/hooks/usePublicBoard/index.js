@@ -38,9 +38,9 @@ const isAnswerOf = ({ answer, reading }) => answer !== null
 
 /**
  * Reads a public pedalboard by the slug of its page, again for each new slug. The owner reads it
- * on the route that gives a hidden board too, with its reason (decision P8 of the accounts
- * design). A late answer for a previous slug is ignored, and the board of a previous slug never
- * shows under a new one. When the visitor turns out to be the owner, the board read for anyone
+ * on the route that gives a hidden board too, with its reason (decision 0024, P8).
+ * A late answer for a previous slug is ignored, and the board of a previous slug never shows under
+ * a new one. When the visitor turns out to be the owner, the board read for anyone
  * stays on screen while the owner's reading runs.
  *
  * @param {Object} params

@@ -10,8 +10,8 @@ export const PUBLIC_HINT = 'Anyone with the link can see it. Click to make it pr
 export const PRIVATE_HINT = 'Only you can see it. Click to publish it.';
 
 /**
- * Texts of a board that the owner hid, in place of its pill: decision P8 of the accounts package,
- * `docs/design/accounts/README.md`
+ * Texts of a board that the owner hid, in place of its pill: P8 of
+ * `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
  */
 export const HIDDEN_TEXT = 'Hidden by the owner';
 export const HIDDEN_REASON_LABEL = 'Reason:';

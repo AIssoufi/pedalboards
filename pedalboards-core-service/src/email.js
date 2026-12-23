@@ -294,7 +294,8 @@ export const toAuthorRoleEmail = ({ to, adminOrigin }) => renderEmail({
 
 /**
  * Writes the email that tells the author of a public pedalboard that the owner hid it, with their
- * reason and the address to appeal (decision E2 of docs/design/accounts/README.md).
+ * reason and the address to appeal (E2 of
+ * docs/decisions/0024-design-decisions-of-the-member-accounts.md).
  *
  * @param {Object} params
  * @param {string} params.to - Address of the author.
@@ -335,8 +336,8 @@ export const toBoardShownEmail = ({ to, boardName, slug, siteOrigin }) => render
 
 /**
  * Writes the email that tells a member that the owner suspended their account, with the reason and
- * the address to contest it (decision E2 of docs/design/accounts/README.md). It has no button: a
- * suspended member cannot sign in.
+ * the address to contest it (E2 of docs/decisions/0024-design-decisions-of-the-member-accounts.md).
+ * It has no button: a suspended member cannot sign in.
  *
  * @param {Object} params
  * @param {string} params.to - Address of the member.

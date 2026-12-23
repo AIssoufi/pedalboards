@@ -1,7 +1,7 @@
 /** Name of the page, in its eyebrow, its breadcrumb and its tab while the board loads. */
 export const PAGE_NAME = 'Shared pedalboard';
 
-/** Text of the link that reports the board: decision P1 of the accounts package */
+/** Text of the link that reports the board (`docs/development/reports.md`) */
 export const REPORT_TEXT = 'Report this board';
 
 /** Steps of the reading of the board: being read, read, unknown to the API, or not read. */
@@ -94,8 +94,8 @@ export const LINK_COPIED_MESSAGE = 'The link of the board is copied.';
 export const LINK_FAILED_TEXT = 'Could not copy the link: copy it from the address bar.';
 
 /**
- * What the status region reads once the owner hid the board or showed it again (decision P8 of the
- * accounts design).
+ * What the status region reads once the owner hid the board or showed it again (P8 of
+ * decision 0024).
  */
 export const HIDING_MESSAGES = Object.freeze({
   HIDDEN: 'The board is hidden from the public. Its author gets an email with your reason.',

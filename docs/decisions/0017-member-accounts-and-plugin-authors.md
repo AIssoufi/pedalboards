@@ -8,8 +8,9 @@
 ## Context
 
 - The owner wants member accounts on the site, and a plugin author role whose proposals the owner
-  reviews ([#288](https://github.com/AIssoufi/pedalboards/issues/288)). Their design handoff, the
-  [accounts package](../design/accounts/README.md), holds the screens:
+  reviews ([#288](https://github.com/AIssoufi/pedalboards/issues/288)). Their screens are
+  in the mockups of the project, and the choices made on them in
+  [0024](0024-design-decisions-of-the-member-accounts.md):
   - on the site: sign in, the account menu, My pedalboards, the shared pedalboard page, the
     account settings, the privacy page and the terms;
   - in the admin: the author space, the review queue and the members.
