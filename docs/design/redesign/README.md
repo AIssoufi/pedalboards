@@ -23,6 +23,10 @@ These win over the rest of this brief and over the screenshots.
   tab, and "Add to my pedalboard" is a secondary button beside it. Three boxes under the actions
   say what the plugin runs on, its price and its licence, each "Unknown" when nobody recorded it.
   The Source box is gone ([#448](https://github.com/AIssoufi/pedalboards/issues/448)).
+- **Catalogue.** The first filter is "System": All, Linux, Windows or macOS, one at a time, with the
+  chips of the categories. A picked system lists only the plugins known to run on it, and a note
+  under the count says that the plugins whose systems are unknown are left out
+  ([#449](https://github.com/AIssoufi/pedalboards/issues/449)).
 
 ## What is in the package
 

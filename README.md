@@ -22,7 +22,7 @@ browse them, tweak their controls and chain them into your own signal path.
 
 **[Open the live site: pedalboards.issoufi.fr](https://pedalboards.issoufi.fr)**
 
-<img src="docs/images/catalogue-dark.png" alt="The catalogue of Pedalboards in its dark theme: a search bar, category and brand filters, and the plugins shown as effect pedals" width="100%">
+<img src="docs/images/catalogue-dark.png" alt="The catalogue of Pedalboards in its dark theme: a search bar, system, category and brand filters, and the plugins shown as effect pedals" width="100%">
 
 </div>
 
@@ -41,7 +41,7 @@ browse them, tweak their controls and chain them into your own signal path.
 
 | | |
 | --- | --- |
-| **Search and filters** | Search a plugin by name, brand or category, filter by category and brand, sort the list, and share a filtered view by its URL. |
+| **Search and filters** | Search a plugin by name, brand or category, filter by system, category and brand, sort the list, and share a filtered view by its URL. |
 | **Where to get it** | Each plugin page links to the official page of the plugin, and says which systems and formats it runs on, whether it is free, and its licence. |
 | **Interactive controls** | Each plugin page draws every control as a knob with its range and default, and lets you bypass the effect. |
 | **Pedalboard builder** | Chain pedals from the guitar to the amp, reorder or bypass them, then save the board, share it by link or export it as JSON. |
@@ -150,6 +150,7 @@ the owner only, signed in on the site:
 | --- | --- |
 | `GET /api/plugins?page=1&pagesize=10` | A page of plugins sorted by label, with `count`, `currentPage` and `numberPages` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
+| `GET /api/plugins?system=windows` | The same, for the plugins known to run on Windows (`linux`, `windows` or `macos`) |
 | `GET /api/plugins?filterby[name]=gate&orderby=brand` | The same, searched on `name`, `label`, `brand`, `categories` or `id`, and sorted by brand |
 | `GET /api/plugins/count` | The number of plugins |
 | `GET /api/plugin/:id` | One plugin: brand, author, categories, version, LV2 identifier, controls, pedal picture, official page, systems and formats, price and licence |
