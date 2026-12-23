@@ -23,8 +23,8 @@ import './style.scss';
  * @typedef {Object} PluginStageProps
  * @property {string} [screenshotUrl=''] - URL of the screenshot of the pedal. Without one, a pedal
  *   is drawn in its place.
- * @property {string} [label=''] - Label of the plugin, which names the screenshot and the drawn
- *   pedal.
+ * @property {string} [title=''] - Title of the plugin, which names the screenshot and the drawn
+ *   pedal. Without one, the screenshot has a generic text and the drawn pedal no name.
  * @property {string} [brand=''] - Brand, on the plate of the drawn pedal.
  * @property {number} [knobCount=0] - Number of controls, the knobs of the drawn pedal up to 4.
  * @property {number} [imageWidth] - Width of the screenshot in pixels, which with its height
@@ -40,7 +40,7 @@ import './style.scss';
  * @param {PluginStageProps} props
  */
 const PluginStage = ({
-  screenshotUrl = '', label = '', brand = '', knobCount = 0, imageWidth, imageHeight
+  screenshotUrl = '', title = '', brand = '', knobCount = 0, imageWidth, imageHeight
 }) => {
   const [isBypassed, setIsBypassed] = useState(false);
   const stageClassName = isBypassed ? 'plugin-stage plugin-stage-bypassed' : 'plugin-stage';
@@ -53,7 +53,7 @@ const PluginStage = ({
             <img
               className="plugin-stage-screenshot"
               src={screenshotUrl}
-              alt={toScreenshotAlt(label)}
+              alt={toScreenshotAlt(title)}
               width={toImageDimension(imageWidth)}
               height={toImageDimension(imageHeight)}
               style={toScreenshotStyle({ imageWidth, imageHeight })}
@@ -65,7 +65,7 @@ const PluginStage = ({
               tone={GHOST_PEDAL_TONES.STRONG}
               knobCount={Math.min(knobCount, MAX_DRAWN_KNOB_COUNT)}
               label={isNonBlankText(brand) ? brand : ''}
-              name={isNonBlankText(label) ? label : ''}
+              name={isNonBlankText(title) ? title : ''}
             />
           )}
         <button className="plugin-stage-bypass" type="button" onClick={() => setIsBypassed(!isBypassed)}>

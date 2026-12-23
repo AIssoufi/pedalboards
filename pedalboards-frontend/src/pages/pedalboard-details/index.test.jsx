@@ -163,12 +163,20 @@ describe('the title of the page', () => {
     ['has an empty label', { label: '' }],
     ['has a null label', { label: null }],
     ['has a label made only of spaces', { label: '   ' }]
-  ])('names the page generically when the plugin %s', async (description, labelField) => {
-    mockFetch(() => ({ uri: 'https://plugin/2', ...labelField }));
+  ])('leaves the name as the only title when the plugin %s', async (description, labelField) => {
+    mockFetch(() => ({ uri: 'https://plugin/2', name: 'Zebra Drive', ...labelField }));
     renderAt('/plugin/2');
 
     expect(await screen.findByText('https://plugin/2')).toBeDefined();
-    expect(readPageTitles()).toEqual(['Plugin']);
+    expect(readPageTitles()).toEqual(['Zebra Drive']);
+  });
+
+  it('leaves the generic title of a plugin as the only one without a label nor a name', async () => {
+    mockFetch(() => ({ uri: 'https://plugin/2' }));
+    renderAt('/plugin/2');
+
+    expect(await screen.findByText('https://plugin/2')).toBeDefined();
+    expect(readPageTitles()).toEqual(['Unnamed plugin']);
   });
 
   it('leaves the label of the loaded plugin as the only title', async () => {
@@ -600,12 +608,20 @@ describe('the title of the tab', () => {
     ['a null label', { label: null }],
     ['a label made only of spaces', { label: '   ' }],
     ['a label that is no text', { label: 42 }]
-  ])('names the page for a plugin with %s', async (description, labelField) => {
-    mockFetch(() => ({ uri: 'https://plugin/2', ...labelField }));
+  ])('names a plugin with %s by its name', async (description, labelField) => {
+    mockFetch(() => ({ uri: 'https://plugin/2', name: 'Zebra Drive', ...labelField }));
     renderAt('/plugin/2');
 
-    expect(await screen.findByRole('heading', { name: 'Plugin' })).toBeDefined();
-    expect(document.title).toBe('Plugin - Pedalboards');
+    expect(await screen.findByRole('heading', { name: 'Zebra Drive' })).toBeDefined();
+    expect(document.title).toBe('Zebra Drive - Pedalboards');
+  });
+
+  it('names a plugin without a label nor a name generically', async () => {
+    mockFetch(() => ({ uri: 'https://plugin/2' }));
+    renderAt('/plugin/2');
+
+    expect(await screen.findByRole('heading', { name: 'Unnamed plugin' })).toBeDefined();
+    expect(document.title).toBe('Unnamed plugin - Pedalboards');
   });
 
   it('follows the plugin of a new id, with the page name while it loads', async () => {
@@ -684,7 +700,8 @@ describe('the canonical link', () => {
 
 it.each([
   ['a loading plugin', () => holdFetch(), 'Plugin'],
-  ['a loaded plugin', () => mockFetch(() => ({ uri: 'https://plugin/2', label: 'abGate' })), 'abGate']
+  ['a loaded plugin', () => mockFetch(() => ({ uri: 'https://plugin/2', label: 'abGate' })), 'abGate'],
+  ['a loaded plugin without a label', () => mockFetch(() => ({ uri: 'https://plugin/2', name: 'Zebra Drive' })), 'Zebra Drive']
 ])('makes the heading of %s focusable by a script only', async (description, mockApi, name) => {
   mockApi();
   renderAt('/plugin/2');

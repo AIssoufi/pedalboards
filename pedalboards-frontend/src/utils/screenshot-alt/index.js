@@ -5,20 +5,20 @@ import { GENERIC_SCREENSHOT_ALT } from './constants';
 import { isNonBlankText } from '../text';
 
 /**
- * Gives the text alternative of the screenshot of a plugin, which names the plugin by its label
+ * Gives the text alternative of the screenshot of a plugin, which names the plugin by its title
  * so that each screenshot, and the link around it, reads differently.
  *
- * @param {*} label - Label of the plugin.
- * @returns {string} "Screenshot of" and the trimmed label, or a generic text when the label is
+ * @param {*} title - Title of the plugin: its label, else its name (see `getPluginOwnTitle`).
+ * @returns {string} "Screenshot of" and the trimmed title, or a generic text when the title is
  *   not a text with a character other than a space.
  * @example
  * toScreenshotAlt('Spice'); // 'Screenshot of Spice'
  * toScreenshotAlt(undefined); // 'Plugin screenshot'
  */
-const toScreenshotAlt = (label) => {
-  if (!isNonBlankText(label)) return GENERIC_SCREENSHOT_ALT;
+const toScreenshotAlt = (title) => {
+  if (!isNonBlankText(title)) return GENERIC_SCREENSHOT_ALT;
 
-  return `Screenshot of ${label.trim()}`;
+  return `Screenshot of ${title.trim()}`;
 };
 
 export { toScreenshotAlt };

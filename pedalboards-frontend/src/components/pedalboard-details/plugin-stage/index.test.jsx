@@ -6,14 +6,14 @@ import PluginStage from '.';
 
 const SCREENSHOT_URL = 'https://example.com/screenshot.png';
 
-it('shows the screenshot, named by the label', () => {
-  render(<PluginStage screenshotUrl={SCREENSHOT_URL} label="AutoFilter" />);
+it('shows the screenshot, named by the title', () => {
+  render(<PluginStage screenshotUrl={SCREENSHOT_URL} title="AutoFilter" />);
 
   expect(screen.getByRole('img', { name: 'Screenshot of AutoFilter' }).getAttribute('src')).toBe(SCREENSHOT_URL);
 });
 
 it('reserves the box of the screenshot from its size', () => {
-  render(<PluginStage screenshotUrl={SCREENSHOT_URL} label="AutoFilter" imageWidth={357} imageHeight={430} />);
+  render(<PluginStage screenshotUrl={SCREENSHOT_URL} title="AutoFilter" imageWidth={357} imageHeight={430} />);
   const screenshot = screen.getByRole('img');
 
   expect([screenshot.getAttribute('width'), screenshot.getAttribute('height')]).toEqual(['357', '430']);
@@ -30,8 +30,8 @@ it.each([[0, 430], [357, -1], ['357', 430], [undefined, undefined]])(
   }
 );
 
-it.each(['', '   ', undefined])('draws a pedal with the brand and the label for a screenshot URL of %j', (screenshotUrl) => {
-  const { container } = render(<PluginStage screenshotUrl={screenshotUrl} label="AutoFilter" brand="CAPS" knobCount={8} />);
+it.each(['', '   ', undefined])('draws a pedal with the brand and the title for a screenshot URL of %j', (screenshotUrl) => {
+  const { container } = render(<PluginStage screenshotUrl={screenshotUrl} title="AutoFilter" brand="CAPS" knobCount={8} />);
 
   expect(screen.queryByRole('img')).toBeNull();
   expect(container.querySelector('.ghost-pedal-plate').textContent).toBe('CAPS');
@@ -40,7 +40,7 @@ it.each(['', '   ', undefined])('draws a pedal with the brand and the label for 
 });
 
 it('bypasses the effect, then enables it again', () => {
-  const { container } = render(<PluginStage screenshotUrl={SCREENSHOT_URL} label="AutoFilter" />);
+  const { container } = render(<PluginStage screenshotUrl={SCREENSHOT_URL} title="AutoFilter" />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Effect on, click to bypass' }));
 
@@ -48,6 +48,12 @@ it('bypasses the effect, then enables it again', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Bypassed, click to enable' }));
   expect(container.firstElementChild.className).not.toContain('plugin-stage-bypassed');
   expect(screen.getByRole('button', { name: 'Effect on, click to bypass' })).toBeDefined();
+});
+
+it.each(['', '   ', undefined])('gives the screenshot a generic text for a title of %j', (title) => {
+  render(<PluginStage screenshotUrl={SCREENSHOT_URL} title={title} />);
+
+  expect(screen.getByRole('img', { name: 'Plugin screenshot' })).toBeDefined();
 });
 
 it('renders without props', () => {
