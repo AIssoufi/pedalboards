@@ -9,8 +9,10 @@ import { useNavigate, useSearchParams } from 'react-router';
 import BoardHead from './board-head';
 import BoardRack from './board-rack';
 import ExportDialog from './export-dialog';
+import InstallLink from './install-link';
 import SavePrompt from './save-prompt';
 import BoardToast from '../../components/board-toast';
+import InstallList from '../../components/install-list';
 import SelectedPedal from './selected-pedal';
 import ShareDialog from './share-dialog';
 import SignalChain from '../../components/signal-chain';
@@ -74,12 +76,12 @@ const CANONICAL_URL = buildCanonicalUrl(BOARD_PATHNAME);
  * Pedalboard builder: the visitor names a board and chains pedals from the rack, then moves,
  * bypasses or removes them, and the browser keeps the board between visits, which the header
  * counts. Saving it keeps it in the account of a signed-in member; a signed-out visitor is offered
- * to sign in or to keep it in this browser. A pedal clicked in the chain shows in the side panel.
- * The board exports as JSON and
- * shares as a link, such as `/board?name=Rig&chain=abgate,rkr-distortion~off`, which shows that
- * chain read only, without touching the visitor's own board, until the visitor copies it. A link
- * edited by hand degrades without a crash: invalid pedals are dropped, and those that the API does
- * not know are counted apart. It renders inside a router and inside the Redux store.
+ * to sign in or to keep it in this browser. A pedal clicked in the chain shows in the side panel,
+ * and a list says what to install to play the chain. The board exports as JSON and shares as a
+ * link, such as `/board?name=Rig&chain=abgate,rkr-distortion~off`, which shows that chain read
+ * only, without touching the visitor's own board, until the visitor copies it. A link edited by
+ * hand degrades without a crash: invalid pedals are dropped, and those that the API does not know
+ * are counted apart. It renders inside a router and inside the Redux store.
  */
 const BoardPage = () => {
   const dispatch = useDispatch();
@@ -97,15 +99,19 @@ const BoardPage = () => {
   const [selectedId, setSelectedId] = useState(null);
   const [openDialog, setOpenDialog] = useState(null);
   const [notice, setNotice] = useState(null);
+  // Titles of the pedals added from the rack, by id, which name one that then fails to load
+  const [addedTitles, setAddedTitles] = useState({});
 
   const isShared = isBoardLink(searchParams);
   const search = searchParams.toString();
   const sharedBoard = useMemo(() => parseBoardLink(new URLSearchParams(search)), [search]);
   const board = isShared ? sharedBoard : ownBoard;
-  const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(board.pedals.map(({ id }) => id));
+  const pedalIds = board.pedals.map(({ id }) => id);
+  const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(pedalIds);
   const slots = toChainSlots({ pedals: board.pedals, plugins });
   const knownPedals = board.pedals.filter(({ id }) => !missingIds.includes(id));
   const selectedIndex = slots.findIndex(slot => slot.id === selectedId);
+  const hasInstallLines = slots.length > 0 || missingIds.length > 0;
   const pageName = isShared ? SHARED_PAGE_NAME : PAGE_NAME;
   // The pedals load from the first render: the region enters the page empty, then reads the waiting
   const statusText = useLiveRegionText({ text: isLoading ? LOADING_TEXT : '' });
@@ -167,10 +173,13 @@ const BoardPage = () => {
     dispatch(removeBoardPedal(id));
   };
 
-  const handleRackToggle = (id) => {
+  const handleRackToggle = ({ id, title }) => {
     const isAdded = !ownIds.includes(id);
     dispatch(toggleBoardPedal(id));
-    if (isAdded) setSelectedId(id);
+    if (!isAdded) return;
+
+    setSelectedId(id);
+    setAddedTitles(previous => ({ ...previous, [id]: title }));
   };
 
   const renderChainMessage = () => {
@@ -204,6 +213,19 @@ const BoardPage = () => {
     );
   };
 
+  const selectedPedal = <SelectedPedal slot={slots[selectedIndex] ?? null} index={Math.max(selectedIndex, 0)} />;
+  const installList = (
+    <InstallList
+      className="board-page-install"
+      ids={pedalIds}
+      plugins={plugins}
+      missingIds={missingIds}
+      isLoading={isLoading}
+      hasFailed={hasFailed}
+      names={addedTitles}
+    />
+  );
+
   return (
     <div className="board-page">
       <title>{buildPageTitle(pageName)}</title>
@@ -234,11 +256,22 @@ const BoardPage = () => {
         onRemove={handleRemove}
       >
         {renderChainMessage()}
+        {!isShared && hasInstallLines && <InstallLink />}
       </SignalChain>
-      <div className="board-page-panels">
-        {!isShared && <BoardRack boardIds={ownIds} onToggle={handleRackToggle} />}
-        <SelectedPedal slot={slots[selectedIndex] ?? null} index={Math.max(selectedIndex, 0)} />
-      </div>
+      {isShared ? (
+        <div className="board-page-panels">
+          {selectedPedal}
+          {installList}
+        </div>
+      ) : (
+        <div className="board-page-panels">
+          <BoardRack boardIds={ownIds} onToggle={handleRackToggle} />
+          <div className="board-page-side">
+            {selectedPedal}
+            {installList}
+          </div>
+        </div>
+      )}
       {openDialog === BOARD_DIALOGS.SHARE && (
         <ShareDialog
           link={buildBoardLink({ origin: window.location.origin, name: board.name, pedals: knownPedals })}

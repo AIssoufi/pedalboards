@@ -35,8 +35,8 @@ const NO_IDS = [];
  * @typedef {Object} BoardRackProps
  * @property {Array<string>} [boardIds=[]] - Ids of the plugins of the chain, whose buttons stay
  *   pressed.
- * @property {(id: string) => void} [onToggle] - Called with the id of a plugin to add it at the end
- *   of the chain, or to take it out.
+ * @property {(plugin: { id: string, title: string }) => void} [onToggle] - Called with the id and
+ *   the title of a plugin to add it at the end of the chain, or to take it out.
  */
 
 /**

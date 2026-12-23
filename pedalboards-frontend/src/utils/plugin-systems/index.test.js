@@ -1,5 +1,5 @@
 // Utils
-import { toSystemRows } from './utils';
+import { toSystemRows } from '.';
 
 describe('toSystemRows', () => {
   it('orders the systems and their formats as the page does, whatever the order of the API', () => {

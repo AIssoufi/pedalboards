@@ -21,8 +21,8 @@ import './style.scss';
  * @typedef {Object} RackItemProps
  * @property {Object} [plugin] - Plugin of the item, as the API gives it.
  * @property {boolean} [isOnBoard=false] - Whether the chain holds the plugin.
- * @property {(id: string) => void} [onToggle] - Called with the id of the plugin by its button, to
- *   add it to the chain or take it out.
+ * @property {(plugin: { id: string, title: string }) => void} [onToggle] - Called with the id and
+ *   the title of the plugin by its button, to add it to the chain or take it out.
  */
 
 /**
@@ -55,7 +55,7 @@ const RackItem = ({ plugin, isOnBoard = false, onToggle }) => {
         aria-label={`Add ${title} to the chain`}
         aria-pressed={isOnBoard === true}
         onClick={() => {
-          if (typeof onToggle === 'function') onToggle(plugin?._id);
+          if (typeof onToggle === 'function') onToggle({ id: plugin?._id, title });
         }}
       >
         <svg width={RACK_ICON_SIZE} height={RACK_ICON_SIZE} viewBox={RACK_ICON_VIEW_BOX} aria-hidden="true" focusable="false">

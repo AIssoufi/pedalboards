@@ -10,3 +10,15 @@ export const SYSTEM_NAMES = new Map([
   ['windows', 'Windows'],
   ['macos', 'macOS']
 ]);
+
+/** Says what the systems of a plugin are. */
+export const SYSTEMS_TERM = 'Runs on';
+
+/** Text of each price that the API sends. */
+export const PRICE_TEXTS = new Map([
+  ['free', 'Free'],
+  ['paid', 'Paid']
+]);
+
+/** Text of the link to the official page of a plugin. */
+export const OFFICIAL_PAGE_TEXT = 'Official page';

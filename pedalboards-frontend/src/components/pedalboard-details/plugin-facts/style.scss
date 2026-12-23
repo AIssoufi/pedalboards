@@ -1,8 +1,5 @@
 $box-min-width: 190px;
 
-// Holds the longest name of a system, so that the formats of all of them line up
-$system-width: 64px;
-
 .plugin-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min($box-min-width, 100%), 1fr));
@@ -18,31 +15,4 @@ $system-width: 64px;
 
 .plugin-facts-unknown {
   color: var(--pb-subtle);
-}
-
-.plugin-facts-systems {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    // Holds the hidden separator, which is out of the flow
-    position: relative;
-    display: flex;
-    gap: 8px;
-  }
-}
-
-.plugin-facts-system {
-  flex: none;
-  min-width: $system-width;
-  font-weight: 600;
-}
-
-.plugin-facts-formats {
-  min-width: 0;
-  color: var(--pb-text-3);
 }

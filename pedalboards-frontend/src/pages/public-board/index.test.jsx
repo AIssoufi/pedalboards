@@ -15,6 +15,8 @@ import PublicBoard from '.';
 
 // Constants
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
+import { ERROR_TEXT, INSTALL_LIST_TITLE } from '../../components/install-list/constants';
+import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
 import { PEDALS_LABEL } from '../../components/signal-chain/constants';
 import { TITLE_TEXT as NOT_FOUND_TITLE } from '../not-found/constants';
 import {
@@ -234,6 +236,45 @@ describe('PublicBoard', () => {
       await renderPage();
 
       expect(screen.getByText(PEDALS_ERROR_TEXT).getAttribute('role')).toBe('alert');
+    });
+  });
+
+  describe('what to install', () => {
+    const queryInstallList = () => screen.queryByRole('region', { name: INSTALL_LIST_TITLE });
+    const getInstallNames = () => [...queryInstallList().querySelectorAll('.install-line-name')]
+      .map(name => name.textContent);
+
+    it('lists the plugins of the chain, bypassed ones included, before the description', async () => {
+      answerRoutes();
+      await renderPage();
+
+      expect(getInstallNames()).toEqual(['abGate', 'Distortion']);
+      const about = screen.getByRole('region', { name: 'About this board' });
+      expect(queryInstallList().compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('says which pedal is not in the catalogue, at its place', async () => {
+      answerRoutes({ 'GET /api/plugins': jsonResponse({ body: { data: [PLUGINS[1]] } }) });
+      await renderPage();
+
+      expect(getInstallNames()).toEqual([MISSING_TITLE, 'Distortion']);
+    });
+
+    it('shows nothing for a board without a pedal', async () => {
+      answerRoutes({
+        'GET /api/boards/k7mq2x9pa4re': jsonResponse({ body: { data: { ...RIG, pedals: [] } } })
+      });
+      await renderPage();
+
+      expect(queryInstallList()).toBeNull();
+    });
+
+    it('shows no list when the pedals could not be read', async () => {
+      answerRoutes({ 'GET /api/plugins': jsonResponse({ body: { msg: 'down' }, status: 503 }) });
+      await renderPage();
+
+      expect(within(queryInstallList()).getByText(ERROR_TEXT)).toBeDefined();
+      expect(within(queryInstallList()).queryByRole('list')).toBeNull();
     });
   });
 

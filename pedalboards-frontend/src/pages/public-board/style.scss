@@ -73,7 +73,7 @@ $stacked-max-width: 899px;
   }
 }
 
-// The description, then the report link, which takes its place under the chain without one
+// What to install, the description, then the report link
 .public-board-main-panel {
   display: flex;
   flex-direction: column;
@@ -81,6 +81,7 @@ $stacked-max-width: 899px;
   min-width: 0;
 }
 
+.public-board-install,
 .public-board-about {
   padding: 22px;
   background-color: var(--pb-surface);

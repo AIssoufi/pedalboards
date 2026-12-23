@@ -1,5 +1,10 @@
 @use '../../styles/controls';
 
+$panel-radius: 20px;
+$panel-padding: 22px;
+$panel-padding-narrow: 16px;
+$narrow-max-width: 599px;
+
 .board-page {
   display: flex;
   flex-direction: column;
@@ -12,6 +17,29 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
+}
+
+.board-page-side {
+  display: grid;
+  flex: 1 1 300px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+}
+
+// Beside the selected pedal of a shared board, it takes the room that the rack leaves
+.board-page-install {
+  flex: 999 1 560px;
+  box-sizing: border-box;
+  padding: $panel-padding;
+  background-color: var(--pb-surface-2);
+  border: 1px solid var(--pb-line);
+  border-radius: $panel-radius;
+
+  @media (max-width: $narrow-max-width) {
+    flex-basis: 100%;
+    padding: $panel-padding-narrow;
+  }
 }
 
 .board-page-missing {

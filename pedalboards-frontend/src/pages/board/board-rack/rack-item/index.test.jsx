@@ -43,7 +43,7 @@ describe('RackItem', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add CS Chorus 1 to the chain', pressed: false }));
 
-    expect(onToggle).toHaveBeenCalledWith('cs-chorus-1');
+    expect(onToggle).toHaveBeenCalledWith({ id: 'cs-chorus-1', title: 'CS Chorus 1' });
   });
 
   it('marks a plugin that is on the board, whose button takes it out', () => {
@@ -52,7 +52,7 @@ describe('RackItem', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add CS Chorus 1 to the chain', pressed: true }));
 
-    expect(onToggle).toHaveBeenCalledWith('cs-chorus-1');
+    expect(onToggle).toHaveBeenCalledWith({ id: 'cs-chorus-1', title: 'CS Chorus 1' });
   });
 
   it.each([[undefined], [null]])('renders an unnamed plugin without crashing for %j', (plugin) => {
