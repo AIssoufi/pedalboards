@@ -108,7 +108,8 @@ describe('toOfficialUrlError', () => {
 
   it.each([
     'mda.example', 'www.mda.example', 'ftp://mda.example', 'javascript:alert(1)', '//mda.example',
-    'https://', 'https:mda.example', 'https://mda example'
+    'https://', 'https:mda.example', 'https://mda example',
+    'https://mda%20epiano.example/'
   ])('refuses %p', officialUrl => {
     expect(toOfficialUrlError(officialUrl)).toBe(OFFICIAL_URL_ERROR);
   });

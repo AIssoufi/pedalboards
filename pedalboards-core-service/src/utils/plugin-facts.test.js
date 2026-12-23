@@ -36,6 +36,7 @@ describe('parseOfficialUrl', () => {
 		'https:/example.com',
 		'https://',
 		'https://exa mple.com',
+		'https://exa%20mple.com',
 		'javascript:alert(1)',
 		'javascript://example.com/%0Aalert(1)',
 		'java\nscript:alert(1)',
