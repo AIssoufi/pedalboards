@@ -20,6 +20,8 @@ const NEW_PLUGIN = {
 	pedalboardCount: 3
 };
 
+const NO_FACTS = { officialUrl: null, systems: null, price: null, licence: null, package: null };
+
 const brokenDb = {
 	prepare: () => {
 		throw new Error('D1_ERROR: no such table: plugins');
@@ -40,6 +42,14 @@ describe('toColumnValues', () => {
 			['name', 'Gate'],
 			['categories', '["Dynamics"]'],
 			['pedalboardCount', 2]
+		]);
+	});
+
+	it('keeps a null as it is, in a JSON column too', () => {
+		expect(toColumnValues({ systems: null, price: null, licence: 'MIT' })).toEqual([
+			['systems', null],
+			['price', null],
+			['licence', 'MIT']
 		]);
 	});
 
@@ -100,6 +110,22 @@ describe('updatePlugin', () => {
 
 		expect(await updatePlugin({ db, id: FIXTURE.id, changes: { label: 'Drive', categories: ['Distortion', 'Fuzz'] } })).toBe(true);
 		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual({ ...fixturePlugin, label: 'Drive', categories: ['Distortion', 'Fuzz'] });
+	});
+
+	it('writes the published facts, then empties them', async () => {
+		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
+		const facts = {
+			officialUrl: 'https://example.com/', systems: { linux: [], macos: ['au'] }, price: 'paid', licence: 'MIT', package: 'Suite'
+		};
+
+		await updatePlugin({ db, id: FIXTURE.id, changes: facts });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual({ ...fixturePlugin, ...facts });
+
+		await updatePlugin({ db, id: FIXTURE.id, changes: NO_FACTS });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(fixturePlugin);
+		// The facet of the systems reads the column: it must hold NULL, not the JSON text `null`
+		const row = await db.prepare('SELECT systems IS NULL AS isEmpty FROM plugins WHERE id = ?').bind(FIXTURE.id).first();
+		expect(row.isEmpty).toBe(1);
 	});
 
 	it('updates nothing when no plugin has the id', async () => {

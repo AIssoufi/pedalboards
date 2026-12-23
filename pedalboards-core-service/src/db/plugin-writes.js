@@ -14,14 +14,15 @@ const isWritableField = ([column, value]) => {
 };
 
 /**
- * Gives the value of a column as D1 stores it: JSON text for a JSON column, the value itself otherwise.
+ * Gives the value of a column as D1 stores it: JSON text for a JSON column, the value itself
+ * otherwise. A null stays the NULL of SQL, never the JSON text `null`.
  *
  * @param {[string, unknown]} entry - Column and value.
  * @returns {[string, unknown]} The column and its stored value.
  */
 const toStoredValue = ([column, value]) => {
-	const isJsonColumn = PLUGIN_JSON_COLUMNS.includes(column);
-	return [column, isJsonColumn ? JSON.stringify(value) : value];
+	const isStoredAsJson = PLUGIN_JSON_COLUMNS.includes(column) && value !== null;
+	return [column, isStoredAsJson ? JSON.stringify(value) : value];
 };
 
 /**

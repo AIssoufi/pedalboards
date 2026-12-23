@@ -63,8 +63,9 @@ The routes that everyone may call, with no session. The routes of a signed-in me
   and `macos`, among `lv2`, `vst2`, `vst3`, `au`, `ladspa` and `standalone`), `price` (`free` or
   `paid`), `licence` (an SPDX identifier, or the name that the author gives it) and `package` (the
   download that holds the plugin with others).
-- The values are those of [`data/plugin-facts.json`](data.md), which also holds their proofs. A
-  plugin that the owner added has none yet.
+- The values start as those of [`data/plugin-facts.json`](data.md), which also holds their proofs.
+  The owner changes them, and sets those of the plugins that they add, in the
+  [plugin form](admin-routes.md#plugin-form) of the admin.
 
 ## Copies of the screenshots
 

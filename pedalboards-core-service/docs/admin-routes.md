@@ -24,8 +24,14 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
 
 - The form fields are `name` (required to create, it gives the id: `MDA Overdrive` becomes
   `mda-overdrive`), `label`, `brand`, `description`, `uri`, `version`, `pedalboardCount`,
-  `categories` (separated by commas), `author` (a JSON object) and `controlPorts` (a JSON array of
-  objects).
+  `categories` (separated by commas), `author` (a JSON object), `controlPorts` (a JSON array of
+  objects) and the published facts below.
+- The [published facts](read-routes.md#published-facts-of-the-plugins) are `officialUrl` (an
+  `http://` or `https://` address), `systems` (a JSON object of the formats of each system, such as
+  `{"linux":["lv2"],"macos":[]}`, whose list is empty when the formats are not known), `price`
+  (`free` or `paid`), `licence` and `package`. An empty one, or `{}` for the systems, becomes
+  `null`; one that the form leaves out keeps its value. Only the owner sets them: a proposal of a
+  member that holds them has them ignored.
 - An `image` file, PNG, JPEG, GIF or WebP of at most 5 MiB, goes into the R2 bucket
   `pedalboards-images`, and `screenshotUrl` becomes its address on the public site
   (`PUBLIC_ORIGIN`), never on the admin host.
@@ -39,8 +45,10 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
   reserve the place of the image with it. A new image without a size empties the former one; a
   form without a new image keeps it ([#388](https://github.com/AIssoufi/pedalboards/issues/388)).
 - A bad field answers `400`, as the read routes do; so do copies or a size without an image, a
-  copy that is not a WebP image of its slot, a side of the size alone, and a side that is not a
-  whole number of pixels above 0.
+  copy that is not a WebP image of its slot, a side of the size alone, a side that is not a whole
+  number of pixels above 0, an official page with another scheme or none, and a system, a format or
+  a price out of the lists (`PLUGIN_FORMATS` and `PLUGIN_PRICES` of
+  [`src/constants.js`](../src/constants.js)).
 - A delete moves the image of the plugin to `deleted/<id>`, and its copies to
   `deleted/<id>/copies/<slot>`, where a lifecycle rule of the bucket removes them after 7 days: a
   restore of the database within that window finds them again
