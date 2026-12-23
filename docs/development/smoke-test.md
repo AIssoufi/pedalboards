@@ -1,6 +1,7 @@
 # Smoke test
 
-The smoke test opens the build of the frontend in real browsers, 390 px wide, with Playwright
+The smoke test opens the build of the frontend in real browsers with Playwright, 390 px wide
+unless a test sets a wider screen
 ([decision 0019](../decisions/0019-a-smoke-test-in-real-browsers.md)).
 
 ## Run it locally
@@ -17,6 +18,8 @@ at a time; `CI=true pnpm run test:smoke` runs WebKit too, as the CI does, once
 
 - It serves the build with `vite preview` and opens `/plugins`, a search for `gate`, and the page
   of each plugin of `smoke/fixtures/plugins.json`.
+- At 1440 px, it picks each system beside the catalogue, and opens the shared link of four pedals
+  to read the plugins to install and their official pages.
 - A test fails on a sideways scroll, naming the elements that stick out, and on a console error,
   an uncaught exception or a request to another site.
 - Playwright answers every `/api/` route from those fixtures and the pictures of the pedals with
