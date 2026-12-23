@@ -97,25 +97,35 @@ export const PLUGIN_FACET_QUERIES = {
 };
 
 /**
+ * SQL expression of the title of a plugin, the one that its card and its page show: its label, else
+ * its name, else a generic title, without the spaces around it. The index `plugins_by_title` holds
+ * this very expression, so a change of it here needs a migration that builds the index again:
+ * SQLite reads the index only for the same expression.
+ */
+export const PLUGIN_TITLE_SQL = "COALESCE(NULLIF(TRIM(label), ''), NULLIF(TRIM(name), ''), 'Unnamed plugin')";
+
+/**
  * Orders of the plugin lists, by value of the `orderby` parameter. Each compares the texts whatever
- * the case of ASCII letters, and ends on the id, so that pages never overlap. Sorted by brand or by
- * first category, the plugins without one, or with an empty one, come last.
+ * the case of ASCII letters, and ends on the title then the id, so that pages never overlap. Sorted
+ * by brand or by first category, the plugins without one, or with an empty one, come last. The
+ * values keep the name of the label, which titles almost every plugin, as the links to the sorted
+ * lists hold them.
  */
 export const PLUGIN_ORDERS = {
-	label: 'ORDER BY label COLLATE NOCASE, id',
-	'label-desc': 'ORDER BY label COLLATE NOCASE DESC, id DESC',
-	brand: "ORDER BY brand = '', brand COLLATE NOCASE, label COLLATE NOCASE, id",
+	label: `ORDER BY ${PLUGIN_TITLE_SQL} COLLATE NOCASE, id`,
+	'label-desc': `ORDER BY ${PLUGIN_TITLE_SQL} COLLATE NOCASE DESC, id DESC`,
+	brand: `ORDER BY brand = '', brand COLLATE NOCASE, ${PLUGIN_TITLE_SQL} COLLATE NOCASE, id`,
 	category: `ORDER BY IFNULL(json_extract(categories, '$[0]'), '') = '',
-		json_extract(categories, '$[0]') COLLATE NOCASE, label COLLATE NOCASE, id`
+		json_extract(categories, '$[0]') COLLATE NOCASE, ${PLUGIN_TITLE_SQL} COLLATE NOCASE, id`
 };
 
 /** Query parameter that picks the order of a list, one of the keys of PLUGIN_ORDERS */
 export const ORDER_PARAMETER = 'orderby';
 
-/** Order of a list when the request names none: by the printed label */
+/** Order of a list when the request names none: by the title of the cards */
 export const DEFAULT_PLUGIN_ORDER = 'label';
 
-/** Order of the plugin lists by default: by the printed label whatever the case, then by id */
+/** Order of the plugin lists by default: by the title of the cards whatever the case, then by id */
 export const PLUGIN_ORDER_BY = PLUGIN_ORDERS[DEFAULT_PLUGIN_ORDER];
 
 /**

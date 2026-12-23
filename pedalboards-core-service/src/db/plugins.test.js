@@ -29,9 +29,39 @@ const TIED_PLUGINS = [
 ];
 const TIED_IDS_IN_ORDER = ['tied-a', 'tied-b', 'tied-c'];
 const TIED_FILTERS = { label: 'tied label' };
-const NO_LABEL_PLUGIN = { id: 'no-label', name: 'No Label' };
-const NO_LABEL_FILTERS = { name: 'No Label' };
-const TEST_PLUGINS = [...TIED_PLUGINS, NO_LABEL_PLUGIN];
+
+// Plugins that their cards title by another text than a plain label: the name when the label is
+// empty or made of spaces, the generic title when both are blank. A name with a label sorts nowhere
+const NO_LABEL_PLUGIN = { id: 'untitled-1', name: 'Zebra Drive' };
+const SPACES_LABEL_PLUGIN = { id: 'untitled-2', name: 'middle Drive', label: '   ' };
+const UNNAMED_PLUGIN = { id: 'untitled-3', name: '  ', label: '' };
+const LABELLED_PLUGIN = { id: 'untitled-4', name: 'AAA Drive', label: 'Zebra Eater' };
+const SPACED_LABEL_PLUGIN = { id: 'untitled-5', name: 'Spaced Drive', label: '  Nectar' };
+const UNTITLED_PLUGINS = [
+	NO_LABEL_PLUGIN, SPACES_LABEL_PLUGIN, UNNAMED_PLUGIN, LABELLED_PLUGIN, SPACED_LABEL_PLUGIN
+];
+const UNTITLED_FILTERS = { id: 'untitled-' };
+// middle Drive, Nectar, Unnamed plugin, Zebra Drive, Zebra Eater
+const UNTITLED_IDS_IN_ORDER = ['untitled-2', 'untitled-5', 'untitled-3', 'untitled-1', 'untitled-4'];
+const WHOLE_LIST_PAGE_SIZE = 10;
+const TEST_PLUGINS = [...TIED_PLUGINS, ...UNTITLED_PLUGINS];
+
+/**
+ * Reads the whole list page by page, as a visitor who loads each page does.
+ *
+ * @param {string} order - Key of PLUGIN_ORDERS.
+ * @returns {Promise<Object[]>} The plugins, in the order of the pages.
+ */
+const readWholeList = async order => {
+	const readPage = page => findPluginPage({ db, page, pageSize: WHOLE_LIST_PAGE_SIZE, filters: {}, order });
+	const first = await readPage(1);
+	const pageCount = Math.ceil(first.count / WHOLE_LIST_PAGE_SIZE);
+	const others = await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => readPage(index + 2)));
+	return [first, ...others].flatMap(({ data }) => data);
+};
+
+/** Gives the title that the card of a plugin shows, in one case as COLLATE NOCASE compares it */
+const toSortedTitle = ({ label, name }) => (label.trim() || name.trim() || 'Unnamed plugin').toLowerCase();
 
 describe('buildPluginWhere', () => {
 	it('gives no clause without filters nor facets', () => {
@@ -234,21 +264,43 @@ describe('findPluginPage', () => {
 		expect(count).toBe(TIED_IDS_IN_ORDER.length);
 	});
 
-	it('puts a plugin without a label first, since its empty label comes before any other', async () => {
-		const { data: [first] } = await findPluginPage({ db, page: 1, pageSize: 1, filters: {} });
-		const { data: found } = await findPluginPage({ db, page: 1, pageSize: 1, filters: NO_LABEL_FILTERS });
+	it.each([
+		['label', UNTITLED_IDS_IN_ORDER],
+		['label-desc', UNTITLED_IDS_IN_ORDER.toReversed()],
+		// The five have neither a brand nor a category, so their titles alone sort them
+		['brand', UNTITLED_IDS_IN_ORDER],
+		['category', UNTITLED_IDS_IN_ORDER]
+	])('sorts by %s a plugin without a label at its name', async (order, expectedIds) => {
+		const { data } = await findPluginPage({ db, page: 1, pageSize: 10, filters: UNTITLED_FILTERS, order });
 
-		expect(first._id).toBe(NO_LABEL_PLUGIN.id);
-		expect(found.map(plugin => plugin.label)).toEqual(['']);
+		expect(data.map(plugin => plugin._id)).toEqual(expectedIds);
+	});
+
+	it.each(['label', 'label-desc'])('puts each plugin once at its title across the pages of the order %s', async order => {
+		const list = await readWholeList(order);
+		const titles = list.map(toSortedTitle);
+		const ascendingTitles = order === 'label' ? titles : titles.toReversed();
+		const { count } = await findPluginPage({ db, page: 1, pageSize: 1, filters: {} });
+
+		expect(ascendingTitles).toEqual(titles.toSorted());
+		expect(new Set(list.map(plugin => plugin._id)).size).toBe(count);
+		expect(list).toHaveLength(count);
+	});
+
+	it('gives the label as it is stored, without the title that sorts the plugin', async () => {
+		const { data: [plugin] } = await findPluginPage({ db, page: 1, pageSize: 1, filters: { name: NO_LABEL_PLUGIN.name } });
+
+		expect(plugin).toMatchObject({ name: NO_LABEL_PLUGIN.name, label: '' });
+		expect(plugin).not.toHaveProperty('title');
 	});
 });
 
 describe('the order of the plugin lists', () => {
-	it('reads the index of the labels instead of sorting the table', async () => {
-		const { results } = await db.prepare(`EXPLAIN QUERY PLAN SELECT * FROM plugins ${PLUGIN_ORDER_BY} LIMIT 10`).all();
+	it.each(['label', 'label-desc'])('reads the index of the titles for the order "%s" instead of sorting the table', async order => {
+		const { results } = await db.prepare(`EXPLAIN QUERY PLAN SELECT * FROM plugins ${PLUGIN_ORDERS[order]} LIMIT 10`).all();
 		const plan = results.map(step => step.detail).join('\n');
 
-		expect(plan).toContain('plugins_by_label');
+		expect(plan).toContain('plugins_by_title');
 		expect(plan).not.toContain('TEMP B-TREE');
 	});
 });

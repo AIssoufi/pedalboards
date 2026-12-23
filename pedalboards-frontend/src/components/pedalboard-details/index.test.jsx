@@ -168,11 +168,34 @@ it('hides the plugins that pair well without any', () => {
   expect(screen.queryByRole('region', { name: 'Pairs well with' })).toBeNull();
 });
 
-it('names a plugin without a label by its name in the breadcrumb, with no title', () => {
-  renderDetails({ ...AUTOFILTER, label: '   ' });
+it.each([undefined, null, '', '   '])('names a plugin with a label of %j by its name everywhere', (label) => {
+  renderDetails({ ...AUTOFILTER, label });
 
-  expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  const titles = screen.getAllByRole('heading', { level: 1 });
+  expect(titles.map(title => title.textContent)).toEqual(['C* AutoFilter']);
+  expect(titles[0].getAttribute('tabindex')).toBe('-1');
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Catalogue/Filter/C* AutoFilter');
+  expect(screen.getByRole('img', { name: 'Screenshot of C* AutoFilter' })).toBeDefined();
+});
+
+it('names the drawn pedal of a plugin without a label nor a screenshot by its name', () => {
+  const container = renderDetails({ ...AUTOFILTER, label: '   ', screenshotUrl: '' });
+
+  expect(container.querySelector('.ghost-pedal-name').textContent).toBe('C* AutoFilter');
+});
+
+it('shows the label alone when the plugin has one, never its name', () => {
+  const container = renderDetails(AUTOFILTER);
+
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AutoFilter');
+  expect(container.textContent).not.toContain('C* AutoFilter');
+});
+
+it('titles a plugin without a label nor a name generically, with a generic text for its screenshot', () => {
+  renderDetails({ ...AUTOFILTER, label: '', name: '  ' });
+
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Unnamed plugin');
+  expect(screen.getByRole('img', { name: 'Plugin screenshot' })).toBeDefined();
 });
 
 it('draws a pedal when the screenshot is missing', () => {
@@ -186,7 +209,7 @@ it('renders without props', () => {
   const container = renderDetails();
 
   expect(screen.queryByRole('img')).toBeNull();
-  expect(screen.queryByRole('heading')).toBeNull();
+  expect(screen.getAllByRole('heading').map(heading => heading.textContent)).toEqual(['Unnamed plugin']);
   expect(screen.queryByRole('slider')).toBeNull();
   expect(container.querySelector('.details-meta, .details-description, .info-boxes')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toBe('Catalogue/Unnamed plugin');

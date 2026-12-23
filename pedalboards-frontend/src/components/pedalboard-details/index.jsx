@@ -18,9 +18,8 @@ import { CATEGORIES_LABEL, REPORT_TEXT, VERSION_PREFIX } from './constants';
 // Utils
 import { buildCatalogueLink } from '../../utils/catalogue-query';
 import { toPluginCategories } from '../../utils/plugin-categories';
-import { isPluginLabelShown } from '../../utils/plugin-label';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
-import { getPluginTitle } from '../../utils/plugin-title';
+import { getPluginOwnTitle, getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
 import { splitDescription } from './utils';
 
@@ -60,9 +59,10 @@ import './style.scss';
  * @property {string | null} [licence] - Name of the licence, said unknown when missing.
  * @property {Array<ControlPort>} [controlPorts=[]] - Control ports, one control each in the panel,
  *   which is hidden without any.
- * @property {string} [label=''] - Label, shown as the title and naming the screenshot for screen
- *   readers. The title is hidden when the label is empty or made only of spaces.
- * @property {string} [name=''] - Name, which the breadcrumb shows when the label is blank.
+ * @property {string} [label=''] - Label, which titles the page, ends the breadcrumb and names the
+ *   screenshot for screen readers or the drawn pedal.
+ * @property {string} [name=''] - Name, which takes the place of a label that is empty or made only
+ *   of spaces. Without either, the title is "Unnamed plugin" and the screenshot has a generic text.
  * @property {number} [pedalboardCount=0] - Number of pedalboards using the plugin. Hidden
  *   unless it is a finite number above 0.
  * @property {string} [screenshotUrl=''] - URL of the screenshot. A pedal is drawn without one.
@@ -117,7 +117,7 @@ const PedalboardDetails = ({
         <PluginStage
           key={_id}
           screenshotUrl={screenshotUrl}
-          label={label}
+          title={getPluginOwnTitle({ label, name })}
           brand={brand}
           knobCount={Array.isArray(controlPorts) ? controlPorts.length : 0}
           imageWidth={imageWidth}
@@ -126,7 +126,7 @@ const PedalboardDetails = ({
         <div className="details-info">
           <div className="details-heading">
             {isNonBlankText(authorName) && <p className="details-author">{authorName}</p>}
-            {isPluginLabelShown(label) && <h1 tabIndex={-1}>{label}</h1>}
+            <h1 tabIndex={-1}>{title}</h1>
             {hasMeta && (
               <div className="details-meta">
                 {categoryList.length > 0 && (

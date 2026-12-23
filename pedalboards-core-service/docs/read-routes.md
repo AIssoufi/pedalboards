@@ -5,12 +5,12 @@ The routes that everyone may call, with no session. The routes of a signed-in me
 
 | Route | Answer |
 | --- | --- |
-| `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by label whatever the case of ASCII letters, then by id |
+| `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by title whatever the case of ASCII letters, then by id |
 | `GET /api/plugins?filterby[name]=gate` | The same, for the plugins whose `name` holds `gate` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
 | `GET /api/plugins?system=windows` | The same, for the plugins known to run on Windows |
 | `GET /api/plugins?id=abgate&id=mda-ambience` | The same, for these two plugins: the favourites of a visitor |
-| `GET /api/plugins?orderby=brand` | The same, sorted by brand, then by label |
+| `GET /api/plugins?orderby=brand` | The same, sorted by brand, then by title |
 | `GET /api/plugins/count?name=gate` | `{ msg, data }`, where `data` is the number of plugins whose name holds `gate` |
 | `GET /api/plugin/:id` | `{ msg, data }`, or a `404` |
 | `GET /api/facets` | `{ msg, data: { brands, categories } }`: each brand and each category, as `{ name, count }`, with its number of plugins |
@@ -41,9 +41,11 @@ The routes that everyone may call, with no session. The routes of a signed-in me
   It may repeat up to 100 times, as many as the largest page, and binds its ids as one JSON array,
   so that the query stays under the 100 bound parameters that D1 takes. An empty id is ignored.
 - `orderby` takes `label` (the default), `label-desc`, `brand` or `category` (the first category
-  of each plugin). Each compares the texts whatever the case of ASCII letters, then the labels,
+  of each plugin). Each compares the texts whatever the case of ASCII letters, then the titles,
   then the ids, so that pages never overlap; the plugins without a brand or a category come last.
   Another value, or a repeated `orderby`, answers `400`.
+- The title that sorts a plugin is the one of its card: its `label`, else its `name` when the label
+  is empty or made of spaces, else "Unnamed plugin". The answer holds both fields as they are stored.
 - `GET /api/facets` sorts each list by name whatever the case of ASCII letters, merges the names
   that only differ by that case, and leaves out the empty ones. Its counts are those of the
   facets: `count` plugins answer `brand=<name>`.

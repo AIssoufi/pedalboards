@@ -31,7 +31,6 @@ import { LOADING_STATUS_TEXT } from './constants';
 import { buildCanonicalUrl } from '../../utils/canonical-url';
 import { buildPageTitle } from '../../utils/page-title';
 import { toPluginCategories } from '../../utils/plugin-categories';
-import { isPluginLabelShown } from '../../utils/plugin-label';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
 import { getPluginTitle } from '../../utils/plugin-title';
 import { isPluginNotFound } from './utils';
@@ -44,8 +43,7 @@ import './style.scss';
 // that chunk loads, and shows the loader meanwhile in the same place as while the plugin is fetched
 const PedalboardDetails = lazy(() => import('../../components/pedalboard-details'));
 
-// Names the page whenever the label of a plugin does not: while it loads, when it fails or is
-// unknown, when there is no plugin or when the plugin has no label
+// Names the page whenever no plugin does: while it loads, when it fails or when there is none
 const PAGE_NAME = 'Plugin';
 
 // Titles the page for screen readers in those cases
@@ -83,8 +81,9 @@ const EMPTY_CONTENT = (
  * Page of one plugin, the one of the `id` parameter of its route: shows the loader while the
  * plugin is fetched, then its details, an empty state when the answer holds no plugin, the
  * missing page when the API knows no plugin of that id, where retrying cannot help, or an error
- * message when the request or the chunk of the details fails otherwise. The label of the plugin
- * titles the page; a visually hidden "Plugin" title replaces it in every other case. A visually
+ * message when the request or the chunk of the details fails otherwise. The plugin titles the page
+ * once loaded, by its label or else its name; a visually hidden "Plugin" title replaces it in every
+ * other case. A visually
  * hidden status region, kept in the page whatever it shows, reads the waiting while the plugin is
  * fetched and nothing otherwise, so the loaders are no status of their own. The details keep the
  * plugin among the favourites and in the compare selection of the store, and show the plugins of
@@ -102,9 +101,6 @@ const PedalboardDetailsPage = () => {
   const hasFailed = hasAnswer && fetched.hasFailed === true;
   const isNotFound = hasFailed && fetched.isNotFound === true;
   const hasContent = isFetching || Boolean(plugin);
-  // The details render the label as the title of the page once the plugin is loaded: no plugin
-  // is known while it is fetched
-  const isLabelShown = isPluginLabelShown(plugin?.label);
   const dispatch = useDispatch();
   const favouriteIds = useSelector(selectFavouriteIds);
   const comparedIds = useSelector(selectComparedIds);
@@ -144,7 +140,8 @@ const PedalboardDetailsPage = () => {
       return (
         <ErrorBoundary fallback={LOAD_ERROR_CONTENT}>
           <Suspense fallback={LOADING_CONTENT}>
-            {!isLabelShown && PAGE_TITLE}
+            {/* The details render the title of the plugin themselves once it is loaded */}
+            {!plugin && PAGE_TITLE}
             <PedalboardDetails
               isLoading={isFetching}
               {...plugin}
@@ -171,7 +168,7 @@ const PedalboardDetailsPage = () => {
       {/* The missing page titles the tab and the page itself */}
       {isNotFound ? <NotFound /> : (
         <div className="pedalboard-details-wrapper">
-          <title>{buildPageTitle(isLabelShown ? plugin.label : PAGE_NAME)}</title>
+          <title>{buildPageTitle(plugin ? getPluginTitle(plugin) : PAGE_NAME)}</title>
           <link rel="canonical" href={buildCanonicalUrl(buildPluginPathname(pluginId))} />
           <div className="details-container">
             {renderContent()}
