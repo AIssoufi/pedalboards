@@ -1,4 +1,5 @@
 // Constants
+import { SYSTEM_NAMES } from '../../constants/plugin-facts';
 import { PLUGINS_PATHNAME } from '../../constants/routes';
 import { FIRST_PAGE } from '../page/constants';
 import {
@@ -20,7 +21,8 @@ import {
   PLUGIN_ORDERS,
   SEARCH_FIELD_PARAM,
   SEARCH_FIELDS,
-  SEARCH_TEXT_PARAM
+  SEARCH_TEXT_PARAM,
+  SYSTEM_PARAM
 } from './constants';
 
 // Utils
@@ -43,6 +45,8 @@ import { isNonBlankText } from '../text';
  *
  * @typedef {Object} CatalogueQuery
  * @property {CatalogueSearch | null} search - Text searched, if any.
+ * @property {string | null} system - System picked among the chips, a key of SYSTEM_NAMES, if any:
+ *   the plugins known to run on it match.
  * @property {string | null} category - Category picked among the chips, if any.
  * @property {Array<string>} brands - Brands ticked, a plugin of any of them matching.
  * @property {boolean} favouritesOnly - Whether the catalogue lists the favourites only.
@@ -55,6 +59,7 @@ import { isNonBlankText } from '../text';
 /** Query of the catalogue without a search, a filter or a sort, on its first page. */
 const EMPTY_QUERY = Object.freeze({
   search: null,
+  system: null,
   category: null,
   brands: Object.freeze([]),
   favouritesOnly: false,
@@ -76,6 +81,17 @@ const ORDER_LIST = Object.values(PLUGIN_ORDERS);
  * isFacetValue('  '); // false
  */
 const isFacetValue = value => isNonBlankText(value) && value.length <= MAX_FACET_VALUE_LENGTH;
+
+/**
+ * Tells whether a value is a system that the catalogue filters on, as the URL and the API name it.
+ *
+ * @param {unknown} value - Value read from the URL.
+ * @returns {boolean} True for a key of SYSTEM_NAMES.
+ * @example
+ * isSystem('windows'); // true
+ * isSystem('beos'); // false
+ */
+const isSystem = value => SYSTEM_NAMES.has(value);
 
 /**
  * Tells whether two brands or categories are the same, whatever the case, as the API compares
@@ -167,14 +183,14 @@ const parsePage = (value) => {
 
 /**
  * Reads what the catalogue shows from the query string of its URL, ignoring the values it cannot
- * use: a blank search, an unknown field or sort, a page that is not a page number.
+ * use: a blank search, an unknown field, system or sort, a page that is not a page number.
  *
  * @param {unknown} search - Query string, such as `?q=Gx&in=brand&category=Delay&page=2`.
  * @returns {CatalogueQuery} The query of the catalogue.
  * @example
  * parseCatalogueSearch('?brand=MDA&brand=TAP&sort=brand');
- * // { search: null, category: null, brands: ['MDA', 'TAP'], favouritesOnly: false, order: 'brand',
- * //   page: 1 }
+ * // { search: null, system: null, category: null, brands: ['MDA', 'TAP'], favouritesOnly: false,
+ * //   order: 'brand', page: 1 }
  */
 const parseCatalogueSearch = (search) => {
   const searchParams = new URLSearchParams(typeof search === 'string' ? search : '');
@@ -183,6 +199,7 @@ const parseCatalogueSearch = (search) => {
 
   return {
     search: parseSearch(searchParams),
+    system: searchParams.getAll(SYSTEM_PARAM).find(isSystem) ?? null,
     category: category ? category.trim() : null,
     brands: toBrandList(searchParams.getAll(BRAND_PARAM).map(brand => brand.trim())),
     favouritesOnly: searchParams.getAll(FAVOURITES_PARAM).includes(FAVOURITES_ONLY_VALUE),
@@ -217,7 +234,7 @@ const toWholeQuery = (query) => {
  */
 const buildCatalogueSearch = (query) => {
   const {
-    search, category, brands, favouritesOnly, order, page
+    search, system, category, brands, favouritesOnly, order, page
   } = toWholeQuery(query);
   const searchParams = new URLSearchParams();
   const catalogueSearch = createCatalogueSearch(search ?? {});
@@ -226,6 +243,7 @@ const buildCatalogueSearch = (query) => {
     searchParams.append(SEARCH_TEXT_PARAM, catalogueSearch.text);
     if (catalogueSearch.field !== DEFAULT_SEARCH_FIELD) searchParams.append(SEARCH_FIELD_PARAM, catalogueSearch.field);
   }
+  if (isSystem(system)) searchParams.append(SYSTEM_PARAM, system);
   if (isFacetValue(category)) searchParams.append(CATEGORY_PARAM, category.trim());
   toBrandList(brands).forEach(brand => searchParams.append(BRAND_PARAM, brand));
   if (favouritesOnly === true) searchParams.append(FAVOURITES_PARAM, FAVOURITES_ONLY_VALUE);
@@ -238,8 +256,8 @@ const buildCatalogueSearch = (query) => {
 
 /**
  * Gives the parameters of the API for a query, but its page: the search as `filterby[<field>]`,
- * a name search searching the label too, the filters as `category` and repeated `brand`, the
- * favourites as repeated `id` when the query lists them only, and the sort as `orderby`.
+ * a name search searching the label too, the filters as `system`, `category` and repeated `brand`,
+ * the favourites as repeated `id` when the query lists them only, and the sort as `orderby`.
  *
  * @param {Partial<CatalogueQuery>} [query] - Query of the catalogue.
  * @returns {URLSearchParams} The parameters, empty for a query without a search, a filter or a
@@ -250,7 +268,7 @@ const buildCatalogueSearch = (query) => {
  */
 const toApiParams = (query) => {
   const {
-    search, category, brands, favouritesOnly, favouriteIds, order
+    search, system, category, brands, favouritesOnly, favouriteIds, order
   } = toWholeQuery(query);
   const apiParams = new URLSearchParams();
   const catalogueSearch = createCatalogueSearch(search ?? {});
@@ -259,6 +277,7 @@ const toApiParams = (query) => {
     apiParams.append(`filterby[${API_SEARCH_FIELDS[catalogueSearch.field]}]`, catalogueSearch.text);
     if (catalogueSearch.field === SEARCH_FIELDS.NAME) apiParams.append(`filterby[${API_LABEL_FIELD}]`, catalogueSearch.text);
   }
+  if (isSystem(system)) apiParams.append(SYSTEM_PARAM, system);
   if (isFacetValue(category)) apiParams.append(CATEGORY_PARAM, category.trim());
   toBrandList(brands).forEach(brand => apiParams.append(BRAND_PARAM, brand));
   if (favouritesOnly === true) toPluginIdList(favouriteIds).forEach(id => apiParams.append(API_ID_PARAM, id));
@@ -284,14 +303,14 @@ const hasNoFavouriteToList = (query) => {
  * as results rather than as the whole library.
  *
  * @param {Partial<CatalogueQuery>} [query] - Query of the catalogue.
- * @returns {boolean} True with a search, a category, a brand or the favourites only.
+ * @returns {boolean} True with a search, a system, a category, a brand or the favourites only.
  */
 const isNarrowedQuery = (query) => {
   const {
-    search, category, brands, favouritesOnly
+    search, system, category, brands, favouritesOnly
   } = toWholeQuery(query);
   const hasSearch = createCatalogueSearch(search ?? {}) !== null;
-  const hasFacet = isFacetValue(category) || toBrandList(brands).length > 0;
+  const hasFacet = isSystem(system) || isFacetValue(category) || toBrandList(brands).length > 0;
 
   return hasSearch || hasFacet || favouritesOnly === true;
 };
@@ -351,6 +370,7 @@ export {
   isFacetValue,
   isNarrowedQuery,
   isSameFacetValue,
+  isSystem,
   isValidPage,
   parseCatalogueSearch,
   toApiParams,

@@ -7,13 +7,6 @@ export const PRICE_TERM = 'Price';
 /** Term of the licence of the plugin. */
 export const LICENCE_TERM = 'Licence';
 
-/** Name of each system that the API sends, in the order of the page. */
-export const SYSTEM_NAMES = new Map([
-  ['linux', 'Linux'],
-  ['windows', 'Windows'],
-  ['macos', 'macOS']
-]);
-
 /** Name of each plugin format that the API sends, in the order of the page. */
 export const FORMAT_NAMES = new Map([
   ['lv2', 'LV2'],

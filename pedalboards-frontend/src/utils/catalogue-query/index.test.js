@@ -12,6 +12,7 @@ import {
   isFacetValue,
   isNarrowedQuery,
   isSameFacetValue,
+  isSystem,
   isValidPage,
   parseCatalogueSearch,
   toApiParams,
@@ -29,6 +30,16 @@ describe('isFacetValue', () => {
 
   it.each(['', '   ', TOO_LONG_VALUE, undefined, null, 42, ['MDA'], {}])('refuses %j', (value) => {
     expect(isFacetValue(value)).toBe(false);
+  });
+});
+
+describe('isSystem', () => {
+  it.each(['linux', 'windows', 'macos'])('accepts %j', (value) => {
+    expect(isSystem(value)).toBe(true);
+  });
+
+  it.each(['', 'beos', 'Windows', ' linux', 'constructor', undefined, null, 42, ['linux'], {}])('refuses %j', (value) => {
+    expect(isSystem(value)).toBe(false);
   });
 });
 
@@ -88,9 +99,10 @@ describe('toBrandList', () => {
 
 describe('parseCatalogueSearch', () => {
   it('reads every part of the query', () => {
-    expect(parseCatalogueSearch('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3'))
+    expect(parseCatalogueSearch('?q=Gx&in=brand&system=windows&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3'))
       .toEqual({
         search: { field: 'brand', text: 'Gx' },
+        system: 'windows',
         category: 'Delay',
         brands: ['MDA', 'TAP'],
         favouritesOnly: true,
@@ -164,6 +176,24 @@ describe('parseCatalogueSearch', () => {
     });
   });
 
+  describe('its system', () => {
+    it.each(['linux', 'windows', 'macos'])('reads the system %j', (system) => {
+      expect(parseCatalogueSearch(`?system=${system}`)).toEqual({ ...EMPTY_QUERY, system });
+    });
+
+    it.each(['', 'beos', 'Windows', '%20linux', 'All'])('picks no system for the unknown one %j', (system) => {
+      expect(parseCatalogueSearch(`?system=${system}`)).toEqual(EMPTY_QUERY);
+    });
+
+    it('keeps the other filters beside an unknown system', () => {
+      expect(parseCatalogueSearch('?system=beos&category=Delay')).toEqual({ ...EMPTY_QUERY, category: 'Delay' });
+    });
+
+    it('reads the first known system of a repeated parameter', () => {
+      expect(parseCatalogueSearch('?system=beos&system=macos&system=linux').system).toBe('macos');
+    });
+  });
+
   describe('its sort and page', () => {
     it.each(['label', 'label-desc', 'brand', 'category'])('reads the sort %j', (order) => {
       expect(parseCatalogueSearch(`?sort=${order}`).order).toBe(order);
@@ -187,8 +217,9 @@ describe('buildCatalogueSearch', () => {
       favouritesOnly: true,
       brands: ['MDA', 'TAP'],
       category: 'Delay',
+      system: 'windows',
       search: { field: 'brand', text: 'Gx' }
-    })).toBe('?q=Gx&in=brand&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3');
+    })).toBe('?q=Gx&in=brand&system=windows&category=Delay&brand=MDA&brand=TAP&favourites=only&sort=brand&page=3');
   });
 
   it.each([
@@ -211,6 +242,8 @@ describe('buildCatalogueSearch', () => {
   });
 
   it.each([
+    ['an unknown system', { system: 'beos' }],
+    ['a system that is not a text', { system: ['linux'] }],
     ['an unknown sort', { order: 'price' }],
     ['a page that is not a page number', { page: 2.5 }],
     ['a page given as a text', { page: '2' }],
@@ -225,6 +258,7 @@ describe('buildCatalogueSearch', () => {
   it('reads back as the same query', () => {
     const query = {
       search: { field: 'category', text: 'Delay' },
+      system: 'macos',
       category: 'Reverb',
       brands: ['MDA'],
       favouritesOnly: true,
@@ -252,13 +286,19 @@ describe('toApiParams', () => {
   });
 
   it('sends the filters and the sort', () => {
-    expect(apiEntries({ category: 'Delay', brands: ['MDA', 'TAP'], order: 'category' })).toEqual([
-      ['category', 'Delay'], ['brand', 'MDA'], ['brand', 'TAP'], ['orderby', 'category']
+    expect(apiEntries({
+      system: 'linux', category: 'Delay', brands: ['MDA', 'TAP'], order: 'category'
+    })).toEqual([
+      ['system', 'linux'], ['category', 'Delay'], ['brand', 'MDA'], ['brand', 'TAP'], ['orderby', 'category']
     ]);
   });
 
   it('sends neither the default sort nor the page', () => {
     expect(apiEntries({ order: 'label', page: 4 })).toEqual([]);
+  });
+
+  it('sends no unknown system, which would match no plugin', () => {
+    expect(apiEntries({ system: 'beos' })).toEqual([]);
   });
 
   it('sends each favourite once, after the filters, when the query lists them only', () => {
@@ -301,6 +341,7 @@ describe('hasNoFavouriteToList', () => {
 describe('isNarrowedQuery', () => {
   it.each([
     ['a search', { search: { field: 'name', text: 'Gx' } }],
+    ['a system', { system: 'windows' }],
     ['a category', { category: 'Delay' }],
     ['a brand', { brands: ['MDA'] }],
     ['the favourites only', { favouritesOnly: true }]
@@ -311,7 +352,8 @@ describe('isNarrowedQuery', () => {
   it.each([
     ['no query', undefined],
     ['a sort and a page', { order: 'brand', page: 3 }],
-    ['blank values', { search: { text: ' ' }, category: '', brands: [''] }]
+    ['blank values', { search: { text: ' ' }, category: '', brands: [''] }],
+    ['an unknown system', { system: 'beos' }]
   ])('is false with %s', (_case, query) => {
     expect(isNarrowedQuery(query)).toBe(false);
   });
