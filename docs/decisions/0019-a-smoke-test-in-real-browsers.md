@@ -31,11 +31,12 @@
   fails when the page is wider than the viewport, naming the first elements that stick out, and
   on a console error, an uncaught exception or a request to another site.
 - Playwright answers every `/api/` route, on any origin, from `smoke/fixtures/plugins.json`:
-  three plugins of the seed of the core service, picked for the layout. abGate is the one the
-  search finds, GxMultiBandDelay has 24 controls and the longest label, and Nekobi has the widest
-  picture, 985 px. The pictures of these plugins are gray SVG rectangles of their real size. A
-  route without a fixture answers 501, which fails the test, so that a new call of these pages
-  gets its fixture.
+  four plugins of the seed of the core service. abGate is the one the search finds,
+  GxMultiBandDelay has 24 controls and the longest label, Nekobi has the widest picture, 985 px,
+  and WOV, added by [#453](https://github.com/AIssoufi/pedalboards/issues/453), is the one that
+  does not run on Linux, so that each system leaves a plugin out. The pictures of these plugins
+  are gray SVG rectangles of their real size. A route without a fixture answers 501, which fails
+  the test, so that a new call of these pages gets its fixture.
 - A Smoke test job of the CI installs the frontend alone and the two browsers with their system
   libraries, builds the frontend and runs the smoke test, beside the other jobs. It keeps the
   traces of the failed tests for 7 days.
@@ -73,4 +74,7 @@
   site the headers that `build/_headers` sets for its path, as Cloudflare Pages does, so a
   violation of the Content Security Policy logs a console error that fails the test. The other
   files of the site come without them: the policy of a page rules what the page loads.
-- The smoke test checks five pages at 390 px; the CMS has none.
+- The smoke test checks the catalogue, a search and the page of each fixture plugin at 390 px;
+  the CMS has none. Since [#453](https://github.com/AIssoufi/pedalboards/issues/453), it also
+  follows two journeys of a computer at 1440 px: each system picked beside the catalogue, and the
+  shared link of four pedals with the plugins to install.
