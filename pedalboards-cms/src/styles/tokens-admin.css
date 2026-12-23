@@ -12,7 +12,9 @@
   --pb-danger: #FF6B5E;           /* delete buttons and icons, invalid field border */
   --pb-danger-text: #FF8A80;      /* error messages under a field */
   --pb-danger-bg: #1F1416;
-  --pb-on-danger: #FFFFFF;        /* text of a delete button */
+  --pb-danger-hover: #FF6B5E;     /* background and border of a red button under the mouse */
+  --pb-danger-hover-filter: brightness(1.1);   /* what lights that button up in the dark theme */
+  --pb-on-danger: #1A0A08;        /* text of a red button, never white in the dark theme */
   --pb-ok: #3DD68C;               /* "Connected" API status, check of the success toast */
   --pb-ok-bg: rgba(61, 214, 140, 0.12);
   --pb-info: #7FB7FF;             /* "Changes requested" status of a proposal */
@@ -24,8 +26,10 @@
   --pb-danger: #D93A2B;
   --pb-danger-text: #B3261E;
   --pb-danger-bg: #FDECEA;
+  --pb-danger-hover: #C83528;     /* darker, so that the white text stays readable */
+  --pb-danger-hover-filter: none;
   --pb-on-danger: #FFFFFF;
-  --pb-ok: #1E8E57;
+  --pb-ok: #167345;
   --pb-ok-bg: rgba(30, 142, 87, 0.10);
   --pb-info: #2463B8;
   --pb-info-bg: rgba(36, 99, 184, 0.10);

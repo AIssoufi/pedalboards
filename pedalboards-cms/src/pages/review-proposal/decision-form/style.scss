@@ -99,7 +99,9 @@
 
     &:hover {
       color: var(--pb-on-danger);
-      background-color: var(--pb-danger);
+      background-color: var(--pb-danger-hover);
+      border-color: var(--pb-danger-hover);
+      filter: var(--pb-danger-hover-filter);
     }
   }
 
