@@ -13,7 +13,7 @@ import { COMPARE_TEXT, FAVOURITE_TEXT } from './constants';
 
 // Utils
 import { parseOfficialUrl } from '../../../utils/official-page';
-import { buildOfficialPageSentence } from './utils';
+import { buildOfficialPageText } from './utils';
 
 // Style
 import './style.scss';
@@ -24,6 +24,8 @@ import './style.scss';
  * @typedef {Object} DetailsActionsProps
  * @property {string | null} [officialUrl] - Official page of the plugin. No link without an http or
  *   https address: a sentence says that none is known.
+ * @property {string | null} [packageName] - Name of the download that holds the plugin with others,
+ *   which a second sentence says. No such sentence without a text other than spaces.
  * @property {boolean} [isOnBoard=false] - Whether the plugin is on the pedalboard: its button is
  *   then pressed and reads "On your board".
  * @property {() => void} [onBoardToggle] - Called when the board button is clicked. No button
@@ -39,17 +41,17 @@ import './style.scss';
  */
 
 /**
- * Actions of the plugin page: the link to its official page, the only one in amber, with the
- * sentence that names its site, then toggle buttons that put the plugin on the pedalboard, keep it
- * among the favourites and in the compare selection. The pressed states tell where the plugin is;
- * the names of the favourite and compare buttons stay the same, while the board button reads "On
- * your board" once pressed.
+ * Actions of the plugin page: the link to its official page, the only one in amber, with the text
+ * that names its site and the download to take there, then toggle buttons that put the plugin on the
+ * pedalboard, keep it among the favourites and in the compare selection. The pressed states tell
+ * where the plugin is; the names of the favourite and compare buttons stay the same, while the board
+ * button reads "On your board" once pressed.
  *
  * @param {DetailsActionsProps} props
  */
 const DetailsActions = ({
-  officialUrl, isOnBoard = false, onBoardToggle, isFavourite = false, onFavouriteToggle,
-  isCompared = false, onCompareToggle
+  officialUrl, packageName, isOnBoard = false, onBoardToggle, isFavourite = false,
+  onFavouriteToggle, isCompared = false, onCompareToggle
 }) => {
   const sentenceId = useId();
   const officialPage = parseOfficialUrl(officialUrl);
@@ -65,7 +67,9 @@ const DetailsActions = ({
           <ExternalLinkIcon />
         </a>
       )}
-      <p className="details-official-sentence" id={sentenceId}>{buildOfficialPageSentence(officialPage)}</p>
+      <p className="details-official-sentence" id={sentenceId}>
+        {buildOfficialPageText({ officialPage, packageName })}
+      </p>
       {hasBoardButton && (
         <BoardButton
           className="details-board"

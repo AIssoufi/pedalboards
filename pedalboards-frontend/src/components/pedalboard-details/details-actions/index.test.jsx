@@ -57,6 +57,29 @@ describe('official page', () => {
     expect(screen.queryByText(NO_OFFICIAL_PAGE_SENTENCE)).toBeNull();
   });
 
+  it('names the download after the site, in the same description of the link', () => {
+    render(<DetailsActions officialUrl="https://gitlab.com/drobilla/fomp" packageName=" Fomp " />);
+
+    expect(screen.getByRole('link', {
+      name: 'Official page', description: 'Opens gitlab.com in a new tab. In the Fomp download.'
+    })).toBeDefined();
+  });
+
+  it('names the download of a plugin without an official page', () => {
+    render(<DetailsActions packageName="CAPS" />);
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText(`${NO_OFFICIAL_PAGE_SENTENCE} In the CAPS download.`)).toBeDefined();
+  });
+
+  it.each([undefined, null, '', '   ', 42])('names its site alone for a download of %j', (packageName) => {
+    render(<DetailsActions officialUrl="https://abgate.sourceforge.io/" packageName={packageName} />);
+
+    expect(screen.getByRole('link', {
+      name: 'Official page', description: 'Opens abgate.sourceforge.io in a new tab.'
+    })).toBeDefined();
+  });
+
   it('comes first, then its sentence, then the buttons', () => {
     const { container } = render(
       <DetailsActions
