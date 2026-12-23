@@ -73,7 +73,7 @@ it('shows the description without its source line, which never stands for a miss
 
   expect(screen.getByText('A versatile selection of filters.')).toBeDefined();
   expect(screen.queryByText(/source/i)).toBeNull();
-  expect(screen.getByText('No official page is known for this plugin.')).toBeDefined();
+  expect(screen.getByText('No official page is known for this plugin. In the CAPS download.')).toBeDefined();
   expect(document.querySelector('a[href*="quitte.de"]')).toBeNull();
 });
 
@@ -93,9 +93,26 @@ it('shows the published facts between the actions and the controls, then the ide
   ]);
 });
 
+it('says under the actions which download holds the plugin', () => {
+  renderDetails(AUTOFILTER);
+
+  expect(screen.getByText('Opens quitte.de in a new tab. In the CAPS download.')).toBeDefined();
+});
+
+it.each([undefined, null, '  '])('names the site of the official page alone for a download of %j', (packageName) => {
+  renderDetails({ ...AUTOFILTER, package: packageName });
+
+  expect(screen.getByText('Opens quitte.de in a new tab.')).toBeDefined();
+});
+
 it('opens with its facts said missing while the API does not send them', () => {
   renderDetails({
-    ...AUTOFILTER, officialUrl: undefined, systems: undefined, price: undefined, licence: undefined
+    ...AUTOFILTER,
+    officialUrl: undefined,
+    systems: undefined,
+    price: undefined,
+    licence: undefined,
+    package: undefined
   });
 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AutoFilter');

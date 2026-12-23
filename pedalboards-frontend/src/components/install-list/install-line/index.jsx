@@ -10,6 +10,7 @@ import {
 } from './constants';
 
 // Utils
+import { buildDownloadText } from '../../../utils/download-text';
 import { getOfficialSite, parseOfficialUrl } from '../../../utils/official-page';
 import { toSystemRows } from '../../../utils/plugin-systems';
 import { getPluginTitle } from '../../../utils/plugin-title';
@@ -65,7 +66,7 @@ const InstallLine = ({
 
   const title = getPluginTitle(plugin);
   const brand = isNonBlankText(plugin.brand) ? plugin.brand.trim() : '';
-  const origin = isAloneOfPackage ? `In the ${packageName} download` : brand;
+  const origin = isAloneOfPackage ? buildDownloadText(packageName) : brand;
   const systemRows = toSystemRows(plugin.systems);
   const priceText = PRICE_TEXTS.get(plugin.price);
   const officialPage = parseOfficialUrl(plugin.officialUrl);

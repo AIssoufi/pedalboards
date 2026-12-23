@@ -57,6 +57,8 @@ import './style.scss';
  *   Formats offered on each system that the plugin runs on, said unknown when missing.
  * @property {'free' | 'paid' | null} [price] - Whether the plugin is free, said unknown when missing.
  * @property {string | null} [licence] - Name of the licence, said unknown when missing.
+ * @property {string | null} [package] - Name of the download that holds the plugin with others, said
+ *   after the site of its official page. Nothing is said without it.
  * @property {Array<ControlPort>} [controlPorts=[]] - Control ports, one control each in the panel,
  *   which is hidden without any.
  * @property {string} [label=''] - Label, which titles the page, ends the breadcrumb and names the
@@ -97,8 +99,9 @@ import './style.scss';
 const PedalboardDetails = ({
   _id = '', author = {}, brand = '', uri = '', pedalboardCount = 0, label = '', name = '',
   screenshotUrl = '', imageWidth, imageHeight, categories = [], controlPorts = [], version = '',
-  description = '', officialUrl, systems, price, licence, relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
-  onFavouriteToggle, isCompared = false, onCompareToggle, isLoading = false
+  description = '', officialUrl, systems, price, licence, package: packageName, relatedPlugins = [],
+  isOnBoard = false, onBoardToggle, isFavourite = false, onFavouriteToggle, isCompared = false,
+  onCompareToggle, isLoading = false
 }) => {
   if (isLoading) return <PedalboardDetailsLoading />;
 
@@ -151,6 +154,7 @@ const PedalboardDetails = ({
           )}
           <DetailsActions
             officialUrl={officialUrl}
+            packageName={packageName}
             isOnBoard={isOnBoard}
             onBoardToggle={onBoardToggle}
             isFavourite={isFavourite}
