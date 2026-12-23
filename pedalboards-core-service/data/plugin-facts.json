@@ -1,0 +1,3298 @@
+[
+  {
+    "name": "abGate",
+    "officialUrl": "https://abgate.sourceforge.io/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "LGPL-3.0-or-later",
+    "package": null,
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://abgate.sourceforge.io/",
+          "readOn": "2026-12-23",
+          "quote": "abGate: LV2 Noise Gate"
+        },
+        {
+          "url": "https://abgate.sourceforge.io/",
+          "readOn": "2026-12-23",
+          "quote": "Author: Antanas Bružas"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://github.com/antanasbruzas/abGate/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "abGate is LV2 noise gate plugin for Linux."
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://abgate.sourceforge.io/",
+          "readOn": "2026-12-23",
+          "quote": "You can download the latest release from here:"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/antanasbruzas/abGate/blob/master/gate.cpp",
+          "readOn": "2026-12-23",
+          "quote": "version 3 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://abgate.sourceforge.io/",
+          "readOn": "2026-12-23",
+          "quote": "released under the terms of the GNU Lesser General Public License v3"
+        }
+      ]
+    },
+    "unknown": {
+      "package": "Comes alone: the download of https://abgate.sourceforge.io/ holds abGate only."
+    }
+  },
+  {
+    "name": "C* AutoFilter",
+    "officialUrl": "http://quitte.de/dsp/caps.html#AutoFilter",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ],
+      "macos": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-3.0-or-later",
+    "package": "CAPS",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "http://quitte.de/dsp/caps.html#AutoFilter",
+          "readOn": "2026-12-23",
+          "quote": "AutoFilter"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "On compatible Linux systems, configure.py enables the use of SSE instructions"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ],
+        "macos": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "OSX builds are configured to contain both 32- and 64-bit code"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "The library is available here in source code, under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "licence": [
+        {
+          "url": "http://quitte.de/dsp/caps_0.9.26.tar.bz2",
+          "readOn": "2026-12-23",
+          "quote": "AutoFilter.cc: of the License, or (at your option) any later version"
+        },
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "caps_0.9.26.tar.bz2"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "C* Plate - Versatile plate reverb",
+    "officialUrl": "http://quitte.de/dsp/caps.html#Plate",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ],
+      "macos": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-3.0-or-later",
+    "package": "CAPS",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "http://quitte.de/dsp/caps.html#Plate",
+          "readOn": "2026-12-23",
+          "quote": "Versatile plate reverb"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "On compatible Linux systems, configure.py enables the use of SSE instructions"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ],
+        "macos": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "OSX builds are configured to contain both 32- and 64-bit code"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "The library is available here in source code, under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "licence": [
+        {
+          "url": "http://quitte.de/dsp/caps_0.9.26.tar.bz2",
+          "readOn": "2026-12-23",
+          "quote": "Reverb.cc: of the License, or (at your option) any later version"
+        },
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "caps_0.9.26.tar.bz2"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "C* PlateX2 - Stereo in/out Versatile plate reverb",
+    "officialUrl": "http://quitte.de/dsp/caps.html#PlateX2",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ],
+      "macos": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-3.0-or-later",
+    "package": "CAPS",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "http://quitte.de/dsp/caps.html#PlateX2",
+          "readOn": "2026-12-23",
+          "quote": "Versatile plate reverb, stereo inputs"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "On compatible Linux systems, configure.py enables the use of SSE instructions"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ],
+        "macos": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "OSX builds are configured to contain both 32- and 64-bit code"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "The library is available here in source code, under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "licence": [
+        {
+          "url": "http://quitte.de/dsp/caps_0.9.26.tar.bz2",
+          "readOn": "2026-12-23",
+          "quote": "Reverb.cc: of the License, or (at your option) any later version"
+        },
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "caps_0.9.26.tar.bz2"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "C* Spice",
+    "officialUrl": "http://quitte.de/dsp/caps.html#Spice",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ],
+      "macos": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-3.0-or-later",
+    "package": "CAPS",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "http://quitte.de/dsp/caps.html#Spice",
+          "readOn": "2026-12-23",
+          "quote": "Stereo version of Spice"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "On compatible Linux systems, configure.py enables the use of SSE instructions"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ],
+        "macos": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "OSX builds are configured to contain both 32- and 64-bit code"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "The library is available here in source code, under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "licence": [
+        {
+          "url": "http://quitte.de/dsp/caps_0.9.26.tar.bz2",
+          "readOn": "2026-12-23",
+          "quote": "Saturate.cc: of the License, or (at your option) any later version"
+        },
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "caps_0.9.26.tar.bz2"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "C* White - White noise generator",
+    "officialUrl": "http://quitte.de/dsp/caps.html#White",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ],
+      "macos": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-3.0-or-later",
+    "package": "CAPS",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "http://quitte.de/dsp/caps.html#White",
+          "readOn": "2026-12-23",
+          "quote": "Mostly white pseudonoise"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "On compatible Linux systems, configure.py enables the use of SSE instructions"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ],
+        "macos": [
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "OSX builds are configured to contain both 32- and 64-bit code"
+          },
+          {
+            "url": "http://quitte.de/dsp/caps.html",
+            "readOn": "2026-12-23",
+            "quote": "Being a LADSPA"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "The library is available here in source code, under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "licence": [
+        {
+          "url": "http://quitte.de/dsp/caps_0.9.26.tar.bz2",
+          "readOn": "2026-12-23",
+          "quote": "White.cc: of the License, or (at your option) any later version"
+        },
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "under the terms of the GNU Public License, version 3"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://quitte.de/dsp/caps.html",
+          "readOn": "2026-12-23",
+          "quote": "caps_0.9.26.tar.bz2"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "Kars",
+    "officialUrl": "https://distrho.sourceforge.io/plugins.html",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "windows": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "macos": [
+        "lv2",
+        "vst2",
+        "vst3"
+      ]
+    },
+    "price": "free",
+    "licence": "ISC",
+    "package": null,
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://distrho.sourceforge.io/plugins.html",
+          "readOn": "2026-12-23",
+          "quote": "Simple karplus-strong plucked string synth."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Kars - Linux 64bit"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Kars.lv2/Kars_dsp.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Kars-vst.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Kars.vst3/Contents/x86_64-linux/Kars.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "DPF-Plugins-v1.7/Kars"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Kars - Windows 64bit"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Kars.lv2/Kars_dsp.dll"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Kars-vst.dll"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Kars.vst3/Contents/x86_64-win/Kars.vst3"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Kars.exe"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Kars - macOS"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Kars.lv2/Kars_dsp.dylib"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Kars.vst/Contents/MacOS/Kars"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Kars.vst3/Contents/MacOS/Kars"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://distrho.sourceforge.io/plugins.html",
+          "readOn": "2026-12-23",
+          "quote": "All the plugins and Linux ports here are free"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/DISTRHO/Kars/blob/master/LICENSE",
+          "readOn": "2026-12-23",
+          "quote": "Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted"
+        }
+      ]
+    },
+    "unknown": {
+      "package": "Comes alone: the official page offers downloads of Kars only; the later release 1.7 holds it with others in DPF-Plugins (https://github.com/DISTRHO/DPF-Plugins/releases)."
+    }
+  },
+  {
+    "name": "Nekobi",
+    "officialUrl": "https://distrho.sourceforge.io/plugins.html",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "windows": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "macos": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": null,
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://distrho.sourceforge.io/plugins.html",
+          "readOn": "2026-12-23",
+          "quote": "Nekobi is a simple single-oscillator synth based on the Roland TB-303."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi - Linux 64bit"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.lv2/Nekobi_dsp.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi-vst.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.vst3/Contents/x86_64-linux/Nekobi.so"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-linux-x86_64.tar.xz",
+            "readOn": "2026-12-23",
+            "quote": "DPF-Plugins-v1.7/Nekobi"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi - Windows 64bit"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.lv2/Nekobi_dsp.dll"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi-vst.dll"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.vst3/Contents/x86_64-win/Nekobi.vst3"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-win64.zip",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.exe"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://distrho.sourceforge.io/plugins.html",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi - macOS"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.lv2/Nekobi_dsp.dylib"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.vst/Contents/MacOS/Nekobi"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.vst3/Contents/MacOS/Nekobi"
+          },
+          {
+            "url": "https://github.com/DISTRHO/DPF-Plugins/releases/download/v1.7/DPF-Plugins-v1.7-macos-universal.dmg",
+            "readOn": "2026-12-23",
+            "quote": "Nekobi.app/Contents/MacOS/Nekobi"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://distrho.sourceforge.io/plugins.html",
+          "readOn": "2026-12-23",
+          "quote": "All the plugins and Linux ports here are free"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/DISTRHO/Nekobi/blob/master/plugins/Nekobi/DistrhoPluginNekobi.cpp",
+          "readOn": "2026-12-23",
+          "quote": "either version 2 of the License, or any later version"
+        }
+      ]
+    },
+    "unknown": {
+      "package": "Comes alone: the official page offers downloads of Nekobi only; the later release 1.7 holds it with others in DPF-Plugins (https://github.com/DISTRHO/DPF-Plugins/releases)."
+    }
+  },
+  {
+    "name": "Fluid Brass",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidBrass.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidBrass.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Fluid Chromatic Percussion",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidChromPerc.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidChromPerc.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Fluid Ensemble",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidEnsemble.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidEnsemble.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Fluid Guitars",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidGuitars.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidGuitars.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Fluid Organs",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidOrgans.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidOrgans.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Fluid Pianos",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": "LGPL-2.0-or-later",
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "FluidPianos.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/FluidPianos.lv2/FluidPlug.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license \"LGPL\""
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it."
+    }
+  },
+  {
+    "name": "Auto-wah",
+    "officialUrl": "https://gitlab.com/drobilla/fomp",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "Fomp",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins by Fons Adriaensen."
+        },
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "1 auto-wah"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://packages.debian.org/sid/fomp",
+            "readOn": "2026-12-23",
+            "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/autowah_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/autowah_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "There are 17 plugins in total"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "CS Chorus 1",
+    "officialUrl": "https://gitlab.com/drobilla/fomp",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "Fomp",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins by Fons Adriaensen."
+        },
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "3 chorus"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://packages.debian.org/sid/fomp",
+            "readOn": "2026-12-23",
+            "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/cs_chorus_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/cs_chorus_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "There are 17 plugins in total"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "CS Chorus 2",
+    "officialUrl": "https://gitlab.com/drobilla/fomp",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "Fomp",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins by Fons Adriaensen."
+        },
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "3 chorus"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://packages.debian.org/sid/fomp",
+            "readOn": "2026-12-23",
+            "quote": "Fomp is an LV2 port of the MCP, VCO, FIL, and WAH plugins"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/cs_chorus_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "you can redistribute it and/or modify it"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/src/cs_chorus_lv2.cc",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://gitlab.com/drobilla/fomp/-/blob/main/README.md",
+          "readOn": "2026-12-23",
+          "quote": "There are 17 plugins in total"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "GxDelay-Stereo",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_delay.lv2/gx_delay.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"GxDelay-Stereo\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_delay.lv2/gx_delay.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_delay.lv2/gx_delay.ttl)."
+    }
+  },
+  {
+    "name": "Gxdetune",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_detune.lv2/gx_detune.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"Gxdetune\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_detune.lv2/gx_detune.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_detune.lv2/gx_detune.ttl)."
+    }
+  },
+  {
+    "name": "GxEcho-Stereo",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_echo.lv2/gx_echo.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"GxEcho-Stereo\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_echo.lv2/gx_echo.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_echo.lv2/gx_echo.ttl)."
+    }
+  },
+  {
+    "name": "GxExpander",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_expander.lv2/gx_expander.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"GxExpander\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_expander.lv2/gx_expander.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_expander.lv2/gx_expander.ttl)."
+    }
+  },
+  {
+    "name": "GxMultiBandDelay",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_mbdelay.lv2/gx_mbdelay.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"GxMultiBandDelay\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_mbdelay.lv2/gx_mbdelay.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gx_mbdelay.lv2/gx_mbdelay.ttl)."
+    }
+  },
+  {
+    "name": "GxBooster",
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        },
+        {
+          "url": "https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gxbooster.lv2/gxbooster.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:name \"GxBooster\""
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix is a virtual guitar amplifier for Linux"
+          },
+          {
+            "url": "https://guitarix.org/",
+            "readOn": "2026-12-23",
+            "quote": "guitarix comes as well as LV2 plugin suite"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "It is free as in speech and free as in beer."
+        }
+      ],
+      "package": [
+        {
+          "url": "https://guitarix.org/",
+          "readOn": "2026-12-23",
+          "quote": "guitarix comes as well as LV2 plugin suite"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Two proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gxbooster.lv2/gxbooster.cpp), its LV2 metadata says ISC (https://github.com/brummer10/guitarix/blob/master/trunk/src/LV2/gxbooster.lv2/gxbooster.ttl)."
+    }
+  },
+  {
+    "name": "Invada Stereo Phaser (stereo in)",
+    "officialUrl": "https://launchpad.net/invada-studio/lv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "Invada Studio LV2 plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://launchpad.net/invada-studio/lv2",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio lv2 series"
+        },
+        {
+          "url": "https://launchpad.net/invada-studio/lv2/1.2/+download/invada-studio-plugins-lv2_1.2.0-nopkg.tgz",
+          "readOn": "2026-12-23",
+          "quote": "Stereo Phaser - Stereo In"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://packages.debian.org/sid/invada-studio-plugins-lv2",
+            "readOn": "2026-12-23",
+            "quote": "Invada Studio Plugins - a set of LV2 audio plugins"
+          },
+          {
+            "url": "https://packages.debian.org/sid/invada-studio-plugins-lv2",
+            "readOn": "2026-12-23",
+            "quote": "Stereo Phaser (Mono, Stereo and Sum version)"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://launchpad.net/invada-studio/+download",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio LV2 plugins 1.2.0 with no debian packaging"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://launchpad.net/invada-studio/lv2/1.2/+download/invada-studio-plugins-lv2_1.2.0-nopkg.tgz",
+          "readOn": "2026-12-23",
+          "quote": "plugin/inv_phaser.c: GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://launchpad.net/invada-studio",
+          "readOn": "2026-12-23",
+          "quote": "GNU GPL v2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://launchpad.net/invada-studio/+download",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio LV2 plugins 1.2.0"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "Invada Stereo Phaser (sum L+R in)",
+    "officialUrl": "https://launchpad.net/invada-studio/lv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "Invada Studio LV2 plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://launchpad.net/invada-studio/lv2",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio lv2 series"
+        },
+        {
+          "url": "https://launchpad.net/invada-studio/lv2/1.2/+download/invada-studio-plugins-lv2_1.2.0-nopkg.tgz",
+          "readOn": "2026-12-23",
+          "quote": "Stereo Phaser - Sum L+R In"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://packages.debian.org/sid/invada-studio-plugins-lv2",
+            "readOn": "2026-12-23",
+            "quote": "Invada Studio Plugins - a set of LV2 audio plugins"
+          },
+          {
+            "url": "https://packages.debian.org/sid/invada-studio-plugins-lv2",
+            "readOn": "2026-12-23",
+            "quote": "Stereo Phaser (Mono, Stereo and Sum version)"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://launchpad.net/invada-studio/+download",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio LV2 plugins 1.2.0 with no debian packaging"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://launchpad.net/invada-studio/lv2/1.2/+download/invada-studio-plugins-lv2_1.2.0-nopkg.tgz",
+          "readOn": "2026-12-23",
+          "quote": "plugin/inv_phaser.c: GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://launchpad.net/invada-studio",
+          "readOn": "2026-12-23",
+          "quote": "GNU GPL v2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://launchpad.net/invada-studio/+download",
+          "readOn": "2026-12-23",
+          "quote": "Invada Studio LV2 plugins 1.2.0"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "MDA Ambience",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaAmbience.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaAmbience.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/Ambience.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaAmbience.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda Ambience.vst/Contents/MacOS/mda Ambience"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaAmbience.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA Detune",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2",
+        "au"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaDetune.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaDetune.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/Detune.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaDetune.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda Detune.vst/Contents/MacOS/mda Detune"
+          },
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-au-2020-12-28/mda-au-1.0.4.pkg/download",
+            "readOn": "2026-12-23",
+            "quote": "mda: Detune"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaDetune.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA ePiano",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaEPiano.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaEPiano.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/EPiano.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaEPiano.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda ePiano.vst/Contents/MacOS/mda ePiano"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaEPiano.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA Overdrive",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaOverdrive.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaOverdrive.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/Overdrive.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaOverdrive.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda Overdrive.vst/Contents/MacOS/mda Overdrive"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaOverdrive.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA RePsycho!",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2",
+        "au"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaRePsycho!.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaRePsycho!.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/RePsycho.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaRePsycho!.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda RePsycho!.vst/Contents/MacOS/mda RePsycho!"
+          },
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-au-2020-12-28/mda-au-1.0.4.pkg/download",
+            "readOn": "2026-12-23",
+            "quote": "mda: Re-Psycho!"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaRePsycho.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA RingMod",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2",
+        "au"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaRingMod.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaRingMod.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/RingMod.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaRingMod.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda RingMod.vst/Contents/MacOS/mda RingMod"
+          },
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-au-2020-12-28/mda-au-1.0.4.pkg/download",
+            "readOn": "2026-12-23",
+            "quote": "mda: Ring Mod"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaRingMod.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "MDA Vocoder",
+    "officialUrl": "https://sourceforge.net/projects/mda-vst/",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2"
+      ],
+      "windows": [
+        "vst2"
+      ],
+      "macos": [
+        "vst2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "mda VST plug-ins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "audio processing plug-ins in VST format"
+        },
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+          "readOn": "2026-12-23",
+          "quote": "mdaVocoder.dll"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-linux-32-2010-02-14.tar.gz/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaVocoder.so"
+          },
+          {
+            "url": "https://packages.debian.org/sid/amd64/mda-lv2/filelist",
+            "readOn": "2026-12-23",
+            "quote": "/usr/lib/lv2/mda.lv2/Vocoder.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src%20100214/mda-vst-bin-win-32-2010-02-14.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mdaVocoder.dll"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda_vst_ub_64bit.zip/download",
+            "readOn": "2026-12-23",
+            "quote": "mda Vocoder.vst/Contents/MacOS/mda Vocoder"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "Available for many years as closed-source freeware"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://sourceforge.net/projects/mda-vst/",
+          "readOn": "2026-12-23",
+          "quote": "mda VST plug-ins"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the LV2 plugin says GPL version 3 or later (https://gitlab.com/drobilla/mda-lv2/-/blob/main/src/mdaVocoder.cpp), its README says GPL v2+ or MIT (https://gitlab.com/drobilla/mda-lv2/-/blob/main/README.md), as the author of the VST plug-ins does for them (mda-vst/readme.license in https://sourceforge.net/projects/mda-vst/files/mda-vst/mda-vst-src-2015-06-18/mda-vst-src-2015-06-18.zip/download)."
+    }
+  },
+  {
+    "name": "HighPassFilter",
+    "officialUrl": "https://github.com/mod-audio/mod-utilities",
+    "systems": null,
+    "price": "free",
+    "licence": null,
+    "package": "mod-utilities",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/mod-audio/mod-utilities/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "Some utilities lv2 plugins developed by mod team"
+        },
+        {
+          "url": "https://github.com/mod-audio/mod-utilities/blob/master/HighPassFilter/src/HighPassFilter.cpp",
+          "readOn": "2026-12-23",
+          "quote": "http://moddevices.com/plugins/mod-devel/HighPassFilter"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://github.com/mod-audio/mod-utilities/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "Some utilities lv2 plugins developed by mod team"
+        },
+        {
+          "url": "https://github.com/mod-audio/mod-utilities/blob/master/HighPassFilter/ttl/HighPassFilter.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license <GPL>"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://github.com/mod-audio/mod-utilities/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "mod-utilities"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The README and the Makefile of https://github.com/mod-audio/mod-utilities name no system, and the repository publishes no build.",
+      "licence": "The GPL, but not which versions: the description of the plugin says only GPL (https://github.com/mod-audio/mod-utilities/blob/master/HighPassFilter/ttl/HighPassFilter.ttl), its source has no notice, and the repository holds the text of version 2 (https://github.com/mod-audio/mod-utilities/blob/master/LICENSE) without saying whether later versions apply."
+    }
+  },
+  {
+    "name": "rkr Distortion",
+    "officialUrl": "https://github.com/ssj71/rkrlv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-only",
+    "package": "rkrlv2",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/ssj71/rkrlv2/blob/master/README",
+          "readOn": "2026-12-23",
+          "quote": "This project is the rakarrack effects ported to LV2 plugins."
+        },
+        {
+          "url": "https://github.com/ssj71/rkrlv2/blob/master/lv2/ttl/dist.ttl",
+          "readOn": "2026-12-23",
+          "quote": "<http://rakarrack.sourceforge.net/effects.html#dist> a lv2:Plugin, lv2:DistortionPlugin"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://hydra.nixos.org/build/357147977",
+            "readOn": "2026-12-23",
+            "quote": "nixpkgs:unstable:rkrlv2.x86_64-linux"
+          },
+          {
+            "url": "https://hydra.nixos.org/build/357147977",
+            "readOn": "2026-12-23",
+            "quote": "Rakarrak effects ported to LV2"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://github.com/ssj71/rkrlv2/blob/master/README",
+          "readOn": "2026-12-23",
+          "quote": "To install simply download the files"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/ssj71/rkrlv2/blob/master/src/Distorsion.C",
+          "readOn": "2026-12-23",
+          "quote": "it under the terms of version 2 of the GNU General Public License"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://github.com/ssj71/rkrlv2",
+          "readOn": "2026-12-23",
+          "quote": "Rakarrack Effects Ported to LV2 Plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "SooperLooper",
+    "officialUrl": "https://github.com/mod-audio/sooperlooper-lv2-plugin",
+    "systems": null,
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": null,
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/mod-audio/sooperlooper-lv2-plugin/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "A Lv2 version of the old LADSPA SooperLooper plugin by Jesse Chappell"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://github.com/mod-audio/sooperlooper-lv2-plugin/blob/master/sooperlooper/src/sooperlooper.cpp",
+          "readOn": "2026-12-23",
+          "quote": "you can redistribute it and/or modify"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/sooperlooper-lv2-plugin/blob/master/sooperlooper/src/sooperlooper.cpp",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The README of https://github.com/mod-audio/sooperlooper-lv2-plugin names no system and it publishes no build; https://sonosaurus.com/sooperlooper/ names Linux and Mac OS X for the standalone looper of Jesse Chappell, another program.",
+      "package": "Comes alone: the repository https://github.com/mod-audio/sooperlooper-lv2-plugin holds only the mono and the stereo version of this plugin."
+    }
+  },
+  {
+    "name": "TAP Fractal Doubler",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/doubler.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/doubler.html",
+          "readOn": "2026-12-23",
+          "quote": "TAP Fractal Doubler"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/doubler/tap_doubler.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "TAP Mono Dynamics",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/dynamics.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/dynamics.html",
+          "readOn": "2026-12-23",
+          "quote": "The plugin comes in two versions: Mono (M) and Stereo (St)."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/dynamics/tap_dynamics.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "TAP Stereo Dynamics",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/dynamics.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/dynamics.html",
+          "readOn": "2026-12-23",
+          "quote": "The plugin comes in two versions: Mono (M) and Stereo (St)."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/dynamics/tap_dynamics.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "TAP Equalizer/BW",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/eq.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/eq.html",
+          "readOn": "2026-12-23",
+          "quote": "Unique ID for TAP Equalizer/BW is 2151"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/eqbw/tap_eqbw.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "TAP Pink/Fractal Noise",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/pinknoise.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/pinknoise.html",
+          "readOn": "2026-12-23",
+          "quote": "TAP Pink/Fractal Noise"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/pinknoise/tap_pinknoise.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "TAP Reflector",
+    "officialUrl": "https://tomscii.sig7.se/tap-plugins/ladspa/reflector.html",
+    "systems": {
+      "linux": [
+        "ladspa"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "TAP-plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/ladspa/reflector.html",
+          "readOn": "2026-12-23",
+          "quote": "TAP Reflector"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "It is a bunch of LADSPA plugins for digital audio processing"
+          },
+          {
+            "url": "https://tomscii.sig7.se/tap-plugins/ladspa.html",
+            "readOn": "2026-12-23",
+            "quote": "should compile and run on any recent (that is, not seriously outdated) GNU/Linux system"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "The plugins described here are available to you free of charge"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/mod-audio/tap-lv2/blob/master/reflector/tap_reflector.c",
+          "readOn": "2026-12-23",
+          "quote": "GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version"
+        },
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "TAP-plugins are released under the GNU General Public License, version 2"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://tomscii.sig7.se/tap-plugins/",
+          "readOn": "2026-12-23",
+          "quote": "tap-plugins : A set of LADSPA plugins"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "MIDI Event Filter",
+    "officialUrl": "https://x42-plugins.com/x42/x42-midifilter",
+    "systems": {
+      "linux": [
+        "lv2"
+      ],
+      "windows": [
+        "lv2"
+      ],
+      "macos": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "x42 MIDI Filter Collection",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "MIDI Event Filter Notch style message filter."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "Linux 64bit"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "Windows XP or later"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "macOS 11.0 or later"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "Donate (no licensing payment)"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/x42/midifilter.lv2/blob/master/midifilter.c",
+          "readOn": "2026-12-23",
+          "quote": "either version 2, or (at your option) any later version"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "x42 MIDI Filter Collection"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "MIDI Chromatic Transpose",
+    "officialUrl": "https://x42-plugins.com/x42/x42-midifilter",
+    "systems": {
+      "linux": [
+        "lv2"
+      ],
+      "windows": [
+        "lv2"
+      ],
+      "macos": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": "x42 MIDI Filter Collection",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "MIDI Chromatic Transpose Chromatic transpose of midi notes and key-pressure."
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "Linux 64bit"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "Windows XP or later"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "macOS 11.0 or later"
+          },
+          {
+            "url": "https://x42-plugins.com/x42/x42-midifilter",
+            "readOn": "2026-12-23",
+            "quote": "A collection of 32+ MIDI data filters in LV2 plugin format."
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "Donate (no licensing payment)"
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/x42/midifilter.lv2/blob/master/midifilter.c",
+          "readOn": "2026-12-23",
+          "quote": "either version 2, or (at your option) any later version"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://x42-plugins.com/x42/x42-midifilter",
+          "readOn": "2026-12-23",
+          "quote": "x42 MIDI Filter Collection"
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "Red Zeppelin 5",
+    "officialUrl": "https://codeberg.org/falkTX/FluidPlug",
+    "systems": null,
+    "price": "free",
+    "licence": null,
+    "package": "FluidPlug",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "Red_Zeppelin_5.lv2"
+        },
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ],
+      "price": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c",
+          "readOn": "2026-12-23",
+          "quote": "This library is free software; you can redistribute it and/or modify it"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://codeberg.org/falkTX/FluidPlug",
+          "readOn": "2026-12-23",
+          "quote": "SoundFonts as LV2 plugins via FluidSynth"
+        }
+      ]
+    },
+    "unknown": {
+      "systems": "The page and the README of https://codeberg.org/falkTX/FluidPlug name no system, its Makefile.mk has switches for Linux, macOS, Windows and Haiku without saying that the plugins support them, no build is published, and no Linux distribution read (Debian, KXStudio) packages it.",
+      "licence": "Two licences for two parts: the code is under LGPL-2.0-or-later (https://codeberg.org/falkTX/FluidPlug/src/branch/master/source/FluidPlug.c), the drum samples under CC-BY-SA 3.0 (https://codeberg.org/falkTX/FluidPlug/src/branch/master/Red_Zeppelin_5.lv2/License.pdf)."
+    }
+  },
+  {
+    "name": "GxUVox720k",
+    "officialUrl": "https://github.com/brummer10/GxUVox720k.lv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ],
+      "windows": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "GxPlugins.lv2",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/brummer10/GxUVox720k.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxUVox720k.lv2"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "gxplugins_1.0_amd64.deb"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_amd64.deb",
+            "readOn": "2026-12-23",
+            "quote": "usr/lib/lv2/gx_uvox.lv2/gx_uvox.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "Prebuilt Windows binaries can be downloaded here"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_win64.7z",
+            "readOn": "2026-12-23",
+            "quote": "lv2/gx_uvox.lv2/gx_uvox.dll"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "or download a prebuild Debian package here"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxUvox720k"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/GxUVox720k.lv2/blob/master/plugin/gx_uvox.cpp), its LV2 metadata says ISC (https://github.com/brummer10/GxUVox720k.lv2/blob/master/plugin/gx_uvox.ttl)."
+    }
+  },
+  {
+    "name": "GxGuvnor",
+    "officialUrl": "https://github.com/brummer10/GxGuvnor.lv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ],
+      "windows": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "GxPlugins.lv2",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/brummer10/GxGuvnor.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxGuvnor.lv2"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "gxplugins_1.0_amd64.deb"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_amd64.deb",
+            "readOn": "2026-12-23",
+            "quote": "usr/lib/lv2/gx_guvnor.lv2/gx_guvnor.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "Prebuilt Windows binaries can be downloaded here"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_win64.7z",
+            "readOn": "2026-12-23",
+            "quote": "lv2/gx_guvnor.lv2/gx_guvnor.dll"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "or download a prebuild Debian package here"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxGuvnor.lv2"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/GxGuvnor.lv2/blob/master/plugin/gx_guvnor.cpp), its LV2 metadata says ISC (https://github.com/brummer10/GxGuvnor.lv2/blob/master/plugin/gx_guvnor.ttl)."
+    }
+  },
+  {
+    "name": "GxVBassPreAmp",
+    "officialUrl": "https://github.com/brummer10/GxVBassPreAmp.lv2",
+    "systems": {
+      "linux": [
+        "lv2"
+      ],
+      "windows": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "GxPlugins.lv2",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/brummer10/GxVBassPreAmp.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxVBassPreAmp.lv2"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "gxplugins_1.0_amd64.deb"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_amd64.deb",
+            "readOn": "2026-12-23",
+            "quote": "usr/lib/lv2/gx_voxbass.lv2/gx_voxbass.so"
+          }
+        ],
+        "windows": [
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+            "readOn": "2026-12-23",
+            "quote": "Prebuilt Windows binaries can be downloaded here"
+          },
+          {
+            "url": "https://github.com/brummer10/GxPlugins.lv2/releases/download/v1.0/gxplugins_1.0_win64.7z",
+            "readOn": "2026-12-23",
+            "quote": "lv2/gx_voxbass.lv2/gx_voxbass.dll"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "or download a prebuild Debian package here"
+        }
+      ],
+      "package": [
+        {
+          "url": "https://github.com/brummer10/GxPlugins.lv2/blob/master/README.md",
+          "readOn": "2026-12-23",
+          "quote": "GxVBassPreAmp.lv2"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Proofs disagree: the source of the plugin says GPL version 2 or later (https://github.com/brummer10/GxVBassPreAmp.lv2/blob/master/plugin/gx_voxbass.cpp), its LV2 metadata says ISC (https://github.com/brummer10/GxVBassPreAmp.lv2/blob/master/plugin/gx_voxbass.ttl)."
+    }
+  },
+  {
+    "name": "the infamous mindi",
+    "officialUrl": "https://github.com/ssj71/infamousPlugins",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-only",
+    "package": "Infamous Plugins",
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://github.com/ssj71/infamousPlugins/blob/master/README",
+          "readOn": "2026-12-23",
+          "quote": "12. mindi"
+        }
+      ],
+      "systems": {
+        "linux": [
+          {
+            "url": "https://github.com/ssj71/infamousPlugins/blob/master/README",
+            "readOn": "2026-12-23",
+            "quote": "These are audio plugins in the LV2 format, developed for linux."
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "http://ssj71.github.io/infamousPlugins/",
+          "readOn": "2026-12-23",
+          "quote": "Infamous Plugins is a collection of open-source LV2 plugins."
+        }
+      ],
+      "licence": [
+        {
+          "url": "https://github.com/ssj71/infamousPlugins/blob/master/src/mindi/mindi.ttl",
+          "readOn": "2026-12-23",
+          "quote": "doap:license <http://opensource.org/licenses/GPL-2.0>"
+        },
+        {
+          "url": "https://github.com/ssj71/infamousPlugins/blob/master/COPYING",
+          "readOn": "2026-12-23",
+          "quote": "GNU GENERAL PUBLIC LICENSE Version 2, June 1991"
+        }
+      ],
+      "package": [
+        {
+          "url": "http://ssj71.github.io/infamousPlugins/",
+          "readOn": "2026-12-23",
+          "quote": "Infamous Plugins is a collection of open-source LV2 plugins."
+        }
+      ]
+    },
+    "unknown": {}
+  },
+  {
+    "name": "PH-1 Phaser[mono]",
+    "officialUrl": null,
+    "systems": null,
+    "price": null,
+    "licence": null,
+    "package": null,
+    "proofs": {},
+    "unknown": {
+      "officialUrl": "https://www.overtonedsp.co.uk/ is the site of the author but names no PH-1, and the address of the plugin, http://overtonedsp.co.uk/lv2/ph1.lv2, answers \"404 Error\".",
+      "systems": "https://www.overtonedsp.co.uk/ names Windows, macOS and Linux for its range, without naming PH-1.",
+      "price": "https://www.overtonedsp.co.uk/ says that its plug-ins \"are no longer available for sale\", without naming PH-1 or a price.",
+      "licence": "https://www.overtonedsp.co.uk/ gives no licence, and no source or LV2 metadata of PH-1 was found.",
+      "package": "https://www.overtonedsp.co.uk/ offers no download any more."
+    }
+  },
+  {
+    "name": "WOV",
+    "officialUrl": "https://k-devices.com/products/wov/",
+    "systems": {
+      "windows": [
+        "vst2",
+        "vst3"
+      ],
+      "macos": [
+        "vst2",
+        "vst3",
+        "au"
+      ]
+    },
+    "price": "paid",
+    "licence": null,
+    "package": null,
+    "proofs": {
+      "officialUrl": [
+        {
+          "url": "https://k-devices.com/products/wov/",
+          "readOn": "2026-12-23",
+          "quote": "WOV is an effect for making a wide range of textures out of your sounds"
+        }
+      ],
+      "systems": {
+        "windows": [
+          {
+            "url": "https://k-devices.com/products/wov/",
+            "readOn": "2026-12-23",
+            "quote": "Windows 10 and higher"
+          },
+          {
+            "url": "https://k-devices.com/products/wov/",
+            "readOn": "2026-12-23",
+            "quote": "Available as VST // VST3 // AAX // AudioUnit"
+          }
+        ],
+        "macos": [
+          {
+            "url": "https://k-devices.com/products/wov/",
+            "readOn": "2026-12-23",
+            "quote": "MacOS 10.9 and higher"
+          },
+          {
+            "url": "https://k-devices.com/products/wov/",
+            "readOn": "2026-12-23",
+            "quote": "Available as VST // VST3 // AAX // AudioUnit"
+          }
+        ]
+      },
+      "price": [
+        {
+          "url": "https://k-devices.com/products/wov/",
+          "readOn": "2026-12-23",
+          "quote": "Add to cart"
+        },
+        {
+          "url": "https://k-devices.com/products/wov/",
+          "readOn": "2026-12-23",
+          "quote": "Original price was:"
+        }
+      ]
+    },
+    "unknown": {
+      "licence": "Neither https://k-devices.com/products/wov/ nor its manual, https://k-devices.com/manuals/Phoenix_Series_Manual.pdf, names a licence.",
+      "package": "Comes alone: https://k-devices.com/products/wov/ sells WOV by itself, and also in the Phoenix Bundle."
+    }
+  }
+]
