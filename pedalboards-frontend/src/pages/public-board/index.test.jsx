@@ -28,7 +28,7 @@ import { jsonResponse } from '../../test-utils/fetch';
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 const MEMBER = {
-  id: 'member-1', email: 'sam@example.com', name: 'Sam', image: null, role: 'member'
+  id: 'member-1', email: 'sam@example.com', name: 'Sam', role: 'member'
 };
 const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
 const SIGNED_OUT = { status: ACCOUNT_STATUS.SIGNED_OUT, member: null };

@@ -19,7 +19,7 @@ import { jsonResponse } from '../../../../test-utils/fetch';
 
 const CHAIN = [{ id: 'abgate', isOn: true }];
 const MEMBER = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+  id: 'member-1', email: 'lea@example.com', name: 'Léa', role: 'member'
 };
 const SAVED_BOARD = {
   id: 'board-1', name: 'Rig', pedals: CHAIN, description: '', isPublic: false, slug: 'k7mq2x9pa4re'

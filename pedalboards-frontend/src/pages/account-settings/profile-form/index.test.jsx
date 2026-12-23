@@ -13,7 +13,7 @@ import { MemberService } from '../../../services';
 import { RequestError } from '../../../helpers/request.helper';
 
 const PROFILE = {
-  id: 'u1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'member'
+  id: 'u1', email: 'lea@example.com', name: 'Léa Martin', role: 'member'
 };
 
 afterEach(() => {

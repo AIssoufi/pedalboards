@@ -27,7 +27,7 @@ vi.mock('../../utils/provider-redirect', async importOriginal => ({
 }));
 
 const PROFILE = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'member'
+  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', role: 'member'
 };
 const SIGNED_IN = {
   status: ACCOUNT_STATUS.SIGNED_IN, member: { name: 'Léa Martin', email: 'lea@example.com', role: 'member' }

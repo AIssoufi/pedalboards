@@ -14,7 +14,7 @@ import { MESSAGES } from '../../constants';
 import { RequestError } from '../../../../../helpers/request.helper';
 
 const PROFILE = {
-  id: 'u1', email: 'lea@example.com', name: 'Léa M.', image: null, role: 'member'
+  id: 'u1', email: 'lea@example.com', name: 'Léa M.', role: 'member'
 };
 
 afterEach(() => {

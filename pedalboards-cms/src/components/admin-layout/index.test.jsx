@@ -27,7 +27,7 @@ const ROUTES = [{
 }];
 
 const OWNER = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'owner'
+  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', role: 'owner'
 };
 
 // Renders the frame on the list of the plugins, once the API answered

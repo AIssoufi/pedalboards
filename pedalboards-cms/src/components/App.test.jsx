@@ -13,7 +13,7 @@ const PLUGIN_PAGE = { data: [GATE], count: 1, currentPage: 1, numberPages: 1 };
 
 // The owner, signed in on the site
 const OWNER = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', image: null, role: 'owner'
+  id: 'member-1', email: 'lea@example.com', name: 'Léa Martin', role: 'owner'
 };
 
 // Renders the admin at an address, as a visit to it would

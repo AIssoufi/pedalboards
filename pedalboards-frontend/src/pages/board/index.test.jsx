@@ -44,7 +44,7 @@ const BOARD = {
 };
 
 const MEMBER = {
-  id: 'member-1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+  id: 'member-1', email: 'lea@example.com', name: 'Léa', role: 'member'
 };
 const SIGNED_IN = { status: ACCOUNT_STATUS.SIGNED_IN, member: MEMBER };
 

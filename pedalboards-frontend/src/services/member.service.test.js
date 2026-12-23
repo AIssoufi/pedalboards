@@ -133,7 +133,7 @@ describe('the favourites of the member', () => {
 
 describe('the account of the member', () => {
   const PROFILE = {
-    id: 'u1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+    id: 'u1', email: 'lea@example.com', name: 'Léa', role: 'member'
   };
 
   it('reads the profile', async () => {
