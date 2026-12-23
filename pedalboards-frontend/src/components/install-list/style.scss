@@ -1,0 +1,30 @@
+// Room kept above the section when a link leads to it
+$section-scroll-margin: 24px;
+
+// A container, whose width its lines read: the list stands in a side column as in a wide panel
+.install-list {
+  container-type: inline-size;
+  container-name: install-list;
+  min-width: 0;
+  scroll-margin-top: $section-scroll-margin;
+}
+
+.install-list-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.install-list-text {
+  margin: 10px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.install-list-lines {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}

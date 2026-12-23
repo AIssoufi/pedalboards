@@ -19,6 +19,8 @@ import BoardPage from '.';
 // Constants
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
+import { ERROR_TEXT, INSTALL_LIST_TITLE, LOADING_TEXT as INSTALL_LOADING_TEXT } from '../../components/install-list/constants';
+import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
 import { CHAIN_LABEL, PEDALS_LABEL } from '../../components/signal-chain/constants';
 import { NAME_LABEL } from './board-head/constants';
 import {
@@ -99,6 +101,10 @@ describe('BoardPage', () => {
     const list = within(getChain()).queryByRole('list', { name: PEDALS_LABEL });
     return list ? [...list.querySelectorAll('.chain-slot-title')].map(title => title.textContent) : [];
   };
+  const queryInstallList = () => screen.queryByRole('region', { name: INSTALL_LIST_TITLE });
+  const queryInstallLink = () => screen.queryByRole('link', { name: INSTALL_LIST_TITLE });
+  const getInstallNames = () => [...queryInstallList().querySelectorAll('.install-line-name')]
+    .map(name => name.textContent);
   const storedBoard = () => JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY));
   const getSummary = () => document.querySelector('.board-head-summary').textContent;
 
@@ -382,6 +388,88 @@ describe('BoardPage', () => {
 
       expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
     });
+
+    describe('what to install', () => {
+      it('lists the plugins of the chain in its order, bypassed ones included, after the rack', async () => {
+        await renderPage();
+
+        expect(getInstallNames()).toEqual(['abGate', 'AutoFilter', 'Distortion']);
+        const rack = screen.getByRole('region', { name: 'Add from the rack' });
+        expect(rack.compareDocumentPosition(queryInstallList()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(queryInstallLink().getAttribute('href')).toBe(`#${queryInstallList().id}`);
+      });
+
+      it('follows the chain when a pedal moves, goes and comes', async () => {
+        await renderPage();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Move abGate later' }));
+        expect(getInstallNames()).toEqual(['AutoFilter', 'abGate', 'Distortion']);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove AutoFilter' }));
+        expect(getInstallNames()).toEqual(['abGate', 'Distortion']);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Add AutoFilter to the chain' }));
+        await flushAnswers();
+        expect(getInstallNames()).toEqual(['abGate', 'Distortion', 'AutoFilter']);
+      });
+
+      it('keeps the lines already there while a new pedal loads', async () => {
+        await renderPage({ board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] } });
+        let answer;
+        PedalboardService.findPluginsByIds.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Add Distortion to the chain' }));
+        await flushAnswers();
+
+        expect(getInstallNames()).toEqual(['abGate']);
+        expect(within(queryInstallList()).getAllByRole('list')[0].getAttribute('aria-busy')).toBe('true');
+        expect(queryInstallLink()).not.toBeNull();
+
+        await act(async () => answer({ data: [DISTORTION] }));
+
+        expect(getInstallNames()).toEqual(['abGate', 'Distortion']);
+        expect(within(queryInstallList()).getAllByRole('list')[0].getAttribute('aria-busy')).toBe('false');
+      });
+
+      it('says which pedal is not in the catalogue, at its place', async () => {
+        await renderPage({
+          board: { name: 'Rig', pedals: [{ id: 'gone', isOn: true }, { id: 'abgate', isOn: true }] }
+        });
+
+        expect(getInstallNames()).toEqual([MISSING_TITLE, 'abGate']);
+      });
+
+      it('lists a pedal that is not in the catalogue when the chain has no other', async () => {
+        await renderPage({ board: { name: 'Rig', pedals: [{ id: 'gone', isOn: true }] } });
+
+        expect(getInstallNames()).toEqual([MISSING_TITLE]);
+        expect(queryInstallLink()).not.toBeNull();
+      });
+
+      it('shows neither the list nor its link for an empty chain', async () => {
+        await renderPage({ board: null });
+
+        expect(queryInstallList()).toBeNull();
+        expect(queryInstallLink()).toBeNull();
+      });
+
+      it('announces the list while the pedals load, without its link', async () => {
+        PedalboardService.findPluginsByIds.mockReturnValue(new Promise(() => {}));
+        await renderPage();
+
+        expect(within(queryInstallList()).getByText(INSTALL_LOADING_TEXT)).toBeDefined();
+        expect(queryInstallLink()).toBeNull();
+      });
+
+      it('shows no list after a failure, without its link', async () => {
+        PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
+        await renderPage();
+
+        expect(within(queryInstallList()).getByText(ERROR_TEXT)).toBeDefined();
+        expect(within(queryInstallList()).queryByRole('list')).toBeNull();
+        expect(queryInstallLink()).toBeNull();
+      });
+    });
   });
 
   describe('shared link', () => {
@@ -458,6 +546,21 @@ describe('BoardPage', () => {
       await renderPage({ url: '/board?chain=abgate,abgate~off,c-autofilter' });
 
       expect(getSlotTitles()).toEqual(['abGate', 'AutoFilter']);
+    });
+
+    it('lists what to install after the selected pedal, without a link to it', async () => {
+      await renderPage({ url: SHARED_URL });
+
+      expect(getInstallNames()).toEqual(['Distortion', MISSING_TITLE, 'abGate']);
+      const panel = screen.getByRole('complementary', { name: 'Selected pedal' });
+      expect(panel.compareDocumentPosition(queryInstallList()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(queryInstallLink()).toBeNull();
+    });
+
+    it('lists nothing to install for an empty chain', async () => {
+      await renderPage({ url: '/board?chain=' });
+
+      expect(queryInstallList()).toBeNull();
     });
   });
 

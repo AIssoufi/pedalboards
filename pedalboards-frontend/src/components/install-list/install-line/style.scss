@@ -1,0 +1,166 @@
+@use '../../../styles/controls';
+
+// Width of the list from which its facts line up in columns
+$columns-min-width: 640px;
+$systems-width: 220px;
+$price-width: 104px;
+$page-width: 200px;
+$group-radius: 14px;
+$group-padding: 12px;
+$border-width: 1px;
+$icon-size: 16px;
+
+.install-line {
+  // Holds the hidden texts, which are out of the flow
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'package package'
+    'plugin price'
+    'systems systems'
+    'page page';
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  padding: 14px 0;
+  border-top: $border-width solid var(--pb-line);
+  font-size: 14px;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+
+  // The frame of the plugins that one download brings together
+  &.is-grouped {
+    padding-right: $group-padding;
+    padding-left: $group-padding;
+    border-right: $border-width solid var(--pb-line);
+    border-left: $border-width solid var(--pb-line);
+  }
+
+  &.is-group-start {
+    margin-top: 4px;
+    border-radius: $group-radius $group-radius 0 0;
+  }
+
+  &.is-group-end {
+    margin-bottom: 4px;
+    border-bottom: $border-width solid var(--pb-line);
+    border-radius: 0 0 $group-radius $group-radius;
+  }
+
+  // The bottom of the frame already parts the two lines
+  &.is-group-end + &:not(.is-grouped) {
+    border-top-color: transparent;
+  }
+
+  .system-list {
+    gap: 4px;
+  }
+
+  @container install-list (min-width: #{$columns-min-width}) {
+    grid-template-areas:
+      'package package package package'
+      'plugin systems price page';
+    grid-template-columns: minmax(0, 1fr) $systems-width $price-width $page-width;
+    align-items: start;
+    column-gap: 20px;
+
+    // The frame stands out of the list, so that its columns stay in line with the others
+    &.is-grouped {
+      margin-right: -($group-padding + $border-width);
+      margin-left: -($group-padding + $border-width);
+    }
+  }
+}
+
+.install-line-missing {
+  grid-column: 1 / -1;
+}
+
+.install-line .install-line-package {
+  grid-area: package;
+  margin-bottom: 10px;
+  color: var(--pb-text-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.install-line-plugin {
+  grid-area: plugin;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.install-line-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.install-line .install-line-origin {
+  margin-top: 2px;
+  color: var(--pb-muted);
+  font-size: 13px;
+}
+
+.install-line-systems {
+  grid-area: systems;
+  min-width: 0;
+  margin-top: 8px;
+
+  @container install-list (min-width: #{$columns-min-width}) {
+    margin-top: 0;
+  }
+}
+
+.install-line-price {
+  grid-area: price;
+}
+
+.install-line-page {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: page;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  margin-top: 10px;
+
+  @container install-list (min-width: #{$columns-min-width}) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 0;
+  }
+}
+
+.install-line-link {
+  @include controls.secondary-button;
+
+  flex: none;
+  gap: 8px;
+  padding: 0 14px;
+  font-weight: 500;
+
+  .external-link-icon {
+    width: $icon-size;
+    height: $icon-size;
+  }
+}
+
+.install-line-site {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--pb-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.install-line-unknown {
+  color: var(--pb-subtle);
+}

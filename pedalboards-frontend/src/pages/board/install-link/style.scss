@@ -1,0 +1,26 @@
+@use '../../../styles/controls';
+
+$narrow-max-width: 599px;
+
+// Wider screens show the list beside the rack, or right after it
+.install-link {
+  display: none;
+
+  @media (max-width: $narrow-max-width) {
+    @include controls.secondary-button;
+
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    font-weight: 500;
+  }
+}
+
+.install-link-arrow {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}

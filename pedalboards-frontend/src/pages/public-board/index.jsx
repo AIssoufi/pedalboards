@@ -7,6 +7,7 @@ import { useParams } from 'react-router';
 
 // Components
 import BoardToast from '../../components/board-toast';
+import InstallList from '../../components/install-list';
 import DetailsBreadcrumb from '../../components/pedalboard-details/details-breadcrumb';
 import SignalChain from '../../components/signal-chain';
 import NotFound from '../not-found';
@@ -201,6 +202,14 @@ const PublicBoard = () => {
         </SignalChain>
         <div className="public-board-panels">
           <div className="public-board-main-panel">
+            <InstallList
+              className="public-board-install"
+              ids={pedalIds}
+              plugins={plugins}
+              missingIds={missingIds}
+              isLoading={isLoading}
+              hasFailed={hasFailed}
+            />
             {hasDescription && (
               <section className="public-board-about" aria-labelledby={aboutId}>
                 <h2 id={aboutId} className="public-board-about-title">{ABOUT_TITLE}</h2>
