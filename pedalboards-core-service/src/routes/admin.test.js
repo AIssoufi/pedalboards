@@ -95,6 +95,35 @@ const FORM_FIELDS = {
 	author: '{"avatarUrl":"","name":""}'
 };
 
+// The published facts of a plugin, as the admin sends them, and as the API gives them back
+const FACT_FIELDS = {
+	officialUrl: 'https://example.com/gate',
+	systems: '{"linux":["vst3","lv2"],"macos":[]}',
+	price: 'paid',
+	licence: 'GPL-3.0-or-later',
+	package: 'Example Suite'
+};
+const FACTS = {
+	officialUrl: 'https://example.com/gate',
+	systems: { linux: ['lv2', 'vst3'], macos: [] },
+	price: 'paid',
+	licence: 'GPL-3.0-or-later',
+	package: 'Example Suite'
+};
+const NO_FACT_FIELDS = { officialUrl: '', systems: '{}', price: '', licence: '', package: '' };
+const NO_FACTS = { officialUrl: null, systems: null, price: null, licence: null, package: null };
+
+// Facts that the API refuses, each with what the form gives
+const REFUSED_FACTS = [
+	['an official page that runs a script', { officialUrl: 'javascript:alert(1)' }],
+	['an official page without its scheme', { officialUrl: 'example.com/gate' }],
+	['a system out of the list', { systems: '{"amiga":["lv2"]}' }],
+	['a format out of the list', { systems: '{"linux":["exe"]}' }],
+	['AU out of macOS', { systems: '{"windows":["au"]}' }],
+	['systems that are not JSON', { systems: 'linux' }],
+	['a price out of the list', { price: '12 EUR' }]
+];
+
 const PNG_BYTES = new Uint8Array([137, 80, 78, 71]);
 const PNG = new File([PNG_BYTES], 'gate.png', { type: 'image/png' });
 
@@ -153,6 +182,7 @@ describe('the checks', () => {
 		['GET /admin/me', { method: 'GET', path: '/admin/me' }],
 		['POST /admin/plugins', { method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, image: PNG }) }],
 		['PUT /admin/plugins/:id', { method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm({ label: 'Changed' }) }],
+		['PUT /admin/plugins/:id with facts', { method: 'PUT', path: `/admin/plugins/${FIXTURE.id}`, form: toForm(FACT_FIELDS) }],
 		['DELETE /admin/plugins/:id', { method: 'DELETE', path: `/admin/plugins/${FIXTURE.id}` }],
 		['an unknown admin route', { method: 'GET', path: '/admin/unknown' }]
 	];
@@ -307,6 +337,26 @@ describe('POST /api/admin/plugins', () => {
 		expect(await findPluginImage({ images, id: NEW_ID })).toBeNull();
 	});
 
+	it('creates a plugin with its published facts, which the read route gives', async () => {
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, ...FACT_FIELDS }) });
+
+		expect(status).toBe(201);
+		expect(body.data).toMatchObject(FACTS);
+		const response = await callServer({ port: ADMIN_SERVER_PORT, path: `/plugin/${NEW_ID}` });
+		const { data } = await response.json();
+		expect(data).toMatchObject(FACTS);
+	});
+
+	it.each([
+		['empty facts', NO_FACT_FIELDS],
+		['no fact', {}]
+	])('creates a plugin whose facts are not known from a form with %s', async (title, fields) => {
+		const { status, body } = await callApi({ method: 'POST', path: '/admin/plugins', form: toForm({ ...FORM_FIELDS, ...fields }) });
+
+		expect(status).toBe(201);
+		expect(body.data).toMatchObject(NO_FACTS);
+	});
+
 	it('answers 409 to a name that gives the id of another plugin, and keeps that plugin', async () => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 
@@ -338,7 +388,8 @@ describe('POST /api/admin/plugins', () => {
 		['a width of 0', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageWidth: '0' }],
 		['a height with decimals', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageHeight: '430.5' }],
 		['an empty width', { ...FORM_FIELDS, image: PNG, ...IMAGE_SIZE_FIELDS, imageWidth: '' }],
-		['a width alone', { ...FORM_FIELDS, image: PNG, imageWidth: '261' }]
+		['a width alone', { ...FORM_FIELDS, image: PNG, imageWidth: '261' }],
+		...REFUSED_FACTS.map(([title, fields]) => [title, { ...FORM_FIELDS, ...fields }])
 	])('answers 400 to a form with %s, and creates nothing', async (title, fields) => {
 		const definedFields = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
 		const countBefore = await countPlugins({ db, filters: {} });
@@ -381,6 +432,32 @@ describe('PUT /api/admin/plugins/:id', () => {
 			data: { ...fixturePlugin, label: 'Big Fuzz', categories: ['Distortion', 'Fuzz'], pedalboardCount: 7 }
 		});
 		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(body.data);
+	});
+
+	it('sets the published facts, then empties them, and keeps the other fields', async () => {
+		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
+		const path = `/admin/plugins/${FIXTURE.id}`;
+
+		const { status, body } = await callApi({ method: 'PUT', path, form: toForm(FACT_FIELDS) });
+
+		expect(status).toBe(200);
+		expect(body.data).toEqual({ ...fixturePlugin, ...FACTS });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(body.data);
+
+		const { status: emptiedStatus, body: emptied } = await callApi({ method: 'PUT', path, form: toForm(NO_FACT_FIELDS) });
+
+		expect(emptiedStatus).toBe(200);
+		expect(emptied.data).toEqual({ ...fixturePlugin, ...NO_FACTS });
+		expect(await findPluginById({ db, id: FIXTURE.id })).toEqual(emptied.data);
+	});
+
+	it('keeps the published facts when the form leaves them out', async () => {
+		const path = `/admin/plugins/${FIXTURE.id}`;
+		await callApi({ method: 'PUT', path, form: toForm(FACT_FIELDS) });
+
+		const { body } = await callApi({ method: 'PUT', path, form: toForm({ label: 'Big Fuzz' }) });
+
+		expect(body.data).toMatchObject({ ...FACTS, label: 'Big Fuzz' });
 	});
 
 	it('replaces the image and its address', async () => {
@@ -485,7 +562,8 @@ describe('PUT /api/admin/plugins/:id', () => {
 		['a copy that is not a WebP image', { image: PNG, imageCopy400: new File([PNG_BYTES], 'copy.webp', { type: 'image/webp' }) }],
 		['a size without an image', { label: 'Big Fuzz', ...IMAGE_SIZE_FIELDS }],
 		['a negative height', { image: PNG, ...IMAGE_SIZE_FIELDS, imageHeight: '-430' }],
-		['a height alone', { image: PNG, imageHeight: '430' }]
+		['a height alone', { image: PNG, imageHeight: '430' }],
+		...REFUSED_FACTS.map(([title, fields]) => [title, { label: 'Big Fuzz', ...fields }])
 	])('answers 400 to a form with %s, and changes nothing', async (title, fields) => {
 		const fixturePlugin = await findPluginById({ db, id: FIXTURE.id });
 

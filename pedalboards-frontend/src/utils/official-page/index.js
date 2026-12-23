@@ -1,18 +1,21 @@
 // Constants
-import { WEB_ADDRESS_PATTERN, WWW_PREFIX } from './constants';
+import { ESCAPE_MARK, WEB_ADDRESS_PATTERN, WWW_PREFIX } from './constants';
 
 /**
  * Reads the official page of a plugin as the address of a link.
  *
  * @param {unknown} officialUrl - Official page that the API sends.
  * @returns {URL | null} The address, or null when it is missing, broken, or not an http or https
- *   address, such as `javascript:alert(1)`.
+ *   address, such as `javascript:alert(1)`. A host with a space is broken in every browser.
  */
 const parseOfficialUrl = (officialUrl) => {
   if (typeof officialUrl !== 'string' || !WEB_ADDRESS_PATTERN.test(officialUrl)) return null;
 
   try {
-    return new URL(officialUrl);
+    const address = new URL(officialUrl);
+    const isHostBroken = address.hostname.includes(ESCAPE_MARK);
+
+    return isHostBroken ? null : address;
   } catch {
     return null;
   }

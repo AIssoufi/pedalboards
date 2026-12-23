@@ -7,7 +7,6 @@ import {
 	parseCategories,
 	parseControlPorts,
 	parseCount,
-	parseJsonField,
 	readPluginChanges,
 	readPluginForm,
 	readPluginImage
@@ -36,16 +35,6 @@ const FORM = {
  * @returns {File} The file.
  */
 const toFile = ({ size, type, name = 'screenshot' }) => new File([new Uint8Array(size)], name, { type });
-
-describe('parseJsonField', () => {
-	it('parses a JSON value', () => {
-		expect(parseJsonField('{"name":"MDA"}')).toEqual({ name: 'MDA' });
-	});
-
-	it.each(['{', '', 'undefined', undefined])('refuses %j', value => {
-		expect(() => parseJsonField(value)).toThrow(InvalidInputError);
-	});
-});
 
 describe('parseAuthor', () => {
 	it('gives the author object', () => {
@@ -98,6 +87,27 @@ describe('readPluginChanges', () => {
 		expect(readPluginChanges({ label: 3, brand: ['MDA'], author: null })).toEqual({});
 	});
 
+	it('reads the published facts', () => {
+		expect(readPluginChanges({
+			officialUrl: ' https://example.com/gate ',
+			systems: '{"linux":["lv2"],"windows":[]}',
+			price: 'paid',
+			licence: ' MIT ',
+			package: 'Example Suite'
+		})).toEqual({
+			officialUrl: 'https://example.com/gate',
+			systems: { linux: ['lv2'], windows: [] },
+			price: 'paid',
+			licence: 'MIT',
+			package: 'Example Suite'
+		});
+	});
+
+	it('reads an empty fact as not known, unlike one left out', () => {
+		expect(readPluginChanges({ officialUrl: '', systems: '{}', price: '', licence: ' ' }))
+			.toEqual({ officialUrl: null, systems: null, price: null, licence: null });
+	});
+
 	it.each([undefined, null, {}])('gives no change for %j', body => {
 		expect(readPluginChanges(body)).toEqual({});
 	});
@@ -109,7 +119,10 @@ describe('readPluginChanges', () => {
 	it.each([
 		['author', '{'],
 		['controlPorts', '{}'],
-		['pedalboardCount', 'many']
+		['pedalboardCount', 'many'],
+		['officialUrl', 'javascript:alert(1)'],
+		['systems', '{"haiku":[]}'],
+		['price', '10']
 	])('refuses an invalid %s', (field, value) => {
 		expect(() => readPluginChanges({ [field]: value })).toThrow(InvalidInputError);
 	});

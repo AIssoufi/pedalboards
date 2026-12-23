@@ -91,6 +91,12 @@ name that gives the id of another plugin says so, with a link to its form. While
 an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
+"Where to get it", in the form of the owner only, holds the published facts of the plugin: its
+official page, the systems it runs on with their formats, its price, its licence and the name of
+its download. Each is optional: one left empty is saved as unknown, which the site says. The
+official page must be a full `http://` or `https://` address, or the form refuses it. The form
+that a member sends for review neither shows nor sends these facts.
+
 Any other address leads to the first page of the space of the member. Saved without a new
 picture, an edited plugin keeps its own, as it keeps the fields of its author that the form does
 not show. A new picture goes with WebP copies of it, 200 and 400 pixels wide at most, that the

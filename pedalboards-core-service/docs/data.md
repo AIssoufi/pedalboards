@@ -38,4 +38,4 @@
 | `0011_record_suspension_reason.sql` | Adds `users.suspensionReason`, the reason of the owner while a member is suspended, erased on their restoration |
 | `0012_correct_wov_image_size.sql` | Gives `wov` the real size of its screenshot on a database that `0002` seeded before the fix, and leaves any other size, such as one that the owner set in the admin |
 | `0013_add_screenshot_copies.sql` | Adds `plugins.screenshotCopies`, the copies of an image that the owner uploads, as JSON, empty for every plugin until then |
-| `0014_add_plugin_facts.sql` | Adds `plugins.officialUrl`, `systems` (JSON, the formats by system), `price` (`free` or `paid`), `licence` and `package`, and sets them on the seed plugins from `data/plugin-facts.json`. `NULL` is a fact that is not known, as for each plugin that the owner added |
+| `0014_add_plugin_facts.sql` | Adds `plugins.officialUrl`, `systems` (JSON, the formats by system), `price` (`free` or `paid`), `licence` and `package`, and sets them on the seed plugins from `data/plugin-facts.json`. `NULL` is a fact that is not known, as for each plugin that the owner had added by then |

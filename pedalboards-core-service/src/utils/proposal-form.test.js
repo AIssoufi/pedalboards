@@ -83,6 +83,12 @@ describe('readProposedFields', () => {
 		expect(readProposedFields(body)).toEqual({});
 	});
 
+	it('ignores the published facts, which the owner alone sets', () => {
+		const facts = { officialUrl: 'https://example.com/', systems: '{"linux":["lv2"]}', price: 'free', licence: 'MIT', package: 'Suite' };
+
+		expect(readProposedFields({ label: 'Echo', ...facts })).toEqual({ label: 'Echo' });
+	});
+
 	it.each(['name', 'brand'])('refuses an empty %s', field => {
 		expect(() => readProposedFields({ [field]: '  ' })).toThrow(InvalidInputError);
 	});

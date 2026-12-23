@@ -144,6 +144,74 @@ describe('PluginForm', () => {
     expect(PedalboardService.createPlugin).not.toHaveBeenCalled();
   });
 
+  it('saves the facts of where to get the plugin, a changed and an emptied one', async () => {
+    renderForm({
+      props: {
+        plugin: {
+          ...AUTOFILTER, systems: { linux: ['lv2'], macos: [] }, price: 'free', licence: 'MIT'
+        }
+      }
+    });
+
+    typeInto({ name: 'Official page', value: ' https://caps.example ' });
+    typeInto({ name: 'Licence', value: '' });
+    fireEvent.click(screen.getByRole('radio', { name: 'Unknown' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Windows' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Formats for Windows' }))
+      .getByRole('checkbox', { name: 'VST3' }));
+
+    await submit();
+
+    const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
+
+    expect(Object.fromEntries(formData.entries())).toMatchObject({
+      officialUrl: 'https://caps.example',
+      systems: '{"linux":["lv2"],"windows":["vst3"],"macos":[]}',
+      price: '',
+      licence: '',
+      package: ''
+    });
+  });
+
+  it('gives the formats of an unchecked system back when it is checked again', () => {
+    renderForm({ props: { plugin: { ...AUTOFILTER, systems: { linux: ['lv2'] } } } });
+    const linux = screen.getByRole('checkbox', { name: 'Linux' });
+
+    fireEvent.click(linux);
+
+    expect(screen.queryByRole('group', { name: 'Formats for Linux' })).toBeNull();
+
+    fireEvent.click(linux);
+
+    expect(screen.getByRole('checkbox', { name: 'LV2' }).checked).toBe(true);
+  });
+
+  it('refuses an official page that is not a full address, and keeps the rest', async () => {
+    renderForm();
+    typeInto({ name: 'Licence', value: 'MIT' });
+    typeInto({ name: 'Official page', value: 'caps.example' });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    await submit();
+
+    const field = readField('Official page');
+
+    expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual([
+      '1 field needs a fix before saving.',
+      'Enter a full address that starts with https:// or http://.'
+    ]);
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe('caps.example');
+    expect(readField('Licence').value).toBe('MIT');
+    expect(PedalboardService.updatePlugin).not.toHaveBeenCalled();
+
+    typeInto({ name: 'Official page', value: 'https://caps.example' });
+
+    expect(field.getAttribute('aria-invalid')).toBe('false');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('focuses the field of the first control with a problem', async () => {
     renderForm({ path: '/plugins/new' });
     typeInto({ name: 'Name', value: 'MDA Overdrive' });

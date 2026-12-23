@@ -1,3 +1,5 @@
+import { PLUGIN_FORMATS, PLUGIN_PRICES } from '../src/constants.js';
+
 /** Plugins that seed the database */
 export const SEED_DATA_URL = new URL('../data/plugins.json', import.meta.url);
 
@@ -80,10 +82,10 @@ export const COPY_HASH_LENGTH = 8;
 export const FACT_FIELDS = ['officialUrl', 'systems', 'price', 'licence', 'package'];
 
 /** Systems that data/plugin-facts.json may name */
-export const FACT_SYSTEMS = ['linux', 'windows', 'macos'];
+export const FACT_SYSTEMS = Object.keys(PLUGIN_FORMATS);
 
 /** Formats that data/plugin-facts.json may give for a system */
-export const FACT_FORMATS = ['lv2', 'vst2', 'vst3', 'au', 'ladspa', 'standalone'];
+export const FACT_FORMATS = [...new Set(Object.values(PLUGIN_FORMATS).flat())];
 
 /** Prices that data/plugin-facts.json may give, never an amount */
-export const FACT_PRICES = ['free', 'paid'];
+export const FACT_PRICES = PLUGIN_PRICES;

@@ -1,0 +1,22 @@
+@use 'pedalboards-frontend/src/styles/controls';
+@use '../../../../../styles/choices';
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--pb-text);
+  font-size: 14px;
+  cursor: pointer;
+
+  input {
+    @include controls.drawn-checkbox;
+    @include choices.drawn-choice;
+
+    // Stands out from the inset of the box by 3:1 at least, unchecked too
+    &:not(:checked) {
+      border-color: var(--pb-subtle);
+    }
+  }
+}

@@ -81,6 +81,23 @@ describe('usePluginForm', () => {
     });
   });
 
+  it('checks the official page of a form that shows the facts only', () => {
+    const plugin = { ...GATE, officialUrl: 'abgate.example' };
+
+    expect(renderPluginForm({ plugin, hasFacts: true }).current.problemCount).toBe(1);
+    expect(renderPluginForm({ plugin }).current.problemCount).toBe(0);
+  });
+
+  it('checks the systems and their formats', () => {
+    const result = renderPluginForm({ plugin: GATE, hasFacts: true });
+
+    act(() => result.current.toggleSystem('macos'));
+    act(() => result.current.toggleFormat({ system: 'macos', format: 'au' }));
+
+    expect(result.current.values.systems.macos).toEqual({ isChecked: true, formats: ['au'] });
+    expect(result.current.isDirty).toBe(true);
+  });
+
   it('starts an empty form without params', () => {
     const result = {};
     const Probe = () => {

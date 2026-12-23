@@ -1,6 +1,7 @@
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 import { toImageSizeFields } from '../../utils/image-copies';
+import { toFactFields, toFactValues, toOfficialUrlError } from '../../utils/plugin-facts';
 
 // Constants
 import {
@@ -25,7 +26,7 @@ import {
  */
 
 /**
- * @typedef {object} PluginFormValues
+ * @typedef {object} PluginOwnValues
  * @property {string} name - Name of the plugin, which gives its id.
  * @property {string} label - Short name printed on the pedal.
  * @property {string} brand - Maker of the plugin.
@@ -40,9 +41,16 @@ import {
  */
 
 /**
+ * Values of the form, the published facts of the plugin among them.
+ *
+ * @typedef {PluginOwnValues & import('../../utils/plugin-facts').PluginFactValues} PluginFormValues
+ */
+
+/**
  * @typedef {object} PluginFormErrors
  * @property {string} name - Message of the name, empty when it is valid.
  * @property {string} brand - Message of the brand.
+ * @property {string} officialUrl - Message of the official page.
  * @property {string} picture - Message of the picture.
  * @property {string[]} controlPorts - Message of each control, in their order.
  */
@@ -147,6 +155,7 @@ export const toFormValues = ({ plugin, isNew = false } = {}) => {
     description: toText(source.description),
     authorName: toText(author.name),
     authorAvatarUrl: toText(author.avatarUrl),
+    ...toFactValues(source),
     controlPorts: toPortRows({ controlPorts: isNew ? SAMPLE_CONTROL_PORTS : source.controlPorts }),
     picture: null
   };
@@ -243,17 +252,20 @@ const toNameError = name => {
  * @param {Object} [params]
  * @param {Partial<PluginFormValues>} [params.values] - Values of the form.
  * @param {boolean} [params.isNew=false] - Whether the form creates a plugin.
+ * @param {boolean} [params.hasFacts=false] - Whether the form shows the published facts, as the
+ *   one of the owner. Without them, a wrong official page blocks nothing.
  * @returns {PluginFormErrors} The message of each field, empty for a valid one.
  */
-export const validatePluginForm = ({ values, isNew = false } = {}) => {
+export const validatePluginForm = ({ values, isNew = false, hasFacts = false } = {}) => {
   const {
-    name, brand, picture, controlPorts
+    name, brand, officialUrl, picture, controlPorts
   } = values || {};
   const ports = Array.isArray(controlPorts) ? controlPorts : [];
 
   return {
     name: toNameError(name),
     brand: toText(brand).trim() === '' ? FORM_ERRORS.brandMissing : '',
+    officialUrl: hasFacts ? toOfficialUrlError(officialUrl) : '',
     picture: toPictureError({ picture, isNew }),
     controlPorts: ports.map(toPortError)
   };
@@ -267,11 +279,11 @@ export const validatePluginForm = ({ values, isNew = false } = {}) => {
  */
 export const countProblems = errors => {
   const {
-    name, brand, picture, controlPorts
+    name, brand, officialUrl, picture, controlPorts
   } = errors || {};
   const portMessages = Array.isArray(controlPorts) ? controlPorts : [];
 
-  return [name, brand, picture, ...portMessages].filter(Boolean).length;
+  return [name, brand, officialUrl, picture, ...portMessages].filter(Boolean).length;
 };
 
 /**
@@ -313,11 +325,13 @@ const isImageCopy = copy => isNonBlankText(copy?.field) && copy.file instanceof 
  *   prepareImageUpload, sent with it.
  * @param {unknown} [params.imageSize] - Size of the chosen picture in pixels, from
  *   prepareImageUpload, sent with it as `imageWidth` and `imageHeight` (#388).
+ * @param {boolean} [params.hasFacts=false] - Whether to send the published facts too, an empty
+ *   one included. Only the owner may change them.
  * @returns {FormData} The fields, the categories joined by commas, the author and the controls
  *   as JSON, and the picture with its copies and its size when one was chosen.
  */
 export const buildPluginFormData = ({
-  values, author, imageCopies = [], imageSize
+  values, author, imageCopies = [], imageSize, hasFacts = false
 } = {}) => {
   const formValues = toFormValues({ plugin: {} });
   const {
@@ -326,7 +340,7 @@ export const buildPluginFormData = ({
   } = { ...formValues, ...values };
   const formData = new FormData();
   const textFields = {
-    name, label, brand, version, uri, description
+    name, label, brand, version, uri, description, ...(hasFacts ? toFactFields(values) : {})
   };
   const categoryList = Array.isArray(categories) ? categories : [];
   const savedCategories = addCategories({ categories: [], text: categoryList.join(',') });
@@ -446,7 +460,7 @@ export const toPortProblemField = (port = {}) => {
 
 /**
  * Gives the id of the first field with a problem, in the order of the page: the name, the brand,
- * the controls, then the picture.
+ * the official page, the controls, then the picture.
  *
  * @param {Object} [params]
  * @param {Partial<PluginFormErrors>} [params.errors] - Problems of the form.
@@ -455,7 +469,7 @@ export const toPortProblemField = (port = {}) => {
  */
 export const toFirstProblemId = ({ errors, values } = {}) => {
   const {
-    name, brand, picture, controlPorts: portErrors
+    name, brand, officialUrl, picture, controlPorts: portErrors
   } = errors || {};
   const ports = Array.isArray(values?.controlPorts) ? values.controlPorts : [];
   const portIndex = Array.isArray(portErrors) ? portErrors.findIndex(Boolean) : -1;
@@ -463,6 +477,7 @@ export const toFirstProblemId = ({ errors, values } = {}) => {
 
   if (name) return FIELD_IDS.name;
   if (brand) return FIELD_IDS.brand;
+  if (officialUrl) return FIELD_IDS.officialUrl;
   if (port) return toPortFieldId({ key: port.key, field: toPortProblemField(port) });
 
   return picture ? FIELD_IDS.picture : '';
@@ -498,6 +513,7 @@ export const toShownErrors = ({ errors, hasTried = false, picture } = {}) => {
   const allErrors = {
     name: toText(errors?.name),
     brand: toText(errors?.brand),
+    officialUrl: toText(errors?.officialUrl),
     picture: toText(errors?.picture),
     controlPorts: Array.isArray(errors?.controlPorts) ? errors.controlPorts : []
   };
@@ -506,6 +522,7 @@ export const toShownErrors = ({ errors, hasTried = false, picture } = {}) => {
   return {
     name: '',
     brand: '',
+    officialUrl: '',
     picture: picture instanceof Blob ? allErrors.picture : '',
     controlPorts: []
   };

@@ -5,7 +5,8 @@ describe('parseOfficialUrl', () => {
   it.each([
     'http://quitte.de/dsp/caps.html#AutoFilter',
     'https://k-devices.com/products/wov/',
-    'HTTPS://example.com/'
+    'HTTPS://example.com/',
+    'https://example.com/a%20page?q=100%25#a%20part'
   ])('reads the web address %j', (officialUrl) => {
     expect(parseOfficialUrl(officialUrl).href).toBe(officialUrl.replace('HTTPS', 'https'));
   });
@@ -20,6 +21,8 @@ describe('parseOfficialUrl', () => {
     'http:example.com',
     'https://',
     'http://[bad',
+    'https://my site.org/page',
+    'https://my%20site.org/',
     'example.com',
     '',
     '   ',
@@ -30,6 +33,36 @@ describe('parseOfficialUrl', () => {
     {}
   ])('takes %j as missing', (officialUrl) => {
     expect(parseOfficialUrl(officialUrl)).toBeNull();
+  });
+
+  describe('in Chromium, which escapes a broken host', () => {
+    const NativeURL = URL;
+
+    beforeEach(() => {
+      vi.stubGlobal('URL', class {
+        constructor(address) {
+          const [, host] = address.split('//');
+          const [name] = host.split('/');
+          const escapedName = name.replaceAll(' ', '%20');
+          if (escapedName === name && !name.includes('%')) return new NativeURL(address);
+
+          return { hostname: escapedName, href: address.replace(name, escapedName) };
+        }
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it.each(['https://my site.org/page', 'https://my%20site.org/'])('takes %j as missing', (officialUrl) => {
+      expect(new URL(officialUrl).hostname).toBe('my%20site.org');
+      expect(parseOfficialUrl(officialUrl)).toBeNull();
+    });
+
+    it('still reads an address whose path is escaped', () => {
+      expect(parseOfficialUrl('https://example.com/a%20page').href).toBe('https://example.com/a%20page');
+    });
   });
 });
 

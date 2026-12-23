@@ -136,11 +136,32 @@ export const PLUGIN_WRITABLE_COLUMNS = [
 	'imageHeight',
 	'author',
 	'categories',
-	'controlPorts'
+	'controlPorts',
+	'officialUrl',
+	'systems',
+	'price',
+	'licence',
+	'package'
 ];
 
 /** Columns that hold JSON text */
-export const PLUGIN_JSON_COLUMNS = ['screenshotCopies', 'author', 'categories', 'controlPorts'];
+export const PLUGIN_JSON_COLUMNS = ['screenshotCopies', 'author', 'categories', 'controlPorts', 'systems'];
+
+/**
+ * Systems that a plugin may run on, the keys of its published `systems`, each with the formats that
+ * may be offered on it: AU exists on macOS only
+ */
+export const PLUGIN_FORMATS = {
+	linux: ['lv2', 'vst2', 'vst3', 'ladspa', 'standalone'],
+	windows: ['lv2', 'vst2', 'vst3', 'ladspa', 'standalone'],
+	macos: ['lv2', 'vst2', 'vst3', 'au', 'ladspa', 'standalone']
+};
+
+/** Prices of a plugin, never an amount */
+export const PLUGIN_PRICES = ['free', 'paid'];
+
+/** Start of an address that the site may link to */
+export const WEB_ADDRESS_PATTERN = /^https?:\/\//i;
 
 /** Prefix of the keys of the plugin images in the R2 bucket */
 export const PLUGIN_IMAGE_KEY_PREFIX = 'plugins/';

@@ -2,30 +2,9 @@
 // through the stricter readers of proposal-form.js.
 import { MAX_PLUGIN_IMAGE_BYTES, PLUGIN_IMAGE_TYPES, POSITIVE_INTEGER_PATTERN } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
+import { isPlainObject, parseJsonField } from './json-field.js';
+import { parseOfficialUrl, parseOptionalText, parsePrice, parseSystems } from './plugin-facts.js';
 import { toPluginId } from './plugin-id.js';
-
-/**
- * Parses a JSON field of a form.
- *
- * @param {string} value - Value of the field.
- * @returns {unknown} The parsed value.
- * @throws {InvalidInputError} When the field is not valid JSON.
- */
-export const parseJsonField = value => {
-	try {
-		return JSON.parse(value);
-	} catch {
-		throw new InvalidInputError('Invalid JSON field');
-	}
-};
-
-/**
- * Tells whether a value is an object with fields, neither null nor an array.
- *
- * @param {unknown} value - Parsed JSON value.
- * @returns {boolean} True for an object such as `{ "name": "MDA" }`.
- */
-const isPlainObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * Parses the author field: a JSON object, such as `{ "name": "MDA" }`.
@@ -103,11 +82,17 @@ const FIELD_PARSERS = {
 	pedalboardCount: parseCount,
 	categories: parseCategories,
 	author: parseAuthor,
-	controlPorts: parseControlPorts
+	controlPorts: parseControlPorts,
+	officialUrl: parseOfficialUrl,
+	systems: parseSystems,
+	price: parsePrice,
+	licence: parseOptionalText,
+	package: parseOptionalText
 };
 
 /**
- * Reads the fields that a form gives, for an update: the fields it leaves out keep their value.
+ * Reads the fields that a form gives, for an update: the fields it leaves out keep their value, and
+ * a published fact given empty becomes null, not known.
  *
  * @param {Record<string, unknown>} body - Text fields of the form.
  * @returns {Record<string, unknown>} The parsed value of each saved field that the form gives.

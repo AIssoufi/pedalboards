@@ -117,6 +117,16 @@ describe('toFormValues', () => {
       .toEqual(['Mode', 'Frequency']);
   });
 
+  it('gives the published facts of the plugin, empty for the ones that it lacks', () => {
+    const plugin = { ...AUTOFILTER, licence: 'MIT', systems: { linux: ['lv2'] } };
+
+    expect(toFormValues({ plugin })).toMatchObject({
+      officialUrl: '',
+      licence: 'MIT',
+      systems: { linux: { isChecked: true, formats: ['lv2'] }, windows: { isChecked: false } }
+    });
+  });
+
   it('starts a new plugin with empty fields and the two sample controls', () => {
     const values = toFormValues({ isNew: true });
 
@@ -248,8 +258,16 @@ describe('validatePluginForm', () => {
 
   it('finds no problem in a valid form', () => {
     expect(validatePluginForm({ values: validValues, isNew: true })).toEqual({
-      name: '', brand: '', picture: '', controlPorts: ['', '']
+      name: '', brand: '', officialUrl: '', picture: '', controlPorts: ['', '']
     });
+  });
+
+  it('refuses a wrong official page only in the form that shows the facts', () => {
+    const values = { ...validValues, officialUrl: 'mda.example' };
+
+    expect(validatePluginForm({ values, hasFacts: true }).officialUrl)
+      .toBe('Enter a full address that starts with https:// or http://.');
+    expect(validatePluginForm({ values }).officialUrl).toBe('');
   });
 
   it.each(['', '  '])('asks for a name for %p', name => {
@@ -285,6 +303,7 @@ describe('validatePluginForm', () => {
     expect(validatePluginForm()).toEqual({
       name: 'The name is required: it gives the id of the plugin.',
       brand: 'The brand is required.',
+      officialUrl: '',
       picture: '',
       controlPorts: []
     });
@@ -294,8 +313,12 @@ describe('validatePluginForm', () => {
 describe('countProblems', () => {
   it('counts the fields and the controls with a message', () => {
     expect(countProblems({
-      name: '', brand: 'The brand is required.', picture: 'Add it.', controlPorts: ['', 'Name it.']
-    })).toBe(3);
+      name: '',
+      brand: 'The brand is required.',
+      officialUrl: 'Enter a full address.',
+      picture: 'Add it.',
+      controlPorts: ['', 'Name it.']
+    })).toBe(4);
   });
 
   it.each([undefined, null, {}, { controlPorts: 'none' }])('counts no problem for %p', errors => {
@@ -434,6 +457,21 @@ describe('buildPluginFormData', () => {
     expect(formData.has('image')).toBe(false);
   });
 
+  it('sends each published fact for the owner, an empty one too', () => {
+    const plugin = { ...AUTOFILTER, licence: ' MIT ', systems: { linux: ['lv2'], macos: [] } };
+    const values = toFormValues({ plugin });
+
+    expect(Object.fromEntries(buildPluginFormData({ values, hasFacts: true }).entries()))
+      .toMatchObject({
+        name: 'AutoFilter',
+        officialUrl: '',
+        systems: '{"linux":["lv2"],"macos":[]}',
+        price: '',
+        licence: 'MIT',
+        package: ''
+      });
+  });
+
   it('sends empty fields and lists without parameters', () => {
     const fields = Object.fromEntries(buildPluginFormData().entries());
 
@@ -559,13 +597,15 @@ describe('toFirstProblemId', () => {
     }
   ];
   const noProblem = {
-    name: '', brand: '', picture: '', controlPorts: ['', '']
+    name: '', brand: '', officialUrl: '', picture: '', controlPorts: ['', '']
   };
 
   it.each([
     ['the name first', { ...noProblem, name: 'x', brand: 'x' }, 'plugin-name'],
     ['the brand before the controls', { ...noProblem, brand: 'x', controlPorts: ['', 'x'] },
       'plugin-brand'],
+    ['the official page before the controls',
+      { ...noProblem, officialUrl: 'x', controlPorts: ['', 'x'] }, 'plugin-official-page'],
     ['the field of the first control with a problem',
       { ...noProblem, controlPorts: ['', 'x'], picture: 'x' }, 'port-7-default'],
     ['the picture last', { ...noProblem, picture: 'x' }, 'plugin-picture'],
@@ -595,7 +635,7 @@ describe('toProblemSummary', () => {
 describe('toShownErrors', () => {
   const PICTURE = new File(['pdf'], 'pedal.pdf', { type: 'application/pdf' });
   const errors = {
-    name: 'x', brand: 'y', picture: 'z', controlPorts: ['', 'w']
+    name: 'x', brand: 'y', officialUrl: 'v', picture: 'z', controlPorts: ['', 'w']
   };
 
   it('shows every problem once a save was tried', () => {
@@ -604,7 +644,7 @@ describe('toShownErrors', () => {
 
   it('shows only the problem of a chosen picture before', () => {
     expect(toShownErrors({ errors, picture: PICTURE })).toEqual({
-      name: '', brand: '', picture: 'z', controlPorts: []
+      name: '', brand: '', officialUrl: '', picture: 'z', controlPorts: []
     });
   });
 
@@ -614,13 +654,13 @@ describe('toShownErrors', () => {
 
   it('reads missing problems as none', () => {
     expect(toShownErrors({ errors: { name: 42, controlPorts: 'x' }, hasTried: true })).toEqual({
-      name: '', brand: '', picture: '', controlPorts: []
+      name: '', brand: '', officialUrl: '', picture: '', controlPorts: []
     });
   });
 
   it('shows nothing without parameters', () => {
     expect(toShownErrors()).toEqual({
-      name: '', brand: '', picture: '', controlPorts: []
+      name: '', brand: '', officialUrl: '', picture: '', controlPorts: []
     });
   });
 });

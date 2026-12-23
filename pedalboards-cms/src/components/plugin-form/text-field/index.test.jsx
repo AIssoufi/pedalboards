@@ -36,6 +36,24 @@ describe('TextField', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByText('The brand is required.').dataset.error).toBe('true');
     expect(screen.queryByText('The maker')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('announces its problem, not its hint, once asked to', () => {
+    const props = { id: 'plugin-page', label: 'Official page', hint: 'Optional', isErrorAnnounced: true };
+    const { rerender } = render(<TextField {...props} />);
+    const hint = screen.getByText('Optional');
+
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    rerender(<TextField {...props} error="Enter a full address." />);
+
+    const alert = screen.getByRole('alert');
+
+    // An element of its own, which screen readers announce when it comes in
+    expect(alert).not.toBe(hint);
+    expect(alert.textContent).toBe('Enter a full address.');
+    expect(screen.getByRole('textbox').getAttribute('aria-describedby')).toBe(alert.id);
   });
 
   it('gives each new text to its callback', () => {

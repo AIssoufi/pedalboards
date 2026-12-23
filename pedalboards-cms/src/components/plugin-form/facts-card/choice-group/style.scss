@@ -1,0 +1,23 @@
+// The title and the hint read as those of the text fields beside the group
+.choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--pb-text-2);
+    font-size: 14px;
+  }
+}
+
+.choice-group-hint {
+  margin: 0;
+  color: var(--pb-subtle);
+  font-size: 13px;
+}
