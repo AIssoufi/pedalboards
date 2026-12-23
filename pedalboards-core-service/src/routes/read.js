@@ -42,7 +42,7 @@ export const createReadRouter = ({ db, publicOrigin }) => {
 	});
 
 	// One page of the plugins, with the `page`, `pagesize`, `filterby[<field>]`, `brand`, `category`,
-	// `id` and `orderby` parameters
+	// `system`, `id` and `orderby` parameters
 	router.get('/plugins', async (req, res) => {
 		const { page, pageSize } = parsePagination(req.query);
 		const filters = parseFilters(req.query);

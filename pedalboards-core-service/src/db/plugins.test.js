@@ -267,6 +267,19 @@ const NUMBER_CATEGORY_PLUGIN = { id: 'zznumber', name: 'Zznumber', label: 'Zznum
 const ORDER_FILTERS = { name: 'Zzorder' };
 const FACET_TEST_PLUGINS = [...ORDERED_PLUGINS, NUMBER_CATEGORY_PLUGIN];
 
+// Published systems of the ordered test plugins, which the writes of the admin leave out: several
+// systems, a system without a known format, no system at all. The last plugin keeps NULL: unknown
+const TEST_SYSTEMS = {
+	'zzorder-1': { linux: ['lv2'], windows: ['vst2', 'vst3'] },
+	'zzorder-2': { windows: [], macos: ['au'] },
+	'zzorder-3': {}
+};
+
+/** Publishes the systems of the ordered test plugins */
+const publishTestSystems = () => db.batch(Object.entries(TEST_SYSTEMS).map(([id, systems]) => db
+	.prepare('UPDATE plugins SET systems = ? WHERE id = ?')
+	.bind(JSON.stringify(systems), id)));
+
 /**
  * Reads the ids of the ordered test plugins, in the given order.
  *
@@ -330,6 +343,36 @@ describe('orders and facets of the plugin lists', () => {
 
 		expect(both.data.map(plugin => plugin._id)).toEqual(['zzorder-4']);
 		expect(brandOnly.count).toBe(2);
+	});
+
+	it.each([
+		['of a system, whatever its formats there', ['windows'], ['zzorder-1', 'zzorder-2']],
+		['of a system, whatever the case', ['MacOS'], ['zzorder-2']],
+		['of one of the systems', ['linux', 'macos'], ['zzorder-1', 'zzorder-2']],
+		['of a whole system only', ['win'], []],
+		['of no system for the name of a format', ['vst2'], []]
+	])('keeps the plugins %s', async (_, system, expectedIds) => {
+		await publishTestSystems();
+		const { data, count } = await findPluginPage({
+			db, page: 1, pageSize: 10, filters: ORDER_FILTERS, facets: { system }, order: 'label'
+		});
+
+		expect(data.map(plugin => plugin._id)).toEqual(expectedIds);
+		expect(count).toBe(expectedIds.length);
+	});
+
+	it('requires the system with the brand, the ids and the search', async () => {
+		await publishTestSystems();
+		const { data } = await findPluginPage({
+			db,
+			page: 1,
+			pageSize: 10,
+			filters: ORDER_FILTERS,
+			facets: { brand: ['yankee'], system: ['windows'] },
+			ids: ['zzorder-1', 'zzorder-2', 'zzorder-4']
+		});
+
+		expect(data.map(plugin => plugin._id)).toEqual(['zzorder-1']);
 	});
 
 	it('keeps the plugins of the ids, in the order asked for, whatever the order of the ids', async () => {

@@ -7,48 +7,58 @@ import { parseFacetFilters, parseFacetValues, parsePluginIds } from './plugin-fa
 /** Distinct values, one per facet value allowed: `brand-0`, `brand-1`... */
 const createValues = count => Array.from({ length: count }, (_, index) => `brand-${index}`);
 
+/** Reads the values of the brand parameter */
+const readBrands = value => parseFacetValues({ facet: 'brand', value });
+
 describe('parseFacetValues', () => {
 	it('reads one value', () => {
-		expect(parseFacetValues('MDA')).toEqual(['MDA']);
+		expect(readBrands('MDA')).toEqual(['MDA']);
 	});
 
 	it('reads the values of a repeated parameter, in their order', () => {
-		expect(parseFacetValues(['MDA', 'Guitarix'])).toEqual(['MDA', 'Guitarix']);
+		expect(readBrands(['MDA', 'Guitarix'])).toEqual(['MDA', 'Guitarix']);
 	});
 
 	it('gives no value when the parameter is missing', () => {
-		expect(parseFacetValues(undefined)).toEqual([]);
+		expect(readBrands(undefined)).toEqual([]);
 	});
 
 	it('leaves out the empty values', () => {
-		expect(parseFacetValues('')).toEqual([]);
-		expect(parseFacetValues(['', 'MDA', ''])).toEqual(['MDA']);
+		expect(readBrands('')).toEqual([]);
+		expect(readBrands(['', 'MDA', ''])).toEqual(['MDA']);
 	});
 
 	it('leaves out a value given twice', () => {
-		expect(parseFacetValues(['MDA', 'TAP', 'MDA'])).toEqual(['MDA', 'TAP']);
+		expect(readBrands(['MDA', 'TAP', 'MDA'])).toEqual(['MDA', 'TAP']);
 	});
 
 	it('keeps the spaces and the case of a value, which the query compares whatever the case', () => {
-		expect(parseFacetValues(['Pitch Shifter', 'mda'])).toEqual(['Pitch Shifter', 'mda']);
+		expect(readBrands(['Pitch Shifter', 'mda'])).toEqual(['Pitch Shifter', 'mda']);
 	});
 
 	it.each([
-		{ description: 'as many values as allowed', count: MAX_FACET_VALUES },
+		{ description: 'as many values as allowed', count: MAX_FACET_VALUES.brand },
 		{ description: 'one value', count: 1 }
 	])('reads $description', ({ count }) => {
-		expect(parseFacetValues(createValues(count))).toHaveLength(count);
+		expect(readBrands(createValues(count))).toHaveLength(count);
 	});
 
 	it('refuses one value more than allowed', () => {
-		expect(() => parseFacetValues(createValues(MAX_FACET_VALUES + 1))).toThrow(InvalidInputError);
+		expect(() => readBrands(createValues(MAX_FACET_VALUES.brand + 1))).toThrow(InvalidInputError);
+	});
+
+	it('takes as many systems as a plugin may run on, and refuses one more', () => {
+		const systems = ['linux', 'windows', 'macos'];
+
+		expect(parseFacetValues({ facet: 'system', value: systems })).toEqual(systems);
+		expect(() => parseFacetValues({ facet: 'system', value: [...systems, 'haiku'] })).toThrow(InvalidInputError);
 	});
 
 	it('reads the longest value allowed, and refuses one character more', () => {
 		const longest = 'a'.repeat(MAX_FACET_VALUE_LENGTH);
 
-		expect(parseFacetValues(longest)).toEqual([longest]);
-		expect(() => parseFacetValues(`${longest}a`)).toThrow(InvalidInputError);
+		expect(readBrands(longest)).toEqual([longest]);
+		expect(() => readBrands(`${longest}a`)).toThrow(InvalidInputError);
 	});
 
 	it.each([
@@ -58,26 +68,32 @@ describe('parseFacetValues', () => {
 		['an array holding an object', ['MDA', { name: 'TAP' }]],
 		['a nested array', [['MDA']]]
 	])('refuses %s', (_, value) => {
-		expect(() => parseFacetValues(value)).toThrow(InvalidInputError);
+		expect(() => readBrands(value)).toThrow(InvalidInputError);
 	});
 });
 
 describe('parseFacetFilters', () => {
-	it('reads the brand and category parameters and ignores the others', () => {
+	it('reads the brand, category and system parameters and ignores the others', () => {
 		const query = {
 			brand: ['MDA', 'Guitarix'],
 			category: 'Reverb',
+			system: 'windows',
 			'filterby[name]': 'gate',
 			page: '2',
 			orderby: 'brand',
-			categories: 'Delay'
+			categories: 'Delay',
+			systems: 'linux'
 		};
 
-		expect(parseFacetFilters(query)).toEqual({ brand: ['MDA', 'Guitarix'], category: ['Reverb'] });
+		expect(parseFacetFilters(query)).toEqual({
+			brand: ['MDA', 'Guitarix'],
+			category: ['Reverb'],
+			system: ['windows']
+		});
 	});
 
 	it('leaves out a facet without a value', () => {
-		expect(parseFacetFilters({ brand: '', category: 'Reverb' })).toEqual({ category: ['Reverb'] });
+		expect(parseFacetFilters({ brand: '', category: 'Reverb', system: '' })).toEqual({ category: ['Reverb'] });
 	});
 
 	it('gives no facet for a query without one', () => {
@@ -89,8 +105,9 @@ describe('parseFacetFilters', () => {
 		expect(parseFacetFilters({ __proto__: 'x', constructor: 'y', toString: 'z' })).toEqual({});
 	});
 
-	it('refuses a facet with too many values', () => {
-		expect(() => parseFacetFilters({ brand: createValues(MAX_FACET_VALUES + 1) })).toThrow(InvalidInputError);
+	it.each(Object.entries(MAX_FACET_VALUES))('refuses the %s facet past %i values', (facet, maxCount) => {
+		expect(parseFacetFilters({ [facet]: createValues(maxCount) })[facet]).toHaveLength(maxCount);
+		expect(() => parseFacetFilters({ [facet]: createValues(maxCount + 1) })).toThrow(InvalidInputError);
 	});
 });
 
@@ -106,7 +123,7 @@ describe('parsePluginIds', () => {
 
 	it('reads as many ids as allowed, more than the values of a facet, and refuses one more', () => {
 		expect(parsePluginIds(createValues(MAX_PLUGIN_IDS))).toHaveLength(MAX_PLUGIN_IDS);
-		expect(MAX_PLUGIN_IDS).toBeGreaterThan(MAX_FACET_VALUES);
+		expect(MAX_PLUGIN_IDS).toBeGreaterThan(MAX_FACET_VALUES.brand);
 		expect(() => parsePluginIds(createValues(MAX_PLUGIN_IDS + 1))).toThrow(InvalidInputError);
 	});
 
