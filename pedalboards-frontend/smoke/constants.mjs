@@ -103,3 +103,32 @@ export const PATTERN_TOKEN_SOURCES = Object.freeze({ SPLAT: '.*', PLACEHOLDER: '
  * Pages joins with a comma.
  */
 export const JOINED_VALUES_SEPARATOR = ', ';
+
+/** Color that `getComputedStyle` gives: `rgb(12, 12, 14)`, or `rgba(255, 178, 36, 0.08)`. */
+export const COMPUTED_COLOR_PATTERN = /^rgba?\((\d+(?:\.\d+)?), (\d+(?:\.\d+)?), (\d+(?:\.\d+)?)(?:, (\d+(?:\.\d+)?))?\)$/;
+
+/** Highest value of the red, the green and the blue of a color. */
+export const CHANNEL_MAX = 255;
+
+/** Opacity of a color that hides what is under it. */
+export const OPAQUE = 1;
+
+/** Color that browsers draw under a page without a background, white. */
+export const PAGE_CANVAS_COLOR = Object.freeze([CHANNEL_MAX, CHANNEL_MAX, CHANNEL_MAX]);
+
+/**
+ * How WCAG 2.2 turns a channel, from 0 to 1, into light: divided up to MAX, raised to a power
+ * above it.
+ */
+export const LINEAR_CHANNEL = Object.freeze({
+  MAX: 0.04045, DIVISOR: 12.92, OFFSET: 0.055, EXPONENT: 2.4
+});
+
+/** Share of the red, the green and the blue in the luminance of a color, in WCAG 2.2. */
+export const LUMINANCE_WEIGHTS = Object.freeze([0.2126, 0.7152, 0.0722]);
+
+/** Light that the screen reflects, which WCAG 2.2 adds to both luminances of a contrast. */
+export const CONTRAST_FLARE = 0.05;
+
+/** Lowest contrast of a text of normal size with its background, in WCAG 2.2, level AA. */
+export const MIN_TEXT_CONTRAST = 4.5;
