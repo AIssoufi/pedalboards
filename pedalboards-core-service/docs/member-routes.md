@@ -37,6 +37,11 @@ serves the sign-in on D1 ([`src/auth.js`](../src/auth.js)), which
   characters, a description of 2,000, 8 categories, 64 controls whose default lies between their
   min and max, an author picture on https), and the picture for its first bytes, which must match
   its PNG, JPEG, GIF or WebP type.
+- **Facts of a proposal**: `officialUrl`, `systems`, `price`, `licence` and `package` are read as
+  in the [plugin form](admin-routes.md#plugin-form) of the owner, with a limit of 300 characters
+  for the official page, 80 for the licence and 60 for the package. All are optional: an empty one
+  is kept as `null`, not known. For changes to a plugin, a fact equal to the one of the site is
+  left out, and a proposal sent without them leaves the facts of the plugin as they are.
 - **Pedalboards and favourites**: a pedalboard holds a name of 1 to 60 characters, a chain of up to
   100 pedals `{ id, isOn }` with each plugin once, and a description of up to 500 characters. An
   account holds 100 pedalboards and 100 favourites at most: past them, the API answers `409`. The

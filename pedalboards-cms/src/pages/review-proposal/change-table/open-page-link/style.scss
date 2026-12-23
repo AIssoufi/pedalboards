@@ -1,0 +1,10 @@
+// A quiet link under the address, tall enough for a finger
+.open-page-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--pb-text-2);
+  font-size: 14px;
+  text-decoration: underline;
+}

@@ -3,14 +3,18 @@ import {
   CONTROLS_FIELD,
   COUNT_WORDS,
   FIELD_LABELS,
+  LINE_SEPARATOR,
   LIST_SEPARATOR,
   NEW_CONTROL_START,
   NONE_TEXT,
+  OTHER_FIELDS_STARTS,
   REMOVED_TEXT
 } from './constants';
+import { PRICE_TEXTS } from 'pedalboards-frontend/src/constants/plugin-facts';
 import { PROPOSAL_KINDS } from '../../../utils/review/constants';
 
 // Utils
+import { toSystemRows } from 'pedalboards-frontend/src/utils/plugin-systems';
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 
 /**
@@ -32,9 +36,9 @@ import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
 const isPlainObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
- * Writes the value of a field as the table shows it.
+ * Writes a plain value as the table shows it.
  *
- * @param {unknown} value - Value of the field: a text, a number or a list of texts.
+ * @param {unknown} value - A text, a number or a list of texts.
  * @returns {string} The value, or "(none)" when it holds nothing to show.
  * @example
  * formatFieldValue(['Delay', 'Reverb']); // 'Delay, Reverb'
@@ -48,6 +52,49 @@ export const formatFieldValue = (value) => {
   if (Number.isFinite(value)) return String(value);
 
   return isNonBlankText(value) ? value.trim() : NONE_TEXT;
+};
+
+/**
+ * Writes the author of a plugin: the name, then the address of the picture on its own line.
+ *
+ * @param {unknown} author - Author, with its `name` and its `avatarUrl`.
+ * @returns {string} The author, or "(none)" without any of them.
+ */
+const formatAuthor = author => (
+  [author?.name, author?.avatarUrl].filter(isNonBlankText).map(part => part.trim()).join(LINE_SEPARATOR) || NONE_TEXT
+);
+
+/**
+ * Writes the systems of a plugin, one per line, each with its known formats.
+ *
+ * @param {unknown} systems - Formats of each system, as the API gives them.
+ * @returns {string} The lines, such as `macOS: VST3, AU`, or "(none)" without any known system.
+ */
+const formatSystems = systems => (
+  toSystemRows(systems).map(({ name, formats }) => (formats ? `${name}: ${formats}` : name)).join(LINE_SEPARATOR) || NONE_TEXT
+);
+
+/** Writers of the fields that are not plain values */
+const FIELD_WRITERS = new Map([
+  ['author', formatAuthor],
+  ['systems', formatSystems],
+  ['price', price => PRICE_TEXTS.get(price) ?? formatFieldValue(price)]
+]);
+
+/**
+ * Writes a field of a plugin or of a proposal as the table shows it.
+ *
+ * @param {Object} params
+ * @param {string} params.field - Field, such as `systems`.
+ * @param {Object | null} [params.source] - Plugin or fields that hold it.
+ * @returns {string} Its text, or "(none)" when it holds nothing to show.
+ * @example
+ * formatField({ field: 'systems', source: { systems: { macos: ['au', 'vst3'] } } }); // 'macOS: VST3, AU'
+ */
+export const formatField = ({ field, source = null }) => {
+  const writeValue = FIELD_WRITERS.get(field) ?? formatFieldValue;
+
+  return writeValue(source?.[field]);
 };
 
 /**
@@ -120,13 +167,23 @@ const toUpdateRows = ({ fields, plugin }) => {
   const fieldRows = FIELD_LABELS
     .filter(({ field }) => Object.hasOwn(fields, field))
     .map(({ field, label }) => ({
-      key: field, label, now: formatFieldValue(plugin?.[field]), proposed: formatFieldValue(fields[field])
+      key: field, label, now: formatField({ field, source: plugin }), proposed: formatField({ field, source: fields })
     }));
   const hasControls = Object.hasOwn(fields, CONTROLS_FIELD);
   const controlRows = hasControls ? toControlChangeRows({ proposed: fields[CONTROLS_FIELD], current: plugin?.[CONTROLS_FIELD] }) : [];
 
   return [...fieldRows, ...controlRows];
 };
+
+/**
+ * Tells whether a proposal leaves a field empty.
+ *
+ * @param {Object} params
+ * @param {string} params.field - Field.
+ * @param {Object} params.fields - Proposed fields.
+ * @returns {boolean} Whether the table has nothing to show for it.
+ */
+const isFieldEmpty = ({ field, fields }) => formatField({ field, source: fields }) === NONE_TEXT;
 
 /**
  * Builds the rows of a new plugin: each field it fills, then each control.
@@ -136,9 +193,9 @@ const toUpdateRows = ({ fields, plugin }) => {
  */
 const toNewPluginRows = (fields) => {
   const fieldRows = FIELD_LABELS
-    .filter(({ field }) => formatFieldValue(fields[field]) !== NONE_TEXT)
+    .filter(({ field }) => !isFieldEmpty({ field, fields }))
     .map(({ field, label }) => ({
-      key: field, label, now: null, proposed: formatFieldValue(fields[field])
+      key: field, label, now: null, proposed: formatField({ field, source: fields })
     }));
   const controlRows = [...toControlMap(fields[CONTROLS_FIELD])].map(([name, control]) => ({
     key: `control-${name}`, label: toControlLabel(name), now: null, proposed: formatControl(control)
@@ -146,6 +203,14 @@ const toNewPluginRows = (fields) => {
 
   return [...fieldRows, ...controlRows];
 };
+
+/**
+ * Reads the fields of a proposal.
+ *
+ * @param {Object | null} submission - The proposal.
+ * @returns {Object} Its fields, none when it holds no object.
+ */
+const readFields = submission => (isPlainObject(submission?.fields) ? submission.fields : {});
 
 /**
  * Builds the rows of the table of a proposal: what an update changes beside the site, or what a
@@ -157,10 +222,29 @@ const toNewPluginRows = (fields) => {
  * @returns {ChangeRow[]} The rows.
  */
 export const toChangeRows = ({ submission = null, plugin = null } = {}) => {
-  const fields = isPlainObject(submission?.fields) ? submission.fields : {};
+  const fields = readFields(submission);
   const isUpdate = submission?.kind === PROPOSAL_KINDS.update;
 
   return isUpdate ? toUpdateRows({ fields, plugin }) : toNewPluginRows(fields);
+};
+
+/**
+ * Names the fields that have no row, in the order of the table: the ones that an update leaves as
+ * they are, or that a new plugin leaves empty. The controls, compared one by one, are not named.
+ *
+ * @param {Object | null} [submission] - The proposal, with its kind and its fields.
+ * @returns {string} The sentence, such as `Unchanged: Name, Brand.`, or an empty text when every
+ *   field has its row.
+ */
+export const toOtherFieldsText = (submission = null) => {
+  const fields = readFields(submission);
+  const isUpdate = submission?.kind === PROPOSAL_KINDS.update;
+  const hasNoRow = ({ field }) => (isUpdate ? !Object.hasOwn(fields, field) : isFieldEmpty({ field, fields }));
+  const labels = FIELD_LABELS.filter(hasNoRow).map(({ label }) => label);
+  if (labels.length === 0) return '';
+
+  const start = isUpdate ? OTHER_FIELDS_STARTS.update : OTHER_FIELDS_STARTS.new;
+  return `${start}: ${labels.join(LIST_SEPARATOR)}.`;
 };
 
 /**

@@ -25,8 +25,8 @@ import './style.scss';
 
 /**
  * Card of the published facts of a plugin, all optional: its official page, the systems it runs
- * on with their formats, its price, its licence and the name of its download. Only the form of
- * the owner shows it. A refused address is announced to screen readers.
+ * on with their formats, its price, its licence and the name of its download. The form of the
+ * owner and the one of a proposal show it. A refused address is announced to screen readers.
  *
  * @param {FactsCardProps} props
  * @returns {import('react').ReactElement} The card.

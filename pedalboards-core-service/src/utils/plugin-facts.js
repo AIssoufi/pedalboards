@@ -1,5 +1,6 @@
-// Reads the published facts of a plugin from the form of the owner: where to get it, what it runs
-// on, its price and its licence. An empty field gives null, a fact that is not known.
+// Reads the published facts of a plugin from the form of the owner or of a member who proposes it:
+// where to get it, what it runs on, its price and its licence. An empty field gives null, a fact
+// that is not known.
 import { PLUGIN_FORMATS, PLUGIN_PRICES, WEB_ADDRESS_PATTERN } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import { isPlainObject, parseJsonField } from './json-field.js';

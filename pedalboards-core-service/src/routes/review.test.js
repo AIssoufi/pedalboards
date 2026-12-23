@@ -76,6 +76,15 @@ const OWNER_ID = (await db.prepare('SELECT id FROM users WHERE email = ?').bind(
 const LEA = { id: 'review-lea', name: 'Léa Martin', email: toTestEmail('review-lea'), role: ROLES.author };
 const TOM = { id: 'review-tom', name: 'Tom Becker', email: toTestEmail('review-tom'), role: ROLES.member };
 
+// The published facts of the plugin credited to Léa
+const LEA_FACTS = {
+	officialUrl: 'https://lm-audio.example/bitcrusher',
+	systems: { linux: ['lv2'], macos: ['vst3', 'au'] },
+	price: 'free',
+	licence: 'MIT',
+	package: 'LM Audio'
+};
+
 // The plugin credited to Léa, and its picture on the site
 const LEA_PLUGIN = {
 	id: 'review-lm-bitcrusher',
@@ -85,6 +94,7 @@ const LEA_PLUGIN = {
 	author: { name: 'Léa Martin', avatarUrl: '' },
 	categories: ['Distortion'],
 	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }],
+	...LEA_FACTS,
 	screenshotUrl: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher?v=1',
 	screenshotCopies: [{ url: 'https://pedalboards.issoufi.fr/api/images/review-lm-bitcrusher/copies/200?v=1', width: 200 }],
 	imageWidth: 985,
@@ -110,6 +120,11 @@ const NEW_PLUGIN_ID = 'review-tb-fuzz';
 const CHANGES = {
 	description: 'Reduces the bit depth and the sample rate.',
 	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 24 }, { name: 'Mix', default: 1, min: 0, max: 1 }]
+};
+
+// Facts that Léa proposes to change, of which she removes one
+const FACT_CHANGES = {
+	officialUrl: 'http://lm-audio.example/new-bitcrusher', systems: { linux: ['lv2', 'vst3'], windows: [] }, licence: null
 };
 
 // Ids of the proposals of the tests
@@ -152,6 +167,18 @@ const propose = async ({ id, authorId, kind, pluginId, fields, image = null, now
 		await saveSubmissionImage({ images, key, image });
 	}
 	return createSubmission({ db, userId: authorId, submission: { id, kind, pluginId, fields, imageKey: image ? key : null }, now });
+};
+
+/**
+ * Replaces the changes that Léa proposes with changes of the published facts.
+ *
+ * @returns {Promise<Object>} The proposal.
+ */
+const proposeFactChanges = async () => {
+	await db.prepare('DELETE FROM submissions WHERE id = ?').bind(UPDATE_ID).run();
+	return propose({
+		id: UPDATE_ID, authorId: LEA.id, kind: 'update', pluginId: LEA_PLUGIN.id, fields: FACT_CHANGES, now: FIRST_DATE
+	});
 };
 
 /**
@@ -493,12 +520,51 @@ describe('POST /admin/submissions/:id/decision', () => {
 
 		expect(status).toBe(200);
 		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
-			name: 'LM Bitcrusher', brand: 'LM Audio', description: CHANGES.description, controlPorts: CHANGES.controlPorts,
+			...LEA_FACTS, name: 'LM Bitcrusher', brand: 'LM Audio', description: CHANGES.description, controlPorts: CHANGES.controlPorts,
 			screenshotUrl: LEA_PLUGIN.screenshotUrl, screenshotCopies: LEA_PLUGIN.screenshotCopies,
 			imageWidth: LEA_PLUGIN.imageWidth, imageHeight: LEA_PLUGIN.imageHeight
 		});
 		expect(await readBytes(toImageKey(LEA_PLUGIN.id))).toEqual(await toBytes(LEA_PICTURE));
 		expect(await readActions(LEA.id)).toEqual(['approve']);
+	});
+
+	it('approves changes of the published facts, and leaves the ones that the proposal does not name', async () => {
+		await proposeFactChanges();
+
+		const { status } = await decide({ id: UPDATE_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(200);
+		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject({
+			...LEA_FACTS, ...FACT_CHANGES, description: LEA_PLUGIN.description
+		});
+	});
+
+	it.each(['reject', 'ask_changes'])('leaves the published facts as they are after the decision %s', async decision => {
+		await proposeFactChanges();
+
+		const { status } = await decide({ id: UPDATE_ID, decision: { decision, note: 'Not this page.' } });
+
+		expect(status).toBe(200);
+		expect(await findPluginById({ db, id: LEA_PLUGIN.id })).toMatchObject(LEA_FACTS);
+	});
+
+	it('approves a new plugin with its published facts, the ones left empty unknown', async () => {
+		await db.prepare('DELETE FROM submissions WHERE id = ?').bind(NEW_ID).run();
+		const facts = { ...LEA_FACTS, licence: null, package: null };
+		await propose({
+			id: NEW_ID,
+			authorId: TOM.id,
+			kind: 'new',
+			pluginId: NEW_PLUGIN_ID,
+			fields: { ...NEW_FIELDS, ...facts },
+			image: toImageFile({ type: 'image/webp', size: 96 }),
+			now: SECOND_DATE
+		});
+
+		const { status } = await decide({ id: NEW_ID, decision: { decision: 'approve' } });
+
+		expect(status).toBe(200);
+		expect(await findPluginById({ db, id: NEW_PLUGIN_ID })).toMatchObject(facts);
 	});
 
 	it('approves a new picture of a plugin in place of the former one, without its copies nor its size', async () => {

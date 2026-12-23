@@ -30,6 +30,22 @@ describe('findOpenProposal', () => {
     });
   });
 
+  it('starts an update sent without the published facts from the ones of the site', () => {
+    const facts = {
+      officialUrl: 'https://lm-audio.example', systems: { linux: ['lv2'] }, price: 'free', licence: 'MIT', package: null
+    };
+
+    expect(findOpenProposal({ plugins: [{ ...TAPE_ECHO, ...facts }], submissions: [UPDATE], id: 'proposal-1' }).plugin)
+      .toMatchObject(facts);
+  });
+
+  it('starts an update that removes a fact without it', () => {
+    const submission = { ...UPDATE, fields: { licence: null } };
+
+    expect(findOpenProposal({ plugins: [{ ...TAPE_ECHO, licence: 'MIT' }], submissions: [submission], id: 'proposal-1' }).plugin.licence)
+      .toBeNull();
+  });
+
   it('starts a new plugin from its proposed fields and picture', () => {
     const found = findOpenProposal({ plugins: [], submissions: [NEW_PLUGIN], id: 'proposal-2' });
 

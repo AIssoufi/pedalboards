@@ -81,15 +81,17 @@ describe('usePluginForm', () => {
     });
   });
 
-  it('checks the official page of a form that shows the facts only', () => {
-    const plugin = { ...GATE, officialUrl: 'abgate.example' };
+  it('checks the official page', () => {
+    const readProblemCount = officialUrl => (
+      renderPluginForm({ plugin: { ...GATE, officialUrl } }).current.problemCount
+    );
 
-    expect(renderPluginForm({ plugin, hasFacts: true }).current.problemCount).toBe(1);
-    expect(renderPluginForm({ plugin }).current.problemCount).toBe(0);
+    expect(readProblemCount('abgate.example')).toBe(1);
+    expect(readProblemCount('https://abgate.example')).toBe(0);
   });
 
   it('checks the systems and their formats', () => {
-    const result = renderPluginForm({ plugin: GATE, hasFacts: true });
+    const result = renderPluginForm({ plugin: GATE });
 
     act(() => result.current.toggleSystem('macos'));
     act(() => result.current.toggleFormat({ system: 'macos', format: 'au' }));

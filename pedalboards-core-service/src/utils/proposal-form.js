@@ -7,10 +7,12 @@ import {
 	MAX_PROPOSED_CATEGORIES,
 	MAX_PROPOSED_CONTROLS,
 	MAX_PROPOSED_DESCRIPTION_LENGTH,
-	MAX_PROPOSED_TEXT_LENGTHS
+	MAX_PROPOSED_TEXT_LENGTHS,
+	PLUGIN_FORMATS
 } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
 import { parseAuthor, parseCategories, parseControlPorts, readPluginImage } from './plugin-form.js';
+import { parseOfficialUrl, parseOptionalText, parsePrice, parseSystems } from './plugin-facts.js';
 import { toPluginId } from './plugin-id.js';
 
 /** Control characters, which a text of one line may not hold */
@@ -20,7 +22,10 @@ const CONTROL_CHARACTERS = /\p{Cc}/u;
 const DESCRIPTION_CONTROL_CHARACTERS = /(?![\n\r\t])\p{Cc}/u;
 
 /** Fields of a proposal, in the order of the form */
-const PROPOSED_FIELDS = ['name', 'label', 'brand', 'version', 'uri', 'description', 'categories', 'author', 'controlPorts'];
+const PROPOSED_FIELDS = [
+	'name', 'label', 'brand', 'version', 'uri', 'description', 'categories', 'author',
+	'officialUrl', 'systems', 'price', 'licence', 'package', 'controlPorts'
+];
 
 /** Fields that a proposal may not leave empty once it gives them */
 const REQUIRED_FIELDS = ['name', 'brand'];
@@ -56,6 +61,12 @@ const IMAGE_SIGNATURES = {
  * @property {string[]} [categories] - Categories, the first one setting the color of the pedal.
  * @property {{ name: string, avatarUrl: string }} [author] - Author, whose picture address is an
  *   https address or empty.
+ * @property {string | null} [officialUrl] - Official page, an http or https address, or null when it
+ *   is not known, as each of the next facts.
+ * @property {Record<string, string[]> | null} [systems] - Formats of each system that the plugin runs on.
+ * @property {string | null} [price] - One of PLUGIN_PRICES.
+ * @property {string | null} [licence] - Licence.
+ * @property {string | null} [package] - Name of the download that holds the plugin with others.
  * @property {Array<{ name: string, default: number, min: number, max: number }>} [controlPorts]
  *   Controls, each with its default value between its lowest and its highest.
  */
@@ -189,10 +200,46 @@ const readProposedText = ({ field, value }) => {
 	return checkText({ text: value.trim(), maxLength, field, isMultiline: isDescription });
 };
 
-/** Readers of the fields of a proposal that are not plain texts */
+/**
+ * Reads the official page of a proposal: an http or https address, on one line.
+ *
+ * @param {string} value - Value of the field.
+ * @returns {string | null} The address, or null when the field is empty.
+ * @throws {InvalidInputError} When it is another address, or one that is too long.
+ */
+const readProposedOfficialUrl = value => parseOfficialUrl(
+	checkText({ text: value.trim(), maxLength: MAX_PROPOSED_TEXT_LENGTHS.officialUrl, field: 'official page' })
+);
+
+/**
+ * Reads the licence of a proposal.
+ *
+ * @param {string} value - Value of the field.
+ * @returns {string | null} The licence, or null when the field is empty.
+ * @throws {InvalidInputError} When it is too long or holds a control character.
+ */
+const readProposedLicence = value => parseOptionalText(readProposedText({ field: 'licence', value }));
+
+/**
+ * Reads the name of the download of a proposal.
+ *
+ * @param {string} value - Value of the field.
+ * @returns {string | null} The name, or null when the field is empty.
+ * @throws {InvalidInputError} When it is too long or holds a control character.
+ */
+const readProposedPackage = value => parseOptionalText(
+	checkText({ text: value.trim(), maxLength: MAX_PROPOSED_TEXT_LENGTHS.package, field: 'download name' })
+);
+
+/** Readers of the fields of a proposal that are not plain texts, or whose empty text means unknown */
 const FIELD_READERS = {
 	categories: readProposedCategories,
 	author: readProposedAuthor,
+	officialUrl: readProposedOfficialUrl,
+	systems: parseSystems,
+	price: parsePrice,
+	licence: readProposedLicence,
+	package: readProposedPackage,
 	controlPorts: readProposedControls
 };
 
@@ -241,8 +288,21 @@ export const readProposedPlugin = body => {
 };
 
 /**
+ * Gives the systems of a plugin as a list, so that two of them compare whatever the order in which
+ * they were written.
+ *
+ * @param {unknown} systems - Formats of each system, or null when they are not known.
+ * @returns {Array<[string, string[]]>} Each known system with its formats, in the order of
+ *   PLUGIN_FORMATS, and none for another value.
+ */
+const toComparableSystems = systems => Object.entries(PLUGIN_FORMATS)
+	.filter(([system]) => Array.isArray(systems?.[system]))
+	.map(([system, systemFormats]) => [system, systemFormats.filter(format => systems[system].includes(format))]);
+
+/**
  * Gives a value of a plugin in the shape that a proposal gives it, so that the two compare: a text
- * trimmed, the author and the controls with their keys of a proposal only.
+ * trimmed, a fact that is not known as an empty text, the author and the controls with their keys
+ * of a proposal only.
  *
  * @param {Object} params
  * @param {string} params.field - Field, such as `author`.
@@ -255,6 +315,9 @@ const toComparableValue = ({ field, value }) => {
 	}
 	if (field === 'author') {
 		return { name: toText(value?.name), avatarUrl: toText(value?.avatarUrl) };
+	}
+	if (field === 'systems') {
+		return toComparableSystems(value);
 	}
 	if (field === 'controlPorts') {
 		const controls = Array.isArray(value) ? value : [];

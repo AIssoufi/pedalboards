@@ -91,11 +91,10 @@ name that gives the id of another plugin says so, with a link to its form. While
 an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
-"Where to get it", in the form of the owner only, holds the published facts of the plugin: its
-official page, the systems it runs on with their formats, its price, its licence and the name of
-its download. Each is optional: one left empty is saved as unknown, which the site says. The
-official page must be a full `http://` or `https://` address, or the form refuses it. The form
-that a member sends for review neither shows nor sends these facts.
+"Where to get it" holds the published facts of the plugin: its official page, the systems it runs
+on with their formats, its price, its licence and the name of its download. Each is optional: one
+left empty is saved as unknown, which the site says. The official page must be a full `http://` or
+`https://` address, or the form refuses it.
 
 Any other address leads to the first page of the space of the member. Saved without a new
 picture, an edited plugin keeps its own, as it keeps the fields of its author that the form does
@@ -117,9 +116,10 @@ live plugin on the site, propose changes, view a proposal or fix it and send it 
 withdraw a proposal in review or delete a rejected one, after a dialog. A member without a plugin
 gets an invitation to propose one.
 
-The form of a proposal is the form of the plugin, without the delete. It sends a new plugin, whose
-id follows its name until the owner approves it, or the changes to a live plugin, whose id stays;
-the API keeps only the fields that changed. A proposal that the owner sent back shows their note
+The form of a proposal is the form of the plugin, without the delete: the published facts are in it
+too. It sends a new plugin, whose id follows its name until the owner approves it, or the changes to
+a live plugin, whose id stays; the API keeps only the fields that changed, so the form opens each
+other field, a fact too, with the value of the site. A proposal that the owner sent back shows their note
 above the form. Once sent, the form leads back to `/my-plugins` with a toast. The address of the
 changes to a plugin whose update is already open leads to that proposal, since a plugin has one
 open proposal at most. The picture of a proposal comes from the API, to the member alone.
@@ -133,8 +133,9 @@ status in the address, such as `/review?status=approved`. A row shows the pictur
 proposal, its author, when it was sent or answered and how many automatic checks fail.
 
 `/review/:submissionId` shows what the proposal changes beside the site, field by field and
-control by control, or every field of a new plugin; its automatic checks in sentences; its picture
-and its author. The owner approves and publishes it, asks for changes or rejects it: the last two
+control by control, or every field of a new plugin, and names the fields that it leaves unchanged or
+empty; its automatic checks in sentences; its picture and its author. The official page is written
+in full, with a link that opens it in a new tab when it is an `http://` or `https://` address. The owner approves and publishes it, asks for changes or rejects it: the last two
 need a note. Approving a picture first reads its size and makes its WebP copies, as the plugin
 form does, the copies except from Safari. The author gets the decision by email, with the note,
 and reads it on the proposal. The decision names the version reviewed: when the author sent a new

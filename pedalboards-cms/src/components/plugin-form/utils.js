@@ -252,11 +252,9 @@ const toNameError = name => {
  * @param {Object} [params]
  * @param {Partial<PluginFormValues>} [params.values] - Values of the form.
  * @param {boolean} [params.isNew=false] - Whether the form creates a plugin.
- * @param {boolean} [params.hasFacts=false] - Whether the form shows the published facts, as the
- *   one of the owner. Without them, a wrong official page blocks nothing.
  * @returns {PluginFormErrors} The message of each field, empty for a valid one.
  */
-export const validatePluginForm = ({ values, isNew = false, hasFacts = false } = {}) => {
+export const validatePluginForm = ({ values, isNew = false } = {}) => {
   const {
     name, brand, officialUrl, picture, controlPorts
   } = values || {};
@@ -265,7 +263,7 @@ export const validatePluginForm = ({ values, isNew = false, hasFacts = false } =
   return {
     name: toNameError(name),
     brand: toText(brand).trim() === '' ? FORM_ERRORS.brandMissing : '',
-    officialUrl: hasFacts ? toOfficialUrlError(officialUrl) : '',
+    officialUrl: toOfficialUrlError(officialUrl),
     picture: toPictureError({ picture, isNew }),
     controlPorts: ports.map(toPortError)
   };
@@ -325,13 +323,12 @@ const isImageCopy = copy => isNonBlankText(copy?.field) && copy.file instanceof 
  *   prepareImageUpload, sent with it.
  * @param {unknown} [params.imageSize] - Size of the chosen picture in pixels, from
  *   prepareImageUpload, sent with it as `imageWidth` and `imageHeight` (#388).
- * @param {boolean} [params.hasFacts=false] - Whether to send the published facts too, an empty
- *   one included. Only the owner may change them.
- * @returns {FormData} The fields, the categories joined by commas, the author and the controls
- *   as JSON, and the picture with its copies and its size when one was chosen.
+ * @returns {FormData} The fields, the published facts, an empty one included, the categories
+ *   joined by commas, the author and the controls as JSON, and the picture with its copies and its
+ *   size when one was chosen.
  */
 export const buildPluginFormData = ({
-  values, author, imageCopies = [], imageSize, hasFacts = false
+  values, author, imageCopies = [], imageSize
 } = {}) => {
   const formValues = toFormValues({ plugin: {} });
   const {
@@ -340,7 +337,7 @@ export const buildPluginFormData = ({
   } = { ...formValues, ...values };
   const formData = new FormData();
   const textFields = {
-    name, label, brand, version, uri, description, ...(hasFacts ? toFactFields(values) : {})
+    name, label, brand, version, uri, description, ...toFactFields(values)
   };
   const categoryList = Array.isArray(categories) ? categories : [];
   const savedCategories = addCategories({ categories: [], text: categoryList.join(',') });

@@ -8,6 +8,11 @@ export const CHANGED_FIELD_WORDS = Object.freeze({
   description: 'description',
   categories: 'categories',
   author: 'author',
+  officialUrl: 'official page',
+  systems: 'systems',
+  price: 'price',
+  licence: 'licence',
+  package: 'download name',
   controlPorts: 'controls'
 });
 
