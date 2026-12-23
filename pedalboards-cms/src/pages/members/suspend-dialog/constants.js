@@ -1,7 +1,7 @@
 /**
- * Texts of the window in which the owner suspends a member with a reason (#333, decision E2 of
- * `docs/design/accounts/README.md`). It mirrors the window of "Hide this board" on the site, as
- * question C3 of the design questions proposes.
+ * Texts of the window in which the owner suspends a member with a reason (#333, E2 of
+ * `docs/decisions/0024-design-decisions-of-the-member-accounts.md`). It mirrors the window of "Hide
+ * this board" on the site, as C3 of the same record says.
  */
 export const SUSPEND_TEXTS = Object.freeze({
   TITLE_START: 'Suspend',

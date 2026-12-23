@@ -65,7 +65,7 @@ const call = (handler, value) => {
  * its pedals and when it changed, the pill that makes it public or private, and the buttons that
  * open it in the builder or delete it. A public board also links to its page. A board that the
  * owner hid shows "Hidden by the owner" in place of the pill, with the reason and the address to
- * appeal, and no page (decision P8 of the accounts design). The buttons and the link are described
+ * appeal, and no page (decision 0024, P8). The buttons and the link are described
  * by its name, so that each one tells which board it acts on. Renders inside a router.
  *
  * @param {BoardCardProps} props

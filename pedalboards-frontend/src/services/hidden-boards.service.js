@@ -14,7 +14,7 @@ const toBoardUrl = slug => `${HIDDEN_BOARDS_PATH}/${encodeURIComponent(slug)}`;
 
 /**
  * Reads a public pedalboard as the owner sees it: hidden or not, with the reason and whether it is
- * one of their own (decision P8 of the accounts design).
+ * one of their own (decision 0024, P8).
  *
  * @param {string} slug - Slug of its page.
  * @returns {Promise<*>} The answer of the API, `{ data }` with the fields of a public board and

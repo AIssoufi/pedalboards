@@ -44,7 +44,7 @@ $action-height: 40px;
   min-width: 0;
 }
 
-// One line, cut with an ellipsis, whatever takes the place of the pill (decision C4)
+// One line, cut with an ellipsis, whatever takes the place of the pill (decision 0024, C4)
 .board-card-name {
   margin: 0;
   overflow: hidden;
@@ -55,7 +55,7 @@ $action-height: 40px;
   text-overflow: ellipsis;
 }
 
-// One line too, cut with an ellipsis beside a wide label, as the name (decision C5)
+// One line too, cut with an ellipsis beside a wide label, as the name (decision 0024, C5)
 .board-card-meta {
   margin: 3px 0 0;
   overflow: hidden;

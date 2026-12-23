@@ -1,6 +1,6 @@
 /**
- * Shapes of the mark of the logo, from `docs/design/logo/svg/mark.svg`: a lowercase p whose bowl
- * is a pedal knob, turned up. Every value is in the units of its 64 by 64 box.
+ * Shapes of the mark of the logo, drawn from `mark.svg` of the design system: a lowercase p whose
+ * bowl is a pedal knob, turned up. Every value is in the units of its 64 by 64 box.
  */
 
 /** Side of the box the mark is drawn in. */

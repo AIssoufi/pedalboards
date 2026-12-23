@@ -1,7 +1,7 @@
 // Routes of the public pedalboards that the owner hides, under `/api/admin/boards` (#334 and #349,
-// decisions P8 and P11 of docs/design/accounts/README.md). The admin router mounts them behind the
-// checks of the owner, who lists the boards they hid, reads a public board, hidden or not, and
-// hides it with a reason or shows it again, never one of their own.
+// P8 and P11 of docs/decisions/0024-design-decisions-of-the-member-accounts.md). The admin router
+// mounts them behind the checks of the owner, who lists the boards they hid, reads a public board,
+// hidden or not, and hides it with a reason or shows it again, never one of their own.
 import express, { Router } from 'express';
 
 import {

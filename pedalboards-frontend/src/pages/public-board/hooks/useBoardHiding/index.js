@@ -38,7 +38,7 @@ import { toHidingErrorMessage } from '../../utils';
 
 /**
  * Hides a public board from everyone else with the reason of the owner, or shows it again
- * (decision P8 of the accounts design). One change runs at a time. Each one hands the board that
+ * (decision 0024, P8). One change runs at a time. Each one hands the board that
  * the API gave back to `onChanged`, and the window stays open with the reason of a failure.
  *
  * @param {Object} params

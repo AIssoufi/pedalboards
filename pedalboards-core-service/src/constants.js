@@ -308,8 +308,8 @@ export const OAUTH_CALLBACK_PATH = '/callback/:id';
 
 /**
  * How a session was opened, as `sessions.signInMethod` keeps it: the account settings start the
- * same sign-in again when disconnecting a method needs a recent session (decision P6 of
- * docs/design/accounts/README.md)
+ * same sign-in again when disconnecting a method needs a recent session (P6 of
+ * docs/decisions/0024-design-decisions-of-the-member-accounts.md)
  */
 export const SIGN_IN_METHODS = Object.freeze({ github: 'github', google: 'google', email: 'email' });
 
@@ -333,7 +333,7 @@ export const PROVIDER_LOGIN_MAX_LENGTH = 320;
 
 /**
  * Code of a sign-in refused to a suspended member, which the sign-in page reads in its `error`
- * parameter to tell them why (decision P2 of docs/design/accounts/README.md)
+ * parameter to tell them why (P2 of docs/decisions/0024-design-decisions-of-the-member-accounts.md)
  */
 export const ACCOUNT_SUSPENDED_CODE = 'ACCOUNT_SUSPENDED';
 

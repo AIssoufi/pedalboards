@@ -23,7 +23,7 @@ import './style.scss';
  */
 
 /**
- * Banner that the owner sees above a board they hid (decision P8 of the accounts design): "Hidden
+ * Banner that the owner sees above a board they hid (decision 0024, P8): "Hidden
  * from the public", the reason, and "Show it again". Everyone else finds no page at its link.
  *
  * @param {HiddenBoardBannerProps} props

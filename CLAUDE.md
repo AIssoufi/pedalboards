@@ -61,8 +61,10 @@ In the frontend and the CMS:
 ## Read before
 
 - Installing, running, testing or building, or reproducing a CI job: skill `run-pedalboards`.
-- Building a screen from a design: `docs/design/README.md`. The dated "Decisions since this
-  package" at the top of a package's `README.md` win over the rest of it and its screenshots.
+- Building a screen from a design: the mockups and the design system, two private design artifacts
+  of the project, their only source. Never copy one into the repository, nor link to it.
+- The reasons behind the screens of the accounts, and the codes such as P8 or C3 in the comments:
+  `docs/decisions/0024-design-decisions-of-the-member-accounts.md`.
 - Changing a tool or the architecture: the records of `docs/decisions/`.
 - Signing in, roles and the admin routes: `docs/decisions/0017-member-accounts-and-plugin-authors.md`.
 - How the agents work here: `docs/ai-workflow/overview.md`.

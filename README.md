@@ -98,7 +98,7 @@ flowchart LR
 | [`pedalboards-core-service`](pedalboards-core-service) | The REST API of the plugins ([README](pedalboards-core-service/README.md)) |
 | [`pedalboards-cms`](pedalboards-cms) | The admin app that creates, edits and deletes the plugins, for the owner signed in on the site ([README](pedalboards-cms/README.md)) |
 | [`tools`](tools) | The commit message checks, the dev server check, the live check of the site, the audit check of the dependencies and the React lint rules of the apps |
-| [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions), the [design handoffs](docs/design/README.md) and the [AI agent workflow](docs/ai-workflow/overview.md) |
+| [`docs`](docs) | The [development guide](docs/development.md), the [history of the stack](docs/evolution.md), the [decision records](docs/decisions) and the [AI agent workflow](docs/ai-workflow/overview.md). The design is not here: the mockups and the design system are private design artifacts of the project |
 
 ## Run it locally
 

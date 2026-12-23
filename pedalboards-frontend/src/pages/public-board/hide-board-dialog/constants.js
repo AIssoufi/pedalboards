@@ -1,6 +1,6 @@
 /**
  * Texts of the window in which the owner hides a public board with a reason, as the window of
- * "Suspend" asks for one: decision P8 of the accounts package, `docs/design/accounts/README.md`
+ * "Suspend" asks for one: P8 of `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
  */
 export const HIDE_BOARD_TEXTS = Object.freeze({
   TITLE: 'Hide this board?',

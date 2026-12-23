@@ -13,7 +13,7 @@ export const UNKNOWN_PROVIDER_LABEL = 'The account';
 /** Texts of the rows. */
 export const CONNECTED_TEXT = 'Connected';
 // "Connected as @leamartin" for GitHub, "Connected as lea.martin@example.com" for Google, from the
-// design of the accounts package (`docs/design/accounts/design-source/site/AccountSettings.dc.html`)
+// mockups of the account settings
 export const CONNECTED_AS_TEXT_START = 'Connected as';
 export const GITHUB_LOGIN_PREFIX = '@';
 export const NOT_CONNECTED_TEXT = 'Not connected';
@@ -40,7 +40,7 @@ export const SIGN_IN_LINK_ERRORS = Object.freeze(['INVALID_TOKEN', 'EXPIRED_TOKE
 export const MESSAGES = Object.freeze({
   CONNECT_FAILED_END: 'could not be opened. Check your connection and try again.',
   DISCONNECT_FAILED: 'Could not disconnect the account. Check your connection and try again.',
-  // Decision P6 of the accounts package, `docs/design/accounts/README.md`
+  // P6 of `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
   STALE_SESSION: 'For your safety, disconnecting needs a recent sign-in.',
   LINK_FAILED: 'Could not connect the account. Try again.',
   SIGN_IN_AGAIN_FAILED: 'The sign-in did not go through. Try again.',

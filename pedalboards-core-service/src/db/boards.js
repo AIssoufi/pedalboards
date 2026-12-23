@@ -437,7 +437,7 @@ export const findBoardForOwner = async ({ db, slug, ownerId }) => {
 
 /**
  * Lists the pedalboards that the owner hid, the last hidden first, so that none stays hidden by
- * oversight (decision P11 of the accounts design). A board deleted by its author, or of a member
+ * oversight (decision 0024, P11). A board deleted by its author, or of a member
  * suspended since, is not listed: its page answers 404 to the owner too.
  *
  * @param {Object} params

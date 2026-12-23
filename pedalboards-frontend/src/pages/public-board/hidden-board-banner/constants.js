@@ -1,6 +1,6 @@
 /**
- * Texts of the banner that the owner sees on a board they hid: decision P8 of the accounts
- * package, `docs/design/accounts/README.md`
+ * Texts of the banner that the owner sees on a board they hid: P8 of
+ * `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
  */
 export const HIDDEN_BANNER_TEXTS = Object.freeze({
   REGION_LABEL: 'Hidden board',

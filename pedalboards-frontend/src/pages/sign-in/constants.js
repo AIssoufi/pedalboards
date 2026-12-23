@@ -44,7 +44,7 @@ export const MESSAGES = Object.freeze({
   INVALID_EMAIL: 'Enter a valid email address, like name@example.com.',
   LINK_EXPIRED: 'This sign-in link has expired or was already used. Ask for a new one below.',
   SIGN_IN_FAILED: 'The sign-in did not go through. Try again, or choose another way below.',
-  // Decision P2 of the accounts package, `docs/design/accounts/README.md`
+  // P2 of `docs/decisions/0024-design-decisions-of-the-member-accounts.md`
   ACCOUNT_SUSPENDED: `This account is suspended. To know why or to ask for it back, write to ${CONTACT_EMAIL}.`,
   CHECK_FAILED: 'We could not check that you are a person. Reload the page and try again.',
   TOO_MANY_LINKS: 'Too many sign-in links were asked. Wait a few minutes, then try again.',

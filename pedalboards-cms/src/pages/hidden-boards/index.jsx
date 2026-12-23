@@ -26,7 +26,7 @@ import { toCountText, toHiddenBoardRows } from './utils';
 import './style.scss';
 
 /**
- * Hidden boards page of the owner (decision P11 of the accounts design): the public boards that
+ * Hidden boards page of the owner (decision 0024, P11): the public boards that
  * they hid, the last hidden first, with their author, the reason and the day, so that none stays
  * hidden by oversight. "Open" opens a board on the site, where "Show it again" is; the list loads
  * again when the owner comes back to it.

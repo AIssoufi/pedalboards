@@ -25,7 +25,7 @@ import { isProviderMethod, toSendErrorMessage } from '../../utils';
 
 /**
  * Signs the member in again with the method of their session, so that they can disconnect a
- * GitHub or Google account (decision P6 of the accounts design). GitHub and Google leave the site
+ * GitHub or Google account (decision 0024, P6). GitHub and Google leave the site
  * for the provider; the email link goes to their address, after the Turnstile check, and the page
  * says so. Both come back to the Sign-in methods section.
  *

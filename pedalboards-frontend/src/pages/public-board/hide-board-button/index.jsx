@@ -20,7 +20,7 @@ import './style.scss';
 
 /**
  * Discreet red button with which the owner hides the public board of another member, in the place
- * of "Report this board" that everyone else sees (decision C3 of the accounts design). It opens
+ * of "Report this board" that everyone else sees (decision 0024, C3). It opens
  * the window that asks for the reason.
  *
  * @param {HideBoardButtonProps} props

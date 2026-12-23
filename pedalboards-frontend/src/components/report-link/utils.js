@@ -9,7 +9,7 @@ import { buildCanonicalUrl } from '../../utils/canonical-url';
 /**
  * Builds the `mailto:` link that reports a page to the owner, a public board or a plugin: the
  * subject names what is reported, and the body gives the address of its page, then asks why it
- * should go (decisions P1 and P10 of the accounts design). Each part is encoded, so that a name
+ * should go (`docs/development/reports.md`). Each part is encoded, so that a name
  * with `&`, `?` or `#` keeps the whole subject.
  *
  * @param {Object} params

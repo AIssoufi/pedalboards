@@ -31,7 +31,7 @@ const TURNSTILE_SITE_KEY = Env.get('turnstile_site_key') ?? '';
  */
 
 /**
- * "Sign in again" once disconnecting needs a recent sign-in (decision P6 of the accounts design):
+ * "Sign in again" once disconnecting needs a recent sign-in (decision 0024, P6):
  * it starts the method of the session again, GitHub, Google or the email link, which comes back
  * to the Sign-in methods section with a fresh session. Once the link is sent, "Check your inbox"
  * takes the place of the button, and the focus.
