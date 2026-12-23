@@ -30,8 +30,9 @@ and the pages of the list share one address for search engines.
   and a 512 px maskable one, which launchers crop to their own shape.
 - The same mark is the tab icon, `favicon.svg`, with `favicon.ico` at 16, 32 and 48 px for the
   browsers that read no SVG, and the 180 px home screen icon of iOS, `apple-touch-icon.png`.
-- The icons are copies of the files of the [logo package](../design/logo/README.md), and the tests
-  of the frontend fail while an icon of `public/` differs from its file there.
+- The icons are copies of the files of [`pedalboards-frontend/logo`](../../pedalboards-frontend/logo),
+  as the designer drew them, and the tests of the frontend fail while an icon of `public/` differs
+  from its file there. The other files of the logo are in the design system of the project.
 - The one `theme-color` tag of [`index.html`](../../pedalboards-frontend/index.html) gives the
   address bar of phone browsers the page color of the theme shown: `#0C0C0E` in the dark theme,
   `#F5F4F0` in the light one. `public/theme-init.js` sets it before the first paint and the theme

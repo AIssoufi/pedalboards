@@ -5,20 +5,20 @@ import { readFileSync } from 'node:fs';
 // Constants
 import { THEME, THEME_COLOR } from './utils/theme/constants';
 
-/** Folder of the logo package of the designer, which holds every icon of the site */
-const LOGO_PACKAGE_PATH = '../../docs/design/logo/';
+/** Folder of the icons as the designer drew them, each under its name in public/ */
+const LOGO_PATH = '../logo/';
 const PUBLIC_PATH = '../public/';
 const PAGE_PATH = '../index.html';
 const MANIFEST_PATH = '../public/manifest.json';
 
-/** Each icon of public/, and the file of the logo package that it copies */
-const ICON_SOURCES = [
-  { fileName: 'favicon.svg', source: 'svg/favicon.svg' },
-  { fileName: 'favicon.ico', source: 'favicon.ico' },
-  { fileName: 'apple-touch-icon.png', source: 'png/apple-touch-icon.png' },
-  { fileName: 'icon-192.png', source: 'png/icon-192.png' },
-  { fileName: 'icon-512.png', source: 'png/icon-512.png' },
-  { fileName: 'icon-maskable-512.png', source: 'png/icon-maskable-512.png' }
+/** The icons of public/, each a copy of the file of the same name in logo/ */
+const ICON_FILE_NAMES = [
+  'favicon.svg',
+  'favicon.ico',
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png'
 ];
 
 /** The home screen and install icons, which a launcher shows on a square of its own */
@@ -195,12 +195,12 @@ describe('the icons of the site', () => {
     'text/html'
   );
 
-  it.each(ICON_SOURCES)('copies $fileName from the logo package', ({ fileName, source }) => {
-    const packageFile = readProjectFile({ relativePath: `${LOGO_PACKAGE_PATH}${source}` });
+  it.each(ICON_FILE_NAMES)('copies %s from the logo folder', (fileName) => {
+    const sourceFile = readProjectFile({ relativePath: `${LOGO_PATH}${fileName}` });
 
     expect(
-      readPublicFile(fileName).equals(packageFile),
-      `copy docs/design/logo/${source} to public/${fileName}`
+      readPublicFile(fileName).equals(sourceFile),
+      `copy logo/${fileName} to public/${fileName}`
     ).toBe(true);
   });
 
