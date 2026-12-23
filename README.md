@@ -129,7 +129,7 @@ The API runs on a local D1 database that its migrations fill, with no Cloudflare
 | `pnpm test` | Runs every test suite once |
 | `pnpm lint` | Lints the frontend, the CMS, the API and the tools, as the CI does |
 | `pnpm build` | Builds the frontend and the CMS |
-| `pnpm test:smoke` | Opens the built frontend in Chromium, and in WebKit too in the CI, on the screens of a phone and of a computer, with fixture data and the headers of `_headers`, and fails on a sideways scroll or a console error, such as a violation of the Content Security Policy |
+| `pnpm test:smoke` | Opens the built frontend in Chromium, and in WebKit too in the CI, on the screens of a phone and of a computer, with fixture data and the headers of `_headers`, and fails on a sideways scroll, a console error, such as a violation of the Content Security Policy, a small text under the minimum contrast or a filter chip that misses a touch |
 
 `pnpm test:smoke` reads the build: run `pnpm build` first, and install Chromium once with
 `pnpm --filter pedalboards-frontend exec playwright install chromium`.

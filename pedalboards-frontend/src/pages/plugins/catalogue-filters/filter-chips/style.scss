@@ -1,18 +1,27 @@
-// Height of a chip, a target large enough for a finger
+@use 'sass:math';
+
+// Height of a chip as it is drawn, and the height that takes a touch, large enough for a finger
 $chip-min-height: 36px;
+$chip-touch-height: 44px;
+$chip-border-width: 1px;
+// Part of the touch area above the drawing, and below it
+$chip-touch-overflow: math.div($chip-touch-height - $chip-min-height, 2);
+// The touch areas of two lines of chips meet in the middle of the gap, without overlapping
+$chip-gap: $chip-touch-overflow * 2;
 
 .filter-chips-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: $chip-gap;
 }
 
 .filter-chip {
+  position: relative;
   min-height: $chip-min-height;
   padding: 0 14px;
   color: var(--pb-text-2);
   background-color: var(--pb-surface);
-  border: 1px solid var(--pb-line-strong);
+  border: $chip-border-width solid var(--pb-line-strong);
   border-radius: var(--pb-radius-pill);
   font: inherit;
   font-size: 14px;
@@ -22,6 +31,13 @@ $chip-min-height: 36px;
     border-color var(--pb-transition),
     color var(--pb-transition),
     transform var(--pb-transition);
+
+  // Takes the touches around the drawing. It is placed from the inside of the border
+  &::after {
+    content: '';
+    position: absolute;
+    inset: (-$chip-touch-overflow - $chip-border-width) (-$chip-border-width);
+  }
 
   &:hover {
     color: var(--pb-text);

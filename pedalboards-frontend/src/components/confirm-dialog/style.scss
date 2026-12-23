@@ -47,11 +47,12 @@ $confirm-max-width: 460px;
 
 .confirm-dialog-danger {
   color: var(--pb-on-error);
-  background-color: var(--pb-error);
-  border-color: var(--pb-error);
 
+  // The same red under the mouse, in place of the hover of the primary button: its text reads well
+  // on it in both themes
+  &,
   &:hover {
-    background-color: var(--pb-error-text);
-    border-color: var(--pb-error-text);
+    background-color: var(--pb-error);
+    border-color: var(--pb-error);
   }
 }

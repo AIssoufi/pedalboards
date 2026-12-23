@@ -72,6 +72,11 @@ $narrow-max-width: 599px;
 .signal-chain-caption {
   color: var(--pb-subtle);
   font-size: 12px;
+
+  // On the board of the light theme, the subtle color is under the minimum contrast
+  [data-theme='light'] & {
+    color: var(--pb-muted);
+  }
 }
 
 .signal-chain-cable {

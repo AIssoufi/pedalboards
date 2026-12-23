@@ -61,7 +61,7 @@ $menu-z-index: 40;
 }
 
 .select-menu-prefix {
-  color: var(--pb-subtle);
+  color: var(--pb-muted);
 }
 
 .select-menu-chevron {
@@ -130,6 +130,15 @@ $menu-z-index: 40;
   &:hover,
   &:focus-visible {
     background-color: var(--pb-hover-option);
+  }
+
+  // On the background of these states, the color of a hint at rest is under the minimum contrast
+  &:hover,
+  &:focus-visible,
+  &[aria-selected='true'] {
+    .select-menu-option-hint {
+      color: var(--pb-muted);
+    }
   }
 
   &[aria-selected='true'] {
