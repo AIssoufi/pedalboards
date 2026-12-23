@@ -2,6 +2,7 @@
 import { NEW_CONTROL_PORT } from '../../constants';
 
 // Utils
+import { isPrice, toggleFormat, toggleSystem } from '../../../../utils/plugin-facts';
 import { addCategories, toFormValues } from '../../utils';
 
 /**
@@ -17,6 +18,8 @@ export const FORM_ACTIONS = Object.freeze({
   setField: 'setField',
   addCategories: 'addCategories',
   removeCategory: 'removeCategory',
+  toggleSystem: 'toggleSystem',
+  toggleFormat: 'toggleFormat',
   addPort: 'addPort',
   setPort: 'setPort',
   removePort: 'removePort',
@@ -26,7 +29,8 @@ export const FORM_ACTIONS = Object.freeze({
 
 /** Fields of the form that take a text */
 const TEXT_FIELDS = Object.freeze([
-  'name', 'label', 'brand', 'version', 'uri', 'description', 'authorName', 'authorAvatarUrl'
+  'name', 'label', 'brand', 'version', 'uri', 'description', 'authorName', 'authorAvatarUrl',
+  'officialUrl', 'licence', 'package'
 ]);
 
 /** Fields of a control that take a text */
@@ -61,6 +65,34 @@ const changeValues = ({ state, changes }) => ({
 });
 
 /**
+ * Tells whether a field of the form takes a value.
+ *
+ * @param {Object} params
+ * @param {unknown} params.field - Name of the field.
+ * @param {unknown} params.value - New value.
+ * @returns {boolean} True for a text in a text field, a file or null as the picture, and one of
+ *   the offered prices.
+ */
+const takesValue = ({ field, value }) => {
+  if (TEXT_FIELDS.includes(field)) return typeof value === 'string';
+  if (field === 'picture') return value === null || value instanceof Blob;
+
+  return field === 'price' && isPrice(value);
+};
+
+/**
+ * Gives the state after a change of the systems, or the same state when nothing changed.
+ *
+ * @param {Object} params
+ * @param {PluginFormState} params.state - State before the change.
+ * @param {import('../../../../utils/plugin-facts').SystemChoices} params.systems - New choices.
+ * @returns {PluginFormState} The new state.
+ */
+const changeSystems = ({ state, systems }) => (
+  systems === state.values.systems ? state : changeValues({ state, changes: { systems } })
+);
+
+/**
  * Changes the state of the plugin form. An action it does not know, or with a value of the wrong
  * type, leaves the state as it is.
  *
@@ -74,12 +106,11 @@ export const pluginFormReducer = (state, action) => {
 
   switch (type) {
     case FORM_ACTIONS.setField: {
-      const isTextField = TEXT_FIELDS.includes(payload.field) && typeof payload.value === 'string';
-      const isPicture = payload.field === 'picture'
-        && (payload.value === null || payload.value instanceof Blob);
-      if (!isTextField && !isPicture) return state;
+      const { field, value } = payload;
 
-      return changeValues({ state, changes: { [payload.field]: payload.value } });
+      return takesValue({ field, value })
+        ? changeValues({ state, changes: { [field]: value } })
+        : state;
     }
     case FORM_ACTIONS.addCategories: {
       const categories = addCategories({ categories: values.categories, text: payload.text });
@@ -92,6 +123,18 @@ export const pluginFormReducer = (state, action) => {
       if (categories.length === values.categories.length) return state;
 
       return changeValues({ state, changes: { categories } });
+    }
+    case FORM_ACTIONS.toggleSystem: {
+      const systems = toggleSystem({ choices: values.systems, system: payload.system });
+
+      return changeSystems({ state, systems });
+    }
+    case FORM_ACTIONS.toggleFormat: {
+      const { system, format } = payload;
+
+      return changeSystems({
+        state, systems: toggleFormat({ choices: values.systems, system, format })
+      });
     }
     case FORM_ACTIONS.addPort: {
       const port = { ...NEW_CONTROL_PORT, key: state.nextPortKey, extra: {} };

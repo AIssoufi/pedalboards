@@ -59,6 +59,9 @@ export const FIELD_IDS = Object.freeze({
   description: 'plugin-description',
   authorName: 'plugin-author',
   authorAvatarUrl: 'plugin-author-avatar',
+  officialUrl: 'plugin-official-page',
+  licence: 'plugin-licence',
+  package: 'plugin-download-name',
   picture: 'plugin-picture'
 });
 

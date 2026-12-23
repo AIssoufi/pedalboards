@@ -7,6 +7,7 @@ import ConfirmDialog from '../confirm-dialog';
 import ControlsCard from './controls-card';
 import DeletePluginDialog from '../delete-plugin-dialog';
 import DescriptionCard from './description-card';
+import FactsCard from './facts-card';
 import FormAlert from './form-alert';
 import FormHeader from './form-header';
 import IdentityCard from './identity-card';
@@ -59,11 +60,12 @@ import './style.scss';
  */
 
 /**
- * Form that adds a plugin or edits one: its identity, its description and author, its controls,
- * a preview as the site shows it and its picture, with a bar that saves at the bottom. The
- * problems show once a save is tried, and the first one takes the focus. Leaving with unsaved
- * changes asks first. A created plugin opens in its edit form; an edited one shows a toast. An
- * edited plugin can be deleted, after a dialog that asks first: the list then shows a toast.
+ * Form of the owner that adds a plugin or edits one: its identity, its description and author,
+ * where to get it, its controls, a preview as the site shows it and its picture, with a bar that
+ * saves at the bottom. The problems show once a save is tried, and the first one takes the focus.
+ * Leaving with unsaved changes asks first. A created plugin opens in its edit form; an edited one
+ * shows a toast. An edited plugin can be deleted, after a dialog that asks first: the list then
+ * shows a toast.
  *
  * @param {PluginFormProps} props
  * @returns {import('react').ReactElement} The form.
@@ -72,8 +74,8 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
   const navigate = useNavigate();
   const {
     values, isDirty, hasTried, errors, problemCount, setField, addCategories, removeCategory,
-    addPort, setPort, removePort, markTried, reset
-  } = usePluginForm({ plugin, isNew });
+    toggleSystem, toggleFormat, addPort, setPort, removePort, markTried, reset
+  } = usePluginForm({ plugin, isNew, hasFacts: true });
   const [savedPlugin, setSavedPlugin] = useState(plugin);
   const [toastMessage, setToastMessage] = useState(savedMessage);
   // Where the form goes once it holds no change: the edit form of a created plugin, or the list
@@ -167,6 +169,13 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
             onRemoveCategory={removeCategory}
           />
           <DescriptionCard values={values} onFieldChange={setField} />
+          <FactsCard
+            values={values}
+            errors={shownErrors}
+            onFieldChange={setField}
+            onSystemToggle={toggleSystem}
+            onFormatToggle={toggleFormat}
+          />
           <ControlsCard
             ports={values.controlPorts}
             errors={shownErrors.controlPorts}

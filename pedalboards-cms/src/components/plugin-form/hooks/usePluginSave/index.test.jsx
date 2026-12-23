@@ -93,6 +93,20 @@ describe('usePluginSave', () => {
     expect(onSaved).toHaveBeenCalledExactlyOnceWith({ ...AUTOFILTER, brand: 'C*' });
   });
 
+  it('sends the published facts, an empty one included', async () => {
+    const plugin = { ...AUTOFILTER, price: 'free', systems: { linux: [] } };
+    const result = renderPluginSave({ plugin });
+
+    act(() => result.current.save(toFormValues({ plugin })));
+    await flushPromises();
+
+    const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
+
+    expect(readSentFields(formData)).toMatchObject({
+      officialUrl: '', systems: '{"linux":[]}', price: 'free', licence: '', package: ''
+    });
+  });
+
   it('sends a chosen picture with its size and the copies that the browser made of it', async () => {
     const picture = new File(['png'], 'gate.png', { type: 'image/png' });
     const copy = new File(['webp'], '200.webp', { type: 'image/webp' });

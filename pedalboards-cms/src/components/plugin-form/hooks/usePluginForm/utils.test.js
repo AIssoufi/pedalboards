@@ -52,11 +52,48 @@ describe('pluginFormReducer', () => {
   it.each([
     ['an unknown field', { field: 'categories', value: 'Filter' }],
     ['a text field given a number', { field: 'name', value: 42 }],
-    ['a picture that is not a file', { field: 'picture', value: 'pedal.png' }]
+    ['a picture that is not a file', { field: 'picture', value: 'pedal.png' }],
+    ['a price out of the list', { field: 'price', value: '12 €' }],
+    ['systems given as a field', { field: 'systems', value: 'linux' }]
   ])('ignores %s', (label, change) => {
     const before = editState();
 
     expect(pluginFormReducer(before, { type: FORM_ACTIONS.setField, ...change })).toBe(before);
+  });
+
+  it.each([
+    ['officialUrl', 'https://abgate.example'], ['licence', 'LGPL-3.0'], ['package', 'abGate'],
+    ['price', 'free'], ['price', '']
+  ])('changes the fact %s to "%s"', (field, value) => {
+    const state = pluginFormReducer(editState(), { type: FORM_ACTIONS.setField, field, value });
+
+    expect(state.values[field]).toBe(value);
+    expect(state.isDirty).toBe(true);
+  });
+
+  it('checks a system, then one of its formats', () => {
+    const withLinux = pluginFormReducer(editState(), {
+      type: FORM_ACTIONS.toggleSystem, system: 'linux'
+    });
+    const state = pluginFormReducer(withLinux, {
+      type: FORM_ACTIONS.toggleFormat, system: 'linux', format: 'lv2'
+    });
+
+    expect(withLinux.values.systems.linux).toEqual({ isChecked: true, formats: [] });
+    expect(state.values.systems.linux).toEqual({ isChecked: true, formats: ['lv2'] });
+    expect(state.isDirty).toBe(true);
+  });
+
+  it.each([
+    ['an unknown system', { type: FORM_ACTIONS.toggleSystem, system: 'beos' }],
+    ['no system', { type: FORM_ACTIONS.toggleSystem }],
+    ['a format of a system that is not checked',
+      { type: FORM_ACTIONS.toggleFormat, system: 'linux', format: 'lv2' }],
+    ['no format', { type: FORM_ACTIONS.toggleFormat }]
+  ])('ignores %s', (label, action) => {
+    const before = editState();
+
+    expect(pluginFormReducer(before, action)).toBe(before);
   });
 
   it('adds the typed categories, and ignores a text that adds none', () => {

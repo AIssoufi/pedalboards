@@ -16,6 +16,10 @@ import { FORM_ACTIONS, pluginFormReducer, toInitialFormState } from './utils';
  *   field.
  * @property {(text: string) => void} addCategories - Adds the categories of a typed text.
  * @property {(category: string) => void} removeCategory - Removes a category.
+ * @property {(system: string) => void} toggleSystem - Checks or unchecks a system that the plugin
+ *   runs on.
+ * @property {(params: { system: string, format: string }) => void} toggleFormat - Checks or
+ *   unchecks a format of a system.
  * @property {() => void} addPort - Adds an empty control at the end.
  * @property {(params: { key: number, field: string, value: string }) => void} setPort - Changes
  *   a field of a control.
@@ -30,15 +34,17 @@ import { FORM_ACTIONS, pluginFormReducer, toInitialFormState } from './utils';
  * @param {Object} [params]
  * @param {Object} [params.plugin] - Plugin to edit.
  * @param {boolean} [params.isNew=false] - Whether the form creates a plugin.
+ * @param {boolean} [params.hasFacts=false] - Whether the form shows the published facts, which it
+ *   then checks.
  * @returns {PluginFormControls} The state of the form and the functions that change it.
  */
-const usePluginForm = ({ plugin, isNew = false } = {}) => {
+const usePluginForm = ({ plugin, isNew = false, hasFacts = false } = {}) => {
   const [state, dispatch] = useReducer(
     pluginFormReducer,
     { plugin, isNew },
     toInitialFormState
   );
-  const errors = validatePluginForm({ values: state.values, isNew });
+  const errors = validatePluginForm({ values: state.values, isNew, hasFacts });
 
   return {
     values: state.values,
@@ -49,6 +55,10 @@ const usePluginForm = ({ plugin, isNew = false } = {}) => {
     setField: ({ field, value }) => dispatch({ type: FORM_ACTIONS.setField, field, value }),
     addCategories: text => dispatch({ type: FORM_ACTIONS.addCategories, text }),
     removeCategory: category => dispatch({ type: FORM_ACTIONS.removeCategory, category }),
+    toggleSystem: system => dispatch({ type: FORM_ACTIONS.toggleSystem, system }),
+    toggleFormat: ({ system, format }) => dispatch({
+      type: FORM_ACTIONS.toggleFormat, system, format
+    }),
     addPort: () => dispatch({ type: FORM_ACTIONS.addPort }),
     setPort: ({ key, field, value }) => dispatch({
       type: FORM_ACTIONS.setPort, key, field, value

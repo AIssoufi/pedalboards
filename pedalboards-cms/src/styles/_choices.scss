@@ -1,0 +1,15 @@
+// A checkbox or a radio that draws its own box: it takes neither the height, the padding nor the
+// glow that index.scss gives to the text fields, and keeps the outline of the keyboard focus
+@mixin drawn-choice {
+  min-height: 0;
+  padding: 0;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pb-focus);
+    outline-offset: 2px;
+  }
+}

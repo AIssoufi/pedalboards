@@ -41,7 +41,8 @@ const readSavedPlugin = response => {
  * Saves the plugin form: it creates the plugin, or changes the plugin it edits, then gives the
  * plugin that the API saved. A new plugin whose name gives the id of another tells that id. A
  * chosen picture goes with its size and the resized copies that the browser makes of it (decision
- * 0021, #388).
+ * 0021, #388). The published facts go too, an empty one included, since only the owner saves
+ * this way.
  *
  * @param {Object} [params]
  * @param {Object} [params.plugin] - Plugin that the form edits, whose author keeps its other
@@ -76,7 +77,7 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
     setErrorMessage('');
     prepareImageUpload(values?.picture).then(({ size, copies }) => (
       sendForm(buildPluginFormData({
-        values, author: plugin?.author, imageCopies: copies, imageSize: size
+        values, author: plugin?.author, imageCopies: copies, imageSize: size, hasFacts: true
       }))
     )).then(response => {
       const savedPlugin = readSavedPlugin(response);

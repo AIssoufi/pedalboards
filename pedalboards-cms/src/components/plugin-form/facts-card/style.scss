@@ -1,0 +1,8 @@
+// Narrowest column of the licence and of the download name, side by side while both fit
+$text-column-min-width: 240px;
+
+.facts-card-texts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, #{$text-column-min-width}), 1fr));
+  gap: 18px 16px;
+}

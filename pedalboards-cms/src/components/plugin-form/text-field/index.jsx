@@ -14,6 +14,8 @@ import './style.scss';
  * @property {boolean} [isRequired=false] - Whether the field is required, which a star tells.
  * @property {string} [hint=''] - Help under the field.
  * @property {string} [error=''] - Problem of the field, shown in place of the hint.
+ * @property {boolean} [isErrorAnnounced=false] - Whether screen readers read the problem out as
+ *   soon as it shows.
  * @property {string} [placeholder=''] - Example in the empty field.
  * @property {boolean} [isMono=false] - Whether the text is code, such as a version or a URI.
  * @property {boolean} [isMultiline=false] - Whether the field takes several lines.
@@ -36,6 +38,7 @@ const TextField = ({
   isRequired = false,
   hint = '',
   error = '',
+  isErrorAnnounced = false,
   placeholder = '',
   isMono = false,
   isMultiline = false,
@@ -46,6 +49,7 @@ const TextField = ({
   const fieldId = id || generatedId;
   const hasError = error !== '';
   const note = hasError ? error : hint;
+  const noteRole = hasError && isErrorAnnounced ? 'alert' : undefined;
   const noteId = note ? `${fieldId}-note` : undefined;
   const Control = isMultiline ? 'textarea' : 'input';
   const controlProps = isMultiline ? { rows: 5 } : { type };
@@ -73,7 +77,16 @@ const TextField = ({
         {...controlProps}
       />
       {note && (
-        <p id={noteId} className="text-field-note" data-error={hasError}>{note}</p>
+        // The key renders the problem in an element of its own, which screen readers announce
+        <p
+          key={hasError ? 'error' : 'hint'}
+          id={noteId}
+          className="text-field-note"
+          role={noteRole}
+          data-error={hasError}
+        >
+          {note}
+        </p>
       )}
       {footer}
     </div>

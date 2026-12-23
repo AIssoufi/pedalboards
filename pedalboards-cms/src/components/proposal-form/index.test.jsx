@@ -144,6 +144,23 @@ describe('ProposalForm', () => {
     expect(JSON.parse(formData.get('author'))).toEqual({ name: 'Léa Martin', avatarUrl: '' });
   });
 
+  it('neither shows, checks nor sends the facts that only the owner sets', async () => {
+    renderForm({ plugin: { ...TAPE_ECHO, officialUrl: 'lm-audio.example', price: 'paid' } });
+
+    expect(screen.queryByRole('group', { name: 'Where to get it' })).toBeNull();
+
+    typeInto({ name: 'Brand', value: 'LM' });
+    await submit('Send changes for review');
+    await flushPromises();
+
+    const [[formData]] = SubmissionService.propose.mock.calls;
+    const sentFacts = ['officialUrl', 'systems', 'price', 'licence', 'package']
+      .filter(field => formData.has(field));
+
+    expect(formData.get('brand')).toBe('LM');
+    expect(sentFacts).toEqual([]);
+  });
+
   it('shows the note of the owner, and sends the fixed proposal again', async () => {
     renderForm({ plugin: TAPE_ECHO, submission: CHANGES_REQUESTED });
 
