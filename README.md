@@ -45,6 +45,7 @@ browse them, tweak their controls and chain them into your own signal path.
 | **Where to get it** | Each plugin page links to the official page of the plugin, and says which systems and formats it runs on, whether it is free, and its licence. |
 | **Interactive controls** | Each plugin page draws every control as a knob with its range and default, and lets you bypass the effect. |
 | **Pedalboard builder** | Chain pedals from the guitar to the amp, reorder or bypass them, then save the board, share it by link or export it as JSON. |
+| **What to install** | Under the chain of any pedalboard, your own or a shared one: one line per plugin with its systems and formats, its price and its official page, and the plugins of the same download side by side. |
 | **Compare** | Put up to four plugins side by side: brand, author, category, number of controls, version and identifier. |
 | **Favourites** | Keep the pedals you like in your browser, no account needed; once signed in, they follow you on every device. |
 | **Accounts** | Sign in with GitHub, Google or a link by email to keep your pedalboards in your account: open, publish or delete them on My pedalboards. A public pedalboard has its own page to share, which other members copy to their account. In the account settings, change your display name, connect or disconnect GitHub and Google, download your data, or delete your account. |
