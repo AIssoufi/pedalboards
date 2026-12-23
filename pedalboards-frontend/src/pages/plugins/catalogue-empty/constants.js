@@ -69,6 +69,7 @@ export const CLEAR_FILTERS_TEXT = 'Clear all filters';
 /** Changes of the query that remove the search and every filter, keeping the sort. */
 export const CLEAR_ALL_CHANGES = Object.freeze({
   search: EMPTY_QUERY.search,
+  system: EMPTY_QUERY.system,
   category: EMPTY_QUERY.category,
   brands: EMPTY_QUERY.brands,
   favouritesOnly: EMPTY_QUERY.favouritesOnly

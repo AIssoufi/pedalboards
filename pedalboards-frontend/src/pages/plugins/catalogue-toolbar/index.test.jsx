@@ -27,6 +27,19 @@ it('keeps the place of the count line while the count is not shown', () => {
   expect(getCountLine(container).textContent).toBe('');
 });
 
+it('shows a note under the count line, even while the count is not shown', () => {
+  const { container } = render(<CatalogueToolbar pluginCount={3} isCountShown={false} note="Some are left out." />);
+
+  expect(getCountLine(container).textContent).toBe('');
+  expect(getCountLine(container).nextElementSibling).toBe(screen.getByText('Some are left out.'));
+});
+
+it.each([undefined, null, ''])('leaves nothing under the count line for the note %j', (note) => {
+  const { container } = render(<CatalogueToolbar pluginCount={3} note={note} />);
+
+  expect(getCountLine(container).nextElementSibling).toBeNull();
+});
+
 it('names the trigger of the sorts by its visible label and the sort shown', () => {
   render(<CatalogueToolbar order="brand" />);
 

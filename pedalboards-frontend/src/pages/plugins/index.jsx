@@ -39,7 +39,8 @@ import {
   NARROW_LAYOUT_QUERY,
   PAGE_NAME,
   PAGE_SIZE,
-  SHEET_FILTERS_HEADING_LEVEL
+  SHEET_FILTERS_HEADING_LEVEL,
+  UNKNOWN_SYSTEMS_NOTE
 } from './constants';
 
 // Utils
@@ -73,8 +74,10 @@ const ignoreFailure = () => {};
  * Catalogue of the plugins: a hero with the search bar, the filters in a column, the count line
  * with the sort, the grid of plugin cards and the numbered pages below it. On a phone, a button
  * opens the filters in a sheet. Its URL holds the search, the filters, the sort and the page
- * (`?q=Gx&category=Delay&brand=MDA&sort=brand&page=2`): each of them changes the URL, a new
- * search, filter or sort showing its first page, and the page fetches the plugins of each new URL.
+ * (`?q=Gx&system=windows&category=Delay&brand=MDA&sort=brand&page=2`): each of them changes the URL,
+ * a new search, filter or sort showing its first page, and the page fetches the plugins of each new
+ * URL. While a system is picked, a note under the count says that the plugins whose systems are not
+ * known are left out.
  * The "Favourites only" switch adds `favourites=only` to it: the favourites stay in the browser, so
  * the page fetches their list again whenever they change. Each card keeps its plugin among the
  * favourites and in the compare selection, which a tray below the list names, empties and opens
@@ -111,6 +114,7 @@ const PluginsPage = () => {
   const isNarrowLayout = useMediaQuery(NARROW_LAYOUT_QUERY);
   const isNarrowed = isNarrowedQuery(query);
   const isCountKnown = !isLoading && !hasFailed;
+  const hasSystemNote = query.system !== null && !hasFailed;
   // Each "Try again" asks for the same list once more
   const [attempt, setAttempt] = useState(0);
   // A list without a result shows the panel of what narrows it, a list of nothing else the grid
@@ -220,8 +224,10 @@ const PluginsPage = () => {
       categories={facets.categories}
       brands={facets.brands}
       hasFailed={facets.hasFailed}
+      selectedSystem={query.system}
       selectedCategory={query.category}
       selectedBrands={query.brands}
+      onSystemChange={system => showQuery({ system })}
       onCategoryChange={category => showQuery({ category })}
       onBrandsChange={brands => showQuery({ brands })}
       isFavouritesOnly={query.favouritesOnly}
@@ -264,6 +270,7 @@ const PluginsPage = () => {
             pageCount={pageCount}
             isNarrowed={isNarrowed}
             isCountShown={isCountKnown}
+            note={hasSystemNote ? UNKNOWN_SYSTEMS_NOTE : null}
             order={query.order}
             onOrderChange={order => showQuery({ order })}
           >

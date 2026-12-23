@@ -1,5 +1,9 @@
 // Height of the count line while it is empty, so that the bar keeps its place
 $count-line-min-height: 24px;
+// Widest layout with the "Filters" button in the bar (see NARROW_LAYOUT_QUERY in ../constants.js)
+$narrow-layout-max-width: 959px;
+// Widest screen where the menu of the sorts always has a line of its own
+$small-phone-max-width: 359px;
 
 .catalogue-toolbar {
   display: flex;
@@ -8,6 +12,16 @@ $count-line-min-height: 24px;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 20px;
+}
+
+// The count and its note. On a line of its own beside the "Filters" button, even while the count is
+// empty, so that the buttons under it do not move each time the plugins load
+.catalogue-summary {
+  min-width: 0;
+
+  @media (max-width: $narrow-layout-max-width) {
+    flex: 1 0 100%;
+  }
 }
 
 .catalogue-count {
@@ -21,17 +35,48 @@ $count-line-min-height: 24px;
   }
 }
 
+.catalogue-note {
+  margin: 2px 0 0;
+  color: var(--pb-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
 .catalogue-toolbar-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+
+  @media (max-width: $small-phone-max-width) {
+    flex: 1 0 100%;
+  }
 }
 
+// On a line of its own, wherever the "Filters" button and its number leave it no room, the menu
+// takes the whole line: aligned with the right edge of a shorter trigger, its list would leave the
+// screen on the left
 .catalogue-sort {
   display: flex;
   align-items: center;
   gap: 8px;
+
+  @media (max-width: $narrow-layout-max-width) {
+    flex: 1 0 auto;
+
+    .select-menu {
+      flex: 1;
+    }
+
+    .select-menu-trigger {
+      justify-content: space-between;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: $small-phone-max-width) {
+    flex-basis: 100%;
+  }
 }
 
 .catalogue-sort-label {

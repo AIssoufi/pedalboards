@@ -27,6 +27,12 @@ export const PAGE_SIZE = 10;
 export const LIST_LABEL = 'Plugin list';
 
 /**
+ * Line under the count while a system is picked: the list then leaves out the plugins whose systems
+ * nobody has told.
+ */
+export const UNKNOWN_SYSTEMS_NOTE = 'Plugins whose systems are unknown are not listed.';
+
+/**
  * Widths of a phone or a narrow tablet, where the filters leave their column for a sheet: below
  * 960 pixels, the column and two columns of cards no longer fit side by side.
  */

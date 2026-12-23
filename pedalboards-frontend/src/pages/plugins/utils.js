@@ -3,7 +3,7 @@ import { EMPTY_STATE_TEXT } from '../../constants/search';
 import { FAVOURITES_KEY_SEPARATOR, LOADING_STATUS_TEXT, NO_STATUS_TEXT } from './constants';
 
 // Utils
-import { isFacetValue, toBrandList } from '../../utils/catalogue-query';
+import { isFacetValue, isSystem, toBrandList } from '../../utils/catalogue-query';
 import { toPluginIdList } from '../../utils/plugin-id';
 import { isNonBlankText } from '../../utils/text';
 
@@ -39,20 +39,19 @@ const buildResultsStatus = ({
 };
 
 /**
- * Counts the filters on in a query of the catalogue: its category, each of its brands, and the
- * "Favourites only" switch.
+ * Counts the filters on in a query of the catalogue: its system, its category, each of its brands,
+ * and the "Favourites only" switch.
  *
  * @param {Partial<import('../../utils/catalogue-query').CatalogueQuery>} [query] - Query of the
  *   catalogue.
  * @returns {number} The number of filters on, 0 without a query.
  * @example
- * countActiveFilters({ category: 'Delay', brands: ['MDA', 'TAP'] }); // 3
+ * countActiveFilters({ system: 'windows', category: 'Delay', brands: ['MDA', 'TAP'] }); // 4
  */
 const countActiveFilters = (query) => {
-  const hasCategory = isFacetValue(query?.category);
-  const isFavouritesOnly = query?.favouritesOnly === true;
+  const singleFilters = [isSystem(query?.system), isFacetValue(query?.category), query?.favouritesOnly === true];
 
-  return (hasCategory ? 1 : 0) + toBrandList(query?.brands).length + (isFavouritesOnly ? 1 : 0);
+  return singleFilters.filter(Boolean).length + toBrandList(query?.brands).length;
 };
 
 /**

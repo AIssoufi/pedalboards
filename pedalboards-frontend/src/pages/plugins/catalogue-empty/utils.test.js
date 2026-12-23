@@ -17,7 +17,9 @@ describe('pickEmptyKind', () => {
     expect(pickEmptyKind({ search: FUZZ_SEARCH, category: 'Delay', favouritesOnly: true })).toBe('search');
   });
 
-  it('picks the filters for a category or a brand, even with the favourites only', () => {
+  it('picks the filters for a system, a category or a brand, even with the favourites only', () => {
+    expect(pickEmptyKind({ system: 'windows' })).toBe('filters');
+    expect(pickEmptyKind({ system: 'macos', favouritesOnly: true })).toBe('filters');
     expect(pickEmptyKind({ category: 'Delay' })).toBe('filters');
     expect(pickEmptyKind({ brands: ['MDA'], favouritesOnly: true })).toBe('filters');
   });
@@ -31,6 +33,7 @@ describe('pickEmptyKind', () => {
     null,
     {},
     { search: { field: 'name', text: '   ' }, category: '  ', brands: [''] },
+    { system: 'beos' },
     { favouritesOnly: 'true' }
   ])('picks none for %j', (query) => {
     expect(pickEmptyKind(query)).toBeNull();
@@ -39,6 +42,8 @@ describe('pickEmptyKind', () => {
 
 describe('hasActiveFilter', () => {
   it.each([
+    [{ system: 'linux' }, true],
+    [{ system: 'beos' }, false],
     [{ category: 'Delay' }, true],
     [{ brands: ['MDA'] }, true],
     [{ favouritesOnly: true }, true],
@@ -108,8 +113,11 @@ describe('pickSuggestedCategories', () => {
 });
 
 describe('buildActiveFilters', () => {
-  it('lists the category, each brand and the favourites, each with its removal', () => {
-    expect(buildActiveFilters({ category: 'Reverb', brands: ['Guitarix', 'MDA'], favouritesOnly: true })).toEqual([
+  it('lists the system by its name, the category, each brand and the favourites, each with its removal', () => {
+    expect(buildActiveFilters({
+      favouritesOnly: true, brands: ['Guitarix', 'MDA'], category: 'Reverb', system: 'macos'
+    })).toEqual([
+      { key: 'system', label: 'macOS', changes: { system: null } },
       { key: 'category', label: 'Reverb', changes: { category: null } },
       { key: 'brand-Guitarix', label: 'Guitarix', changes: { brands: ['MDA'] } },
       { key: 'brand-MDA', label: 'MDA', changes: { brands: ['Guitarix'] } },
@@ -117,8 +125,10 @@ describe('buildActiveFilters', () => {
     ]);
   });
 
-  it('leaves out the search, a blank category and the brands that are not texts', () => {
-    expect(buildActiveFilters({ search: FUZZ_SEARCH, category: ' ', brands: ['', 3, 'TAP'] })).toEqual([
+  it('leaves out the search, an unknown system, a blank category and the brands that are not texts', () => {
+    expect(buildActiveFilters({
+      search: FUZZ_SEARCH, system: 'beos', category: ' ', brands: ['', 3, 'TAP']
+    })).toEqual([
       { key: 'brand-TAP', label: 'TAP', changes: { brands: [] } }
     ]);
   });
@@ -134,6 +144,8 @@ describe('buildEmptyStatus', () => {
       .toBe('No plugin called “fuzz”. Check the spelling, or look for it in another field.');
     expect(buildEmptyStatus({ search: FUZZ_SEARCH, brands: ['MDA'] }))
       .toBe('No plugin called “fuzz”. Check the spelling, or look for it in another field. Your filters are also narrowing the list.');
+    expect(buildEmptyStatus({ search: FUZZ_SEARCH, system: 'windows' })).toMatch(/Your filters are also narrowing the list\.$/);
+    expect(buildEmptyStatus({ system: 'windows' })).toMatch(/^Nothing matches these filters\./);
     expect(buildEmptyStatus({ category: 'Reverb' }))
       .toBe('Nothing matches these filters. No plugin ticks every box. Remove a filter to widen the search.');
     expect(buildEmptyStatus({ favouritesOnly: true }))

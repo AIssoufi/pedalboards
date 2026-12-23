@@ -38,7 +38,7 @@ it('clears the search and every filter', () => {
 
   expect(onQueryChange).toHaveBeenCalledWith(CLEAR_ALL_CHANGES);
   expect(CLEAR_ALL_CHANGES).toEqual({
-    search: null, category: null, brands: [], favouritesOnly: false
+    search: null, system: null, category: null, brands: [], favouritesOnly: false
   });
 });
 
