@@ -12,6 +12,9 @@
   under 30 KB at 200 pixels wide. After a change of `data/plugins.json`, run
   `pnpm screenshots:generate`, which downloads the screenshots, and commit both;
   `pnpm check:screenshots` and a test fail when they no longer match.
+- [`data/plugin-facts.json`](../data/plugin-facts.json) holds what the authors publish about each
+  plugin (official page, systems, price, licence, package), with the proof of each value, or `null`
+  and the reason; no route serves it, and a test fails on a missing plugin or a value without proof.
 - The tests cannot compare the stored `imageWidth` and `imageHeight` with the screenshots: these
   are on `api.moddevices.com`, and the tests run without the network. Measure the image itself
   (`sips -g pixelWidth -g pixelHeight <file>` on macOS) before storing its size.

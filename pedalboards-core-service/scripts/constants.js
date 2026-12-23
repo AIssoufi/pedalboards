@@ -75,3 +75,15 @@ export const MAX_NARROW_COPY_BYTES = 30 * 1024;
 
 /** Characters of the SHA-256 of a copy in its file name, so that a new copy gets a new address */
 export const COPY_HASH_LENGTH = 8;
+
+/** Values that data/plugin-facts.json gives for each plugin, each with its proof or its reason */
+export const FACT_FIELDS = ['officialUrl', 'systems', 'price', 'licence', 'package'];
+
+/** Systems that data/plugin-facts.json may name */
+export const FACT_SYSTEMS = ['linux', 'windows', 'macos'];
+
+/** Formats that data/plugin-facts.json may give for a system */
+export const FACT_FORMATS = ['lv2', 'vst2', 'vst3', 'au', 'ladspa', 'standalone'];
+
+/** Prices that data/plugin-facts.json may give, never an amount */
+export const FACT_PRICES = ['free', 'paid'];
