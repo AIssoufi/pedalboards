@@ -3,14 +3,14 @@ import BoardButton from '../../../components/board-button';
 import PluginHeading from './plugin-heading';
 
 // Constants
+import { UNKNOWN_TEXT } from '../../../constants/plugin-facts';
 import {
   ACTION_ROW_LABEL,
   COLUMNS_PROPERTY,
   CORNER_HEADING,
   MOST_CONTROLS_TEXT,
   TABLE_CAPTION,
-  TABLE_REGION_LABEL,
-  UNKNOWN_TEXT
+  TABLE_REGION_LABEL
 } from './constants';
 
 // Utils

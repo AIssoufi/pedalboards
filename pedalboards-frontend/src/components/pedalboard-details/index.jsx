@@ -8,6 +8,7 @@ import DetailsBreadcrumb from './details-breadcrumb';
 import InfoBoxes from './info-boxes';
 import PairsWellWith from './pairs-well-with';
 import PedalboardDetailsLoading from '../pedalboard-details-loading';
+import PluginFacts from './plugin-facts';
 import PluginStage from './plugin-stage';
 import ReportLink from '../report-link';
 
@@ -21,7 +22,7 @@ import { isPluginLabelShown } from '../../utils/plugin-label';
 import { buildPluginPathname } from '../../utils/plugin-pathname';
 import { getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
-import { findSourceUrl, splitDescription } from './utils';
+import { splitDescription } from './utils';
 
 // Style
 import './style.scss';
@@ -49,8 +50,14 @@ import './style.scss';
  * @property {Array<string>} [categories=[]] - Categories, each a tag linking to the plugins of that
  *   category; the first one leads the breadcrumb and the plugins that pair well. Blank ones are
  *   skipped.
- * @property {string} [description=''] - Description, shown as plain text paragraphs. A URL that it
- *   holds becomes the Source box.
+ * @property {string} [description=''] - Description, shown as plain text paragraphs, without the one
+ *   that only names a source.
+ * @property {string | null} [officialUrl] - Official page of the plugin, which a sentence says
+ *   missing unless it is an http or https address.
+ * @property {{ linux?: Array<string>, windows?: Array<string>, macos?: Array<string> } | null} [systems] -
+ *   Formats offered on each system that the plugin runs on, said unknown when missing.
+ * @property {'free' | 'paid' | null} [price] - Whether the plugin is free, said unknown when missing.
+ * @property {string | null} [licence] - Name of the licence, said unknown when missing.
  * @property {Array<ControlPort>} [controlPorts=[]] - Control ports, one control each in the panel,
  *   which is hidden without any.
  * @property {string} [label=''] - Label, shown as the title and naming the screenshot for screen
@@ -79,16 +86,18 @@ import './style.scss';
 
 /**
  * Details of a plugin: the breadcrumb, the pedal on its stage beside its author, title, categories,
- * version, description and actions, then the panel of its controls, the boxes of its identifier
- * and its source, the link that reports it to the owner, and the plugins that pair well with it. A missing field shows nothing in its
- * place. Shows the loader in their place while `isLoading` is truthy.
+ * version, description, actions and published facts, then the panel of its controls, the boxes of
+ * its identifier and of its pedalboards, the link that reports it to the owner, and the plugins that
+ * pair well with it. The official page, the systems, the price and the licence are said when they
+ * are missing; any other missing field shows nothing in its place. Shows the loader in their place
+ * while `isLoading` is truthy.
  *
  * @param {PedalboardDetailsProps} props - Props of the component.
  */
 const PedalboardDetails = ({
   _id = '', author = {}, brand = '', uri = '', pedalboardCount = 0, label = '', name = '',
   screenshotUrl = '', imageWidth, imageHeight, categories = [], controlPorts = [], version = '',
-  description = '', relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
+  description = '', officialUrl, systems, price, licence, relatedPlugins = [], isOnBoard = false, onBoardToggle, isFavourite = false,
   onFavouriteToggle, isCompared = false, onCompareToggle, isLoading = false
 }) => {
   if (isLoading) return <PedalboardDetailsLoading />;
@@ -141,6 +150,7 @@ const PedalboardDetails = ({
             </div>
           )}
           <DetailsActions
+            officialUrl={officialUrl}
             isOnBoard={isOnBoard}
             onBoardToggle={onBoardToggle}
             isFavourite={isFavourite}
@@ -148,8 +158,9 @@ const PedalboardDetails = ({
             isCompared={isCompared}
             onCompareToggle={onCompareToggle}
           />
+          <PluginFacts systems={systems} price={price} licence={licence} />
           <ControlsPanel key={_id} controlPorts={controlPorts} />
-          <InfoBoxes uri={uri} sourceUrl={findSourceUrl(description)} pedalboardCount={pedalboardCount} />
+          <InfoBoxes uri={uri} pedalboardCount={pedalboardCount} />
           <ReportLink text={REPORT_TEXT} name={title} pathname={buildPluginPathname(_id)} />
         </div>
       </div>

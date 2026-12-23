@@ -1,6 +1,6 @@
 // Smoke test of the built frontend in a real browser, on a phone-sized viewport: the plugins page,
 // a search and the page of each fixture plugin show their plugins, without a sideways scroll or
-// an error in the console, and the loader of a plugin page fills the width of its details and
+// an error in the console, the official page of a plugin opens in a new tab, and the loader of a plugin page fills the width of its details and
 // stays in place from the download of the details to the answer of the plugin
 
 // Utils
@@ -120,6 +120,24 @@ for (const { _id, label } of FIXTURE_PLUGINS) {
     await expectNoSidewaysScroll(page);
   });
 }
+
+test('the official page of a plugin opens in a new tab', async ({ page, context }) => {
+  const { _id, officialUrl } = FOUND_PLUGIN;
+  // The routes of the page do not reach the tabs that it opens
+  await context.route(url => url.origin === new URL(officialUrl).origin, route => route.fulfill({
+    contentType: 'text/html', body: '<title>Official page</title>'
+  }));
+  const pluginPath = `/plugin/${encodeURIComponent(_id)}`;
+  await page.goto(pluginPath);
+
+  const [officialPage] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('link', { name: 'Official page' }).click()
+  ]);
+
+  await expect(officialPage).toHaveURL(officialUrl);
+  await expect(page).toHaveURL(pluginPath);
+});
 
 test('the loader of a plugin page fills the width of its details', async ({ page }) => {
   // The plugin waits for the end of the measure

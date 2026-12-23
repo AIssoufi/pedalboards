@@ -18,15 +18,3 @@ export const PARAGRAPH_BREAK_PATTERN = /\n\s*\n/;
 
 /** Line or paragraph of a description that only names its source, such as `source: http://...`. */
 export const SOURCE_LINE_PATTERN = /^source:\s*https?:\/\/\S+$/i;
-
-/** URL in a description. */
-export const URL_PATTERN = /https?:\/\/[^\s<>"]+/g;
-
-/** Punctuation that ends the sentence of a URL rather than the URL itself. */
-export const TRAILING_PUNCTUATION_PATTERN = /[.,;:!?)\]'"]+$/;
-
-/** Protocols of a source that the page links to. */
-export const SOURCE_PROTOCOLS = ['http:', 'https:'];
-
-/** Start of a host that its link text leaves out. */
-export const WWW_PREFIX = 'www.';

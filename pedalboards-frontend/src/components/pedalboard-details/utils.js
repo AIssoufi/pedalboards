@@ -3,11 +3,7 @@ import {
   PARAGRAPH_BREAK_PATTERN,
   SCREENSHOT_HEIGHT_PROPERTY,
   SCREENSHOT_RATIO_PROPERTY,
-  SOURCE_LINE_PATTERN,
-  SOURCE_PROTOCOLS,
-  TRAILING_PUNCTUATION_PATTERN,
-  URL_PATTERN,
-  WWW_PREFIX
+  SOURCE_LINE_PATTERN
 } from './constants';
 
 // Utils
@@ -16,7 +12,8 @@ import { isNonBlankText } from '../../utils/text';
 
 /**
  * Splits the description of a plugin into its paragraphs, at each blank line, leaving out a
- * paragraph that only names its source (`source: http://...`), which the Source box shows.
+ * paragraph that only names its source (`source: http://...`), which may be an article rather than
+ * the official page of the plugin.
  *
  * @param {unknown} description - Description of the plugin.
  * @returns {Array<string>} The paragraphs, trimmed, none of them blank.
@@ -30,60 +27,6 @@ const splitDescription = (description) => {
     .split(PARAGRAPH_BREAK_PATTERN)
     .map(paragraph => paragraph.trim())
     .filter(paragraph => paragraph !== '' && !SOURCE_LINE_PATTERN.test(paragraph));
-};
-
-/**
- * Reads a URL of a description as a web page, without the punctuation that ends its sentence.
- *
- * @param {string} text - URL found in the description.
- * @returns {string|null} The URL, or null when it is not an http or https address.
- */
-const toSourceUrl = (text) => {
-  const trimmed = text.replace(TRAILING_PUNCTUATION_PATTERN, '');
-
-  try {
-    const url = new URL(trimmed);
-    return SOURCE_PROTOCOLS.includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-};
-
-/**
- * Finds the source of a plugin in its description: the URL of its `source:` line, or else the
- * last URL of the text, which usually links to its documentation.
- *
- * @param {unknown} description - Description of the plugin.
- * @returns {string|null} The URL of the source, or null when the description holds none.
- * @example
- * findSourceUrl('A filter.\n\nsource: http://quitte.de/dsp/caps.html'); // 'http://quitte.de/dsp/caps.html'
- * findSourceUrl('See http://example.com.'); // 'http://example.com/'
- */
-const findSourceUrl = (description) => {
-  if (!isNonBlankText(description)) return null;
-
-  const sourceLine = description
-    .split('\n')
-    .map(line => line.trim())
-    .find(line => SOURCE_LINE_PATTERN.test(line));
-  const candidates = sourceLine ? [sourceLine.match(URL_PATTERN)?.[0]] : (description.match(URL_PATTERN) ?? []).reverse();
-
-  return candidates.filter(isNonBlankText).map(toSourceUrl).find(url => url !== null) ?? null;
-};
-
-/**
- * Names the link of a source by its site, such as `quitte.de`.
- *
- * @param {string} sourceUrl - URL of the source.
- * @returns {string} The host of the URL, without `www.`, or the URL itself when it has none.
- */
-const buildSourceText = (sourceUrl) => {
-  try {
-    const { hostname } = new URL(sourceUrl);
-    return hostname.startsWith(WWW_PREFIX) ? hostname.slice(WWW_PREFIX.length) : hostname || sourceUrl;
-  } catch {
-    return String(sourceUrl);
-  }
 };
 
 /**
@@ -134,6 +77,4 @@ const toScreenshotStyle = ({ imageWidth, imageHeight } = {}) => {
   };
 };
 
-export {
-  buildSourceText, findSourceUrl, hasPedalboards, splitDescription, toScreenshotStyle
-};
+export { hasPedalboards, splitDescription, toScreenshotStyle };

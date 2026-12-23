@@ -2,9 +2,9 @@
 
 // Height of the compact button, the height of the other buttons of a card
 $compact-height: 40px;
-// Height of the primary button, the height of the other actions of the plugin page
-$primary-height: 48px;
-$primary-radius: 12px;
+// Height of the secondary button, the height of the other actions of the plugin page
+$secondary-height: 48px;
+$secondary-radius: 12px;
 $hover-brightness: 1.12;
 
 .board-button {
@@ -16,11 +16,6 @@ $hover-brightness: 1.12;
   padding: 0 16px;
   font-weight: 600;
   white-space: nowrap;
-
-  &:hover {
-    box-shadow: 0 0 0 3px var(--pb-halo);
-    filter: brightness($hover-brightness);
-  }
 
   &[aria-pressed='true'] {
     color: var(--pb-accent-text);
@@ -35,13 +30,24 @@ $hover-brightness: 1.12;
   background-color: var(--pb-text);
   border: 1px solid var(--pb-text);
   font-size: 14px;
+
+  &:hover {
+    box-shadow: 0 0 0 3px var(--pb-halo);
+    filter: brightness($hover-brightness);
+  }
 }
 
-.board-button-primary {
-  height: $primary-height;
+.board-button-secondary {
+  height: $secondary-height;
   padding: 0 22px;
-  color: var(--pb-on-accent);
-  background-color: var(--pb-accent);
-  border: 1px solid var(--pb-accent);
-  border-radius: $primary-radius;
+  color: var(--pb-text);
+  background-color: var(--pb-surface);
+  border: 1px solid var(--pb-line-control);
+  border-radius: $secondary-radius;
+
+  // Once pressed, it keeps its amber tint under the pointer
+  &[aria-pressed='false']:hover {
+    background-color: var(--pb-hover);
+    border-color: var(--pb-line-heavy);
+  }
 }
