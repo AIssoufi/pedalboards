@@ -15,6 +15,15 @@ plain JavaScript with JSDoc, one kebab-case folder per component with `index.jsx
 per change, Conventional Commits with `Refs: PEDAL-<n>`, and a visual test at 390 px and 1280 px
 for every visible change.
 
+## Decisions since this package (23 December 2026)
+
+These win over the rest of this brief and over the screenshots.
+
+- **Plugin page.** The amber button is "Official page", which opens the page of the plugin in a new
+  tab, and "Add to my pedalboard" is a secondary button beside it. Three boxes under the actions
+  say what the plugin runs on, its price and its licence, each "Unknown" when nobody recorded it.
+  The Source box is gone ([#448](https://github.com/AIssoufi/pedalboards/issues/448)).
+
 ## What is in the package
 
 | Path | What it is |

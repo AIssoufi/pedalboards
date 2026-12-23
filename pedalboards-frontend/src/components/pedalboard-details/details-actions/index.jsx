@@ -1,10 +1,17 @@
+// Dependencies
+import { useId } from 'react';
+
 // Components
 import BoardButton from '../../board-button';
+import ExternalLinkIcon from '../../external-link-icon';
 import HeartIcon from '../../heart-icon';
 
 // Constants
 import { BOARD_BUTTON_VARIANTS } from '../../board-button/constants';
-import { COMPARE_TEXT, FAVOURITE_TEXT } from './constants';
+import { COMPARE_TEXT, FAVOURITE_TEXT, OFFICIAL_PAGE_TEXT } from './constants';
+
+// Utils
+import { buildOfficialPageSentence, parseOfficialUrl } from './utils';
 
 // Style
 import './style.scss';
@@ -13,6 +20,8 @@ import './style.scss';
  * Props of {@link DetailsActions}.
  *
  * @typedef {Object} DetailsActionsProps
+ * @property {string | null} [officialUrl] - Official page of the plugin. No link without an http or
+ *   https address: a sentence says that none is known.
  * @property {boolean} [isOnBoard=false] - Whether the plugin is on the pedalboard: its button is
  *   then pressed and reads "On your board".
  * @property {() => void} [onBoardToggle] - Called when the board button is clicked. No button
@@ -28,27 +37,40 @@ import './style.scss';
  */
 
 /**
- * Actions of the plugin page: toggle buttons that put the plugin on the pedalboard, the main action
- * in amber, then keep it among the favourites and in the compare selection. The pressed states
- * tell where the plugin is; the names of the favourite and compare buttons stay the same, while
- * the board button reads "On your board" once pressed. Renders nothing without any handler.
+ * Actions of the plugin page: the link to its official page, the only one in amber, with the
+ * sentence that names its site, then toggle buttons that put the plugin on the pedalboard, keep it
+ * among the favourites and in the compare selection. The pressed states tell where the plugin is;
+ * the names of the favourite and compare buttons stay the same, while the board button reads "On
+ * your board" once pressed.
  *
  * @param {DetailsActionsProps} props
  */
 const DetailsActions = ({
-  isOnBoard = false, onBoardToggle, isFavourite = false, onFavouriteToggle, isCompared = false,
-  onCompareToggle
+  officialUrl, isOnBoard = false, onBoardToggle, isFavourite = false, onFavouriteToggle,
+  isCompared = false, onCompareToggle
 }) => {
+  const sentenceId = useId();
+  const officialPage = parseOfficialUrl(officialUrl);
   const hasBoardButton = typeof onBoardToggle === 'function';
   const hasFavouriteButton = typeof onFavouriteToggle === 'function';
   const hasCompareButton = typeof onCompareToggle === 'function';
 
-  if (!hasBoardButton && !hasFavouriteButton && !hasCompareButton) return null;
-
   return (
     <div className="details-actions">
+      {officialPage !== null && (
+        <a className="details-official-page" href={officialPage.href} target="_blank" rel="noopener noreferrer" aria-describedby={sentenceId}>
+          {OFFICIAL_PAGE_TEXT}
+          <ExternalLinkIcon />
+        </a>
+      )}
+      <p className="details-official-sentence" id={sentenceId}>{buildOfficialPageSentence(officialPage)}</p>
       {hasBoardButton && (
-        <BoardButton variant={BOARD_BUTTON_VARIANTS.PRIMARY} isOnBoard={isOnBoard} onToggle={() => onBoardToggle()} />
+        <BoardButton
+          className="details-board"
+          variant={BOARD_BUTTON_VARIANTS.SECONDARY}
+          isOnBoard={isOnBoard}
+          onToggle={() => onBoardToggle()}
+        />
       )}
       {hasFavouriteButton && (
         <button className="details-action" type="button" aria-pressed={isFavourite === true} onClick={() => onFavouriteToggle()}>

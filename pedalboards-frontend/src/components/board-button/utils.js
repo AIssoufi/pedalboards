@@ -17,7 +17,7 @@ import { isNonBlankText } from '../../utils/text';
 export const pickBoardButtonText = ({ isOnBoard, variant }) => {
   if (isOnBoard === true) return ON_BOARD_TEXT;
 
-  return variant === BOARD_BUTTON_VARIANTS.PRIMARY ? ADD_TO_MY_BOARD_TEXT : ADD_TO_BOARD_TEXT;
+  return variant === BOARD_BUTTON_VARIANTS.SECONDARY ? ADD_TO_MY_BOARD_TEXT : ADD_TO_BOARD_TEXT;
 };
 
 /**

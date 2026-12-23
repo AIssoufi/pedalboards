@@ -1,7 +1,5 @@
 // Utils
-import {
-  buildSourceText, findSourceUrl, hasPedalboards, splitDescription, toScreenshotStyle
-} from './utils';
+import { hasPedalboards, splitDescription, toScreenshotStyle } from './utils';
 
 const AUTOFILTER_DESCRIPTION = 'A versatile selection of filters. The cutoff can be modulated.\n\n'
   + 'The extent of filter modulation is set\nthrough the range parameter.\n\n'
@@ -29,52 +27,6 @@ describe('splitDescription', () => {
 
   it.each([undefined, null, '', '   ', 3, ['A']])('gives no paragraph for %j', (description) => {
     expect(splitDescription(description)).toEqual([]);
-  });
-});
-
-describe('findSourceUrl', () => {
-  it('reads the URL of the source line', () => {
-    expect(findSourceUrl(AUTOFILTER_DESCRIPTION)).toBe('http://quitte.de/dsp/caps.html#AutoFilter');
-  });
-
-  it('prefers the source line to the other URLs', () => {
-    expect(findSourceUrl('See http://a.example.\nSource: https://b.example/doc\nAnd http://c.example'))
-      .toBe('https://b.example/doc');
-  });
-
-  it('takes the last URL of a text without a source line', () => {
-    expect(findSourceUrl('By Steve (http://plugin.org.uk.) See http://tap-plugins.sourceforge.net/ladspa/eq.html'))
-      .toBe('http://tap-plugins.sourceforge.net/ladspa/eq.html');
-  });
-
-  it.each([
-    ['See http://example.com/doc.', 'http://example.com/doc'],
-    ['(see http://example.com/doc)', 'http://example.com/doc'],
-    ['"http://example.com/doc",', 'http://example.com/doc']
-  ])('drops the punctuation that ends the sentence of %j', (description, expected) => {
-    expect(findSourceUrl(description)).toBe(expected);
-  });
-
-  it('skips a URL that is not valid', () => {
-    expect(findSourceUrl('See http://[bad and http://[worse')).toBeNull();
-  });
-
-  it.each([undefined, null, '', 'No link here.', 'ftp://example.com/file', 3])('finds no source in %j', (description) => {
-    expect(findSourceUrl(description)).toBeNull();
-  });
-});
-
-describe('buildSourceText', () => {
-  it.each([
-    ['http://quitte.de/dsp/caps.html#AutoFilter', 'quitte.de'],
-    ['https://www.example.com/doc', 'example.com'],
-    ['http://tap-plugins.sourceforge.net/ladspa/eq.html', 'tap-plugins.sourceforge.net']
-  ])('names %j by its site', (sourceUrl, expected) => {
-    expect(buildSourceText(sourceUrl)).toBe(expected);
-  });
-
-  it('keeps a text that is not a URL', () => {
-    expect(buildSourceText('not a url')).toBe('not a url');
   });
 });
 

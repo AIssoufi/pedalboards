@@ -9,9 +9,9 @@ import { buildBoardButtonName, pickBoardButtonText } from './utils';
 describe('pickBoardButtonText', () => {
   it.each([
     [BOARD_BUTTON_VARIANTS.COMPACT, false, ADD_TO_BOARD_TEXT],
-    [BOARD_BUTTON_VARIANTS.PRIMARY, false, ADD_TO_MY_BOARD_TEXT],
+    [BOARD_BUTTON_VARIANTS.SECONDARY, false, ADD_TO_MY_BOARD_TEXT],
     [BOARD_BUTTON_VARIANTS.COMPACT, true, ON_BOARD_TEXT],
-    [BOARD_BUTTON_VARIANTS.PRIMARY, true, ON_BOARD_TEXT]
+    [BOARD_BUTTON_VARIANTS.SECONDARY, true, ON_BOARD_TEXT]
   ])('reads, for the %s button with the plugin on the board: %j, "%s"', (variant, isOnBoard, text) => {
     expect(pickBoardButtonText({ isOnBoard, variant })).toBe(text);
   });

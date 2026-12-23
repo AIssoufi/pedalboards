@@ -33,12 +33,12 @@ describe('BoardButton', () => {
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('is the main action of the plugin page, named by its text', () => {
-    render(<BoardButton variant={BOARD_BUTTON_VARIANTS.PRIMARY} className="details-board" />);
+  it('is a secondary action of the plugin page, named by its text', () => {
+    render(<BoardButton variant={BOARD_BUTTON_VARIANTS.SECONDARY} className="details-board" />);
 
     const button = screen.getByRole('button', { name: 'Add to my pedalboard', pressed: false });
     expect(button.hasAttribute('aria-label')).toBe(false);
-    expect(button.className).toBe('board-button board-button-primary details-board');
+    expect(button.className).toBe('board-button board-button-secondary details-board');
   });
 
   it('ignores a click without a handler', () => {

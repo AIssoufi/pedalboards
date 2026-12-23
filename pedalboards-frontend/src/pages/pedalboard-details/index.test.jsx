@@ -732,12 +732,12 @@ describe('the actions and the plugins that pair well', () => {
     expect(favourite.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('puts the plugin on the pedalboard, as its first action', async () => {
+  it('puts the plugin on the pedalboard, from its first button', async () => {
     mockApi();
     renderAt('/plugin/c-autofilter');
     const button = await screen.findByRole('button', { name: 'Add to my pedalboard', pressed: false });
 
-    expect(button.parentElement.firstElementChild).toBe(button);
+    expect(button.parentElement.querySelector('button')).toBe(button);
 
     fireEvent.click(button);
 

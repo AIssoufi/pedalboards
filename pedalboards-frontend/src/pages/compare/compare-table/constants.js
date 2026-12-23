@@ -7,9 +7,6 @@ export const TABLE_CAPTION = 'Plugins side by side';
 /** Heading of the column of the row names, at the corner of the table. */
 export const CORNER_HEADING = 'Plugin';
 
-/** Shown in a cell whose value the plugin does not give. */
-export const UNKNOWN_TEXT = 'Unknown';
-
 /** Read after the number of controls of the plugin that has the most, which amber marks. */
 export const MOST_CONTROLS_TEXT = '(most controls)';
 

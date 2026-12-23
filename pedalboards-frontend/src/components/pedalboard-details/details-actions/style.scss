@@ -1,5 +1,10 @@
+@use '../../../styles/controls';
+
 $action-height: 48px;
 $action-radius: 12px;
+
+// Widest phone layout, where the official page and the board button each take a line
+$narrow-max-width: 599px;
 
 .details-actions {
   display: flex;
@@ -7,9 +12,42 @@ $action-radius: 12px;
   gap: 10px;
 }
 
+.details-official-page {
+  @include controls.primary-button;
+
+  gap: 10px;
+  height: $action-height;
+  padding: 0 22px;
+  border-radius: $action-radius;
+}
+
+// Follows the link that it describes in the page, but shows under the row of the actions, except on
+// a phone, where the link has its own line
+.details-official-sentence {
+  flex: 1 0 100%;
+  order: 1;
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  @media (max-width: $narrow-max-width) {
+    order: 0;
+  }
+}
+
+.details-official-page,
+.details-actions > .details-board {
+  @media (max-width: $narrow-max-width) {
+    flex: 1 0 100%;
+  }
+}
+
 .details-action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   height: $action-height;
   padding: 0 18px;
@@ -34,6 +72,10 @@ $action-radius: 12px;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+
+  @media (max-width: $narrow-max-width) {
+    flex: 1 1 0;
   }
 }
 

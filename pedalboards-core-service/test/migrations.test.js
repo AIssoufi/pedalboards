@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
+import pluginFacts from '../data/plugin-facts.json';
 import plugins from '../data/plugins.json';
+import { FACT_FIELDS } from '../scripts/constants.js';
 import { toPluginId } from '../src/utils/plugin-id.js';
 
 const { DB: db, TEST_MIGRATIONS: migrations } = env;
@@ -9,6 +11,8 @@ const { DB: db, TEST_MIGRATIONS: migrations } = env;
 const WOV_SIZE_MIGRATION = '0012_correct_wov_image_size.sql';
 const WOV_ID = 'wov';
 const SCREENSHOT_COPIES_MIGRATION = '0013_add_screenshot_copies.sql';
+const PLUGIN_FACTS_MIGRATION = '0014_add_plugin_facts.sql';
+const SEED_MIGRATION = '0002_seed_plugins.sql';
 const UNKNOWN_MIGRATION = '9999_unknown.sql';
 
 // The size that the first seed stored for wov, which the deployed database still held
@@ -20,30 +24,43 @@ const OWNER_WOV_SIZE = { imageWidth: 800, imageHeight: 600 };
 const SET_WOV_SIZE = 'UPDATE plugins SET imageWidth = ?, imageHeight = ? WHERE id = ?';
 
 const SELECT_SIZES = 'SELECT id, imageWidth, imageHeight FROM plugins ORDER BY id';
+const SELECT_PLUGINS = 'SELECT * FROM plugins ORDER BY id';
 
 /**
- * Runs the statements of a migration after the given statements, then reads every size and runs
- * the closing statements, in one D1 batch: a batch is a transaction, so the other test files never
- * see the rows in between.
+ * Finds the statements of a migration.
  *
- * @param {Object} params
- * @param {string} params.migrationName - File name of the migration, such as `0012_name.sql`.
- * @param {D1PreparedStatement[]} [params.before] - Statements that set the rows up.
- * @param {D1PreparedStatement[]} [params.after] - Statements that put the rows back once read.
- * @returns {Promise<{ before: Object[], after: Object[] }>} The sizes before and after the migration.
+ * @param {string} migrationName - File name of the migration, such as `0012_name.sql`.
+ * @returns {string[]} Its statements, in order.
  * @throws {Error} When no migration has that name.
  */
-const runMigration = async ({ migrationName, before = [], after = [] }) => {
+const findQueries = migrationName => {
 	const migration = migrations.find(({ name }) => name === migrationName);
 	if (migration === undefined) {
 		throw new Error(`No migration is named ${migrationName}`);
 	}
-	const migrationQueries = migration.queries.map(query => db.prepare(query));
+	return migration.queries;
+};
+
+/**
+ * Runs the statements of a migration after the given statements, reads the plugins before and after
+ * it, and runs the closing statements, in one D1 batch: a batch is a transaction, so the other test
+ * files never see the rows in between.
+ *
+ * @param {Object} params
+ * @param {string} params.migrationName - File name of the migration, such as `0012_name.sql`.
+ * @param {string} [params.select] - Statement that reads the plugins, their sizes by default.
+ * @param {D1PreparedStatement[]} [params.before] - Statements that set the rows up.
+ * @param {D1PreparedStatement[]} [params.after] - Statements that put the rows back once read.
+ * @returns {Promise<{ before: Object[], after: Object[] }>} The rows before and after the migration.
+ * @throws {Error} When no migration has that name.
+ */
+const runMigration = async ({ migrationName, select = SELECT_SIZES, before = [], after = [] }) => {
+	const migrationQueries = findQueries(migrationName).map(query => db.prepare(query));
 	const results = await db.batch([
 		...before,
-		db.prepare(SELECT_SIZES),
+		db.prepare(select),
 		...migrationQueries,
-		db.prepare(SELECT_SIZES),
+		db.prepare(select),
 		...after
 	]);
 	const firstReadIndex = before.length;
@@ -108,6 +125,93 @@ describe(SCREENSHOT_COPIES_MIGRATION, () => {
 	it.each(['', 'copies', '[{'])('refuses stored copies of %j, which are not JSON', async (screenshotCopies) => {
 		const insert = db.prepare('INSERT INTO plugins (id, name, screenshotCopies) VALUES (?, ?, ?)')
 			.bind('migration-copies', 'Migration copies', screenshotCopies);
+
+		await expect(insert.run()).rejects.toThrow(/CHECK constraint failed/);
+	});
+});
+
+describe(PLUGIN_FACTS_MIGRATION, () => {
+	const OWNER_PLUGIN_ID = 'owner-plugin';
+	const CHANGED_ID = 'abgate';
+	const OWNER_CHANGES = { description: "The owner's words", brand: 'Owner', pedalboardCount: 42 };
+
+	// The database as it was before the migration
+	const dropFactColumns = FACT_FIELDS.map(field => `ALTER TABLE plugins DROP COLUMN ${field}`);
+	const setOwnerFields = 'UPDATE plugins SET description = ?, brand = ?, pedalboardCount = ? WHERE id = ?';
+	const deletePlugin = 'DELETE FROM plugins WHERE id = ?';
+
+	const seedIds = plugins.map(plugin => toPluginId(plugin.name));
+	const noFacts = Object.fromEntries(FACT_FIELDS.map(field => [field, null]));
+
+	/** Splits a row into its published facts and the rest of its columns */
+	const splitFacts = row => {
+		const entries = Object.entries(row);
+		const isFact = ([column]) => FACT_FIELDS.includes(column);
+		return {
+			facts: Object.fromEntries(entries.filter(isFact)),
+			others: Object.fromEntries(entries.filter(entry => !isFact(entry)))
+		};
+	};
+
+	/** Gives the row of an id its facts as data/plugin-facts.json writes them, `systems` as JSON */
+	const toStoredFacts = id => {
+		const plugin = pluginFacts.find(({ name }) => toPluginId(name) === id);
+		const facts = Object.fromEntries(FACT_FIELDS.map(field => [field, plugin[field]]));
+		return { ...facts, systems: facts.systems && JSON.stringify(facts.systems) };
+	};
+
+	it('gives each seed plugin the values of data/plugin-facts.json and changes no other column', async () => {
+		const { before, after } = await runMigration({
+			migrationName: PLUGIN_FACTS_MIGRATION,
+			select: SELECT_PLUGINS,
+			before: dropFactColumns.map(query => db.prepare(query))
+		});
+
+		expect(before[0]).not.toHaveProperty('officialUrl');
+		expect(after.map(row => splitFacts(row).others)).toEqual(before);
+		const seedRows = after.filter(({ id }) => seedIds.includes(id));
+		expect(seedRows).toHaveLength(plugins.length);
+		seedRows.forEach(row => expect(splitFacts(row).facts, row.id).toEqual(toStoredFacts(row.id)));
+	});
+
+	it('keeps what the owner changed, brings no deleted plugin back and leaves the facts of an added one empty', async () => {
+		const seedPlugin = plugins.find(plugin => toPluginId(plugin.name) === CHANGED_ID);
+		const concernsWov = query => query.includes(`'${WOV_ID}'`);
+		const { before, after } = await runMigration({
+			migrationName: PLUGIN_FACTS_MIGRATION,
+			select: SELECT_PLUGINS,
+			before: [
+				...dropFactColumns.map(query => db.prepare(query)),
+				db.prepare(setOwnerFields).bind(...Object.values(OWNER_CHANGES), CHANGED_ID),
+				db.prepare(deletePlugin).bind(WOV_ID),
+				db.prepare('INSERT INTO plugins (id, name) VALUES (?, ?)').bind(OWNER_PLUGIN_ID, 'Owner plugin')
+			],
+			after: [
+				db.prepare(setOwnerFields)
+					.bind(seedPlugin.description, seedPlugin.brand, seedPlugin.pedalboardCount, CHANGED_ID),
+				db.prepare(deletePlugin).bind(OWNER_PLUGIN_ID),
+				...[SEED_MIGRATION, PLUGIN_FACTS_MIGRATION]
+					.flatMap(findQueries)
+					.filter(concernsWov)
+					.map(query => db.prepare(query))
+			]
+		});
+		const findRow = id => after.find(row => row.id === id);
+
+		expect(after.map(row => splitFacts(row).others)).toEqual(before);
+		expect(findRow(CHANGED_ID)).toMatchObject({ ...OWNER_CHANGES, ...toStoredFacts(CHANGED_ID) });
+		expect(findRow(WOV_ID)).toBeUndefined();
+		expect(splitFacts(findRow(OWNER_PLUGIN_ID)).facts).toEqual(noFacts);
+	});
+
+	it.each([
+		['systems', '[{'],
+		['systems', ''],
+		['price', '12 EUR'],
+		['price', '']
+	])('refuses a %s of %j', async (column, value) => {
+		const insert = db.prepare(`INSERT INTO plugins (id, name, ${column}) VALUES (?, ?, ?)`)
+			.bind('migration-facts', 'Migration facts', value);
 
 		await expect(insert.run()).rejects.toThrow(/CHECK constraint failed/);
 	});

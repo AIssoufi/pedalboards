@@ -31,7 +31,12 @@ const AUTOFILTER = {
   imageWidth: 357,
   imageHeight: 430,
   uri: 'http://moddevices.com/plugins/caps/AutoFilter',
-  version: '1:9.24-9'
+  version: '1:9.24-9',
+  officialUrl: 'http://quitte.de/dsp/caps.html#AutoFilter',
+  systems: { linux: ['ladspa'], macos: ['ladspa'] },
+  price: 'free',
+  licence: 'GPL-3.0-or-later',
+  package: 'CAPS'
 };
 
 /**
@@ -63,13 +68,39 @@ it('shows the screenshot on its stage, with the bypass button', () => {
   expect(screen.getByRole('button', { name: 'Effect on, click to bypass' })).toBeDefined();
 });
 
-it('shows the description without its source line, which the Source box links to', () => {
-  renderDetails(AUTOFILTER);
+it('shows the description without its source line, which never stands for a missing official page', () => {
+  renderDetails({ ...AUTOFILTER, officialUrl: null });
 
   expect(screen.getByText('A versatile selection of filters.')).toBeDefined();
-  expect(screen.queryByText(/^source:/)).toBeNull();
-  expect(screen.getByRole('link', { name: 'quitte.de' }).getAttribute('href')).toBe('http://quitte.de/dsp/caps.html#AutoFilter');
-  expect(screen.getByText(AUTOFILTER.uri)).toBeDefined();
+  expect(screen.queryByText(/source/i)).toBeNull();
+  expect(screen.getByText('No official page is known for this plugin.')).toBeDefined();
+  expect(document.querySelector('a[href*="quitte.de"]')).toBeNull();
+});
+
+it('shows the published facts between the actions and the controls, then the identifier', () => {
+  const container = renderDetails({ ...AUTOFILTER, onBoardToggle: () => {} });
+  const info = container.querySelector('.details-info');
+
+  expect(screen.getByRole('link', { name: 'Official page' }).getAttribute('href')).toBe(AUTOFILTER.officialUrl);
+  expect([...container.querySelectorAll('dt')].map(term => [term.textContent, term.nextElementSibling.textContent])).toEqual([
+    ['Runs on', 'Linux: LADSPAmacOS: LADSPA'],
+    ['Price', 'Free'],
+    ['Licence', 'GPL-3.0-or-later'],
+    ['Plugin identifier', AUTOFILTER.uri]
+  ]);
+  expect([...info.children].map(child => child.classList[0])).toEqual([
+    'details-heading', 'details-description', 'details-actions', 'plugin-facts', 'controls-panel', 'info-boxes', 'report-link'
+  ]);
+});
+
+it('opens with its facts said missing while the API does not send them', () => {
+  renderDetails({
+    ...AUTOFILTER, officialUrl: undefined, systems: undefined, price: undefined, licence: undefined
+  });
+
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AutoFilter');
+  expect(screen.getByText('No official page is known for this plugin.')).toBeDefined();
+  expect(screen.getAllByText('Unknown')).toHaveLength(3);
 });
 
 it('displays a description holding markup as literal text', () => {

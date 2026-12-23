@@ -1,16 +1,16 @@
 /**
  * Looks of the button: on a card or in a table, dark on light (light on dark in the dark theme);
- * on the page of a plugin, the amber main action.
+ * on the page of a plugin, a secondary action beside its official page, the amber one.
  */
 export const BOARD_BUTTON_VARIANTS = Object.freeze({
   COMPACT: 'compact',
-  PRIMARY: 'primary'
+  SECONDARY: 'secondary'
 });
 
 /** Text of the compact button while the plugin is not on the board. */
 export const ADD_TO_BOARD_TEXT = 'Add to board';
 
-/** Text of the primary button while the plugin is not on the board. */
+/** Text of the secondary button while the plugin is not on the board. */
 export const ADD_TO_MY_BOARD_TEXT = 'Add to my pedalboard';
 
 /** Text of the button once the plugin is on the board, which a click takes it out of. */

@@ -68,7 +68,16 @@
         "name": "Range"
       }
     ],
-    "stable": true
+    "stable": true,
+    "officialUrl": "https://abgate.sourceforge.io/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": "LGPL-3.0-or-later",
+    "package": null
   },
   {
     "_id": "gxmultibanddelay",
@@ -246,7 +255,16 @@
         "name": "V5"
       }
     ],
-    "stable": true
+    "stable": true,
+    "officialUrl": "https://guitarix.org/",
+    "systems": {
+      "linux": [
+        "lv2"
+      ]
+    },
+    "price": "free",
+    "licence": null,
+    "package": "Guitarix"
   },
   {
     "_id": "nekobi",
@@ -335,6 +353,30 @@
         "name": "Enabled"
       }
     ],
-    "stable": true
+    "stable": true,
+    "officialUrl": "https://distrho.sourceforge.io/plugins.html",
+    "systems": {
+      "linux": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "windows": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ],
+      "macos": [
+        "lv2",
+        "vst2",
+        "vst3",
+        "standalone"
+      ]
+    },
+    "price": "free",
+    "licence": "GPL-2.0-or-later",
+    "package": null
   }
 ]

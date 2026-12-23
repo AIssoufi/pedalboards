@@ -36,10 +36,10 @@ const BoardButton = ({
 }) => {
   const isPressed = isOnBoard === true;
   const text = pickBoardButtonText({ isOnBoard: isPressed, variant });
-  const isPrimary = variant === BOARD_BUTTON_VARIANTS.PRIMARY;
+  const isSecondary = variant === BOARD_BUTTON_VARIANTS.SECONDARY;
   const buttonClassName = [
     'board-button',
-    isPrimary ? 'board-button-primary' : 'board-button-compact',
+    isSecondary ? 'board-button-secondary' : 'board-button-compact',
     className
   ].filter(Boolean).join(' ');
 

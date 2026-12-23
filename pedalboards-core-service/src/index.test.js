@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { describe, expect, it, vi } from 'vitest';
 
+import pluginFacts from '../data/plugin-facts.json';
 import plugins from '../data/plugins.json';
 import {
 	MAX_FACET_VALUE_LENGTH, MAX_FACET_VALUES, MAX_PAGE_SIZE, MAX_PLUGIN_IDS, MESSAGES
@@ -390,7 +391,14 @@ describe('GET /api/plugins/count', () => {
 });
 
 describe('GET /api/plugin/:id', () => {
-	it('serves each seed plugin as data/plugins.json holds it, with the copies of its screenshot', async () => {
+	/** Finds the values of a plugin in data/plugin-facts.json, without their proofs */
+	const findPublishedFacts = pluginName => {
+		const { officialUrl, systems, price, licence, package: packageName } = pluginFacts
+			.find(({ name }) => name === pluginName);
+		return { officialUrl, systems, price, licence, package: packageName };
+	};
+
+	it('serves each seed plugin as data/plugins.json holds it, with its published facts and the copies of its screenshot', async () => {
 		const responses = await Promise.all(plugins.map(plugin => callApi({ path: `/plugin/${toPluginId(plugin.name)}` })));
 
 		responses.forEach(({ status, body }, index) => {
@@ -399,7 +407,12 @@ describe('GET /api/plugin/:id', () => {
 			expect(screenshotCopies.length).toBeGreaterThan(0);
 			expect(body).toEqual({
 				msg: MESSAGES.pluginFound,
-				data: { _id: toPluginId(plugins[index].name), ...plugins[index], screenshotCopies }
+				data: {
+					_id: toPluginId(plugins[index].name),
+					...plugins[index],
+					...findPublishedFacts(plugins[index].name),
+					screenshotCopies
+				}
 			});
 		});
 	});

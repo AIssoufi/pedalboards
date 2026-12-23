@@ -4,6 +4,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 // Components
 import DetailsActions from '.';
 
+const NO_OFFICIAL_PAGE_SENTENCE = 'No official page is known for this plugin.';
+
 it('toggles the favourite and the comparison', () => {
   const onFavouriteToggle = vi.fn();
   const onCompareToggle = vi.fn();
@@ -36,20 +38,56 @@ it('shows only the buttons that have a handler', () => {
   expect(screen.getByRole('button', { name: 'Compare' })).toBeDefined();
 });
 
-it.each([{}, { onFavouriteToggle: 'toggle', onCompareToggle: null, onBoardToggle: 1 }])('renders nothing without a handler, for %j', (props) => {
-  const { container } = render(<DetailsActions {...props} />);
+it.each([{}, { onFavouriteToggle: 'toggle', onCompareToggle: null, onBoardToggle: 1 }])('shows no button without a handler, for %j', (props) => {
+  render(<DetailsActions {...props} />);
 
-  expect(container.innerHTML).toBe('');
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.getByText(NO_OFFICIAL_PAGE_SENTENCE)).toBeDefined();
+});
+
+describe('official page', () => {
+  it('opens in a new tab, from a link that its sentence describes', () => {
+    render(<DetailsActions officialUrl="http://www.quitte.de/dsp/caps.html#AutoFilter" />);
+    const link = screen.getByRole('link', { name: 'Official page' });
+
+    expect(link.getAttribute('href')).toBe('http://www.quitte.de/dsp/caps.html#AutoFilter');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(document.getElementById(link.getAttribute('aria-describedby')).textContent).toBe('Opens quitte.de in a new tab.');
+    expect(screen.queryByText(NO_OFFICIAL_PAGE_SENTENCE)).toBeNull();
+  });
+
+  it('comes first, then its sentence, then the buttons', () => {
+    const { container } = render(
+      <DetailsActions
+        officialUrl="http://quitte.de"
+        onBoardToggle={() => {}}
+        onFavouriteToggle={() => {}}
+        onCompareToggle={() => {}}
+      />
+    );
+
+    expect([...container.querySelector('.details-actions').children].map(child => child.textContent)).toEqual([
+      'Official page', 'Opens quitte.de in a new tab.', 'Add to my pedalboard', 'Favourite', 'Compare'
+    ]);
+  });
+
+  it.each([undefined, null, '', 'javascript:alert(1)', 'quitte.de'])('is said missing, without a link, for %j', (officialUrl) => {
+    render(<DetailsActions officialUrl={officialUrl} onBoardToggle={() => {}} />);
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText(NO_OFFICIAL_PAGE_SENTENCE)).toBeDefined();
+  });
 });
 
 describe('pedalboard', () => {
-  it('puts the plugin on the board first, as the amber main action', () => {
+  it('puts the plugin on the board from the first button, a secondary action', () => {
     const onBoardToggle = vi.fn();
     render(<DetailsActions onBoardToggle={onBoardToggle} onFavouriteToggle={() => {}} onCompareToggle={() => {}} />);
 
     const buttons = screen.getAllByRole('button');
     expect(buttons.map(button => button.textContent)).toEqual(['Add to my pedalboard', 'Favourite', 'Compare']);
-    expect(buttons[0].classList.contains('board-button-primary')).toBe(true);
+    expect(buttons[0].classList.contains('board-button-secondary')).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Add to my pedalboard', pressed: false }));
 
