@@ -1,8 +1,8 @@
 # Pedalboards
 
-A store of audio plugins: a pnpm workspace of three apps and `tools`, on Node.js 26 (`.nvmrc`).
+A catalogue of audio plugins: a pnpm workspace of three apps and `tools`, on Node.js 26 (`.nvmrc`).
 
-- `pedalboards-frontend`: the store, Vite, React and Redux Toolkit. Cloudflare Pages deploys it
+- `pedalboards-frontend`: the catalogue, Vite, React and Redux Toolkit. Cloudflare Pages deploys it
   from `master` to https://pedalboards.issoufi.fr.
 - `pedalboards-cms`: the admin panel, Vite and React, without Redux. Cloudflare Pages deploys it
   from `master` to https://admin.pedalboards.issoufi.fr.
