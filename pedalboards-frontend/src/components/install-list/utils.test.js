@@ -1,5 +1,5 @@
 // Utils
-import { toInstallLines } from './utils';
+import { buildIncompleteText, findAwaitedIds, toInstallLines } from './utils';
 
 const WAH = { _id: 'wah', label: 'Wah', package: 'Guitarix' };
 const GATE = { _id: 'gate', label: 'Gate', package: null };
@@ -84,5 +84,37 @@ describe('toInstallLines', () => {
 
   it('gives no line for an empty chain', () => {
     expect(getLineIds({ ids: [] })).toEqual([]);
+  });
+});
+
+describe('findAwaitedIds', () => {
+  it('lists the pedals without a plugin nor a known absence, each once, in the order of the chain', () => {
+    expect(findAwaitedIds({
+      ids: ['filter', 'wah', 'gone', 'gate', 'filter'], plugins: [WAH], missingIds: ['gone']
+    })).toEqual(['filter', 'gate']);
+  });
+
+  it('lists nothing when every pedal has its answer, or for an empty chain', () => {
+    expect(findAwaitedIds({ ids: ['wah', 'gone'], plugins: PLUGINS, missingIds: ['gone'] })).toEqual([]);
+    expect(findAwaitedIds({ ids: [], plugins: PLUGINS, missingIds: ['gone'] })).toEqual([]);
+  });
+});
+
+describe('buildIncompleteText', () => {
+  const NAMES = { wah: ' Wah ', gate: 'Gate', blank: '  ', wrong: 42 };
+
+  it('names the only pedal that failed to load', () => {
+    expect(buildIncompleteText({ ids: ['wah'], names: NAMES }))
+      .toBe('This list is not complete: Wah could not be loaded.');
+  });
+
+  it.each(['unknown', 'blank', 'wrong', 'constructor'])('counts it without a name to show (%s)', (id) => {
+    expect(buildIncompleteText({ ids: [id], names: NAMES }))
+      .toBe('This list is not complete: 1 pedal could not be loaded.');
+  });
+
+  it('counts several pedals, even those it could name', () => {
+    expect(buildIncompleteText({ ids: ['wah', 'gate'], names: NAMES }))
+      .toBe('This list is not complete: 2 pedals could not be loaded.');
   });
 });

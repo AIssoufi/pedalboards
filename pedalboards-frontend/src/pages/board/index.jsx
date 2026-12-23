@@ -99,6 +99,8 @@ const BoardPage = () => {
   const [selectedId, setSelectedId] = useState(null);
   const [openDialog, setOpenDialog] = useState(null);
   const [notice, setNotice] = useState(null);
+  // Titles of the pedals added from the rack, by id, which name one that then fails to load
+  const [addedTitles, setAddedTitles] = useState({});
 
   const isShared = isBoardLink(searchParams);
   const search = searchParams.toString();
@@ -109,7 +111,7 @@ const BoardPage = () => {
   const slots = toChainSlots({ pedals: board.pedals, plugins });
   const knownPedals = board.pedals.filter(({ id }) => !missingIds.includes(id));
   const selectedIndex = slots.findIndex(slot => slot.id === selectedId);
-  const hasInstallLines = !hasFailed && (slots.length > 0 || missingIds.length > 0);
+  const hasInstallLines = slots.length > 0 || missingIds.length > 0;
   const pageName = isShared ? SHARED_PAGE_NAME : PAGE_NAME;
   // The pedals load from the first render: the region enters the page empty, then reads the waiting
   const statusText = useLiveRegionText({ text: isLoading ? LOADING_TEXT : '' });
@@ -171,10 +173,13 @@ const BoardPage = () => {
     dispatch(removeBoardPedal(id));
   };
 
-  const handleRackToggle = (id) => {
+  const handleRackToggle = ({ id, title }) => {
     const isAdded = !ownIds.includes(id);
     dispatch(toggleBoardPedal(id));
-    if (isAdded) setSelectedId(id);
+    if (!isAdded) return;
+
+    setSelectedId(id);
+    setAddedTitles(previous => ({ ...previous, [id]: title }));
   };
 
   const renderChainMessage = () => {
@@ -217,6 +222,7 @@ const BoardPage = () => {
       missingIds={missingIds}
       isLoading={isLoading}
       hasFailed={hasFailed}
+      names={addedTitles}
     />
   );
 

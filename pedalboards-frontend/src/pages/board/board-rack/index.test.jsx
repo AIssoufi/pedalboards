@@ -54,7 +54,7 @@ describe('BoardRack', () => {
     expect(screen.getByRole('button', { name: 'Add abGate to the chain' }).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('gives the id of a plugin to add or take out', async () => {
+  it('gives the id and the title of a plugin to add or take out', async () => {
     vi.spyOn(PedalboardService, 'findPlugins').mockResolvedValue({ data: PLUGINS });
     const onToggle = vi.fn();
     render(<BoardRack onToggle={onToggle} />);
@@ -62,7 +62,7 @@ describe('BoardRack', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add abGate to the chain' }));
 
-    expect(onToggle).toHaveBeenCalledWith('abgate');
+    expect(onToggle).toHaveBeenCalledWith({ id: 'abgate', title: 'abGate' });
   });
 
   it('filters the rack by name, brand or category, and reads how many match', async () => {

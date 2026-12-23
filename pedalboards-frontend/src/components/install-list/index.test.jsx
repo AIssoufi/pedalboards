@@ -17,6 +17,7 @@ const PLUGINS = [GATE, DELAY, WAH];
 const IDS = ['wah', 'gate', 'delay'];
 
 const getSection = () => screen.getByRole('region', { name: INSTALL_LIST_TITLE });
+const getTexts = () => [...document.querySelectorAll('.install-list-text')].map(text => text.textContent);
 const getLineNames = () => [...document.querySelectorAll('.install-line-name')].map(name => name.textContent);
 
 describe('InstallList', () => {
@@ -65,14 +66,36 @@ describe('InstallList', () => {
     expect(within(getSection()).queryByRole('list')).toBeNull();
   });
 
-  it.each([
-    ['no pedal is there', []], ['some pedals are there', [WAH, GATE]]
-  ])('shows no list after a failure when %s', (description, plugins) => {
-    render(<InstallList ids={IDS} plugins={plugins} hasFailed />);
+  it('shows no list after a failure when no pedal is there', () => {
+    render(<InstallList ids={IDS} hasFailed names={{ wah: 'Wah' }} />);
 
-    expect(within(getSection()).getByText(ERROR_TEXT)).toBeDefined();
-    expect(within(getSection()).queryByText(INTRO_TEXT)).toBeNull();
+    expect(getTexts()).toEqual([ERROR_TEXT]);
     expect(within(getSection()).queryByRole('list')).toBeNull();
+  });
+
+  it('keeps the lines after a failure, under a sentence that names the pedal left out', () => {
+    render(<InstallList ids={IDS} plugins={[WAH, GATE]} hasFailed names={{ delay: 'Delay' }} />);
+
+    expect(getTexts()).toEqual(['This list is not complete: Delay could not be loaded.', INTRO_TEXT]);
+    expect(getLineNames()).toEqual(['Wah', 'Gate']);
+    expect(within(getSection()).getAllByRole('list')[0].getAttribute('aria-busy')).toBe('false');
+    expect(within(getSection()).queryByRole('alert')).toBeNull();
+    expect(within(getSection()).queryByRole('status')).toBeNull();
+  });
+
+  it('counts the pedals left out, without those that the catalogue does not have', () => {
+    render(<InstallList ids={['gone', ...IDS]} plugins={[GATE]} missingIds={['gone']} hasFailed />);
+
+    expect(getTexts()).toEqual(['This list is not complete: 2 pedals could not be loaded.', INTRO_TEXT]);
+    expect(getLineNames()).toEqual([MISSING_TITLE, 'Gate']);
+  });
+
+  it('does not say that the list is incomplete while a pedal loads, or when all are there', () => {
+    const { rerender } = render(<InstallList ids={IDS} plugins={[WAH, GATE]} isLoading />);
+    expect(getTexts()).toEqual([INTRO_TEXT]);
+
+    rerender(<InstallList ids={IDS} plugins={PLUGINS} hasFailed />);
+    expect(getTexts()).toEqual([INTRO_TEXT]);
   });
 
   it.each([

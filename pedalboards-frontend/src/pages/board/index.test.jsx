@@ -105,6 +105,7 @@ describe('BoardPage', () => {
   const queryInstallLink = () => screen.queryByRole('link', { name: INSTALL_LIST_TITLE });
   const getInstallNames = () => [...queryInstallList().querySelectorAll('.install-line-name')]
     .map(name => name.textContent);
+  const getIncompleteText = () => queryInstallList().querySelector('.install-list-incomplete')?.textContent;
   const storedBoard = () => JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY));
   const getSummary = () => document.querySelector('.board-head-summary').textContent;
 
@@ -461,7 +462,43 @@ describe('BoardPage', () => {
         expect(queryInstallLink()).toBeNull();
       });
 
-      it('shows no list after a failure, without its link', async () => {
+      it('says which added pedal failed to load, above the lines that stay', async () => {
+        await renderPage({ board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] } });
+        PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Add Distortion to the chain' }));
+        await flushAnswers();
+
+        expect(getIncompleteText()).toBe('This list is not complete: Distortion could not be loaded.');
+        expect(getInstallNames()).toEqual(['abGate']);
+        expect(queryInstallLink()).not.toBeNull();
+        expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Add AutoFilter to the chain' }));
+        await flushAnswers();
+
+        expect(getIncompleteText()).toBe('This list is not complete: 2 pedals could not be loaded.');
+        expect(getInstallNames()).toEqual(['abGate']);
+      });
+
+      it('takes the sentence away once the failed pedals leave the board', async () => {
+        await renderPage({ board: { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] } });
+        PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
+        const rackButton = screen.getByRole('button', { name: 'Add Distortion to the chain' });
+
+        fireEvent.click(rackButton);
+        await flushAnswers();
+        expect(getIncompleteText()).toBeDefined();
+
+        fireEvent.click(rackButton);
+        await flushAnswers();
+
+        expect(getIncompleteText()).toBeUndefined();
+        expect(getInstallNames()).toEqual(['abGate']);
+        expect(queryInstallLink()).not.toBeNull();
+      });
+
+      it('shows no list after a failure of the whole board, without its link', async () => {
         PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
         await renderPage();
 

@@ -23,6 +23,12 @@ $section-scroll-margin: 24px;
   line-height: 1.5;
 }
 
+// Stands out from the introduction under it, and shows a long name in full
+.install-list-incomplete {
+  color: var(--pb-text);
+  overflow-wrap: anywhere;
+}
+
 .install-list-lines {
   margin: 14px 0 0;
   padding: 0;

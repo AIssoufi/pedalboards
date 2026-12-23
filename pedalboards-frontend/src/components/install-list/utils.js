@@ -1,4 +1,5 @@
 // Utils
+import { countWords } from '../../utils/board-meta';
 import { isNonBlankText } from '../../utils/text';
 
 /**
@@ -50,4 +51,43 @@ export const toInstallLines = ({ ids, plugins, missingIds }) => {
     isPackageStart: index === 0,
     isPackageEnd: index === lines.length - 1
   })));
+};
+
+/**
+ * Lists the pedals of a chain that have no line: neither their plugin nor its absence from the
+ * catalogue is known.
+ *
+ * @param {Object} params
+ * @param {Array<string>} params.ids - Ids of the pedals of the chain, bypassed ones included.
+ * @param {Array<Object>} params.plugins - Plugins that the API gave, in any order.
+ * @param {Array<string>} params.missingIds - Ids that the API does not know.
+ * @returns {Array<string>} The ids of those pedals, each once, in the order of the chain.
+ * @example
+ * findAwaitedIds({ ids: ['wah', 'gone', 'gate'], plugins: [{ _id: 'wah' }], missingIds: ['gone'] });
+ * // ['gate']
+ */
+export const findAwaitedIds = ({ ids, plugins, missingIds }) => {
+  const answeredIds = new Set([...plugins.map(plugin => plugin._id), ...missingIds]);
+  return [...new Set(ids)].filter(id => !answeredIds.has(id));
+};
+
+/**
+ * Writes the sentence that says what a list leaves out: the pedal when it is alone and the page
+ * knows its name, else how many there are.
+ *
+ * @param {Object} params
+ * @param {Array<string>} params.ids - Ids of the pedals that failed to load, one at least.
+ * @param {Record<string, string>} params.names - Names that the page knows, by id.
+ * @returns {string} The sentence.
+ * @example
+ * buildIncompleteText({ ids: ['wah'], names: { wah: 'Wah' } });
+ * // 'This list is not complete: Wah could not be loaded.'
+ * buildIncompleteText({ ids: ['wah', 'gate'], names: { wah: 'Wah' } });
+ * // 'This list is not complete: 2 pedals could not be loaded.'
+ */
+export const buildIncompleteText = ({ ids, names }) => {
+  const [firstId] = ids;
+  const isNamed = ids.length === 1 && isNonBlankText(names[firstId]);
+  const subject = isNamed ? names[firstId].trim() : countWords({ count: ids.length, word: 'pedal' });
+  return `This list is not complete: ${subject} could not be loaded.`;
 };
