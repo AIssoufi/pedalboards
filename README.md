@@ -149,7 +149,7 @@ the owner only, signed in on the site:
 
 | Route | Answer |
 | --- | --- |
-| `GET /api/plugins?page=1&pagesize=10` | A page of plugins sorted by label, with `count`, `currentPage` and `numberPages` |
+| `GET /api/plugins?page=1&pagesize=10` | A page of plugins sorted by title (the label, else the name), with `count`, `currentPage` and `numberPages` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
 | `GET /api/plugins?system=windows` | The same, for the plugins known to run on Windows (`linux`, `windows` or `macos`) |
 | `GET /api/plugins?filterby[name]=gate&orderby=brand` | The same, searched on `name`, `label`, `brand`, `categories` or `id`, and sorted by brand |
