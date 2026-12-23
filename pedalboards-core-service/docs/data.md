@@ -40,3 +40,4 @@
 | `0013_add_screenshot_copies.sql` | Adds `plugins.screenshotCopies`, the copies of an image that the owner uploads, as JSON, empty for every plugin until then |
 | `0014_add_plugin_facts.sql` | Adds `plugins.officialUrl`, `systems` (JSON, the formats by system), `price` (`free` or `paid`), `licence` and `package`, and sets them on the seed plugins from `data/plugin-facts.json`. `NULL` is a fact that is not known, as for each plugin that the owner had added by then |
 | `0015_index_plugins_by_title.sql` | Replaces the index of the label with the index of the title that the cards show (the label, else the name, else "Unnamed plugin"), which the list pages sort on. It holds the expression of `PLUGIN_TITLE_SQL`, in `src/constants.js`: change both together, in a new migration |
+| `0016_erase_account_pictures.sql` | Empties `users.image` and `accounts.idToken`, which held the picture of the GitHub or Google account, and adds the triggers that keep both columns empty |

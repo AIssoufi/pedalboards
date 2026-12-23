@@ -57,7 +57,7 @@ export const updateDisplayName = async ({ db, userId, name, now = new Date() }) 
  * Copy of the data that Pedalboards keeps about a member, without the secrets of their sign-in.
  *
  * @typedef {Object} AccountExport
- * @property {{ name: string, email: string, emailVerified: boolean, image: string | null, role: string, createdAt: string, updatedAt: string }} profile
+ * @property {{ name: string, email: string, emailVerified: boolean, role: string, createdAt: string, updatedAt: string }} profile
  *   Their account.
  * @property {Array<{ provider: string, providerAccountId: string, providerLogin: string | null, createdAt: string }>} signInMethods
  *   Their GitHub and Google accounts, with their login or address there (null when linked before it
@@ -88,7 +88,7 @@ export const exportAccount = async ({ db, userId }) => {
 			{ results: users }, { results: methods }, { results: sessions }, { results: favourites }, { results: plugins },
 			{ results: submissions }
 		] = await db.batch([
-			db.prepare('SELECT name, email, emailVerified, image, role, createdAt, updatedAt FROM users WHERE id = ?').bind(userId),
+			db.prepare('SELECT name, email, emailVerified, role, createdAt, updatedAt FROM users WHERE id = ?').bind(userId),
 			db.prepare(`SELECT providerId, accountId, providerLogin, createdAt FROM accounts
 				WHERE userId = ? ORDER BY createdAt, id`).bind(userId),
 			db.prepare(`SELECT createdAt, expiresAt, ipAddress, userAgent FROM sessions
@@ -103,7 +103,7 @@ export const exportAccount = async ({ db, userId }) => {
 			return null;
 		}
 		return {
-			profile: { ...user, emailVerified: Boolean(user.emailVerified), image: user.image ?? null },
+			profile: { ...user, emailVerified: Boolean(user.emailVerified) },
 			signInMethods: methods.map(({ providerId, accountId, providerLogin, createdAt }) => ({
 				provider: providerId, providerAccountId: accountId, providerLogin: providerLogin ?? null, createdAt
 			})),

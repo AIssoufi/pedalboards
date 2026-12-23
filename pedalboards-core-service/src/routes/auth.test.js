@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { Router } from 'express';
 import { SignJWT } from 'jose';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
 	ADMIN_ORIGIN, cleanAccounts, sendJson, SITE_ORIGIN, TEST_AUTH_SECRET, toCookieHeader, toTestEmail
@@ -202,6 +202,45 @@ const signInWithProvider = async ({ provider, answers, callbackURL = '/me/boards
 };
 
 /**
+ * Connects a GitHub or Google account to the signed-in member, as the account settings do.
+ *
+ * @param {Object} params
+ * @param {string} params.provider - `github` or `google`.
+ * @param {Record<string, unknown>} params.answers - Answers of the provider, by address.
+ * @param {string} params.session - Cookie header of the member.
+ * @returns {Promise<Response>} The response of the return from the provider.
+ */
+const connectProvider = async ({ provider, answers, session }) => {
+	const started = await sendJson({
+		port: AUTH_SERVER_PORT,
+		path: '/auth/link-social',
+		json: { provider, callbackURL: '/me/settings#sign-in-methods' },
+		headers: { ...IP_HEADER, Cookie: session }
+	});
+	const { url } = await started.json();
+	const state = new URL(url).searchParams.get('state');
+	answerProviders(answers);
+	return openUrl({
+		url: `${SITE_ORIGIN}/api/auth/callback/${provider}?code=test-code&state=${state}`,
+		cookie: toCookieHeader(started, session)
+	});
+};
+
+/**
+ * Reads where the database could hold the picture of a member: the image of their account and the
+ * ID token of each sign-in method.
+ *
+ * @param {string} email - Address of the member.
+ * @returns {Promise<Array<{ providerId: string, image: string | null, idToken: string | null }>>}
+ *   One row by sign-in method, in the order of their names.
+ */
+const readStoredPictures = async (email) => {
+	const { results } = await db.prepare(`SELECT accounts.providerId, users.image, accounts.idToken
+		FROM users JOIN accounts ON accounts.userId = users.id WHERE users.email = ? ORDER BY accounts.providerId`).bind(email).all();
+	return results;
+};
+
+/**
  * Gives the answers of GitHub for an account.
  *
  * @param {Object} params
@@ -268,7 +307,7 @@ describe('sign-in by link', () => {
 		expect(opened.status).toBe(302);
 		expect(opened.headers.get('Location')).toBe(`${SITE_ORIGIN}/me/boards`);
 		expect(me.status).toBe(200);
-		expect((await me.json()).data).toMatchObject({ email, role: 'member', image: null, signInMethod: 'email' });
+		expect((await me.json()).data).toMatchObject({ email, role: 'member', signInMethod: 'email' });
 	});
 
 	it('goes back to a section of a page, as the account settings ask to sign in again', async () => {
@@ -374,7 +413,7 @@ describe('sign-in by link', () => {
 });
 
 describe('sign-in with GitHub and Google', () => {
-	it('signs a visitor in with GitHub, with their name and picture', async () => {
+	it('signs a visitor in with GitHub, with their name', async () => {
 		const email = toTestEmail('github');
 
 		const returned = await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email }) });
@@ -384,7 +423,7 @@ describe('sign-in with GitHub and Google', () => {
 		expect(returned.status).toBe(302);
 		expect(new URL(returned.headers.get('Location'), SITE_ORIGIN).href).toBe(`${SITE_ORIGIN}/me/boards`);
 		expect((await me.json()).data).toMatchObject({
-			email, name: 'Léa Martin', image: 'https://avatars.githubusercontent.com/u/4242', role: 'member', signInMethod: 'github'
+			email, name: 'Léa Martin', role: 'member', signInMethod: 'github'
 		});
 	});
 
@@ -452,19 +491,9 @@ describe('sign-in with GitHub and Google', () => {
 	it('keeps the GitHub login of an account that a member connects from their settings', async () => {
 		const email = toTestEmail('github-connect');
 		const session = await signInByLink(email);
-		const started = await sendJson({
-			port: AUTH_SERVER_PORT,
-			path: '/auth/link-social',
-			json: { provider: 'github', callbackURL: '/me/settings#sign-in-methods' },
-			headers: { ...IP_HEADER, Cookie: session }
-		});
-		const { url } = await started.json();
-		const state = new URL(url).searchParams.get('state');
-		answerProviders(toGitHubAnswers({ email, login: 'leamartin' }));
 
-		const returned = await openUrl({
-			url: `${SITE_ORIGIN}/api/auth/callback/github?code=test-code&state=${state}`,
-			cookie: toCookieHeader(started, session)
+		const returned = await connectProvider({
+			provider: 'github', answers: toGitHubAnswers({ email, login: 'leamartin' }), session
 		});
 		vi.restoreAllMocks();
 
@@ -715,5 +744,65 @@ describe('the Turnstile check of the email form', () => {
 
 		expect(asked.status).toBe(200);
 		expect(sentLinks.has(email)).toBe(true);
+	});
+});
+
+// The triggers of migrations/0016_erase_account_pictures.sql empty the same columns: without them,
+// these tests show what the Worker itself writes
+describe('the picture of the GitHub or Google account', () => {
+	let triggers = [];
+
+	beforeAll(async () => {
+		({ results: triggers } = await db.prepare(
+			"SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name IN ('users', 'accounts')"
+		).all());
+		await db.batch(triggers.map(({ name }) => db.prepare(`DROP TRIGGER ${name}`)));
+	});
+
+	afterAll(async () => {
+		await db.batch(triggers.map(({ sql }) => db.prepare(sql)));
+	});
+
+	it('leaves it out at the first sign-in, and at the next one', async () => {
+		const email = toTestEmail('pictures');
+
+		await signInWithProvider({ provider: 'google', answers: await toGoogleAnswers(email) });
+		vi.restoreAllMocks();
+		const afterFirst = await readStoredPictures(email);
+		await signInWithProvider({ provider: 'google', answers: await toGoogleAnswers(email) });
+		vi.restoreAllMocks();
+		const afterSecond = await readStoredPictures(email);
+
+		expect(afterFirst).toEqual([{ providerId: 'google', image: null, idToken: null }]);
+		expect(afterSecond).toEqual(afterFirst);
+	});
+
+	it('leaves it out when a member connects a second account', async () => {
+		const email = toTestEmail('second-picture');
+		const session = toCookieHeader(await signInWithProvider({ provider: 'github', answers: toGitHubAnswers({ email }) }));
+		vi.restoreAllMocks();
+
+		await connectProvider({ provider: 'google', answers: await toGoogleAnswers(email), session });
+		vi.restoreAllMocks();
+
+		expect(await readStoredPictures(email)).toEqual([
+			{ providerId: 'github', image: null, idToken: null }, { providerId: 'google', image: null, idToken: null }
+		]);
+	});
+
+	it('leaves out the one that a member sends', async () => {
+		const email = toTestEmail('sent-picture');
+		const cookie = await signInByLink(email);
+
+		const updated = await sendJson({
+			port: AUTH_SERVER_PORT,
+			path: '/auth/update-user',
+			json: { name: 'Léa M.', image: 'https://avatars.githubusercontent.com/u/4242' },
+			headers: { Cookie: cookie }
+		});
+		const user = await db.prepare('SELECT name, image FROM users WHERE email = ?').bind(email).first();
+
+		expect(updated.status).toBe(200);
+		expect(user).toEqual({ name: 'Léa M.', image: null });
 	});
 });
