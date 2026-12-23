@@ -7,11 +7,13 @@ import ExternalLinkIcon from '../../external-link-icon';
 import HeartIcon from '../../heart-icon';
 
 // Constants
+import { OFFICIAL_PAGE_TEXT } from '../../../constants/plugin-facts';
 import { BOARD_BUTTON_VARIANTS } from '../../board-button/constants';
-import { COMPARE_TEXT, FAVOURITE_TEXT, OFFICIAL_PAGE_TEXT } from './constants';
+import { COMPARE_TEXT, FAVOURITE_TEXT } from './constants';
 
 // Utils
-import { buildOfficialPageSentence, parseOfficialUrl } from './utils';
+import { parseOfficialUrl } from '../../../utils/official-page';
+import { buildOfficialPageSentence } from './utils';
 
 // Style
 import './style.scss';

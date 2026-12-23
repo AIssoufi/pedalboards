@@ -1,9 +1,9 @@
 // Constants
-import { SYSTEM_NAMES } from '../../../constants/plugin-facts';
+import { SYSTEM_NAMES } from '../../constants/plugin-facts';
 import { FORMAT_NAMES, FORMAT_SEPARATOR } from './constants';
 
 /**
- * System that a plugin runs on, as its page shows it.
+ * System that a plugin runs on, as the pages show it.
  *
  * @typedef {Object} SystemRow
  * @property {string} name - Name of the system, such as `macOS`.
@@ -12,10 +12,10 @@ import { FORMAT_NAMES, FORMAT_SEPARATOR } from './constants';
  */
 
 /**
- * Names the formats offered on a system, in the order of the page.
+ * Names the formats offered on a system, in the order of the pages.
  *
  * @param {unknown} formats - Formats that the API sends for the system.
- * @returns {string} Their names, without the formats that the page does not know.
+ * @returns {string} Their names, without the formats that the pages do not know.
  */
 const toFormatsText = (formats) => {
   if (!Array.isArray(formats)) return '';
@@ -27,8 +27,8 @@ const toFormatsText = (formats) => {
 };
 
 /**
- * Lists the systems that a plugin runs on, in the order of the page, without the ones that the page
- * does not know.
+ * Lists the systems that a plugin runs on, in the order of the pages, without the ones that the
+ * pages do not know.
  *
  * @param {unknown} systems - Formats of each system, as the API sends them.
  * @returns {Array<SystemRow>} The systems, none when they are missing or not readable.
@@ -36,10 +36,12 @@ const toFormatsText = (formats) => {
  * toSystemRows({ macos: ['au', 'vst3'], linux: [] });
  * // [{ name: 'Linux', formats: '' }, { name: 'macOS', formats: 'VST3, AU' }]
  */
-export const toSystemRows = (systems) => {
+const toSystemRows = (systems) => {
   if (typeof systems !== 'object' || systems === null) return [];
 
   return [...SYSTEM_NAMES]
     .filter(([system]) => Object.hasOwn(systems, system))
     .map(([system, name]) => ({ name, formats: toFormatsText(systems[system]) }));
 };
+
+export { toSystemRows };

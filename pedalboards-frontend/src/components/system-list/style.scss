@@ -1,0 +1,29 @@
+// Holds the longest name of a system, so that the formats of all of them line up
+$system-width: 64px;
+
+.system-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    // Holds the hidden separator, which is out of the flow
+    position: relative;
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.system-list-name {
+  flex: none;
+  min-width: $system-width;
+  font-weight: 600;
+}
+
+.system-list-formats {
+  min-width: 0;
+  color: var(--pb-text-3);
+}
