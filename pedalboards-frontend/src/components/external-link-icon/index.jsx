@@ -5,7 +5,7 @@ import { EXTERNAL_LINK_PATH, EXTERNAL_LINK_SIZE, EXTERNAL_LINK_VIEW_BOX } from '
 import './style.scss';
 
 /**
- * Icon of a link that leaves the store, in the color of its text. Screen readers skip it: the link
+ * Icon of a link that leaves the site, in the color of its text. Screen readers skip it: the link
  * that shows it says where it goes.
  */
 const ExternalLinkIcon = () => (

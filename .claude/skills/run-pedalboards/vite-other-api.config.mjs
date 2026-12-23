@@ -1,5 +1,6 @@
-// Vite configuration of the app in the current folder (the store or the admin panel), for a local
-// API and dev servers on other ports than the default ones. The skill beside it says how to use it.
+// Vite configuration of the app in the current folder (the catalogue or the admin panel), for a
+// local API and dev servers on other ports than the default ones. The skill beside it says how to
+// use it.
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 

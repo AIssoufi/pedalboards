@@ -2,6 +2,9 @@
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 
+// The site sells nothing, since the plugins belong to others: it calls itself a catalogue
+const SITE_DESCRIPTION = 'A catalogue of audio plugins: browse and search effect plugins, each '
+  + 'shown as its pedal.';
 const PREVIEW_IMAGE_PATH = '../public/social-preview.jpg';
 // The text of the designer's decision #421, which describes what the capture shows
 const PREVIEW_IMAGE_ALT = 'The catalogue of Pedalboards in its dark theme: the logo, a search bar, '
@@ -91,11 +94,11 @@ describe('the link preview of the site', () => {
   const page = new DOMParser().parseFromString(readProjectFile('../index.html'), 'text/html');
   const readMeta = selector => page.head.querySelector(selector)?.getAttribute('content');
 
-  it('describes the page for search engines and previews', () => {
-    const description = readMeta('meta[name="description"]');
-
-    expect(description).toMatch(/\S/);
-    expect(readMeta('meta[property="og:description"]')).toBe(description);
+  it.each([
+    ['search engines', 'meta[name="description"]'],
+    ['link previews', 'meta[property="og:description"]']
+  ])('describes the site as a catalogue for %s', (_reader, selector) => {
+    expect(readMeta(selector)).toBe(SITE_DESCRIPTION);
   });
 
   it.each([

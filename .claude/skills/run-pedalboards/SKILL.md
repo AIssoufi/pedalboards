@@ -1,6 +1,6 @@
 ---
 name: run-pedalboards
-description: Installs, starts, checks and stops the three apps of Pedalboards (the store, the admin panel and their API). Use before running, building, testing or taking a screenshot of Pedalboards, when a port is taken, and to reproduce a failing CI job.
+description: Installs, starts, checks and stops the three apps of Pedalboards (the catalogue, the admin panel and their API). Use before running, building, testing or taking a screenshot of Pedalboards, when a port is taken, and to reproduce a failing CI job.
 ---
 
 # Run Pedalboards
@@ -32,7 +32,7 @@ Run each command in the background, from the root.
 
 ```sh
 pnpm start:core-service:local   # the API, http://localhost:8080
-pnpm start:frontend             # the store, http://localhost:3001
+pnpm start:frontend             # the catalogue, http://localhost:3001
 pnpm start:cms                  # the admin panel, http://localhost:3002
 ```
 
@@ -44,16 +44,16 @@ to each command, those of "Ready" and of section 6 included, since variables do 
 two calls of a shell. `LOGS` is an existing folder of yours, outside the repository:
 
 ```sh
-API=18080 STORE=18081 ADMIN=18082 LOGS=/path/to/your/folder
+API=18080 CATALOGUE=18081 ADMIN=18082 LOGS=/path/to/your/folder
 VITE_CONFIG=../.claude/skills/run-pedalboards/vite-other-api.config.mjs
 
 (cd pedalboards-core-service && exec pnpm start:local --port $API \
   --var PUBLIC_ORIGIN:http://localhost:$API) > "$LOGS/api.log" 2>&1 &
 (cd pedalboards-frontend && API_ORIGIN=http://localhost:$API \
   VITE_CORE_SERVICE=http://localhost:$API VITE_BACKEND=http://localhost:$ADMIN \
-  exec pnpm exec vite --configLoader native --config $VITE_CONFIG --port $STORE) \
-  > "$LOGS/store.log" 2>&1 &
-(cd pedalboards-cms && API_ORIGIN=http://localhost:$API VITE_FRONTEND=http://localhost:$STORE \
+  exec pnpm exec vite --configLoader native --config $VITE_CONFIG --port $CATALOGUE) \
+  > "$LOGS/catalogue.log" 2>&1 &
+(cd pedalboards-cms && API_ORIGIN=http://localhost:$API VITE_FRONTEND=http://localhost:$CATALOGUE \
   exec pnpm exec vite --configLoader native --config $VITE_CONFIG --port $ADMIN) \
   > "$LOGS/admin.log" 2>&1 &
 ```
@@ -68,18 +68,18 @@ after several minutes on a busy machine:
 ```sh
 curl -sf http://localhost:$API/api/plugins/count                       # "data":50
 curl -sf "http://localhost:$ADMIN/api/plugins?page=1&pagesize=1"       # one plugin, through the admin
-curl -sf -o /dev/null http://localhost:$STORE/plugins                  # the store
+curl -sf -o /dev/null http://localhost:$CATALOGUE/plugins              # the catalogue
 ```
 
-Then open `/plugins` on the store and `/` on the admin panel: both list plugins. A plugin is at
-`/plugin/<id>` on the store and `/plugins/<id>/edit` on the admin panel, such as `abgate`.
+Then open `/plugins` on the catalogue and `/` on the admin panel: both list plugins. A plugin is at
+`/plugin/<id>` on the catalogue and `/plugins/<id>/edit` on the admin panel, such as `abgate`.
 
 ## 3. Sign-in and test data
 
 - **No sign-in locally**: the local API calls its admin and account routes as a fixed member, the
   owner by default. Add `--var LOCAL_ROLE:author` or `--var LOCAL_ROLE:member` to its command to
-  open the admin panel as someone else. The sign-in page of the store says that signing in is not
-  available.
+  open the admin panel as someone else. The sign-in page of the catalogue says that signing in
+  is not available.
 - **Data**: the migrations insert the 50 plugins of `pedalboards-core-service/data/plugins.json`
   into a D1 on disk, in `pedalboards-core-service/.wrangler` (ignored by git), with the pictures
   uploaded. It stays between two starts, and each worktree has its own.
@@ -127,7 +127,7 @@ stop by their port. The API does not: its port belongs to a child of Wrangler, w
 the Wrangler of this worktree, from its root, and its children go with it.
 
 ```sh
-for port in $STORE $ADMIN; do kill $(lsof -ti "tcp:$port" -sTCP:LISTEN); done
+for port in $CATALOGUE $ADMIN; do kill $(lsof -ti "tcp:$port" -sTCP:LISTEN); done
 kill $(ps -Ao pid,command | grep -F "$(pwd -P)/" | grep -F 'wrangler@' | grep -v grep | awk '{print $1}')
 ```
 
@@ -143,7 +143,7 @@ database at the next start.
 | The admin panel shows errors and its `/api/admin` requests answer `401` | The API runs with `pnpm start`: start the local one, `start:core-service:local` |
 | A change answers `403` from the local API | The page is on another port than 3001 or 3002, without `vite-other-api.config.mjs` |
 | `Set API_ORIGIN to the address of the local API` | `vite-other-api.config.mjs` needs `API_ORIGIN` |
-| The store logs a `404` on `/api/auth/get-session` | Expected: the local API has no sign-in routes |
+| The catalogue logs a `404` on `/api/auth/get-session` | Expected: the local API has no sign-in routes |
 | `http proxy error` with `ECONNREFUSED` in the log of an app | The API is not ready yet, or stopped |
 | The API warns that `ADMIN_ORIGIN`, `COOKIE_DOMAIN` and `EMAIL_FROM` are not in `env.local.vars` | Expected: the local API has no use for them |
 | A smoke test fails with a `501` | An API call without its answer in `smoke/fixture-api.mjs` |

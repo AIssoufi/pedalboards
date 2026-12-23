@@ -1,7 +1,7 @@
 {
   "name": "pedalboards",
   "version": "1.0.0",
-  "description": "A store of audio plugins, virtual effect pedals: the web app, its API and its CMS",
+  "description": "A catalogue of audio plugins, virtual effect pedals: the web app, its API and its CMS",
   "homepage": "https://github.com/AIssoufi/pedalboards#readme",
   "repository": {
     "type": "git",

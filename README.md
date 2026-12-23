@@ -10,7 +10,7 @@
 
 **Find the pedal. Build the board.**
 
-A store of audio plugins where every effect is shown as the pedal it would be on stage:
+A catalogue of audio plugins where every effect is shown as the pedal it would be on stage:
 browse them, tweak their controls and chain them into your own signal path.
 
 [![CI](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml/badge.svg)](https://github.com/AIssoufi/pedalboards/actions/workflows/ci.yml)
