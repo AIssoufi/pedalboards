@@ -14,7 +14,9 @@
   `pnpm check:screenshots` and a test fail when they no longer match.
 - [`data/plugin-facts.json`](../data/plugin-facts.json) holds what the authors publish about each
   plugin (official page, systems, price, licence, package), with the proof of each value, or `null`
-  and the reason; no route serves it, and a test fails on a missing plugin or a value without proof.
+  and the reason; a test fails on a missing plugin or a value without proof. `0014` stores the
+  values in the `plugins` table, which the routes read; the proofs and the reasons stay in the file.
+  A change of a value goes into a new migration, and a test fails when the two differ.
 - The tests cannot compare the stored `imageWidth` and `imageHeight` with the screenshots: these
   are on `api.moddevices.com`, and the tests run without the network. Measure the image itself
   (`sips -g pixelWidth -g pixelHeight <file>` on macOS) before storing its size.
@@ -36,3 +38,4 @@
 | `0011_record_suspension_reason.sql` | Adds `users.suspensionReason`, the reason of the owner while a member is suspended, erased on their restoration |
 | `0012_correct_wov_image_size.sql` | Gives `wov` the real size of its screenshot on a database that `0002` seeded before the fix, and leaves any other size, such as one that the owner set in the admin |
 | `0013_add_screenshot_copies.sql` | Adds `plugins.screenshotCopies`, the copies of an image that the owner uploads, as JSON, empty for every plugin until then |
+| `0014_add_plugin_facts.sql` | Adds `plugins.officialUrl`, `systems` (JSON, the formats by system), `price` (`free` or `paid`), `licence` and `package`, and sets them on the seed plugins from `data/plugin-facts.json`. `NULL` is a fact that is not known, as for each plugin that the owner added |

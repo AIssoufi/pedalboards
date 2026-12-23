@@ -138,7 +138,7 @@ describe('toOrderByClause', () => {
 });
 
 describe('toPlugin', () => {
-	it('gives the id as _id, parses the JSON columns, turns stable into a boolean, and gives no copies to a row without', () => {
+	it('gives the id as _id, parses the JSON columns, turns stable into a boolean, and gives neither copies nor systems to a row without', () => {
 		const row = {
 			id: 'mda-overdrive',
 			name: 'MDA Overdrive',
@@ -153,6 +153,7 @@ describe('toPlugin', () => {
 			name: 'MDA Overdrive',
 			stable: true,
 			screenshotCopies: [],
+			systems: null,
 			author: { name: 'MDA' },
 			categories: ['Distortion'],
 			controlPorts: [{ name: 'Drive', min: 0, max: 1, default: 0 }]
@@ -166,6 +167,23 @@ describe('toPlugin', () => {
 		};
 
 		expect(toPlugin(row).screenshotCopies).toEqual(copies);
+	});
+
+	it('gives the published facts that the row holds, with the systems parsed', () => {
+		const facts = { officialUrl: 'https://example.com/a', price: 'free', licence: 'ISC', package: 'A Suite' };
+		const systems = { linux: ['lv2', 'vst3'], macos: [] };
+		const row = {
+			id: 'a', ...facts, systems: JSON.stringify(systems), author: '{}', categories: '[]', controlPorts: '[]'
+		};
+
+		expect(toPlugin(row)).toMatchObject({ ...facts, systems });
+	});
+
+	it('gives null for each fact that is not known', () => {
+		const facts = { officialUrl: null, systems: null, price: null, licence: null, package: null };
+		const row = { id: 'a', ...facts, author: '{}', categories: '[]', controlPorts: '[]' };
+
+		expect(toPlugin(row)).toMatchObject(facts);
 	});
 
 	it('turns a stable column of 0 into false', () => {

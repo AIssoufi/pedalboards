@@ -71,6 +71,11 @@ describe('insertPlugin', () => {
 			imageWidth: null,
 			imageHeight: null,
 			screenshotCopies: [],
+			officialUrl: null,
+			systems: null,
+			price: null,
+			licence: null,
+			package: null,
 			author: { name: 'Me' },
 			categories: ['Dynamics'],
 			controlPorts: [{ name: 'Threshold', min: 0, max: 1, default: 0.5 }]

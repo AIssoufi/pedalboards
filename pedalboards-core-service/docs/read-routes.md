@@ -51,6 +51,16 @@ The routes that everyone may call, with no session. The routes of a signed-in me
 - It gives neither the id of the board nor anything of its author but the display name, empty when
   they set none, and sends `Cache-Control: no-store`, so that a board made private leaves at once.
 
+## Published facts of the plugins
+
+- Each plugin of `/api/plugins` and `/api/plugin/:id` carries what its author publishes, `null` for
+  what is not known: `officialUrl`, `systems` (the formats offered on each of `linux`, `windows`
+  and `macos`, among `lv2`, `vst2`, `vst3`, `au`, `ladspa` and `standalone`), `price` (`free` or
+  `paid`), `licence` (an SPDX identifier, or the name that the author gives it) and `package` (the
+  download that holds the plugin with others).
+- The values are those of [`data/plugin-facts.json`](data.md), which also holds their proofs. A
+  plugin that the owner added has none yet.
+
 ## Copies of the screenshots
 
 - Each plugin of `/api/plugins` and `/api/plugin/:id` carries `screenshotCopies`, the resized
