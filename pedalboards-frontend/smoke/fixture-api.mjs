@@ -30,6 +30,8 @@ import {
  * @property {string} [label] - Name printed on its card.
  * @property {string} [brand] - Brand of the plugin.
  * @property {string[]} [categories] - Categories of the plugin.
+ * @property {Object<string, string[]> | null} [systems] - Formats of the plugin on each system it is
+ *   known to run on, null when nobody has told them.
  */
 
 /**
@@ -79,8 +81,9 @@ const isOneOf = ({ value, texts }) => (
 
 /**
  * Builds the filter of a page of plugins from the parameters of its request: a plugin matches
- * when one of its searched fields holds the searched text, and when it has one of the brands, one
- * of the categories and one of the ids asked, as the API combines them.
+ * when one of its searched fields holds the searched text, and when it is known to run on one of the
+ * systems, and has one of the brands, one of the categories and one of the ids asked, as the API
+ * combines them.
  *
  * @param {URLSearchParams} searchParams - Parameters of the request.
  * @returns {(plugin: FixturePlugin) => boolean} The filter of the plugins.
@@ -89,6 +92,7 @@ const buildPluginFilter = (searchParams) => {
   const searches = [...searchParams]
     .map(([param, text]) => [param.match(SEARCH_PARAM_PATTERN)?.[1], text])
     .filter(([field]) => field !== undefined);
+  const systems = searchParams.getAll(FACET_PARAMS.SYSTEM);
   const brands = searchParams.getAll(FACET_PARAMS.BRAND);
   const categories = searchParams.getAll(FACET_PARAMS.CATEGORY);
   const ids = searchParams.getAll(FACET_PARAMS.ID);
@@ -96,12 +100,14 @@ const buildPluginFilter = (searchParams) => {
   return (plugin) => {
     const isSearchMatched = searches.length === 0
       || searches.some(([field, text]) => holdsText({ value: plugin[field], text }));
+    const isSystemMatched = systems.length === 0
+      || Object.keys(plugin.systems ?? {}).some(system => isOneOf({ value: system, texts: systems }));
     const isBrandMatched = brands.length === 0 || isOneOf({ value: plugin.brand, texts: brands });
     const isCategoryMatched = categories.length === 0
       || (plugin.categories ?? []).some(category => isOneOf({ value: category, texts: categories }));
     const isIdMatched = ids.length === 0 || ids.includes(plugin._id);
 
-    return isSearchMatched && isBrandMatched && isCategoryMatched && isIdMatched;
+    return isSearchMatched && isSystemMatched && isBrandMatched && isCategoryMatched && isIdMatched;
   };
 };
 

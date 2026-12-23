@@ -24,8 +24,10 @@ export const DETAILS_CHUNK_PATHNAME_PATTERN = /^\/assets\/pedalboard-details-[\w
 /** Parameter of the API that holds the searched text of a field, as `filterby[name]`. */
 export const SEARCH_PARAM_PATTERN = /^filterby\[(\w+)\]$/;
 
-/** Parameters of the API that list the plugins of some brands, categories or ids. */
-export const FACET_PARAMS = Object.freeze({ BRAND: 'brand', CATEGORY: 'category', ID: 'id' });
+/** Parameters of the API that list the plugins of some systems, brands, categories or ids. */
+export const FACET_PARAMS = Object.freeze({
+  SYSTEM: 'system', BRAND: 'brand', CATEGORY: 'category', ID: 'id'
+});
 
 /** Parameters of the API that pick a page of plugins. */
 export const PAGE_PARAMS = Object.freeze({ PAGE: 'page', PAGE_SIZE: 'pagesize' });

@@ -3,13 +3,28 @@ import { answerApiRequest } from './fixture-api.mjs';
 const API_ORIGIN = 'https://pedalboards.issoufi.fr';
 
 const GATE = {
-  _id: 'abgate', name: 'abGate', label: 'Gate', brand: 'Antanas', categories: ['Dynamics', 'Gate']
+  _id: 'abgate',
+  name: 'abGate',
+  label: 'Gate',
+  brand: 'Antanas',
+  categories: ['Dynamics', 'Gate'],
+  systems: { linux: ['lv2'] }
 };
 const DELAY = {
-  _id: 'gx/delay', name: 'GxDelay', label: 'Delay', brand: 'Guitarix', categories: ['Delay']
+  _id: 'gx/delay',
+  name: 'GxDelay',
+  label: 'Delay',
+  brand: 'Guitarix',
+  categories: ['Delay'],
+  systems: { linux: ['lv2'], windows: [] }
 };
 const REVERB = {
-  _id: 'tap-reverb', name: 'TAP Reverb', label: 'Reverberator', brand: 'TAP', categories: ['Reverb']
+  _id: 'tap-reverb',
+  name: 'TAP Reverb',
+  label: 'Reverberator',
+  brand: 'TAP',
+  categories: ['Reverb'],
+  systems: null
 };
 const PLUGINS = [GATE, DELAY, REVERB];
 
@@ -122,6 +137,23 @@ describe('answerApiRequest', () => {
       expect(askIds('brand=TAP&brand=antanas')).toEqual(['abgate', 'tap-reverb']);
     });
 
+    it('lists the plugins known to run on one of the systems asked, whatever their formats', () => {
+      expect(askIds('system=linux')).toEqual(['abgate', 'gx/delay']);
+      expect(askIds('system=Windows')).toEqual(['gx/delay']);
+      expect(askIds('system=macos&system=windows')).toEqual(['gx/delay']);
+    });
+
+    it('lists no plugin for a system that no plugin has', () => {
+      expect(askIds('system=macos')).toEqual([]);
+      expect(askIds('system=toString')).toEqual([]);
+    });
+
+    it('leaves out of a system the plugins without any', () => {
+      const { body } = ask({ route: '/api/plugins?system=linux', plugins: [{ _id: 'bare' }, REVERB] });
+
+      expect(body).toMatchObject({ data: [], count: 0 });
+    });
+
     it('lists the plugins of the ids asked', () => {
       expect(askIds('id=tap-reverb&id=gx%2Fdelay&id=unknown')).toEqual(['gx/delay', 'tap-reverb']);
     });
@@ -129,6 +161,8 @@ describe('answerApiRequest', () => {
     it('combines the search and the filters', () => {
       expect(askIds('filterby[name]=g&category=Gate')).toEqual(['abgate']);
       expect(askIds('filterby[name]=g&brand=TAP')).toEqual([]);
+      expect(askIds('filterby[name]=gx&system=windows&category=delay')).toEqual(['gx/delay']);
+      expect(askIds('system=windows&brand=antanas')).toEqual([]);
     });
 
     it('ignores the sort', () => {

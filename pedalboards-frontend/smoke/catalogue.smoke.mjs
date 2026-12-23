@@ -1,7 +1,8 @@
 // Smoke test of the built frontend in a real browser, on a phone-sized viewport: the plugins page,
-// a search and the page of each fixture plugin show their plugins, without a sideways scroll or
-// an error in the console, the official page of a plugin opens in a new tab, and the loader of a plugin page fills the width of its details and
-// stays in place from the download of the details to the answer of the plugin
+// a search, a system and the page of each fixture plugin show their plugins, without a sideways
+// scroll or an error in the console, the official page of a plugin opens in a new tab, and the
+// loader of a plugin page fills the width of its details and stays in place from the download of
+// the details to the answer of the plugin
 
 // Utils
 import {
@@ -17,6 +18,13 @@ const FOUND_PLUGIN = FIXTURE_PLUGINS.find(({ label }) => label === 'abGate');
 
 /** Fixture plugins that the search leaves out. */
 const OTHER_PLUGINS = FIXTURE_PLUGINS.filter(plugin => plugin !== FOUND_PLUGIN);
+
+/** System that the test picks among the filters, which some fixture plugins only are known to run on. */
+const PICKED_SYSTEM = { id: 'windows', name: 'Windows' };
+
+/** Fixture plugins known to run on that system, and the others. */
+const SYSTEM_PLUGINS = FIXTURE_PLUGINS.filter(({ systems }) => Object.hasOwn(systems ?? {}, PICKED_SYSTEM.id));
+const PLUGINS_WITHOUT_SYSTEM = FIXTURE_PLUGINS.filter(plugin => !SYSTEM_PLUGINS.includes(plugin));
 
 /** Plugin whose page the test of the loader opens. */
 const [WAITED_PLUGIN] = FIXTURE_PLUGINS;
@@ -110,6 +118,31 @@ test('a search lists the plugins found', async ({ page }) => {
     await expect(getCardTitle({ page, label })).toHaveCount(0);
   }
   await expectNoSidewaysScroll(page);
+});
+
+test('a system picked in the sheet of the filters lists its plugins, reload included', async ({ page }) => {
+  const expectPluginsOfSystem = async () => {
+    for (const { label } of SYSTEM_PLUGINS) {
+      await expect(getCardTitle({ page, label })).toBeVisible();
+    }
+    for (const { label } of PLUGINS_WITHOUT_SYSTEM) {
+      await expect(getCardTitle({ page, label })).toHaveCount(0);
+    }
+  };
+
+  await page.goto('/plugins');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await sheet.getByRole('button', { name: PICKED_SYSTEM.name }).click();
+  await expect(page).toHaveURL(new RegExp(`[?&]system=${PICKED_SYSTEM.id}$`));
+  await sheet.getByRole('button', { name: /^Show \d+ results?$/ }).click();
+
+  await expect(page.getByRole('button', { name: 'Filters (1 on)' })).toBeFocused();
+  await expectPluginsOfSystem();
+  await expectNoSidewaysScroll(page);
+
+  await page.reload();
+  await expectPluginsOfSystem();
 });
 
 for (const { _id, label } of FIXTURE_PLUGINS) {
