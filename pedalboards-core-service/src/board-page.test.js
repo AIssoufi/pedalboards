@@ -15,10 +15,10 @@ const CHAIN = [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false
 
 // The head of the page of the site, as Pages serves it for any address
 const SITE_PAGE = `<!DOCTYPE html><html lang="en"><head>
-<meta name="description" content="A store of audio plugins.">
+<meta name="description" content="A catalogue of audio plugins.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pedalboards">
-<meta property="og:description" content="A store of audio plugins.">
+<meta property="og:description" content="A catalogue of audio plugins.">
 <meta property="og:url" content="https://pedalboards.issoufi.fr/">
 <meta property="og:image" content="https://pedalboards.issoufi.fr/social-preview.jpg">
 <title>Pedalboards</title>
