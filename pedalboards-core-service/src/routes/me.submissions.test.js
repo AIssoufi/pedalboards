@@ -34,7 +34,12 @@ const LEA_PLUGIN = {
 	description: 'Crushes the bits.',
 	author: { name: 'Léa Martin', avatarUrl: '' },
 	categories: ['Distortion'],
-	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }]
+	controlPorts: [{ name: 'Bits', default: 8, min: 1, max: 16 }],
+	officialUrl: 'https://lm-audio.example/bitcrusher',
+	systems: { linux: ['lv2'], macos: ['vst3', 'au'] },
+	price: 'free',
+	licence: 'MIT',
+	package: null
 };
 const OWNER_PLUGIN_ID = 'abgate';
 
@@ -51,6 +56,25 @@ const NEW_PLUGIN_FORM = {
 	controlPorts: '[{"name":"Time","default":350,"min":20,"max":2000}]'
 };
 const NEW_PLUGIN_ID = 'lm-tape-echo';
+
+// The published facts of the form, and the same ones as a proposal keeps them
+const FACTS_FORM = {
+	officialUrl: 'https://lm-audio.example/tape-echo',
+	systems: '{"linux":["lv2"],"windows":[]}',
+	price: 'paid',
+	licence: '',
+	package: 'LM Audio'
+};
+const FACTS = { ...FACTS_FORM, systems: { linux: ['lv2'], windows: [] }, licence: null };
+
+// Facts that the API refuses, by field: another scheme, no scheme, and values out of the lists
+const BAD_FACTS = [
+	['officialUrl', 'javascript:alert(1)'],
+	['officialUrl', 'lm-audio.example/tape-echo'],
+	['systems', '{"beos":["lv2"]}'],
+	['systems', '{"linux":["au"]}'],
+	['price', '9.99']
+];
 
 // The sign-in links that the test sender received, by address
 const sentLinks = new Map();
@@ -227,6 +251,22 @@ describe('POST /me/submissions, a new plugin', () => {
 		expect(publicImage.status).toBe(404);
 	});
 
+	it('keeps the published facts of the form, unknown ones included, and gives them back', async () => {
+		const { status, body } = await proposeNewPlugin({ member: 'max', fields: FACTS_FORM });
+
+		expect(status).toBe(201);
+		expect(body.data.fields).toMatchObject(FACTS);
+		const list = await call({ member: 'max' });
+		expect(list.body.data.submissions[0].fields).toMatchObject(FACTS);
+	});
+
+	it.each(BAD_FACTS)('refuses the %s %j, and keeps no proposal', async (field, value) => {
+		const answer = await proposeNewPlugin({ member: 'max', fields: { [field]: value } });
+
+		expect(answer).toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
+		expect((await call({ member: 'max' })).body.data.submissions).toEqual([]);
+	});
+
 	it('serves the proposed picture to its author alone, kept from caches', async () => {
 		const { body: { data: { id } } } = await proposeNewPlugin({ member: 'max' });
 		const path = `${SUBMISSIONS_PATH}/${id}/image`;
@@ -297,6 +337,31 @@ describe('POST /me/submissions, changes to a plugin', () => {
 		expect((await readPluginOnSite(LEA_PLUGIN.id)).body.data.description).toBe('Crushes the bits.');
 	});
 
+	it('keeps the published facts that change alone, a removed one as unknown', async () => {
+		const form = toForm({
+			fields: {
+				pluginId: LEA_PLUGIN.id,
+				officialUrl: LEA_PLUGIN.officialUrl,
+				systems: '{"macos":["au","vst3"],"linux":["lv2"]}',
+				price: 'paid',
+				licence: '',
+				package: ''
+			}
+		});
+
+		const { status, body } = await call({ member: 'lea', method: 'POST', form });
+
+		expect(status).toBe(201);
+		expect(body.data.fields).toEqual({ price: 'paid', licence: null });
+		expect((await readPluginOnSite(LEA_PLUGIN.id)).body.data).toMatchObject({ price: 'free', licence: 'MIT' });
+	});
+
+	it.each(BAD_FACTS)('refuses changes with the %s %j', async (field, value) => {
+		const form = toForm({ fields: { pluginId: LEA_PLUGIN.id, description: 'Crushes more.', [field]: value } });
+
+		expect(await call({ member: 'lea', method: 'POST', form })).toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
+	});
+
 	it('takes a new picture alone', async () => {
 		const form = toForm({ fields: { pluginId: LEA_PLUGIN.id }, image: toImageFile({ type: 'image/webp' }) });
 
@@ -349,6 +414,21 @@ describe('PUT /me/submissions/:submissionId', () => {
 		expect(body.data).toMatchObject({
 			id, status: 'pending', hasImage: true, note: 'Explain the controls.', fields: { description: 'Time sets the delay.' }
 		});
+	});
+
+	it('sends other facts for a proposal in review, and refuses a bad one', async () => {
+		const { body: { data: { id } } } = await proposeNewPlugin({ member: 'lea', fields: FACTS_FORM });
+		const path = `${SUBMISSIONS_PATH}/${id}`;
+		const resend = fields => call({
+			member: 'lea', method: 'PUT', path, form: toForm({ fields: { ...NEW_PLUGIN_FORM, ...FACTS_FORM, ...fields } })
+		});
+
+		const refused = await resend({ officialUrl: 'ftp://lm-audio.example/tape-echo' });
+		const accepted = await resend({ officialUrl: '', licence: 'MIT' });
+
+		expect(refused).toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
+		expect(accepted.status).toBe(200);
+		expect(accepted.body.data.fields).toMatchObject({ ...FACTS, officialUrl: null, licence: 'MIT' });
 	});
 
 	it('follows a new name of a new plugin, unless the site holds it', async () => {

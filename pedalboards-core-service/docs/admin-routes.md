@@ -30,8 +30,8 @@ The routes of the admin live under `/api/admin`, for the owner signed in on the 
   `http://` or `https://` address), `systems` (a JSON object of the formats of each system, such as
   `{"linux":["lv2"],"macos":[]}`, whose list is empty when the formats are not known), `price`
   (`free` or `paid`), `licence` and `package`. An empty one, or `{}` for the systems, becomes
-  `null`; one that the form leaves out keeps its value. Only the owner sets them: a proposal of a
-  member that holds them has them ignored.
+  `null`; one that the form leaves out keeps its value. A member proposes them in the same fields
+  ([Proposals](member-routes.md)), and an approval writes those that the proposal changes.
 - An `image` file, PNG, JPEG, GIF or WebP of at most 5 MiB, goes into the R2 bucket
   `pedalboards-images`, and `screenshotUrl` becomes its address on the public site
   (`PUBLIC_ORIGIN`), never on the admin host.

@@ -50,6 +50,27 @@ const PLUGIN = {
 	stable: true
 };
 
+// The published facts, as the form sends them
+const FACTS_FORM = {
+	officialUrl: ' https://lm-audio.example/tape-echo ',
+	systems: '{"macos":["au","vst3"],"linux":["lv2"],"windows":[]}',
+	price: 'free',
+	licence: ' MIT ',
+	package: ' LM Audio '
+};
+
+// The same facts, as a plugin holds them
+const FACTS = {
+	officialUrl: 'https://lm-audio.example/tape-echo',
+	systems: { linux: ['lv2'], windows: [], macos: ['vst3', 'au'] },
+	price: 'free',
+	licence: 'MIT',
+	package: 'LM Audio'
+};
+
+// The facts of a plugin about which nothing is known, as the API gives them
+const UNKNOWN_FACTS = { officialUrl: null, systems: null, price: null, licence: null, package: null };
+
 // Control characters, built from their codes
 const NUL = String.fromCharCode(0);
 const BELL = String.fromCharCode(7);
@@ -83,10 +104,45 @@ describe('readProposedFields', () => {
 		expect(readProposedFields(body)).toEqual({});
 	});
 
-	it('ignores the published facts, which the owner alone sets', () => {
-		const facts = { officialUrl: 'https://example.com/', systems: '{"linux":["lv2"]}', price: 'free', licence: 'MIT', package: 'Suite' };
+	it('reads the published facts, trimmed, with the systems in the order of the site', () => {
+		expect(readProposedFields(FACTS_FORM)).toEqual(FACTS);
+	});
 
-		expect(readProposedFields({ label: 'Echo', ...facts })).toEqual({ label: 'Echo' });
+	it('reads the empty facts as unknown ones', () => {
+		const emptyFacts = { officialUrl: ' ', systems: '{}', price: '', licence: '  ', package: '' };
+
+		expect(readProposedFields(emptyFacts)).toEqual(UNKNOWN_FACTS);
+	});
+
+	it('leaves out the facts that the form leaves out', () => {
+		expect(readProposedFields({ label: 'Echo', price: 'paid' })).toEqual({ label: 'Echo', price: 'paid' });
+	});
+
+	it.each([
+		['officialUrl', 'javascript:alert(1)'],
+		['officialUrl', 'ftp://lm-audio.example/tape-echo'],
+		['officialUrl', 'lm-audio.example/tape-echo'],
+		['officialUrl', 'https://'],
+		['officialUrl', 'https://lm-audio.example/tape\necho'],
+		['systems', '{"beos":["lv2"]}'],
+		['systems', '{"windows":["au"]}'],
+		['systems', '{"linux":"lv2"}'],
+		['systems', '["linux"]'],
+		['systems', 'linux'],
+		['price', '9.99'],
+		['price', 'Free'],
+		['licence', 'GPL\nMIT'],
+		['package', `LM${NUL}Audio`]
+	])('refuses the %s %j', (field, value) => {
+		expect(() => readProposedFields({ [field]: value })).toThrow(InvalidInputError);
+	});
+
+	it('takes an official page of the longest length, and refuses one more', () => {
+		const start = 'https://lm-audio.example/';
+		const officialUrl = start.padEnd(MAX_PROPOSED_TEXT_LENGTHS.officialUrl, 'a');
+
+		expect(readProposedFields({ officialUrl })).toEqual({ officialUrl });
+		expect(() => readProposedFields({ officialUrl: `${officialUrl}a` })).toThrow(InvalidInputError);
 	});
 
 	it.each(['name', 'brand'])('refuses an empty %s', field => {
@@ -103,7 +159,7 @@ describe('readProposedFields', () => {
 		expect(() => readProposedFields({ name })).toThrow(InvalidInputError);
 	});
 
-	it.each(['name', 'label', 'brand', 'version', 'uri'])('takes a %s of the longest length, and refuses one more', field => {
+	it.each(['name', 'label', 'brand', 'version', 'uri', 'licence', 'package'])('takes a %s of the longest length, and refuses one more', field => {
 		const maxLength = MAX_PROPOSED_TEXT_LENGTHS[field];
 
 		expect(readProposedFields({ [field]: 'a'.repeat(maxLength) })[field]).toHaveLength(maxLength);
@@ -256,6 +312,36 @@ describe('toProposedChanges', () => {
 
 		expect(toProposedChanges({ plugin: { _id: 'x' }, fields })).toEqual({ uri: 'x' });
 		expect(toProposedChanges({ plugin: null, fields: { brand: 'MDA' } })).toEqual({ brand: 'MDA' });
+	});
+
+	it('keeps no fact that the plugin has already, whatever the order of its systems and formats', () => {
+		const systems = { macos: ['au', 'vst3'], windows: [], linux: ['lv2'] };
+		const plugin = { ...PLUGIN, ...FACTS, systems };
+
+		expect(toProposedChanges({ plugin, fields: readProposedFields(FACTS_FORM) })).toEqual({});
+	});
+
+	it.each([
+		['null facts', UNKNOWN_FACTS],
+		['no fact', {}],
+		['facts of another type', { officialUrl: 7, systems: 'linux', price: [], licence: {}, package: false }]
+	])('sees no change between empty facts and a plugin with %s', (_, facts) => {
+		expect(toProposedChanges({ plugin: { ...PLUGIN, ...facts }, fields: UNKNOWN_FACTS })).toEqual({});
+	});
+
+	it('keeps the facts that a plugin lacks, and the ones that the proposal removes', () => {
+		const emptyPlugin = { ...PLUGIN, ...UNKNOWN_FACTS };
+
+		expect(toProposedChanges({ plugin: emptyPlugin, fields: FACTS })).toEqual(FACTS);
+		expect(toProposedChanges({ plugin: { ...PLUGIN, ...FACTS }, fields: UNKNOWN_FACTS })).toEqual(UNKNOWN_FACTS);
+	});
+
+	it.each([
+		['a format more', { linux: ['lv2', 'vst3'], windows: [], macos: ['vst3', 'au'] }],
+		['a system less', { linux: ['lv2'], macos: ['vst3', 'au'] }],
+		['another system without a format', { linux: [], windows: [], macos: ['vst3', 'au'] }]
+	])('sees %s as a change of the systems', (_, systems) => {
+		expect(toProposedChanges({ plugin: FACTS, fields: { ...FACTS, systems } })).toEqual({ systems });
 	});
 });
 
