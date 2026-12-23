@@ -378,5 +378,120 @@
     "price": "free",
     "licence": "GPL-2.0-or-later",
     "package": null
+  },
+  {
+    "_id": "wov",
+    "brand": "K-Devices",
+    "description": "WOV is the ultimate pedal for all the tremolo freaks.\n\nIts advanced features make it versatile and ultra-shapeable. Ranging from basic tremolo settings to unique noise or experimental styles, the WOV has endless sonic possibilities and it can even be used as a wave generator and modulator!",
+    "imageHeight": 369,
+    "imageWidth": 393,
+    "label": "WOV",
+    "name": "WOV",
+    "pedalboardCount": 0,
+    "screenshotUrl": "https://api.moddevices.com/v2/lv2/plugins/5b0edc922564d45bb224f5a2/screenshot/",
+    "screenshotCopies": [
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/wov-200w-29c3e641.webp",
+        "width": 200
+      },
+      {
+        "url": "https://pedalboards.issoufi.fr/api/screenshots/wov-393w-e26dee45.webp",
+        "width": 393
+      }
+    ],
+    "thumbnailUrl": "https://api.moddevices.com/v2/lv2/plugins/5b0edc922564d45bb224f5a2/thumbnail/",
+    "uri": "urn:maxgen:WOV_gendsp",
+    "version": "1:2.1-4",
+    "author": {
+      "avatarUrl": "https://www.gravatar.com/avatar/none",
+      "name": "K-Devices"
+    },
+    "categories": [
+      "Modulator"
+    ],
+    "controlPorts": [
+      {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "name": "accent1"
+      },
+      {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "name": "accent2"
+      },
+      {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "name": "accent3"
+      },
+      {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "name": "accent4"
+      },
+      {
+        "default": 50,
+        "max": 100,
+        "min": 0,
+        "name": "depth"
+      },
+      {
+        "default": 0,
+        "max": 1,
+        "min": 0,
+        "name": "shape"
+      },
+      {
+        "default": 0,
+        "max": 100,
+        "min": 0,
+        "name": "silence"
+      },
+      {
+        "default": 1,
+        "max": 30,
+        "min": 0.10000000149011612,
+        "name": "speed"
+      },
+      {
+        "default": 0,
+        "max": 1,
+        "min": -1,
+        "name": "speedV"
+      },
+      {
+        "default": 1,
+        "max": 5,
+        "min": 0.5,
+        "name": "squeeze"
+      },
+      {
+        "default": 0,
+        "max": 1,
+        "min": 0,
+        "name": "wave"
+      }
+    ],
+    "stable": true,
+    "officialUrl": "https://k-devices.com/products/wov/",
+    "systems": {
+      "windows": [
+        "vst2",
+        "vst3"
+      ],
+      "macos": [
+        "vst2",
+        "vst3",
+        "au"
+      ]
+    },
+    "price": "paid",
+    "licence": null,
+    "package": null
   }
 ]

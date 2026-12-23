@@ -124,9 +124,9 @@ const measureSpread = ({ cards, measure }) => {
 
 /**
  * Checks what every card keeps on any screen: both controls at their touch height, the label of
- * the button inside its padding, and the cards of the row aligned.
+ * the button inside its padding, and the same layout from one card to the next.
  *
- * @param {Array<CardControls>} cards - Controls of the cards, all in one row.
+ * @param {Array<CardControls>} cards - Controls of the cards, on one row or more.
  */
 const expectCardsAligned = (cards) => {
   expect(cards).toHaveLength(FIXTURE_PLUGINS.length);
@@ -141,7 +141,7 @@ const expectCardsAligned = (cards) => {
       .toBeGreaterThanOrEqual(BUTTON_PADDING - LAYOUT_TOLERANCE);
   }
   for (const measure of ['cardHeight', 'buttonTop', 'compareTop']) {
-    expect(measureSpread({ cards, measure }), `spread of ${measure} across the row`)
+    expect(measureSpread({ cards, measure }), `spread of ${measure} across the cards`)
       .toBeLessThanOrEqual(LAYOUT_TOLERANCE);
   }
 };
