@@ -75,7 +75,7 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
   const {
     values, isDirty, hasTried, errors, problemCount, setField, addCategories, removeCategory,
     toggleSystem, toggleFormat, addPort, setPort, removePort, markTried, reset
-  } = usePluginForm({ plugin, isNew, hasFacts: true });
+  } = usePluginForm({ plugin, isNew });
   const [savedPlugin, setSavedPlugin] = useState(plugin);
   const [toastMessage, setToastMessage] = useState(savedMessage);
   // Where the form goes once it holds no change: the edit form of a created plugin, or the list

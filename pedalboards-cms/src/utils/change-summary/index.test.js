@@ -22,6 +22,14 @@ describe('toChangeSummary', () => {
       .toBe('LV2 identifier, categories and picture');
   });
 
+  it('names the published facts, a removed one too', () => {
+    const fields = {
+      officialUrl: 'https://lm-audio.example', systems: { linux: [] }, price: 'free', licence: null, package: null
+    };
+
+    expect(toChangeSummary({ fields })).toBe('official page, systems, price, licence and download name');
+  });
+
   it.each([
     [{ fields: { unknown: 1 } }, ''],
     [{ fields: null, hasImage: true }, 'picture'],

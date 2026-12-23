@@ -77,7 +77,7 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
     setErrorMessage('');
     prepareImageUpload(values?.picture).then(({ size, copies }) => (
       sendForm(buildPluginFormData({
-        values, author: plugin?.author, imageCopies: copies, imageSize: size, hasFacts: true
+        values, author: plugin?.author, imageCopies: copies, imageSize: size
       }))
     )).then(response => {
       const savedPlugin = readSavedPlugin(response);

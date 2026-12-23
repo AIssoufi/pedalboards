@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import ConfirmDialog from '../confirm-dialog';
 import ControlsCard from '../plugin-form/controls-card';
 import DescriptionCard from '../plugin-form/description-card';
+import FactsCard from '../plugin-form/facts-card';
 import FormAlert from '../plugin-form/form-alert';
 import FormHeader from '../plugin-form/form-header';
 import IdentityCard from '../plugin-form/identity-card';
@@ -62,7 +63,7 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
   const setup = toProposalSetup({ plugin, submission });
   const {
     values, isDirty, hasTried, errors, problemCount, setField, addCategories, removeCategory,
-    addPort, setPort, removePort, markTried, reset
+    toggleSystem, toggleFormat, addPort, setPort, removePort, markTried, reset
   } = usePluginForm({ plugin, isNew: setup.isNewForm });
   const [sentMessage, setSentMessage] = useState('');
   const leaveGuard = useLeaveGuard({ when: isDirty });
@@ -131,6 +132,13 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
             onRemoveCategory={removeCategory}
           />
           <DescriptionCard values={values} onFieldChange={setField} />
+          <FactsCard
+            values={values}
+            errors={shownErrors}
+            onFieldChange={setField}
+            onSystemToggle={toggleSystem}
+            onFormatToggle={toggleFormat}
+          />
           <ControlsCard
             ports={values.controlPorts}
             errors={shownErrors.controlPorts}

@@ -23,6 +23,15 @@ const TAPE_ECHO = {
   }]
 };
 
+// Its published facts, as the API gives them
+const TAPE_ECHO_FACTS = {
+  officialUrl: 'https://lm-audio.example/tape-echo',
+  systems: { macos: ['vst3', 'au'] },
+  price: 'paid',
+  licence: 'MIT',
+  package: 'LM Audio'
+};
+
 const CHANGES_REQUESTED = {
   id: 'proposal-1',
   kind: 'update',
@@ -144,21 +153,42 @@ describe('ProposalForm', () => {
     expect(JSON.parse(formData.get('author'))).toEqual({ name: 'Léa Martin', avatarUrl: '' });
   });
 
-  it('neither shows, checks nor sends the facts that only the owner sets', async () => {
-    renderForm({ plugin: { ...TAPE_ECHO, officialUrl: 'lm-audio.example', price: 'paid' } });
+  it('fills the published facts of the plugin, between its description and its controls, and sends them', async () => {
+    renderForm({ plugin: { ...TAPE_ECHO, ...TAPE_ECHO_FACTS } });
 
-    expect(screen.queryByRole('group', { name: 'Where to get it' })).toBeNull();
+    const titles = Array.from(document.querySelectorAll('.form-card-title'), title => title.textContent);
+    expect(titles).toEqual(['Identity', 'Description and author', 'Where to get it', 'Controls']);
+    expect(screen.getByText(/Left empty, a system, a price or a licence shows as “Unknown” on the site/)).toBeTruthy();
+    expect(readField('Official page').value).toBe('https://lm-audio.example/tape-echo');
+    expect(screen.getByRole('checkbox', { name: 'macOS' }).checked).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Paid' }).checked).toBe(true);
 
-    typeInto({ name: 'Brand', value: 'LM' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Windows' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Free' }));
+    typeInto({ name: 'Licence', value: '' });
     await submit('Send changes for review');
     await flushPromises();
 
     const [[formData]] = SubmissionService.propose.mock.calls;
-    const sentFacts = ['officialUrl', 'systems', 'price', 'licence', 'package']
-      .filter(field => formData.has(field));
 
-    expect(formData.get('brand')).toBe('LM');
-    expect(sentFacts).toEqual([]);
+    expect(Object.fromEntries(formData.entries())).toMatchObject({
+      officialUrl: 'https://lm-audio.example/tape-echo',
+      systems: '{"windows":[],"macos":["vst3","au"]}',
+      price: 'free',
+      licence: '',
+      package: 'LM Audio'
+    });
+  });
+
+  it('refuses an official page that is no full web address, on its field, and sends nothing', async () => {
+    renderForm({ plugin: TAPE_ECHO });
+
+    typeInto({ name: 'Official page', value: 'lm-audio.example' });
+    await submit('Send changes for review');
+
+    expect(screen.getByText('Enter a full address that starts with https:// or http://.')).toBeTruthy();
+    expect(document.activeElement).toBe(readField('Official page'));
+    expect(SubmissionService.propose).not.toHaveBeenCalled();
   });
 
   it('shows the note of the owner, and sends the fixed proposal again', async () => {

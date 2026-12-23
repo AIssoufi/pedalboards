@@ -49,7 +49,8 @@ describe('useProposalSend', () => {
     const formData = readSentForm(propose);
     expect(formData.get('name')).toBe('LM Octaver');
     expect(formData.has('pluginId')).toBe(false);
-    expect(formData.has('systems')).toBe(false);
+    expect(formData.get('officialUrl')).toBe('');
+    expect(formData.get('systems')).toBe('{}');
     expect(result.current).toMatchObject({ isSending: false, errorMessage: '' });
     expect(onSent).toHaveBeenCalledWith(PROPOSAL);
   });

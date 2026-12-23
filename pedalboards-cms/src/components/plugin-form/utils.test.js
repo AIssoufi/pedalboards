@@ -262,12 +262,11 @@ describe('validatePluginForm', () => {
     });
   });
 
-  it('refuses a wrong official page only in the form that shows the facts', () => {
+  it('refuses a wrong official page', () => {
     const values = { ...validValues, officialUrl: 'mda.example' };
 
-    expect(validatePluginForm({ values, hasFacts: true }).officialUrl)
+    expect(validatePluginForm({ values }).officialUrl)
       .toBe('Enter a full address that starts with https:// or http://.');
-    expect(validatePluginForm({ values }).officialUrl).toBe('');
   });
 
   it.each(['', '  '])('asks for a name for %p', name => {
@@ -348,7 +347,7 @@ describe('toControlPorts', () => {
 });
 
 describe('buildPluginFormData', () => {
-  it('sends each field trimmed, the categories joined, the author and the controls as JSON', () => {
+  it('sends each field trimmed, the categories joined, the author, the systems and the controls as JSON', () => {
     const values = {
       ...toFormValues({ plugin: AUTOFILTER }),
       name: ' AutoFilter ',
@@ -375,7 +374,12 @@ describe('buildPluginFormData', () => {
         {
           name: 'Frequency', default: 2500, min: 20, max: 3400
         }
-      ])
+      ]),
+      officialUrl: '',
+      systems: '{}',
+      price: '',
+      licence: '',
+      package: ''
     });
   });
 
@@ -457,11 +461,11 @@ describe('buildPluginFormData', () => {
     expect(formData.has('image')).toBe(false);
   });
 
-  it('sends each published fact for the owner, an empty one too', () => {
+  it('sends each published fact, an empty one too', () => {
     const plugin = { ...AUTOFILTER, licence: ' MIT ', systems: { linux: ['lv2'], macos: [] } };
     const values = toFormValues({ plugin });
 
-    expect(Object.fromEntries(buildPluginFormData({ values, hasFacts: true }).entries()))
+    expect(Object.fromEntries(buildPluginFormData({ values }).entries()))
       .toMatchObject({
         name: 'AutoFilter',
         officialUrl: '',
@@ -476,7 +480,15 @@ describe('buildPluginFormData', () => {
     const fields = Object.fromEntries(buildPluginFormData().entries());
 
     expect(fields).toMatchObject({
-      name: '', categories: '', author: '{"name":"","avatarUrl":""}', controlPorts: '[]'
+      name: '',
+      categories: '',
+      author: '{"name":"","avatarUrl":""}',
+      controlPorts: '[]',
+      officialUrl: '',
+      systems: '{}',
+      price: '',
+      licence: '',
+      package: ''
     });
   });
 

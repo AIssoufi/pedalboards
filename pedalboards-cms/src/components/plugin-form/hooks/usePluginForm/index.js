@@ -34,17 +34,15 @@ import { FORM_ACTIONS, pluginFormReducer, toInitialFormState } from './utils';
  * @param {Object} [params]
  * @param {Object} [params.plugin] - Plugin to edit.
  * @param {boolean} [params.isNew=false] - Whether the form creates a plugin.
- * @param {boolean} [params.hasFacts=false] - Whether the form shows the published facts, which it
- *   then checks.
  * @returns {PluginFormControls} The state of the form and the functions that change it.
  */
-const usePluginForm = ({ plugin, isNew = false, hasFacts = false } = {}) => {
+const usePluginForm = ({ plugin, isNew = false } = {}) => {
   const [state, dispatch] = useReducer(
     pluginFormReducer,
     { plugin, isNew },
     toInitialFormState
   );
-  const errors = validatePluginForm({ values: state.values, isNew, hasFacts });
+  const errors = validatePluginForm({ values: state.values, isNew });
 
   return {
     values: state.values,
