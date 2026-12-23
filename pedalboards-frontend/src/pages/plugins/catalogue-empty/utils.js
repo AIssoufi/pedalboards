@@ -1,5 +1,6 @@
 // Constants
 import { SEARCH_FIELD_OPTIONS } from '../../../components/search/constants';
+import { SYSTEM_NAMES } from '../../../constants/plugin-facts';
 import {
   CLOSING_QUOTE,
   EMPTY_KINDS,
@@ -19,7 +20,7 @@ import {
 
 // Utils
 import {
-  createCatalogueSearch, isFacetValue, isSameFacetValue, toBrandList
+  createCatalogueSearch, isFacetValue, isSameFacetValue, isSystem, toBrandList
 } from '../../../utils/catalogue-query';
 
 /**
@@ -27,7 +28,8 @@ import {
  *
  * @typedef {Object} ActiveFilter
  * @property {string} key - Key of the chip, unique among the filters.
- * @property {string} label - Text of the chip: the category, the brand, or "Favourites".
+ * @property {string} label - Text of the chip: the name of the system, the category, the brand, or
+ *   "Favourites".
  * @property {Partial<import('../../../utils/catalogue-query').CatalogueQuery>} changes - Changes of
  *   the query that remove the filter.
  */
@@ -41,7 +43,17 @@ import {
 const readSearch = query => createCatalogueSearch(query?.search ?? {});
 
 /**
- * Tells whether a filter narrows a query: its category, a brand, or the favourites only.
+ * Tells whether a facet of the plugins narrows a query: its system, its category or a brand.
+ *
+ * @param {unknown} query - Query of the catalogue.
+ * @returns {boolean} True when one of them is picked.
+ */
+const hasFacet = query => (
+  isSystem(query?.system) || isFacetValue(query?.category) || toBrandList(query?.brands).length > 0
+);
+
+/**
+ * Tells whether a filter narrows a query: its system, its category, a brand, or the favourites only.
  *
  * @param {unknown} query - Query of the catalogue.
  * @returns {boolean} True when a filter is on.
@@ -49,13 +61,11 @@ const readSearch = query => createCatalogueSearch(query?.search ?? {});
  * hasActiveFilter({ brands: ['MDA'] }); // true
  * hasActiveFilter({ search: { field: 'name', text: 'Gx' } }); // false
  */
-const hasActiveFilter = query => (
-  isFacetValue(query?.category) || toBrandList(query?.brands).length > 0 || query?.favouritesOnly === true
-);
+const hasActiveFilter = query => hasFacet(query) || query?.favouritesOnly === true;
 
 /**
  * Picks the state of a catalogue that lists no plugin, from what narrows it: its search first, then
- * its category or brands, then the favourites only.
+ * its system, category or brands, then the favourites only.
  *
  * @param {unknown} query - Query of the catalogue.
  * @returns {string | null} One of EMPTY_KINDS, or null when nothing narrows the catalogue.
@@ -66,10 +76,8 @@ const hasActiveFilter = query => (
  * pickEmptyKind({}); // null
  */
 const pickEmptyKind = (query) => {
-  const hasFacet = isFacetValue(query?.category) || toBrandList(query?.brands).length > 0;
-
   if (readSearch(query)) return EMPTY_KINDS.SEARCH;
-  if (hasFacet) return EMPTY_KINDS.FILTERS;
+  if (hasFacet(query)) return EMPTY_KINDS.FILTERS;
   if (query?.favouritesOnly === true) return EMPTY_KINDS.FAVOURITES;
   return null;
 };
@@ -156,14 +164,19 @@ const pickSuggestedCategories = (categories) => {
  * Lists the filters on in a query, each with the changes that remove it.
  *
  * @param {unknown} query - Query of the catalogue.
- * @returns {Array<ActiveFilter>} The category, then each brand, then the favourites only.
+ * @returns {Array<ActiveFilter>} The system, then the category, then each brand, then the favourites
+ *   only.
  * @example
- * buildActiveFilters({ category: 'Reverb', brands: ['Guitarix'] });
- * // [{ key: 'category', label: 'Reverb', changes: { category: null } },
+ * buildActiveFilters({ system: 'macos', category: 'Reverb', brands: ['Guitarix'] });
+ * // [{ key: 'system', label: 'macOS', changes: { system: null } },
+ * //  { key: 'category', label: 'Reverb', changes: { category: null } },
  * //  { key: 'brand-Guitarix', label: 'Guitarix', changes: { brands: [] } }]
  */
 const buildActiveFilters = (query) => {
   const brands = toBrandList(query?.brands);
+  const systemFilters = isSystem(query?.system)
+    ? [{ key: 'system', label: SYSTEM_NAMES.get(query.system), changes: { system: null } }]
+    : [];
   const categoryFilters = isFacetValue(query?.category)
     ? [{ key: 'category', label: query.category, changes: { category: null } }]
     : [];
@@ -176,7 +189,7 @@ const buildActiveFilters = (query) => {
     ? [{ key: 'favourites', label: FAVOURITES_FILTER_TEXT, changes: { favouritesOnly: false } }]
     : [];
 
-  return [...categoryFilters, ...brandFilters, ...favouritesFilters];
+  return [...systemFilters, ...categoryFilters, ...brandFilters, ...favouritesFilters];
 };
 
 /**

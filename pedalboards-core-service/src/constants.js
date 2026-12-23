@@ -46,15 +46,18 @@ export const PLUGIN_FILTER_CONDITIONS = {
  */
 export const PLUGIN_FACET_CONDITIONS = {
 	brand: 'brand = ? COLLATE NOCASE',
-	category: 'EXISTS (SELECT 1 FROM json_each(plugins.categories) WHERE value = ? COLLATE NOCASE)'
+	category: 'EXISTS (SELECT 1 FROM json_each(plugins.categories) WHERE value = ? COLLATE NOCASE)',
+	// The systems are the keys of an object, whatever the formats of each. Without known systems, the
+	// column is NULL and has no key: the plugin never matches
+	system: 'EXISTS (SELECT 1 FROM json_each(plugins.systems) WHERE key = ? COLLATE NOCASE)'
 };
 
 /**
- * Most values of one facet parameter. The seed holds 16 brands and 18 categories, and two full
- * facets with the searched texts, the limit and the offset stay under the 100 bound parameters
- * that D1 takes in one query.
+ * Most values of each facet parameter. The seed holds 16 brands and 18 categories, and a plugin runs
+ * on 3 systems at most: Linux, Windows and macOS. The full facets with the searched texts, the ids,
+ * the limit and the offset stay under the 100 bound parameters that D1 takes in one query.
  */
-export const MAX_FACET_VALUES = 32;
+export const MAX_FACET_VALUES = { brand: 32, category: 32, system: 3 };
 
 /** Longest value of a facet parameter, in characters: the longest brand or category of the seed holds 13 */
 export const MAX_FACET_VALUE_LENGTH = 100;

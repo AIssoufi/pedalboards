@@ -24,6 +24,8 @@ import './style.scss';
  * @property {boolean} [isNarrowed=false] - Whether a search or a filter narrows the plugins.
  * @property {boolean} [isCountShown=true] - Whether the count line shows, false while the plugins
  *   load or after a failure, when the last count would be out of date. The line keeps its place.
+ * @property {string | null} [note] - Line under the count, such as what the results leave out. It
+ *   shows whatever `isCountShown`, so that the list does not move once the plugins are there.
  * @property {string} [order] - Sort of the catalogue, one of SORT_OPTIONS.
  * @property {(order: string) => void} [onOrderChange] - Called with the sort picked.
  * @property {import('react').ReactNode} [children] - Other controls, before the sort, such as the
@@ -31,8 +33,8 @@ import './style.scss';
  */
 
 /**
- * Bar above the plugin cards: the count line, such as "50 plugins in the library, page 1 of 5",
- * and the menu of the sorts, named by its visible "Sort by" label.
+ * Bar above the plugin cards: the count line, such as "50 plugins in the library, page 1 of 5", with
+ * a note under it if any, and the menu of the sorts, named by its visible "Sort by" label.
  *
  * @param {CatalogueToolbarProps} props
  */
@@ -42,6 +44,7 @@ const CatalogueToolbar = ({
   pageCount = 0,
   isNarrowed = false,
   isCountShown = true,
+  note = null,
   order = DEFAULT_ORDER,
   onOrderChange,
   children
@@ -53,14 +56,17 @@ const CatalogueToolbar = ({
 
   return (
     <div className="catalogue-toolbar">
-      <p className="catalogue-count">
-        {isCountShown && (
-          <>
-            <strong>{count}</strong>
-            {` ${text}`}
-          </>
-        )}
-      </p>
+      <div className="catalogue-summary">
+        <p className="catalogue-count">
+          {isCountShown && (
+            <>
+              <strong>{count}</strong>
+              {` ${text}`}
+            </>
+          )}
+        </p>
+        {note && <p className="catalogue-note">{note}</p>}
+      </div>
       <div className="catalogue-toolbar-controls">
         {children}
         <div className="catalogue-sort">

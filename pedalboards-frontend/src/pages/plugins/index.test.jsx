@@ -35,6 +35,7 @@ const GRID_ONLY = { ignore: '[role="status"]' };
 const ERROR_TITLE = 'The plugin library is unplugged';
 const FILTERS_TITLE = 'Nothing matches these filters';
 const FAVOURITES_TITLE = 'No favourites yet';
+const SYSTEM_NOTE = 'Plugins whose systems are unknown are not listed.';
 const LOADING_TEXT = 'Loading plugins';
 const HEADING_TEXT = 'Find the pedal. Build the board.';
 const SERVER_ERROR_STATUS = 500;
@@ -887,23 +888,29 @@ describe('PluginsPage', () => {
     const getFiltersColumn = () => screen.getByRole('complementary', { name: 'Filters' });
     const getChip = name => within(getFiltersColumn()).getByRole('button', { name });
     const getBrandCheckbox = name => within(getFiltersColumn()).getByRole('checkbox', { name });
+    const getChipsOf = group => within(within(getFiltersColumn()).getByRole('group', { name: group }))
+      .getAllByRole('button');
+    // The chip pressed in a group of chips, one at a time
+    const getPickedOf = group => getChipsOf(group)
+      .filter(chip => chip.getAttribute('aria-pressed') === 'true')
+      .map(chip => chip.textContent);
 
-    it('lists the categories and the brands of the API in a column beside the plugins', async () => {
+    it('lists the systems, then the categories and the brands of the API in a column beside the plugins', async () => {
       await renderPage({ url: '/plugins', plugins: [PLUGIN] });
 
       const chips = within(getFiltersColumn()).getAllByRole('button').map(chip => chip.textContent);
       const brands = within(getFiltersColumn()).getAllByRole('checkbox')
         .map(checkbox => checkbox.closest('label').textContent);
-      expect(chips).toEqual(['All', 'Delay', 'Reverb']);
+      expect(chips).toEqual(['All', 'Linux', 'Windows', 'macOS', 'All', 'Delay', 'Reverb']);
       expect(brands).toEqual(['A&B', 'MDA', 'TAP']);
       expect(PedalboardService.getFacets).toHaveBeenCalledTimes(1);
     });
 
     it('shows the filters of the URL as picked', async () => {
-      await renderPage({ url: '/plugins?category=Delay&brand=MDA&brand=TAP' });
+      await renderPage({ url: '/plugins?system=macos&category=Delay&brand=MDA&brand=TAP' });
 
-      expect(getChip('Delay').getAttribute('aria-pressed')).toBe('true');
-      expect(getChip('All').getAttribute('aria-pressed')).toBe('false');
+      expect(getPickedOf('System')).toEqual(['macOS']);
+      expect(getPickedOf('Category')).toEqual(['Delay']);
       expect(getBrandCheckbox('MDA').checked).toBe(true);
       expect(getBrandCheckbox('TAP').checked).toBe(true);
       expect(getBrandCheckbox('A&B').checked).toBe(false);
@@ -923,14 +930,82 @@ describe('PluginsPage', () => {
       });
     });
 
-    it('lists every category again from "All"', async () => {
-      await renderPage({ url: '/plugins?category=Delay&page=2', countPlugins: 3 });
+    it('lists every category again from "All", keeping the system', async () => {
+      await renderPage({ url: '/plugins?system=linux&category=Delay&page=2', countPlugins: 3 });
 
-      fireEvent.click(getChip('All'));
+      fireEvent.click(getChipsOf('Category')[0]);
       await flushAnswers();
 
+      expect(location.search).toBe('?system=linux');
+      expect(lastFetch()).toEqual({ filters: [['system', 'linux']], page: 1, pageSize: 10 });
+    });
+
+    it('shows the first page of a system, keeping the search, the other filters and the sort', async () => {
+      await renderPage({ url: '/plugins?q=Gx&category=Delay&brand=MDA&sort=brand&page=3', countPlugins: 5 });
+
+      fireEvent.click(getChip('Windows'));
+      await flushAnswers();
+
+      expect(location.search).toBe('?q=Gx&system=windows&category=Delay&brand=MDA&sort=brand');
+      expect(lastFetch()).toEqual({
+        filters: [
+          ['name', 'Gx'], ['label', 'Gx'], ['system', 'windows'], ['category', 'Delay'], ['brand', 'MDA'],
+          ['orderby', 'brand']
+        ],
+        page: 1,
+        pageSize: 10
+      });
+    });
+
+    it('picks one system at a time, then every plugin again from "All"', async () => {
+      await renderPage({ url: '/plugins?system=windows' });
+
+      fireEvent.click(getChip('macOS'));
+      await flushAnswers();
+      expect(location.search).toBe('?system=macos');
+      expect(getPickedOf('System')).toEqual(['macOS']);
+
+      fireEvent.click(getChipsOf('System')[0]);
+      await flushAnswers();
       expect(location.search).toBe('');
+      expect(getPickedOf('System')).toEqual(['All']);
       expect(lastFetch()).toEqual({ filters: [], page: 1, pageSize: 10 });
+    });
+
+    it('comes back to the system left with the back button', async () => {
+      await renderPage({ url: '/plugins?system=windows' });
+      fireEvent.click(getChip('Linux'));
+      await flushAnswers();
+
+      act(() => navigate(-1));
+      await flushAnswers();
+
+      expect(location.search).toBe('?system=windows');
+      expect(getPickedOf('System')).toEqual(['Windows']);
+    });
+
+    it.each(['beos', 'Windows', '', '%20'])('opens the whole catalogue for the unknown system %j', async (system) => {
+      await renderPage({ url: `/plugins?system=${system}`, plugins: [PLUGIN] });
+
+      expect(getPickedOf('System')).toEqual(['All']);
+      expect(lastFetch().filters).toEqual([]);
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByText(SYSTEM_NOTE)).toBeNull();
+    });
+
+    it('keeps the systems while the filters load and once they fail to', async () => {
+      let failFacets;
+      PedalboardService.getFacets.mockReturnValue(new Promise((_resolve, reject) => { failFacets = reject; }));
+      await renderPage({ url: '/plugins?system=linux', plugins: [PLUGIN] });
+      const getSystemNames = () => getChipsOf('System').map(chip => chip.textContent);
+      expect(getSystemNames()).toEqual(['All', 'Linux', 'Windows', 'macOS']);
+
+      await act(async () => failFacets(new TypeError('offline')));
+
+      expect(within(getFiltersColumn()).getByText('Could not load the filters, try again later.')).toBeDefined();
+      expect(getSystemNames()).toEqual(['All', 'Linux', 'Windows', 'macOS']);
+      expect(getPickedOf('System')).toEqual(['Linux']);
     });
 
     it('adds a brand ticked to the brands of the URL, on the first page', async () => {
@@ -1026,7 +1101,8 @@ describe('PluginsPage', () => {
     it.each([
       ['the plugins of the library with the page', '/plugins', 3, '25 plugins in the library, page 1 of 3'],
       ['the results of a search', '/plugins?q=Gx', 1, '25 results'],
-      ['the results of a filter on its page', '/plugins?brand=MDA&page=2', 3, '25 results, page 2 of 3']
+      ['the results of a filter on its page', '/plugins?brand=MDA&page=2', 3, '25 results, page 2 of 3'],
+      ['the results of a system', '/plugins?system=windows', 3, '25 results, page 1 of 3']
     ])('reads %s', async (_case, url, countPlugins, expected) => {
       await renderPage({
         url, countPlugins, plugins: [PLUGIN], totalCount: 25
@@ -1048,6 +1124,36 @@ describe('PluginsPage', () => {
       await renderPage({ url: '/plugins', status: SERVER_ERROR_STATUS });
 
       expect(countText()).toBe('');
+    });
+
+    it.each([
+      ['with results', { plugins: [PLUGIN] }],
+      ['without a result', { countPlugins: 0 }]
+    ])('says that the unknown systems are left out while a system is picked, %s', async (_case, answer) => {
+      await renderPage({ url: '/plugins?system=windows', ...answer });
+
+      expect(document.querySelector('.catalogue-count').nextElementSibling).toBe(screen.getByText(SYSTEM_NOTE));
+
+      fireEvent.click(within(screen.getByRole('group', { name: 'System' })).getByRole('button', { name: 'All' }));
+      await flushAnswers();
+
+      expect(screen.queryByText(SYSTEM_NOTE)).toBeNull();
+    });
+
+    it('says it from the moment the plugins load, outside of the status region', async () => {
+      vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
+      renderAt('/plugins?system=windows');
+      await flushAnswers();
+
+      expect(countText()).toBe('');
+      expect(screen.getByText(SYSTEM_NOTE).closest('[role="status"]')).toBeNull();
+    });
+
+    it('does not say it when the plugins fail to load', async () => {
+      await renderPage({ url: '/plugins?system=windows', status: SERVER_ERROR_STATUS });
+
+      expect(screen.getByRole('alert')).toBeDefined();
+      expect(screen.queryByText(SYSTEM_NOTE)).toBeNull();
     });
   });
 
@@ -1180,8 +1286,8 @@ describe('PluginsPage', () => {
       expect(location.search).toBe('?brand=MDA');
     });
 
-    it('browses a category of the library instead of the search', async () => {
-      await renderPage({ url: '/plugins?q=Gx', countPlugins: 0 });
+    it('browses a category of the library instead of the search, keeping the system', async () => {
+      await renderPage({ url: '/plugins?q=Gx&system=macos', countPlugins: 0 });
       const panel = getPanel('No plugin called “Gx”');
 
       expect(within(panel).getAllByRole('button', { name: /^(Distortion|Delay|Reverb|Modulator)$/ })
@@ -1189,15 +1295,29 @@ describe('PluginsPage', () => {
       fireEvent.click(within(panel).getByRole('button', { name: 'Reverb' }));
       await flushAnswers();
 
-      expect(location.search).toBe('?category=Reverb');
+      expect(location.search).toBe('?system=macos&category=Reverb');
+    });
+
+    it('removes the system with its chip, the first one', async () => {
+      await renderPage({ url: '/plugins?system=windows&category=Reverb&brand=MDA', countPlugins: 0 });
+      const panel = getPanel(FILTERS_TITLE);
+
+      expect(within(panel).getAllByRole('button', { name: /^Remove filter/ }).map(chip => chip.getAttribute('aria-label')))
+        .toEqual(['Remove filter Windows', 'Remove filter Reverb', 'Remove filter MDA']);
+      fireEvent.click(within(panel).getByRole('button', { name: 'Remove filter Windows' }));
+      await flushAnswers();
+
+      expect(location.search).toBe('?category=Reverb&brand=MDA');
+      expect(document.activeElement).toBe(getList());
     });
 
     it('removes one filter with its chip, then all of them', async () => {
-      await renderPage({ url: '/plugins?category=Reverb&brand=MDA&brand=TAP', countPlugins: 0 });
+      await renderPage({ url: '/plugins?system=linux&category=Reverb&brand=MDA&brand=TAP', countPlugins: 0 });
 
       fireEvent.click(within(getPanel(FILTERS_TITLE)).getByRole('button', { name: 'Remove filter MDA' }));
       await flushAnswers();
 
+      expect(searchParams().get('system')).toBe('linux');
       expect(searchParams().get('category')).toBe('Reverb');
       expect(searchParams().getAll('brand')).toEqual(['TAP']);
       expect(document.activeElement).toBe(getList());
@@ -1317,6 +1437,12 @@ describe('PluginsPage', () => {
       expect(getSheetButton().getAttribute('aria-label')).toBe('Filters (3 on)');
     });
 
+    it('counts the system for one among the filters on', async () => {
+      await renderPage({ url: '/plugins?system=windows' });
+
+      expect(getSheetButton().getAttribute('aria-label')).toBe('Filters (1 on)');
+    });
+
     it('counts "Favourites only" among the filters on', async () => {
       await renderPage({ url: '/plugins?brand=MDA&favourites=only' });
 
@@ -1330,7 +1456,7 @@ describe('PluginsPage', () => {
 
       const sheet = screen.getByRole('dialog', { name: 'Filters' });
       const headings = within(sheet).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
-      expect(headings).toEqual(['Category', 'Brand']);
+      expect(headings).toEqual(['System', 'Category', 'Brand']);
       expect(within(sheet).getByRole('checkbox', { name: 'MDA' })).toBeDefined();
     });
 

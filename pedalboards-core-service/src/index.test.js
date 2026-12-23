@@ -163,6 +163,17 @@ const labelsSortedBy = toText => plugins
 	.toSorted((first, second) => byText(toText(first), toText(second)) || byLabel(first.label, second.label))
 	.map(plugin => plugin.label);
 
+/**
+ * Tells whether a seed plugin is known to run on a system.
+ *
+ * @param {string} system - Key of the system, such as `windows`.
+ * @returns {(plugin: Object) => boolean} The test of a plugin, false when its systems are not known.
+ */
+const runsOn = system => ({ name }) => Object.hasOwn(
+	pluginFacts.find(facts => facts.name === name)?.systems ?? {},
+	system
+);
+
 /** Pages of the whole seed, 10 plugins each */
 const SEED_PAGES = [1, 2, 3, 4, 5];
 
@@ -221,6 +232,50 @@ describe('GET /api/plugins with facets and an order', () => {
 		expect(body.data.map(plugin => plugin.label)).toEqual(expected.slice(5, 10));
 	});
 
+	it.each(['linux', 'windows', 'macos'])('keeps the plugins known to run on %s, whatever their formats', async system => {
+		const { status, body } = await callApi({ path: `/plugins?pagesize=100&system=${system}` });
+		const expected = keptLabels(runsOn(system));
+
+		expect(status).toBe(200);
+		expect(expected.length).toBeGreaterThan(0);
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected);
+		expect(body.count).toBe(expected.length);
+	});
+
+	it('leaves the plugins of unknown systems out of every system, and in the whole list', async () => {
+		const everySystem = toFacetQuery({ facet: 'system', values: ['linux', 'windows', 'macos'] });
+		const [{ body: known }, { body: all }] = await Promise.all([
+			callApi({ path: `/plugins?pagesize=100&${everySystem}` }),
+			callApi({ path: '/plugins?pagesize=100' })
+		]);
+		const unknown = all.data.filter(plugin => plugin.systems === null);
+
+		expect(unknown.length).toBeGreaterThan(0);
+		expect(known.data.filter(plugin => plugin.systems === null)).toEqual([]);
+		expect(known.count).toBe(all.count - unknown.length);
+	});
+
+	it('requires the system, the brand and the searched text together', async () => {
+		const { body } = await callApi({ path: '/plugins?pagesize=100&system=windows&brand=MDA&filterby[name]=a' });
+		const expected = keptLabels(plugin => runsOn('windows')(plugin)
+			&& plugin.brand === 'MDA'
+			&& plugin.name.toLowerCase().includes('a'));
+
+		expect(expected.length).toBeGreaterThan(0);
+		expect(body.data.map(plugin => plugin.label)).toEqual(expected);
+	});
+
+	it('answers an empty list to an unknown system, and ignores an empty one', async () => {
+		const [{ status, body: unknown }, { body: empty }] = await Promise.all([
+			callApi({ path: '/plugins?system=amiga' }),
+			callApi({ path: '/plugins?system=' })
+		]);
+
+		expect(status).toBe(200);
+		expect(unknown).toMatchObject({ data: [], count: 0, numberPages: 0 });
+		expect(empty.count).toBe(50);
+	});
+
 	it('answers an empty list to an unknown brand', async () => {
 		const { status, body } = await callApi({ path: '/plugins?brand=Unknown' });
 
@@ -253,8 +308,9 @@ describe('GET /api/plugins with facets and an order', () => {
 		['a brand too long', `brand=${'a'.repeat(MAX_FACET_VALUE_LENGTH + 1)}`],
 		['too many brands', toFacetQuery({
 			facet: 'brand',
-			values: Array.from({ length: MAX_FACET_VALUES + 1 }, (_, index) => `b${index}`)
-		})]
+			values: Array.from({ length: MAX_FACET_VALUES.brand + 1 }, (_, index) => `b${index}`)
+		})],
+		['too many systems', toFacetQuery({ facet: 'system', values: ['linux', 'windows', 'macos', 'haiku'] })]
 	])('answers 400 with a short message to %s', async (_, query) => {
 		const { status, body } = await callApi({ path: `/plugins?${query}` });
 
@@ -264,7 +320,7 @@ describe('GET /api/plugins with facets and an order', () => {
 
 	it('takes as many brands as allowed, each as long as allowed', async () => {
 		const toLongestBrand = (_, index) => `${index}`.padStart(MAX_FACET_VALUE_LENGTH, 'a');
-		const brands = Array.from({ length: MAX_FACET_VALUES }, toLongestBrand);
+		const brands = Array.from({ length: MAX_FACET_VALUES.brand }, toLongestBrand);
 		const { status } = await callApi({ path: `/plugins?${toFacetQuery({ facet: 'brand', values: brands })}&category=Reverb` });
 
 		expect(status).toBe(200);
@@ -307,12 +363,13 @@ describe('GET /api/plugins with ids', () => {
 
 	it('takes as many ids as allowed beside full facets and four searched fields, and refuses one more', async () => {
 		const toId = (_, index) => `plugin-${index}`;
-		const brands = toFacetQuery({ facet: 'brand', values: Array.from({ length: MAX_FACET_VALUES }, toId) });
-		const categories = toFacetQuery({ facet: 'category', values: Array.from({ length: MAX_FACET_VALUES }, toId) });
+		const facets = Object.entries(MAX_FACET_VALUES)
+			.map(([facet, length]) => toFacetQuery({ facet, values: Array.from({ length }, toId) }))
+			.join('&');
 		const search = ['name', 'label', 'brand', 'categories'].map(field => `filterby[${field}]=a`).join('&');
 		const readIds = count => callApi({
 			path: `/plugins?${toFacetQuery({ facet: 'id', values: Array.from({ length: count }, toId) })}`
-				+ `&${brands}&${categories}&${search}`
+				+ `&${facets}&${search}`
 		});
 		const [allowed, tooMany] = await Promise.all([readIds(MAX_PLUGIN_IDS), readIds(MAX_PLUGIN_IDS + 1)]);
 

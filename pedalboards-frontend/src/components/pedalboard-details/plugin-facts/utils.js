@@ -1,5 +1,6 @@
 // Constants
-import { FORMAT_NAMES, FORMAT_SEPARATOR, SYSTEM_NAMES } from './constants';
+import { SYSTEM_NAMES } from '../../../constants/plugin-facts';
+import { FORMAT_NAMES, FORMAT_SEPARATOR } from './constants';
 
 /**
  * System that a plugin runs on, as its page shows it.

@@ -1,8 +1,11 @@
+/** Heading of the chips of the systems. */
+export const SYSTEM_HEADING = 'System';
+
 /** Heading of the chips of the categories. */
 export const CATEGORY_HEADING = 'Category';
 
-/** Chip that shows the plugins of every category, first of the chips. */
-export const ALL_CATEGORIES_LABEL = 'All';
+/** First chip of a group, which picks none of its values: the plugins of every one of them. */
+export const ALL_LABEL = 'All';
 
 /** Heading of the checkboxes of the brands. */
 export const BRAND_HEADING = 'Brand';

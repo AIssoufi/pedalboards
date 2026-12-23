@@ -1,13 +1,13 @@
 // Height of a chip, a target large enough for a finger
 $chip-min-height: 36px;
 
-.category-chips-list {
+.filter-chips-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.category-chip {
+.filter-chip {
   min-height: $chip-min-height;
   padding: 0 14px;
   color: var(--pb-text-2);

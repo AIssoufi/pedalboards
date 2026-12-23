@@ -8,6 +8,7 @@ The routes that everyone may call, with no session. The routes of a signed-in me
 | `GET /api/plugins?page=1&pagesize=10` | `{ msg, data, count, currentPage, numberPages }`, sorted by label whatever the case of ASCII letters, then by id |
 | `GET /api/plugins?filterby[name]=gate` | The same, for the plugins whose `name` holds `gate` |
 | `GET /api/plugins?brand=MDA&brand=TAP&category=Reverb` | The same, for the reverbs of MDA or of TAP |
+| `GET /api/plugins?system=windows` | The same, for the plugins known to run on Windows |
 | `GET /api/plugins?id=abgate&id=mda-ambience` | The same, for these two plugins: the favourites of a visitor |
 | `GET /api/plugins?orderby=brand` | The same, sorted by brand, then by label |
 | `GET /api/plugins/count?name=gate` | `{ msg, data }`, where `data` is the number of plugins whose name holds `gate` |
@@ -28,10 +29,14 @@ The routes that everyone may call, with no session. The routes of a signed-in me
 - A searched text answers `400` when its LIKE pattern exceeds the 50 UTF-8 bytes that D1 takes:
   the text, a `%` on each side and a `\` before each `%`, `_` and `\`. So 48 ASCII letters is
   the longest text, and an `é` costs two bytes.
-- The facets (`brand` and `category`) keep the plugins that have the whole value, whatever the
-  case of ASCII letters: `brand=mda` finds MDA, `brand=MD` finds nothing. A facet may repeat, and
-  a plugin then needs one of its values; the search and each facet must all match. Empty values
-  are ignored, and a facet answers `400` past 32 values or a value of over 100 characters.
+- The facets (`brand`, `category` and `system`) keep the plugins that have the whole value,
+  whatever the case of ASCII letters: `brand=mda` finds MDA, `brand=MD` finds nothing. A facet may
+  repeat, and a plugin then needs one of its values; the search and each facet must all match.
+  Empty values are ignored, and a facet answers `400` past 32 values (3 for `system`) or a value of
+  over 100 characters.
+- `system` takes `linux`, `windows` or `macos`, the keys of the published `systems`, whatever the
+  formats offered there. A plugin whose systems are not known (`null`) matches none of them, and
+  another system answers an empty list.
 - `id` keeps the plugins of the ids it lists, exactly, together with the search and the facets.
   It may repeat up to 100 times, as many as the largest page, and binds its ids as one JSON array,
   so that the query stays under the 100 bound parameters that D1 takes. An empty id is ignored.

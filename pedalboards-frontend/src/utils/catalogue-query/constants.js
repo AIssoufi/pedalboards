@@ -4,6 +4,12 @@ export const SEARCH_TEXT_PARAM = 'q';
 /** Query parameter of the catalogue holding the field searched, left out for the name. */
 export const SEARCH_FIELD_PARAM = 'in';
 
+/**
+ * Query parameter of the catalogue holding the system picked among the chips, a key of SYSTEM_NAMES,
+ * and left out for all of them.
+ */
+export const SYSTEM_PARAM = 'system';
+
 /** Query parameter of the catalogue holding the category picked among the chips. */
 export const CATEGORY_PARAM = 'category';
 

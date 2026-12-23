@@ -58,6 +58,9 @@ describe('countActiveFilters', () => {
   it.each([
     [{ category: 'Delay', brands: ['MDA', 'TAP'] }, 3],
     [{ category: 'Delay', brands: [] }, 1],
+    [{ system: 'windows' }, 1],
+    [{ system: 'beos' }, 0],
+    [{ system: 'linux', category: 'Delay', brands: ['MDA'], favouritesOnly: true }, 4],
     [{ brands: ['MDA'] }, 1],
     [{ category: '  ', brands: ['', 'MDA', 'mda'] }, 1],
     [{ search: { field: 'name', text: 'Gx' }, order: 'brand', page: 2 }, 0],
