@@ -1,3 +1,6 @@
+// Constants
+import { OFFICIAL_PAGE_TEXT, SYSTEMS_TERM } from 'pedalboards-frontend/src/constants/plugin-facts';
+
 /** Title of the card, by kind of proposal */
 export const TABLE_TITLES = Object.freeze({
   new: 'The proposed plugin',
@@ -11,7 +14,13 @@ export const COLUMN_NAMES = Object.freeze({
   proposed: 'Proposed'
 });
 
-/** Fields of a plugin, in the order of the table, with their names */
+/** Field that holds the address of the official page, which the table opens */
+export const OFFICIAL_PAGE_FIELD = 'officialUrl';
+
+/**
+ * Fields of a plugin, in the order of the table, with their names. The sentence under the table
+ * takes its names from here too.
+ */
 export const FIELD_LABELS = Object.freeze([
   { field: 'name', label: 'Name' },
   { field: 'label', label: 'Label' },
@@ -20,7 +29,12 @@ export const FIELD_LABELS = Object.freeze([
   { field: 'uri', label: 'LV2 identifier' },
   { field: 'author', label: 'Author' },
   { field: 'categories', label: 'Categories' },
-  { field: 'description', label: 'Description' }
+  { field: 'description', label: 'Description' },
+  { field: OFFICIAL_PAGE_FIELD, label: OFFICIAL_PAGE_TEXT },
+  { field: 'systems', label: SYSTEMS_TERM },
+  { field: 'price', label: 'Price' },
+  { field: 'licence', label: 'Licence' },
+  { field: 'package', label: 'Download name' }
 ]);
 
 /** Field that holds the controls, which the table compares one by one */
@@ -37,6 +51,15 @@ export const NEW_CONTROL_START = 'new: ';
 
 /** What joins the items of a list, such as the categories */
 export const LIST_SEPARATOR = ', ';
+
+/** What puts each system, or each part of an author, on its own line */
+export const LINE_SEPARATOR = '\n';
+
+/** Start of the sentence that names the fields without a row, by kind of proposal */
+export const OTHER_FIELDS_STARTS = Object.freeze({
+  new: 'Left empty',
+  update: 'Unchanged'
+});
 
 /** Words of the count of the rows */
 export const COUNT_WORDS = Object.freeze({ one: 'field', many: 'fields' });

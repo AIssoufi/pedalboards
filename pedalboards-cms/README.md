@@ -133,8 +133,9 @@ status in the address, such as `/review?status=approved`. A row shows the pictur
 proposal, its author, when it was sent or answered and how many automatic checks fail.
 
 `/review/:submissionId` shows what the proposal changes beside the site, field by field and
-control by control, or every field of a new plugin; its automatic checks in sentences; its picture
-and its author. The owner approves and publishes it, asks for changes or rejects it: the last two
+control by control, or every field of a new plugin, and names the fields that it leaves unchanged or
+empty; its automatic checks in sentences; its picture and its author. The official page is written
+in full, with a link that opens it in a new tab when it is an `http://` or `https://` address. The owner approves and publishes it, asks for changes or rejects it: the last two
 need a note. Approving a picture first reads its size and makes its WebP copies, as the plugin
 form does, the copies except from Safari. The author gets the decision by email, with the note,
 and reads it on the proposal. The decision names the version reviewed: when the author sent a new

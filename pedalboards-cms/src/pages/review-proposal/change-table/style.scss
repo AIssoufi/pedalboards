@@ -1,3 +1,5 @@
+@use '../../../styles/layout' as *;
+
 // A card of the main column, its title and count on one line above the table
 .change-table {
   padding: 20px 22px;
@@ -13,8 +15,10 @@
   }
 
   thead th {
-    padding: 0 0 10px;
+    box-sizing: border-box;
+    padding: 0 12px 10px 0;
     color: var(--pb-muted);
+    vertical-align: top;
     border-bottom: 1px solid var(--pb-line);
     font-family: var(--pb-font-mono);
     font-size: 11px;
@@ -26,7 +30,11 @@
 
   // The column of the names, narrower than the values
   thead th:first-child {
-    width: 24%;
+    width: 152px;
+
+    @media (max-width: $top-bar-max-width) {
+      width: 24%;
+    }
   }
 
   tbody th,
@@ -42,12 +50,13 @@
   }
 
   tbody th {
-    color: var(--pb-text-2);
+    color: var(--pb-subtle);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     text-align: left;
   }
 
+  thead th:last-child,
   tbody td:last-child {
     padding-right: 0;
   }
@@ -77,7 +86,7 @@
 .change-table-proposed {
   display: block;
   padding: 8px 10px;
-  border-radius: var(--pb-radius-field);
+  border-radius: var(--pb-radius-control);
   font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -85,9 +94,10 @@
 }
 
 .change-table-now {
-  color: var(--pb-muted);
+  color: var(--pb-text-2);
   background-color: var(--pb-danger-bg);
   text-decoration: line-through;
+  text-decoration-color: var(--pb-danger-text);
 }
 
 .change-table-proposed {
@@ -95,10 +105,14 @@
   background-color: var(--pb-ok-bg);
 }
 
-// A new plugin has nothing on the site: its values need no tint
-table[data-kind='new'] .change-table-proposed {
-  padding: 0;
-  background-color: transparent;
+// The fields without a row, named under the table
+.change-table-others {
+  margin: 0;
+  padding-top: 14px;
+  color: var(--pb-muted);
+  border-top: 1px solid var(--pb-line-soft);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .change-table-empty {
