@@ -21,8 +21,24 @@ const COMPUTER_VIEWPORT = { width: 1440, height: 900 };
 const SELECTORS = Object.freeze({
   searchPrefix: '.select-menu-prefix',
   optionHint: '.select-menu-option-hint',
-  chainCaption: '.signal-chain-caption'
+  chainCaption: '.signal-chain-caption',
+  chainPlug: '.signal-chain-plug'
 });
+
+/**
+ * Where the amber text is drawn: the backgrounds under it, from the one of the page to the nearest,
+ * each a token of `src/styles/tokens.css`.
+ */
+const ACCENT_TEXT_BACKGROUNDS = [
+  ['--pb-bg'],
+  ['--pb-bg', '--pb-accent-tint'],
+  ['--pb-surface'],
+  ['--pb-surface', '--pb-accent-tint'],
+  ['--pb-board']
+];
+
+/** Page of a plugin, whose button adds it to the pedalboard. */
+const PLUGIN_PATH = `/plugin/${FIXTURE_PLUGINS[0]._id}`;
 
 /** Link that shares a chain of one pedal. */
 const SHARED_BOARD_PATH = `/board?name=Rig&chain=${FIXTURE_PLUGINS[0]._id}`;
@@ -102,6 +118,27 @@ const expectReadable = async ({ text, name }) => {
   const colors = await text.evaluate(readTextColors);
 
   expect(measureContrast(colors), `contrast of ${name}`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+};
+
+/**
+ * Adds a text in the amber of the texts to the page, over the given backgrounds, run in the browser.
+ * Self-contained, since Playwright sends its source to the browser.
+ *
+ * @param {Object} params
+ * @param {string[]} params.backgrounds - Tokens of the backgrounds, the farthest first.
+ * @param {string} params.testId - Test id of the element that holds the text.
+ * @returns {void}
+ */
+const addAccentText = ({ backgrounds, testId }) => {
+  const holder = backgrounds.reduce((parent, token) => {
+    const layer = document.createElement('div');
+    layer.style.backgroundColor = `var(${token})`;
+
+    return parent.appendChild(layer);
+  }, document.body);
+  holder.style.color = 'var(--pb-accent-text)';
+  holder.dataset.testid = testId;
+  holder.textContent = 'Amber text';
 };
 
 /**
@@ -185,6 +222,37 @@ for (const theme of THEMES) {
         await expectReadable({ text: caption, name: await caption.textContent() });
       }
     });
+
+    test('the IN and OUT of both ends of a chain are readable', async ({ page }) => {
+      await page.goto(SHARED_BOARD_PATH);
+      const plugs = page.locator(SELECTORS.chainPlug);
+      await expect(plugs).toHaveText(['IN', 'OUT']);
+
+      for (const plug of await plugs.all()) {
+        await expectReadable({ text: plug, name: await plug.textContent() });
+      }
+    });
+
+    test('the button of a plugin on the board is readable', async ({ page }) => {
+      await page.goto(PLUGIN_PATH);
+      await page.getByRole('button', { name: 'Add to my pedalboard' }).click();
+
+      await expectReadable({
+        text: page.getByRole('button', { name: 'On your board', pressed: true }),
+        name: 'the pressed button'
+      });
+    });
+
+    for (const backgrounds of ACCENT_TEXT_BACKGROUNDS) {
+      const name = `the amber text over ${backgrounds.join(' and ')}`;
+
+      test(`${name} is readable`, async ({ page }) => {
+        await page.goto('/plugins');
+        await page.evaluate(addAccentText, { backgrounds, testId: 'accent-text' });
+
+        await expectReadable({ text: page.getByTestId('accent-text'), name });
+      });
+    }
 
     test('the red button of a dialog keeps its color and stays readable under the mouse', async ({ page }) => {
       await signIn(page);
