@@ -1,8 +1,8 @@
 // Constants
-import { MAIN_HEADING_SELECTOR } from '../../constants';
+import { MAIN_HEADING_SELECTOR } from '../../../../utils/main-heading/constants';
 
 // Utils
-import { isFocusLost } from '../../utils';
+import { isFocusLost } from '../../../../utils/main-heading';
 
 /**
  * Finds the link that opened a page, compared on its attribute since `href` the property is
