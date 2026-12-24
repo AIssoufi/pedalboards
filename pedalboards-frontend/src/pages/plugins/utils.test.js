@@ -1,8 +1,7 @@
-// Constants
-import { EMPTY_STATE_TEXT } from '../../constants/search';
-
 // Utils
 import { buildListKey, buildResultsStatus, countActiveFilters } from './utils';
+
+const EMPTY_CATALOGUE_TEXT = 'No plugins in the catalogue yet.';
 
 describe('buildResultsStatus', () => {
   it.each([
@@ -14,8 +13,8 @@ describe('buildResultsStatus', () => {
     expect(buildResultsStatus({ pluginCount })).toBe(expected);
   });
 
-  it('reads the empty state for no plugin', () => {
-    expect(buildResultsStatus({ pluginCount: 0 })).toBe(EMPTY_STATE_TEXT);
+  it('says that the catalogue is empty for no plugin', () => {
+    expect(buildResultsStatus({ pluginCount: 0 })).toBe(EMPTY_CATALOGUE_TEXT);
   });
 
   it('reads the empty state that the page shows for no plugin', () => {
@@ -26,16 +25,16 @@ describe('buildResultsStatus', () => {
     expect(buildResultsStatus({ pluginCount: 2, emptyText: 'No favourites yet.' })).toBe('2 plugins found');
   });
 
-  it.each([null, '', '  ', 3])('reads the empty text of the grid for the empty state %j', (emptyText) => {
-    expect(buildResultsStatus({ pluginCount: 0, emptyText })).toBe(EMPTY_STATE_TEXT);
+  it.each([null, '', '  ', 3])('says that the catalogue is empty for the empty state %j', (emptyText) => {
+    expect(buildResultsStatus({ pluginCount: 0, emptyText })).toBe(EMPTY_CATALOGUE_TEXT);
   });
 
   it.each([
     ['no params', undefined],
     ['empty params', {}],
     ['a missing count', { isLoading: false, hasFailed: false }]
-  ])('reads the empty state for %s', (description, params) => {
-    expect(buildResultsStatus(params)).toBe(EMPTY_STATE_TEXT);
+  ])('says that the catalogue is empty for %s', (description, params) => {
+    expect(buildResultsStatus(params)).toBe(EMPTY_CATALOGUE_TEXT);
   });
 
   it.each([

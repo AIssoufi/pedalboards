@@ -10,3 +10,6 @@ export const DEFAULT_PLACEHOLDER_COUNT = 10;
 
 /** Most placeholder cards, the largest page of the API. */
 export const MAX_PLACEHOLDER_COUNT = 100;
+
+/** Shown in place of the cards when there is no plugin to show, unless the grid is given a text. */
+export const EMPTY_STATE_TEXT = 'No plugin matches your search!';

@@ -28,6 +28,7 @@ import { loadPlugins, selectPluginsPage } from '../../redux/plugins/slice';
 
 // Constants
 import { SEARCH_FIELD_FIELD, SEARCH_VALUE_FIELD } from '../../components/search/constants';
+import { EMPTY_CATALOGUE_TEXT } from '../../constants/catalogue';
 import { PLUGINS_PATHNAME } from '../../constants/routes';
 import { FIRST_PAGE } from '../../utils/page/constants';
 import {
@@ -86,14 +87,14 @@ const ignoreFailure = () => {};
  * with useSearchParams, and inside the Redux store, which loads the plugins and the brands and
  * categories of the filters. Placeholder cards fill the grid while a page loads. A search or
  * filters without a result, or the favourites only while there is none, show a panel in its place
- * whose actions change the query; a failed request shows an alert, without the pagination, whose
- * "Try again" repeats it. Coming back to the URL of the list in the store shows it at once, and
- * reloads it behind the scenes, so that the browser restores the scroll position. A page change,
- * or an action of a panel, moves the focus to the top of the list. A visually hidden status region
- * reads the waiting, then the results or the empty state, to a screen reader, which skips the
- * placeholder cards. Since a region added with its text may never be announced, it enters the page
- * empty, takes its first text once settled, and stays while the placeholders or the panels replace
- * the grid.
+ * whose actions change the query, and a catalogue without any plugin says so; a failed request
+ * shows an alert, without the pagination, whose "Try again" repeats it. Coming back to the URL of
+ * the list in the store shows it at once, and reloads it behind the scenes, so that the browser
+ * restores the scroll position. A page change, or an action of a panel, moves the focus to the top
+ * of the list. A visually hidden status region reads the waiting, then the results or the empty
+ * state, to a screen reader, which skips the placeholder cards. Since a region added with its text
+ * may never be announced, it enters the page empty, takes its first text once settled, and stays
+ * while the placeholders or the panels replace the grid.
  */
 const PluginsPage = () => {
   const dispatch = useDispatch();
@@ -117,9 +118,12 @@ const PluginsPage = () => {
   const hasSystemNote = query.system !== null && !hasFailed;
   // Each "Try again" asks for the same list once more
   const [attempt, setAttempt] = useState(0);
-  // A list without a result shows the panel of what narrows it, a list of nothing else the grid
+  // A list without a result shows the panel of what narrows it. When nothing does, the catalogue
+  // itself is empty, unlike on a page past the last one, whose count is not 0
   const emptyKind = pickEmptyKind(query);
-  const hasEmptyState = isCountKnown && pluginCount === 0 && emptyKind !== null;
+  const hasNoResult = isCountKnown && pluginCount === 0;
+  const hasEmptyState = hasNoResult && emptyKind !== null;
+  const isCatalogueEmpty = hasNoResult && emptyKind === null;
   // The pages of the last answer do not belong to a failed request
   const shownPageCount = hasFailed ? 0 : pageCount;
   // The region enters the page empty, then reads the waiting of the first list or its results
@@ -209,6 +213,7 @@ const PluginsPage = () => {
         isLoading={isLoading}
         plugins={plugins}
         placeholderCount={PAGE_SIZE}
+        emptyText={isCatalogueEmpty ? EMPTY_CATALOGUE_TEXT : undefined}
         favouriteIds={favouriteIds}
         onFavouriteToggle={id => dispatch(toggleFavourite(id))}
         comparedIds={comparedIds}

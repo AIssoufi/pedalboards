@@ -11,9 +11,10 @@ import BoardRack from '.';
 
 // Constants
 import {
-  EMPTY_RACK_TEXT, FILTER_LABEL, RACK_ERROR_TEXT, RACK_HEADING, RACK_LOADING_TEXT
+  FILTER_LABEL, RACK_ERROR_TEXT, RACK_HEADING, RACK_LOADING_TEXT
 } from './constants';
 
+const EMPTY_CATALOGUE_TEXT = 'No plugins in the catalogue yet.';
 const PLUGINS = [
   { _id: 'abgate', label: 'abGate', brand: 'abGate', categories: ['Dynamics'] },
   { _id: 'cs-chorus-1', label: 'CS Chorus 1', brand: 'CAPS', categories: ['Modulator'] },
@@ -90,6 +91,7 @@ describe('BoardRack', () => {
 
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.getByText('No plugin matches "fuzz".')).toBeDefined();
+    expect(screen.queryByText(EMPTY_CATALOGUE_TEXT)).toBeNull();
     expect(getStatus()).toBe('0 plugins match');
   });
 
@@ -98,7 +100,14 @@ describe('BoardRack', () => {
     render(<BoardRack />);
     await flushAnswers();
 
-    expect(screen.getByText(EMPTY_RACK_TEXT)).toBeDefined();
+    expect(screen.getByText(EMPTY_CATALOGUE_TEXT)).toBeDefined();
+  });
+
+  it('does not say that the catalogue is empty while the rack loads', () => {
+    vi.spyOn(PedalboardService, 'findPlugins').mockReturnValue(new Promise(() => {}));
+    render(<BoardRack />);
+
+    expect(screen.queryByText(EMPTY_CATALOGUE_TEXT)).toBeNull();
   });
 
   it('reports a rack that could not load', async () => {
@@ -107,6 +116,7 @@ describe('BoardRack', () => {
     await flushAnswers();
 
     expect(screen.getByRole('alert').textContent).toBe(RACK_ERROR_TEXT);
+    expect(screen.queryByText(EMPTY_CATALOGUE_TEXT)).toBeNull();
   });
 
   it('takes board ids that are not a list as an empty board', async () => {

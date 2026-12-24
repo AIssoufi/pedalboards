@@ -6,7 +6,7 @@ import setupStore from '../redux/store';
 import App from './App';
 import { jsonResponse } from '../test-utils/fetch';
 
-const EMPTY_GRID_TEXT = 'No plugin matches your search!';
+const EMPTY_CATALOGUE_TEXT = 'No plugins in the catalogue yet.';
 // The status region of the page reads the same text as the grid
 const GRID_ONLY = { ignore: '[role="status"]' };
 const EMPTY_DETAILS_TEXT = 'No data available';
@@ -72,8 +72,8 @@ it('renders without crashing', async () => {
   renderAt({ url: '/plugins' });
 
   expect(screen.getByRole('link', { name: 'Catalogue' })).toBeDefined();
-  // The grid shows its empty state once the answer is in the store
-  expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+  // The grid says that the catalogue is empty once the answer is in the store
+  expect(await screen.findByText(EMPTY_CATALOGUE_TEXT, GRID_ONLY)).toBeDefined();
 });
 
 it('opens the plugin of a deep link', async () => {
@@ -109,7 +109,7 @@ it('opens the sign-in page, which goes back to the page of its next parameter', 
 it('redirects the root to the plugins', async () => {
   renderAt({ url: '/' });
 
-  expect(await screen.findByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+  expect(await screen.findByText(EMPTY_CATALOGUE_TEXT, GRID_ONLY)).toBeDefined();
   expect(window.location.pathname).toBe('/plugins');
 });
 

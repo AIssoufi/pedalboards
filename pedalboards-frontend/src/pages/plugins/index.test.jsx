@@ -29,6 +29,7 @@ import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 import PluginsPage from './index';
 
 const EMPTY_GRID_TEXT = 'No plugin matches your search!';
+const EMPTY_CATALOGUE_TEXT = 'No plugins in the catalogue yet.';
 // The status region of the page reads the same text as the grid
 const GRID_ONLY = { ignore: '[role="status"]' };
 // Headings of the panels that replace the grid
@@ -197,10 +198,40 @@ describe('PluginsPage', () => {
       .toEqual([HEADING_TEXT]);
   });
 
-  it('shows the empty state for an answer without plugins', async () => {
+  it('says that the catalogue is empty, not that a search found nothing, for an answer without plugins', async () => {
     await renderPage({ url: '/plugins', countPlugins: 0 });
 
-    expect(screen.getByText(EMPTY_GRID_TEXT, GRID_ONLY)).toBeDefined();
+    expect(screen.getByText(EMPTY_CATALOGUE_TEXT, GRID_ONLY)).toBeDefined();
+    expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
+  });
+
+  it.each([
+    ['a search', '/plugins?q=Gx'],
+    ['a system', '/plugins?system=linux'],
+    ['a category', '/plugins?category=Delay'],
+    ['a brand', '/plugins?brand=MDA'],
+    ['the favourites only', '/plugins?favourites=only']
+  ])('never says that the catalogue is empty when %s finds no plugin', async (_case, url) => {
+    await renderPage({ url, countPlugins: 0 });
+    await waitPastLiveRegionSettling();
+
+    expect(document.body.textContent).not.toContain(EMPTY_CATALOGUE_TEXT);
+    expect(screen.getByRole('status').textContent).not.toBe('');
+  });
+
+  it('does not say that the catalogue is empty while its plugins load', async () => {
+    vi.spyOn(window, 'fetch').mockImplementation(() => new Promise(() => {}));
+    renderAt('/plugins');
+    await waitPastLiveRegionSettling();
+
+    expect(document.body.textContent).not.toContain(EMPTY_CATALOGUE_TEXT);
+  });
+
+  it('does not say that the catalogue is empty when its plugins fail to load', async () => {
+    await renderPage({ url: '/plugins', status: SERVER_ERROR_STATUS });
+    await waitPastLiveRegionSettling();
+
+    expect(document.body.textContent).not.toContain(EMPTY_CATALOGUE_TEXT);
   });
 
   it('fetches the first page of all the plugins without a filter', async () => {
@@ -567,6 +598,34 @@ describe('PluginsPage', () => {
       expect(screen.queryByText(EMPTY_GRID_TEXT)).toBeNull();
     });
 
+    it('never says that the catalogue is empty, not even before it goes to the last page', async () => {
+      const pageTexts = [];
+      const observer = new MutationObserver(() => pageTexts.push(document.body.textContent));
+      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      vi.spyOn(window, 'fetch').mockImplementation((url) => {
+        const isLastPage = new URL(String(url)).searchParams.get('page') === '5';
+        return Promise.resolve(jsonResponse({
+          body: { data: isLastPage ? [PLUGIN] : [], count: 41, numberPages: 5 }
+        }));
+      });
+
+      renderAt('/plugins?page=999');
+      await waitPastLiveRegionSettling();
+      observer.disconnect();
+
+      expect(location.search).toBe('?page=5');
+      expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+      expect(pageTexts.length).toBeGreaterThan(0);
+      expect(pageTexts.filter(text => text.includes(EMPTY_CATALOGUE_TEXT))).toEqual([]);
+    });
+
+    it('does not say that the catalogue is empty when the answer has plugins, but none on its page', async () => {
+      await renderPage({ url: '/plugins', countPlugins: 5, totalCount: 41 });
+      await waitPastLiveRegionSettling();
+
+      expect(document.body.textContent).not.toContain(EMPTY_CATALOGUE_TEXT);
+    });
+
     it('replaces the page in the history, so going back skips it', async () => {
       await renderPage({ url: '/plugins?brand=MDA&page=999', countPlugins: 3 });
       await flushAnswers();
@@ -760,6 +819,12 @@ describe('PluginsPage', () => {
       await renderSettledPage({ url: '/plugins?brand=MDA' });
 
       expect(statusText()).toBe(`${FILTERS_TITLE}. No plugin ticks every box. Remove a filter to widen the search.`);
+    });
+
+    it('reads that the catalogue is empty when nothing narrows it', async () => {
+      await renderSettledPage({ url: '/plugins', countPlugins: 0 });
+
+      expect(statusText()).toBe(EMPTY_CATALOGUE_TEXT);
     });
 
     it('reads nothing when the first list fails to load, leaving the failure to the alert', async () => {
