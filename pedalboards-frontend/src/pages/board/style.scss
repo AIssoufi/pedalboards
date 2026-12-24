@@ -12,19 +12,12 @@ $narrow-max-width: 599px;
   padding: 36px 0 72px;
 }
 
+// Panels of a shared board, which has no rack
 .board-page-panels {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
-}
-
-.board-page-side {
-  display: grid;
-  flex: 1 1 300px;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  min-width: 0;
 }
 
 // Beside the selected pedal of a shared board, it takes the room that the rack leaves

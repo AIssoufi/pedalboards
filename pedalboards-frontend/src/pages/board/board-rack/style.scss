@@ -7,7 +7,6 @@ $item-min-width: 200px;
 $narrow-max-width: 599px;
 
 .board-rack {
-  flex: 999 1 560px;
   min-width: 0;
   box-sizing: border-box;
   padding: $rack-padding;
@@ -16,7 +15,6 @@ $narrow-max-width: 599px;
   border-radius: $rack-radius;
 
   @media (max-width: $narrow-max-width) {
-    flex-basis: 100%;
     padding: $rack-padding-narrow;
   }
 }
@@ -85,6 +83,8 @@ $narrow-max-width: 599px;
   @media (max-width: $narrow-max-width) {
     flex: 1;
     width: auto;
+    // 16 px keeps a phone from zooming into the field
+    font-size: 16px;
   }
 }
 
