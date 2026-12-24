@@ -176,7 +176,7 @@ describe('exportAccount', () => {
 		const data = await exportAccount({ db, userId: USER_ID });
 
 		expect(data.profile).toEqual({
-			name: 'Léa', email: EMAIL, emailVerified: true, image: null, role: 'member', createdAt: CREATED_AT, updatedAt: CREATED_AT
+			name: 'Léa', email: EMAIL, emailVerified: true, role: 'member', createdAt: CREATED_AT, updatedAt: CREATED_AT
 		});
 		expect(data.signInMethods).toEqual([{
 			provider: 'github', providerAccountId: '4242', providerLogin: 'leamartin', createdAt: CREATED_AT

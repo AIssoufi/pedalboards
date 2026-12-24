@@ -16,20 +16,13 @@ const createResponse = () => {
 };
 
 const USER = {
-	id: 'user-1', email: 'lea@accounts.test', name: 'Léa', image: null, role: 'author', status: 'active',
+	id: 'user-1', email: 'lea@accounts.test', name: 'Léa', image: 'https://lh3.googleusercontent.com/a/lea', role: 'author', status: 'active',
 	emailVerified: true, createdAt: new Date(), updatedAt: new Date()
 };
 
 describe('toMember', () => {
 	it('keeps the fields that the member may see', () => {
-		expect(toMember(USER)).toEqual({ id: 'user-1', email: 'lea@accounts.test', name: 'Léa', image: null, role: 'author' });
-	});
-
-	it('gives null for a missing picture', () => {
-		const { image, ...withoutImage } = USER;
-
-		expect(image).toBeNull();
-		expect(toMember(withoutImage).image).toBeNull();
+		expect(toMember(USER)).toEqual({ id: 'user-1', email: 'lea@accounts.test', name: 'Léa', role: 'author' });
 	});
 });
 

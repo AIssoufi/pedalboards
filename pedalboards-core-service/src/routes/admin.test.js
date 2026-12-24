@@ -242,7 +242,7 @@ describe('GET /api/admin/me', () => {
 		expect(status).toBe(200);
 		expect(body).toEqual({
 			msg: MESSAGES.ownerFound,
-			data: { id: expect.any(String), email: OWNER_EMAIL, name: '', image: null, role: ROLES.owner }
+			data: { id: expect.any(String), email: OWNER_EMAIL, name: '', role: ROLES.owner }
 		});
 	});
 });

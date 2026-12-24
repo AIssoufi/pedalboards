@@ -19,7 +19,7 @@ class MemberService {
 
   /**
    * Loads the signed-in member.
-   * @returns {Promise<Object>} the answer of the service, with `{ id, email, name, image, role }`
+   * @returns {Promise<Object>} the answer of the service, with `{ id, email, name, role }`
    * in `data`. It rejects with the status 401 when no one is signed in, and 403 when the account
    * is suspended
    */

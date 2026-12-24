@@ -59,7 +59,7 @@ describe('createLocalApp', () => {
 		const response = await callServer({ port: LOCAL_SERVER_PORT, path: '/admin/me' });
 
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ msg: MESSAGES.ownerFound, data: { ...LOCAL_MEMBERS.owner, image: null } });
+		expect(await response.json()).toEqual({ msg: MESSAGES.ownerFound, data: LOCAL_MEMBERS.owner });
 	});
 
 	it('gives the account routes the same member, whose name they change', async () => {

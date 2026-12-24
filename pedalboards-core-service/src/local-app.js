@@ -45,7 +45,7 @@ export const createLocalMemberCheck = ({ db, member }) => async (req, res, next)
 		await db.prepare(
 			'INSERT OR IGNORE INTO users (id, name, email, emailVerified, createdAt, updatedAt, role) VALUES (?, ?, ?, 1, ?, ?, ?)'
 		).bind(id, name, email, now, now, role).run();
-		const account = await db.prepare('SELECT id, email, name, image, role FROM users WHERE id = ?').bind(id).first();
+		const account = await db.prepare('SELECT id, email, name, role FROM users WHERE id = ?').bind(id).first();
 		res.locals.member = toMember(account);
 		next();
 	} catch (error) {

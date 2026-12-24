@@ -7,7 +7,7 @@ const LEA = {
 
 describe('toSignedInSession', () => {
   it('keeps the member that the API gives, its texts trimmed', () => {
-    expect(toSignedInSession({ data: { ...LEA, name: ' Léa Martin ', image: null } })).toEqual({
+    expect(toSignedInSession({ data: { ...LEA, name: ' Léa Martin ' } })).toEqual({
       status: 'signed-in', member: LEA, detail: ''
     });
   });

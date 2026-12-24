@@ -10,7 +10,6 @@ import { ACCOUNT_STATUSES, MESSAGES, SIGN_IN_METHODS } from './constants.js';
  * @property {string} id - Id of the account.
  * @property {string} email - Email address.
  * @property {string} name - Display name.
- * @property {string | null} image - Address of the picture from the sign-in provider.
  * @property {string} role - `member`, `author` or `owner`.
  */
 
@@ -20,7 +19,7 @@ import { ACCOUNT_STATUSES, MESSAGES, SIGN_IN_METHODS } from './constants.js';
  * @param {Record<string, unknown>} user - User of a Better Auth session.
  * @returns {Member} The member.
  */
-export const toMember = ({ id, email, name, image, role }) => ({ id, email, name, image: image ?? null, role });
+export const toMember = ({ id, email, name, role }) => ({ id, email, name, role });
 
 /**
  * Gives how a session was opened, which the account settings start again when disconnecting a

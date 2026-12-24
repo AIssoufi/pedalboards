@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import pluginFacts from '../data/plugin-facts.json';
 import plugins from '../data/plugins.json';
@@ -12,6 +12,7 @@ const WOV_SIZE_MIGRATION = '0012_correct_wov_image_size.sql';
 const WOV_ID = 'wov';
 const SCREENSHOT_COPIES_MIGRATION = '0013_add_screenshot_copies.sql';
 const PLUGIN_FACTS_MIGRATION = '0014_add_plugin_facts.sql';
+const ACCOUNT_PICTURES_MIGRATION = '0016_erase_account_pictures.sql';
 const SEED_MIGRATION = '0002_seed_plugins.sql';
 const UNKNOWN_MIGRATION = '9999_unknown.sql';
 
@@ -42,13 +43,13 @@ const findQueries = migrationName => {
 };
 
 /**
- * Runs the statements of a migration after the given statements, reads the plugins before and after
+ * Runs the statements of a migration after the given statements, reads some rows before and after
  * it, and runs the closing statements, in one D1 batch: a batch is a transaction, so the other test
  * files never see the rows in between.
  *
  * @param {Object} params
  * @param {string} params.migrationName - File name of the migration, such as `0012_name.sql`.
- * @param {string} [params.select] - Statement that reads the plugins, their sizes by default.
+ * @param {string} [params.select] - Statement that reads the rows, the sizes of the plugins by default.
  * @param {D1PreparedStatement[]} [params.before] - Statements that set the rows up.
  * @param {D1PreparedStatement[]} [params.after] - Statements that put the rows back once read.
  * @returns {Promise<{ before: Object[], after: Object[] }>} The rows before and after the migration.
@@ -214,5 +215,83 @@ describe(PLUGIN_FACTS_MIGRATION, () => {
 			.bind('migration-facts', 'Migration facts', value);
 
 		await expect(insert.run()).rejects.toThrow(/CHECK constraint failed/);
+	});
+});
+
+describe(ACCOUNT_PICTURES_MIGRATION, () => {
+	const PICTURE = 'https://avatars.githubusercontent.com/u/4242';
+	const ID_TOKEN = 'header.profile-with-the-picture.signature';
+	const CREATED_AT = '2026-12-05T10:00:00.000Z';
+	const PICTURED_ID = 'migration-pictured';
+	const PLAIN_ID = 'migration-plain';
+	const SELECT_USERS = `SELECT * FROM users WHERE id IN ('${PICTURED_ID}', '${PLAIN_ID}') ORDER BY id`;
+	const SELECT_ACCOUNTS = `SELECT * FROM accounts WHERE userId IN ('${PICTURED_ID}', '${PLAIN_ID}') ORDER BY id`;
+
+	/** Builds the statement that stores a user, with the picture of their account */
+	const insertUser = ({ id, image }) => db.prepare(`INSERT INTO users (id, name, email, emailVerified, image, role, createdAt, updatedAt)
+		VALUES (?, 'Léa', ?, 1, ?, 'author', ?, ?)`).bind(id, `${id}@accounts.test`, image, CREATED_AT, CREATED_AT);
+
+	/** Builds the statement that stores the Google account of a user, with its ID token */
+	const insertAccount = ({ userId, idToken }) => db.prepare(`INSERT INTO accounts (id, accountId, providerId, userId, accessToken,
+		idToken, scope, providerLogin, createdAt, updatedAt) VALUES (?, ?, 'google', ?, 'encrypted', ?, 'openid', 'lea', ?, ?)`)
+		.bind(`method-of-${userId}`, `google-${userId}`, userId, idToken, CREATED_AT, CREATED_AT);
+
+	// The database as it was before the migration, with one account that has a picture and one without
+	const setUp = [
+		...findQueries(ACCOUNT_PICTURES_MIGRATION)
+			.map(query => query.match(/CREATE TRIGGER (\w+)/)?.[1])
+			.filter(Boolean)
+			.map(trigger => db.prepare(`DROP TRIGGER ${trigger}`)),
+		insertUser({ id: PICTURED_ID, image: PICTURE }),
+		insertUser({ id: PLAIN_ID, image: null }),
+		insertAccount({ userId: PICTURED_ID, idToken: ID_TOKEN }),
+		insertAccount({ userId: PLAIN_ID, idToken: null })
+	];
+	const deleteUsers = () => db.prepare('DELETE FROM users WHERE id IN (?, ?)').bind(PICTURED_ID, PLAIN_ID);
+
+	afterEach(async () => {
+		await deleteUsers().run();
+	});
+
+	it('empties the picture of each user and changes nothing else', async () => {
+		const { before, after } = await runMigration({
+			migrationName: ACCOUNT_PICTURES_MIGRATION, select: SELECT_USERS, before: setUp, after: [deleteUsers()]
+		});
+
+		expect(before.map(({ image }) => image)).toEqual([PICTURE, null]);
+		expect(after).toEqual(before.map(user => ({ ...user, image: null })));
+	});
+
+	it('empties the ID token of each sign-in method and changes nothing else', async () => {
+		const { before, after } = await runMigration({
+			migrationName: ACCOUNT_PICTURES_MIGRATION, select: SELECT_ACCOUNTS, before: setUp, after: [deleteUsers()]
+		});
+
+		expect(before.map(({ idToken }) => idToken)).toEqual([ID_TOKEN, null]);
+		expect(after).toEqual(before.map(account => ({ ...account, idToken: null })));
+	});
+
+	// The Worker deployed before the migration still writes both columns until the new one replaces it
+	it('empties the picture and the ID token that a sign-in stores after it', async () => {
+		await db.batch([
+			insertUser({ id: PICTURED_ID, image: PICTURE }), insertAccount({ userId: PICTURED_ID, idToken: ID_TOKEN })
+		]);
+
+		expect(await db.prepare(SELECT_USERS).first()).toMatchObject({ id: PICTURED_ID, name: 'Léa', image: null });
+		expect(await db.prepare(SELECT_ACCOUNTS).first()).toMatchObject({ accessToken: 'encrypted', idToken: null });
+	});
+
+	it('empties the picture and the ID token that a later sign-in writes again, and keeps its other changes', async () => {
+		await db.batch([
+			insertUser({ id: PICTURED_ID, image: null }), insertAccount({ userId: PICTURED_ID, idToken: null })
+		]);
+
+		await db.batch([
+			db.prepare("UPDATE users SET name = 'Léa M.', image = ? WHERE id = ?").bind(PICTURE, PICTURED_ID),
+			db.prepare("UPDATE accounts SET accessToken = 'renewed', idToken = ? WHERE userId = ?").bind(ID_TOKEN, PICTURED_ID)
+		]);
+
+		expect(await db.prepare(SELECT_USERS).first()).toMatchObject({ name: 'Léa M.', image: null });
+		expect(await db.prepare(SELECT_ACCOUNTS).first()).toMatchObject({ accessToken: 'renewed', idToken: null });
 	});
 });

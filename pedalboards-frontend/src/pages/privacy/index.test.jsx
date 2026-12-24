@@ -29,10 +29,19 @@ it('titles the tab and the page, whose heading takes the focus of a new route', 
 it('dates the last change, for the reader and the machine', () => {
   renderPage();
 
-  const date = screen.getByText('6 December 2026');
+  const date = screen.getByText('24 December 2026');
 
   expect(date.tagName).toBe('TIME');
-  expect(date.getAttribute('datetime')).toBe('2026-12-06');
+  expect(date.getAttribute('datetime')).toBe('2026-12-24');
+});
+
+it('says that the display name comes from the GitHub or Google account, and no picture', () => {
+  renderPage();
+
+  const keptData = screen.getByText(/^With an account:/).textContent;
+
+  expect(keptData).toContain('the display name of the account you sign in with (GitHub or Google)');
+  expect(keptData).not.toMatch(/picture/i);
 });
 
 it('lists its seven sections, each linked from the list of the page', () => {

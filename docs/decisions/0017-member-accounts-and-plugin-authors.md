@@ -91,7 +91,7 @@
 
 ### Data
 
-- Tables: the users (email, display name, picture address, role, status, created), their sign-in
+- Tables: the users (email, display name, role, status, created), their sign-in
   methods, the sessions and the verifications of Better Auth; the boards (owner, name, the ordered
   chain with each pedal on or off, description, public flag, public slug, updated); the
   favourites; the submissions (author, new or update, target plugin, proposed fields in JSON,
@@ -116,7 +116,8 @@
 
 ### Privacy
 
-- Collect only what the screens show.
+- Collect only what the screens show: the accounts keep neither the picture of the GitHub or Google
+  account nor the ID token of the sign-in, which holds its address (#460).
 - Export: everything about the member in one JSON file, from the settings.
 - Deletion: the profile, the sign-in methods, the sessions, the boards and the favourites go; the
   approved plugins stay, credited to "a former member"; pending proposals are dropped.

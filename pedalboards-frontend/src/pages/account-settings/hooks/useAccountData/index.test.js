@@ -11,7 +11,7 @@ import { AccountService, MemberService } from '../../../../services';
 import { LOAD_STATUSES } from '../../constants';
 
 const PROFILE = {
-  id: 'u1', email: 'lea@example.com', name: 'Léa', image: null, role: 'member'
+  id: 'u1', email: 'lea@example.com', name: 'Léa', role: 'member'
 };
 const GITHUB = {
   id: 'link-1', providerId: 'github', accountId: '4242', createdAt: '2026-12-01T10:00:00.000Z'

@@ -14,6 +14,10 @@ How the sign-in of the members works, with GitHub, Google or a link by email. It
   Turnstile check guards the form: the deployed Worker sends no link without it.
 - **Linked methods**: GitHub, Google and the link lead to one account when they give the same
   address, and only when the provider has verified it.
+- **Kept from GitHub and Google**: the display name, at the first sign-in, and the login of each
+  linked account. The picture is not kept, nor the ID token, which holds its address: the hooks of
+  [`src/auth.js`](../src/auth.js) leave both out, and triggers of the database empty the two
+  columns.
 - **Suspension**: a suspended member opens no new session. The link of an email and the return
   from GitHub or Google send them back to the sign-in page with `?error=ACCOUNT_SUSPENDED`, which
   the page explains; a request answers `403` with that code.

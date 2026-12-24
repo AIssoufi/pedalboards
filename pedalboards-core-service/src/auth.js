@@ -222,6 +222,23 @@ const createSessionOpening = db => async ({ userId }, context) => {
 };
 
 /**
+ * Keeps the picture of the GitHub or Google account out of a user that Better Auth stores, at a
+ * sign-in or at the request of the member: no screen shows it, so the site does not keep it.
+ *
+ * @returns {Promise<{ data: { image: null } }>} The column to store in place of the given one.
+ */
+const dropPicture = async () => ({ data: { image: null } });
+
+/**
+ * Keeps the ID token out of a GitHub or Google account that Better Auth stores. The one of Google
+ * holds the profile of the member, picture included, which Better Auth reads during the sign-in and
+ * would then store in clear: encryptOAuthTokens leaves it out.
+ *
+ * @returns {Promise<{ data: { idToken: null } }>} The column to store in place of the given one.
+ */
+const dropIdToken = async () => ({ data: { idToken: null } });
+
+/**
  * Builds Better Auth on the accounts of D1, or nothing when its secret is missing.
  *
  * @param {Object} params
@@ -260,11 +277,11 @@ export const createAuth = ({ db, settings }) => {
 			updateAge: SESSION_RENEWAL_SECONDS,
 			additionalFields: { signInMethod: { type: 'string', required: false, input: false } }
 		},
-		// The OAuth tokens are kept encrypted, and an address joins an existing account only when the
-		// provider has verified it. A member may disconnect their last GitHub or Google account: the
-		// sign-in link to their address always stays, and needs none. The name of each account at its
-		// provider comes from the provider only (getAccountFields): no route of Better Auth takes it
-		// from a request
+		// The access and refresh tokens are kept encrypted, the ID token is not kept (dropIdToken), and
+		// an address joins an existing account only when the provider has verified it. A member may
+		// disconnect their last GitHub or Google account: the sign-in link to their address always
+		// stays, and needs none. The name of each account at its provider comes from the provider only
+		// (getAccountFields): no route of Better Auth takes it from a request
 		account: {
 			modelName: 'accounts',
 			encryptOAuthTokens: true,
@@ -279,7 +296,11 @@ export const createAuth = ({ db, settings }) => {
 			...AUTH_IP_LIMIT,
 			customRules: { [SIGN_IN_LINK_PATH]: SIGN_IN_LINK_IP_LIMIT }
 		},
-		databaseHooks: { session: { create: { before: openSession } } },
+		databaseHooks: {
+			user: { create: { before: dropPicture }, update: { before: dropPicture } },
+			account: { create: { before: dropIdToken }, update: { before: dropIdToken } },
+			session: { create: { before: openSession } }
+		},
 		advanced: {
 			cookiePrefix: AUTH_COOKIE_PREFIX,
 			cookies: { session_token: { name: SESSION_COOKIE_NAME } },
