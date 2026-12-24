@@ -1,5 +1,5 @@
 // Constants
-import { EMPTY_STATE_TEXT } from '../../constants/search';
+import { EMPTY_CATALOGUE_TEXT } from '../../constants/catalogue';
 import { FAVOURITES_KEY_SEPARATOR, LOADING_STATUS_TEXT, NO_STATUS_TEXT } from './constants';
 
 // Utils
@@ -16,13 +16,14 @@ import { isNonBlankText } from '../../utils/text';
  * @param {number} [params.pluginCount=0] - Number of plugins of the results, on all their pages.
  * @param {boolean} [params.isLoading=false] - Whether the plugins are loading.
  * @param {boolean} [params.hasFailed=false] - Whether the last request failed.
- * @param {string | null} [params.emptyText] - Heading and help of the empty state that the page
- *   shows, read when no plugin is found. EMPTY_STATE_TEXT when it is not a text.
+ * @param {string | null} [params.emptyText] - Heading and help of the panel that the page shows when
+ *   a search or a filter finds no plugin. EMPTY_CATALOGUE_TEXT when it is not a text, since nothing
+ *   narrows the list then.
  * @returns {string} The waiting, the number of plugins, the empty state, or an empty text.
  * @example
  * buildResultsStatus({ pluginCount: 12 }); // '12 plugins found'
  * buildResultsStatus({ pluginCount: 1 }); // '1 plugin found'
- * buildResultsStatus({ pluginCount: 0 }); // 'No plugin matches your search!'
+ * buildResultsStatus({ pluginCount: 0 }); // 'No plugins in the catalogue yet.'
  * buildResultsStatus({ pluginCount: 0, emptyText: 'No favourites yet.' }); // 'No favourites yet.'
  * buildResultsStatus({ isLoading: true }); // 'Loading plugins'
  */
@@ -31,7 +32,7 @@ const buildResultsStatus = ({
 } = {}) => {
   if (isLoading) return LOADING_STATUS_TEXT;
   if (hasFailed) return NO_STATUS_TEXT;
-  if (pluginCount === 0) return isNonBlankText(emptyText) ? emptyText : EMPTY_STATE_TEXT;
+  if (pluginCount === 0) return isNonBlankText(emptyText) ? emptyText : EMPTY_CATALOGUE_TEXT;
 
   const noun = pluginCount === 1 ? 'plugin' : 'plugins';
 

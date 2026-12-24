@@ -40,6 +40,28 @@ it.each([
   expect(screen.getByText(EMPTY_STATE_TEXT)).toBeDefined();
 });
 
+it('shows the text it is given in place of its empty state', () => {
+  renderGrid({ plugins: [], emptyText: 'No plugins in the catalogue yet.' });
+
+  expect(screen.getByText('No plugins in the catalogue yet.')).toBeDefined();
+  expect(screen.queryByText(EMPTY_STATE_TEXT)).toBeNull();
+});
+
+it.each([[null], [''], ['  '], [3]])('renders its empty state when its text is %j', (emptyText) => {
+  renderGrid({ emptyText });
+
+  expect(screen.getByText(EMPTY_STATE_TEXT)).toBeDefined();
+});
+
+it.each([
+  ['the cards', { plugins: PLUGINS }],
+  ['the placeholder cards', { plugins: [], isLoading: true }]
+])('shows %s without the text of an empty grid', (_case, props) => {
+  renderGrid({ ...props, emptyText: 'No plugins in the catalogue yet.' });
+
+  expect(screen.queryByText('No plugins in the catalogue yet.')).toBeNull();
+});
+
 it('renders a card linking to the details of each plugin', () => {
   renderGrid({ plugins: PLUGINS });
 

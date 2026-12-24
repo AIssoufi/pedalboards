@@ -3,10 +3,10 @@ import Plugin from '../plugin';
 import PluginCardPlaceholder from './plugin-card-placeholder';
 
 // Constants
-import { EMPTY_STATE_TEXT } from '../../constants/search';
-import { FIRST_ROW_CARD_COUNT } from './constants';
+import { EMPTY_STATE_TEXT, FIRST_ROW_CARD_COUNT } from './constants';
 
 // Utils
+import { isNonBlankText } from '../../utils/text';
 import { isInIdList, toPlaceholderCount } from './utils';
 
 // Styles
@@ -27,6 +27,8 @@ const NO_IDS = [];
  *   each.
  * @property {number} [placeholderCount=10] - Placeholder cards while loading, such as the size of
  *   a page.
+ * @property {string} [emptyText='No plugin matches your search!'] - Message in place of the cards
+ *   when there is no plugin to show, such as the one of an empty catalogue.
  * @property {Array<string>} [favouriteIds=[]] - Ids of the favourites, whose hearts are filled.
  * @property {(id: string) => void} [onFavouriteToggle] - Called with the id of a plugin whose
  *   heart is clicked. The cards show no heart without it.
@@ -42,8 +44,8 @@ const NO_IDS = [];
  */
 
 /**
- * Grid of the plugin cards, as many columns of at least 230 pixels as fit, or a message when no
- * plugin matches the search. While `isLoading` is truthy, grey cards hold the place of the plugins.
+ * Grid of the plugin cards, as many columns of at least 230 pixels as fit, or a message when there
+ * is no plugin to show. While `isLoading` is truthy, grey cards hold the place of the plugins.
  * Screen readers skip them, so the page that shows the grid announces the waiting in a status
  * region that stays mounted: a region mounted with its text may never be read. The screenshots
  * below the first row load only once they near the viewport.
@@ -54,6 +56,7 @@ const PluginGrid = ({
   plugins = NO_PLUGINS,
   isLoading = false,
   placeholderCount,
+  emptyText,
   favouriteIds = NO_IDS,
   onFavouriteToggle,
   comparedIds = NO_IDS,
@@ -72,7 +75,9 @@ const PluginGrid = ({
 
   // The plugins come from the API as it answers: anything but a list shows the empty state
   const pluginList = Array.isArray(plugins) ? plugins : NO_PLUGINS;
-  if (pluginList.length === 0) return <p className="plugin-grid-empty">{EMPTY_STATE_TEXT}</p>;
+  if (pluginList.length === 0) {
+    return <p className="plugin-grid-empty">{isNonBlankText(emptyText) ? emptyText : EMPTY_STATE_TEXT}</p>;
+  }
 
   const isFavourite = id => isInIdList({ ids: favouriteIds, id });
   const isCompared = id => isInIdList({ ids: comparedIds, id });

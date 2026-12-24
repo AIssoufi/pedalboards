@@ -1,6 +1,3 @@
-// Constants
-import { EMPTY_RACK_TEXT } from './constants';
-
 // Utils
 import { buildMatchStatus, buildNoMatchText } from './utils';
 
@@ -10,7 +7,7 @@ describe('buildNoMatchText', () => {
   });
 
   it.each([[''], ['   '], [undefined], [null], [42]])('says the catalogue is empty for the filter %j', (text) => {
-    expect(buildNoMatchText(text)).toBe(EMPTY_RACK_TEXT);
+    expect(buildNoMatchText(text)).toBe('No plugins in the catalogue yet.');
   });
 });
 

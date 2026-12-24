@@ -10,9 +10,6 @@ export const RACK_LOADING_TEXT = 'Loading the rack';
 /** Shown when the plugins of the rack fail to load. */
 export const RACK_ERROR_TEXT = 'Could not load the rack, try again later.';
 
-/** Shown when the catalogue has no plugin yet. */
-export const EMPTY_RACK_TEXT = 'The catalogue has no plugin yet.';
-
 /** Box of the magnifier of the filter, drawn in 24 by 24 as the other line icons. */
 export const FILTER_ICON_VIEW_BOX = '0 0 24 24';
 

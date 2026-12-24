@@ -1,5 +1,5 @@
 // Constants
-import { EMPTY_RACK_TEXT } from './constants';
+import { EMPTY_CATALOGUE_TEXT } from '../../../constants/catalogue';
 
 // Utils
 import { isNonBlankText } from '../../../utils/text';
@@ -12,7 +12,7 @@ import { isNonBlankText } from '../../../utils/text';
  * @returns {string} Such as 'No plugin matches "reverb".'
  */
 export const buildNoMatchText = (text) => {
-  if (!isNonBlankText(text)) return EMPTY_RACK_TEXT;
+  if (!isNonBlankText(text)) return EMPTY_CATALOGUE_TEXT;
 
   return `No plugin matches "${text.trim()}".`;
 };
