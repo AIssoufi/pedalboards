@@ -25,12 +25,12 @@ it('loads the catalogue once, in one page', async () => {
 
   const { result, rerender } = renderHook(() => useRackPlugins());
 
-  expect(result.current).toEqual({ plugins: [], isLoading: true, hasFailed: false });
+  expect(result.current).toMatchObject({ plugins: [], isLoading: true, hasFailed: false });
 
   await flushAnswers();
   rerender();
 
-  expect(result.current).toEqual({ plugins: [ABGATE, DISTORTION], isLoading: false, hasFailed: false });
+  expect(result.current).toMatchObject({ plugins: [ABGATE, DISTORTION], isLoading: false, hasFailed: false });
   expect(PedalboardService.findPlugins).toHaveBeenCalledTimes(1);
   expect(PedalboardService.findPlugins).toHaveBeenCalledWith({ pageSize: RACK_PAGE_SIZE });
 });
@@ -56,7 +56,7 @@ it.each([
   const { result } = renderHook(() => useRackPlugins());
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: false });
+  expect(result.current).toMatchObject({ plugins: [], isLoading: false, hasFailed: false });
 });
 
 it('reports a failed request', async () => {
@@ -65,7 +65,35 @@ it('reports a failed request', async () => {
   const { result } = renderHook(() => useRackPlugins());
   await flushAnswers();
 
-  expect(result.current).toEqual({ plugins: [], isLoading: false, hasFailed: true });
+  expect(result.current).toMatchObject({ plugins: [], isLoading: false, hasFailed: true });
+});
+
+it('sends a failed request again', async () => {
+  vi.spyOn(PedalboardService, 'findPlugins').mockRejectedValueOnce(new Error('Network'))
+    .mockResolvedValue({ data: [ABGATE] });
+  const { result } = renderHook(() => useRackPlugins());
+  await flushAnswers();
+
+  act(() => result.current.retry());
+  expect(result.current).toMatchObject({ plugins: [], isLoading: true, hasFailed: false });
+  await flushAnswers();
+
+  expect(result.current).toMatchObject({ plugins: [ABGATE], isLoading: false, hasFailed: false });
+  expect(PedalboardService.findPlugins).toHaveBeenCalledTimes(2);
+  expect(PedalboardService.findPlugins).toHaveBeenLastCalledWith({ pageSize: RACK_PAGE_SIZE });
+});
+
+it('sends nothing again while the rack loads, nor once it has loaded', async () => {
+  vi.spyOn(PedalboardService, 'findPlugins').mockResolvedValue({ data: [ABGATE] });
+  const { result } = renderHook(() => useRackPlugins());
+
+  act(() => result.current.retry());
+  await flushAnswers();
+  act(() => result.current.retry());
+  await flushAnswers();
+
+  expect(result.current).toMatchObject({ plugins: [ABGATE], isLoading: false, hasFailed: false });
+  expect(PedalboardService.findPlugins).toHaveBeenCalledTimes(1);
 });
 
 it('ignores an answer that comes after the rack is gone', async () => {

@@ -16,7 +16,9 @@ import { isPluginId } from '../../../../../utils/plugin-id';
  * @typedef {Object} RackPlugins
  * @property {Array<Object>} plugins - Plugins of the catalogue, sorted by name.
  * @property {boolean} isLoading - Whether they wait for the answer of the API.
- * @property {boolean} hasFailed - Whether the request failed.
+ * @property {boolean} hasFailed - Whether the last request failed: false again while another one
+ *   runs.
+ * @property {() => void} retry - Asks for them again after a failure, and does nothing without one.
  */
 
 // State of the rack before the answer
@@ -35,31 +37,41 @@ const toRackPlugins = plugins => (Array.isArray(plugins) ? plugins.filter(plugin
 
 /**
  * Loads the plugins of the rack once: the first RACK_PAGE_SIZE plugins of the catalogue, sorted by
- * name, which the whole catalogue fits in today. An answer that comes after the rack left the page
- * is ignored.
+ * name, which the whole catalogue fits in today. A failed request can be sent again. An answer that
+ * comes after the rack left the page is ignored.
  *
- * @returns {RackPlugins} The plugins, and whether they load or failed to load.
+ * @returns {RackPlugins} The plugins, whether they load or failed to load, and how to ask again.
  */
 const useRackPlugins = () => {
   const [state, setState] = useState(LOADING_STATE);
+  // Number of retries, whose change sends the request again
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let isMounted = true;
+    // False once the rack leaves the page or asks again, so that a late answer is ignored
+    let isCurrentRequest = true;
 
     PedalboardService.findPlugins({ pageSize: RACK_PAGE_SIZE })
       .then((answer) => {
-        if (isMounted) setState({ plugins: toRackPlugins(answer?.data), isLoading: false, hasFailed: false });
+        if (isCurrentRequest) setState({ plugins: toRackPlugins(answer?.data), isLoading: false, hasFailed: false });
       })
       .catch(() => {
-        if (isMounted) setState(FAILED_STATE);
+        if (isCurrentRequest) setState(FAILED_STATE);
       });
 
     return () => {
-      isMounted = false;
+      isCurrentRequest = false;
     };
-  }, []);
+  }, [attempt]);
 
-  return state;
+  const retry = () => {
+    if (!state.hasFailed) return;
+
+    setState(LOADING_STATE);
+    setAttempt(count => count + 1);
+  };
+
+  return { ...state, retry };
 };
 
 export default useRackPlugins;

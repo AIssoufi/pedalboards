@@ -19,12 +19,18 @@ import { jsonResponse } from '../../test-utils/fetch';
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
 
 // Constants
+import { RETRY_TEXT } from '../../components/load-error/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { LOADING_STATUS_TEXT } from './constants';
 
+// Stands for the reload of the page, which jsdom does not do
+const { reloadPage } = vi.hoisted(() => ({ reloadPage: vi.fn() }));
+
+vi.mock('../../utils/reload-page', () => ({ reloadPage }));
+
 const LOADER_TEXT = 'Loading...';
 const EMPTY_STATE_TEXT = 'No data available';
-const ERROR_TEXT = 'Could not load this plugin, try again later.';
+const ERROR_TEXT = 'Could not load this plugin. Check your connection and try again.';
 const NOT_FOUND_HEADING = 'This page isn\'t plugged in.';
 const LIST_LINK_NAME = 'Back to the catalogue';
 const LIST_PAGE_TEXT = 'The list of plugins';
@@ -58,6 +64,7 @@ const holdFetch = () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  reloadPage.mockClear();
 });
 
 // Renders an element in a store of its own, which the page reads its favourites and comparison from
@@ -82,6 +89,9 @@ const renderAt = (url) => {
   return router;
 };
 
+// Presses the button of a failure
+const retry = () => fireEvent.click(screen.getByRole('button', { name: RETRY_TEXT }));
+
 // Goes to another URL, inside act since the page renders again
 const navigate = async ({ router, url }) => {
   await act(() => router.navigate(url));
@@ -90,6 +100,36 @@ const navigate = async ({ router, url }) => {
 // Texts of the top level headings of the page, hidden ones included
 const readPageTitles = () => screen.queryAllByRole('heading', { level: 1 })
   .map(heading => heading.textContent);
+
+/**
+ * Renders the page at '/plugin/2' with a chunk of its details that fails, as after a deploy that
+ * removed it: the page loads again, so that its lazy import meets the failing module. Fetches are
+ * left to the test.
+ *
+ * @returns {Promise<Object>} The router of the page.
+ */
+const renderWithFailingDetails = async () => {
+  // React reports the error that the boundary catches
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.doMock('../../components/pedalboard-details', () => {
+    throw new TypeError('Failed to fetch dynamically imported module');
+  });
+  onTestFinished(() => {
+    vi.doUnmock('../../components/pedalboard-details');
+  });
+  vi.resetModules();
+  const { default: PageWithFailingDetails } = await import('./index');
+  // The modules load again, so the page reads the context of their own react-redux
+  const { Provider: FreshProvider } = await import('react-redux');
+  const { default: setupFreshStore } = await import('../../redux/store');
+  const router = createMemoryRouter(
+    [{ path: '/plugin/:id', element: <PageWithFailingDetails /> }],
+    { initialEntries: ['/plugin/2'] }
+  );
+  render(<FreshProvider store={setupFreshStore()}><RouterProvider router={router} /></FreshProvider>);
+
+  return router;
+};
 
 /**
  * Renders the page at '/plugin/2' with the chunk of its details held: the page loads again, so
@@ -245,6 +285,7 @@ it('shows the missing page, with a link to the list, when the API knows no such 
 
   expect(await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING })).toBeDefined();
   expect(screen.getByText('/plugin/does-not-exist').tagName).toBe('CODE');
+  expect(screen.queryByRole('button', { name: RETRY_TEXT })).toBeNull();
   expect(screen.queryByText(ERROR_TEXT)).toBeNull();
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
   expect(readPageTitles()).toEqual([NOT_FOUND_HEADING]);
@@ -320,32 +361,88 @@ it('shows its empty state when the route loses its id', async () => {
 });
 
 it('shows an error message, not a blank app, when the details fail to load', async () => {
-  // React reports the error that the boundary catches
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  // The chunk of the details fails, as after a deploy that removed it: the page loads again, so
-  // that its lazy import meets the failing module
-  vi.doMock('../../components/pedalboard-details', () => {
-    throw new TypeError('Failed to fetch dynamically imported module');
-  });
-  onTestFinished(() => {
-    vi.doUnmock('../../components/pedalboard-details');
-  });
-  vi.resetModules();
-  const { default: PageWithFailingDetails } = await import('./index');
-  // The modules load again, so the page reads the context of their own react-redux
-  const { Provider: FreshProvider } = await import('react-redux');
-  const { default: setupFreshStore } = await import('../../redux/store');
   mockFetch(() => ({ uri: 'https://plugin/2' }));
-
-  const router = createMemoryRouter(
-    [{ path: '/plugin/:id', element: <PageWithFailingDetails /> }],
-    { initialEntries: ['/plugin/2'] }
-  );
-  render(<FreshProvider store={setupFreshStore()}><RouterProvider router={router} /></FreshProvider>);
+  await renderWithFailingDetails();
 
   expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
   expect(screen.queryByText(LOADER_TEXT)).toBeNull();
   expect(readPageTitles()).toEqual(['Plugin']);
+});
+
+it('reloads the page to try again when the details fail to load', async () => {
+  mockFetch(() => ({ uri: 'https://plugin/2' }));
+  await renderWithFailingDetails();
+  await screen.findByRole('alert');
+  expect(reloadPage).not.toHaveBeenCalled();
+
+  retry();
+
+  expect(reloadPage).toHaveBeenCalledTimes(1);
+  expect(window.fetch).toHaveBeenCalledTimes(1);
+});
+
+it('reloads the page to try again when the details, then the plugin of a next id, fail to load', async () => {
+  mockFetch(() => ({ uri: 'https://plugin/2' }));
+  const router = await renderWithFailingDetails();
+  await screen.findByRole('alert');
+  window.fetch.mockRejectedValue(new TypeError('offline'));
+
+  await navigate({ router, url: '/plugin/3' });
+  await waitFor(() => expect(window.fetch).toHaveBeenCalledTimes(2));
+  expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+  retry();
+
+  expect(reloadPage).toHaveBeenCalledTimes(1);
+  expect(window.fetch).toHaveBeenCalledTimes(2);
+});
+
+describe('trying again after a failure', () => {
+  const failOnce = () => vi.spyOn(window, 'fetch').mockImplementationOnce(() => Promise.reject(new TypeError('offline')));
+
+  it('fetches the plugin again, whose title takes the focus', async () => {
+    failOnce();
+    mockFetch(() => ({ uri: 'https://plugin/2', label: 'Big Muff' }));
+    renderAt('/plugin/2');
+    await screen.findByRole('alert');
+
+    retry();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText(LOADER_TEXT)).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Plugin' }));
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Big Muff' });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(screen.queryByRole('button', { name: RETRY_TEXT })).toBeNull();
+    expect(window.fetch.mock.calls.filter(([url]) => String(url).endsWith('/2'))).toHaveLength(2);
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it('shows the same message after another failure, the focus staying on the title', async () => {
+    vi.spyOn(window, 'fetch').mockImplementation(() => Promise.reject(new TypeError('offline')));
+    renderAt('/plugin/2');
+    await screen.findByRole('alert');
+
+    retry();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    expect((await screen.findByRole('alert')).textContent).toBe(ERROR_TEXT);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Plugin' })));
+    expect(window.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the missing page, without the button, when the API then knows no such id', async () => {
+    failOnce();
+    window.fetch.mockResolvedValue(jsonResponse({ status: NOT_FOUND_STATUS }));
+    renderAt('/plugin/2');
+    await screen.findByRole('alert');
+
+    retry();
+
+    const title = await screen.findByRole('heading', { level: 1, name: NOT_FOUND_HEADING });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(screen.queryByRole('button', { name: RETRY_TEXT })).toBeNull();
+  });
 });
 
 describe('the loader', () => {

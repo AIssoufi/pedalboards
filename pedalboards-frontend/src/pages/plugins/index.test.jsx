@@ -33,6 +33,7 @@ const EMPTY_CATALOGUE_TEXT = 'No plugins in the catalogue yet.';
 // The status region of the page reads the same text as the grid
 const GRID_ONLY = { ignore: '[role="status"]' };
 // Headings of the panels that replace the grid
+const FACETS_ERROR_TEXT = 'Could not load the filters. Check your connection and try again.';
 const ERROR_TITLE = 'The plugin library is unplugged';
 const FILTERS_TITLE = 'Nothing matches these filters';
 const FAVOURITES_TITLE = 'No favourites yet';
@@ -1068,7 +1069,7 @@ describe('PluginsPage', () => {
 
       await act(async () => failFacets(new TypeError('offline')));
 
-      expect(within(getFiltersColumn()).getByText('Could not load the filters, try again later.')).toBeDefined();
+      expect(within(getFiltersColumn()).getByRole('alert').textContent).toBe(FACETS_ERROR_TEXT);
       expect(getSystemNames()).toEqual(['All', 'Linux', 'Windows', 'macOS']);
       expect(getPickedOf('System')).toEqual(['Linux']);
     });
@@ -1106,9 +1107,36 @@ describe('PluginsPage', () => {
       await renderPage({ url: '/plugins', plugins: [PLUGIN] });
       await flushAnswers();
 
-      expect(within(getFiltersColumn()).getByText('Could not load the filters, try again later.'))
-        .toBeDefined();
+      expect(within(getFiltersColumn()).getByRole('alert').textContent).toBe(FACETS_ERROR_TEXT);
       expect(screen.getByRole('link', { name: 'Echo' })).toBeDefined();
+    });
+
+    it('loads the filters again with "Try again", keeping the URL and the plugins', async () => {
+      const url = '/plugins?q=Gx&system=linux&brand=MDA&page=2';
+      PedalboardService.getFacets.mockRejectedValue(new TypeError('offline'));
+      await renderPage({ url, countPlugins: 3, plugins: [PLUGIN] });
+      const listFetchCount = fetchCount();
+      const getAlert = () => within(getFiltersColumn()).queryByRole('alert');
+      const retry = async () => {
+        fireEvent.click(within(getFiltersColumn()).getByRole('button', { name: 'Try again' }));
+        expect(getAlert()).toBeNull();
+        expect(document.activeElement).toBe(within(getFiltersColumn()).getByRole('group', { name: 'Category' }));
+        await flushAnswers();
+      };
+
+      await retry();
+      expect(getAlert().textContent).toBe(FACETS_ERROR_TEXT);
+
+      PedalboardService.getFacets.mockResolvedValue(FACETS_ANSWER);
+      await retry();
+
+      expect(getAlert()).toBeNull();
+      expect(getChipsOf('Category').map(chip => chip.textContent)).toEqual(['All', 'Delay', 'Reverb']);
+      expect(getBrandCheckbox('MDA').checked).toBe(true);
+      expect(getPickedOf('System')).toEqual(['Linux']);
+      expect(`${location.pathname}${location.search}`).toBe(url);
+      expect(PedalboardService.getFacets).toHaveBeenCalledTimes(3);
+      expect(fetchCount()).toBe(listFetchCount);
     });
   });
 

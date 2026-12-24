@@ -29,6 +29,8 @@ import './style.scss';
  *   while none of them is.
  * @property {(value: string | null) => void} [onPick] - Called with the value of a chip, or null
  *   for "All".
+ * @property {import('react').Ref<HTMLDivElement>} [ref] - Group of the chips, which takes the focus
+ *   when what had it leaves the page.
  */
 
 /**
@@ -39,7 +41,7 @@ import './style.scss';
  * @param {FilterChipsProps} props
  */
 const FilterChips = ({
-  heading, headingLevel, chips = [], onPick
+  heading, headingLevel, chips = [], onPick, ref
 }) => {
   const headingId = useId();
   const isAllPicked = !chips.some(chip => chip.isPicked);
@@ -47,7 +49,7 @@ const FilterChips = ({
   return (
     <div className="filter-chips">
       <FilterHeading id={headingId} level={headingLevel}>{heading}</FilterHeading>
-      <div className="filter-chips-list" role="group" aria-labelledby={headingId}>
+      <div ref={ref} className="filter-chips-list" role="group" aria-labelledby={headingId} tabIndex={-1}>
         <button type="button" className="filter-chip" aria-pressed={isAllPicked} onClick={() => onPick?.(null)}>
           {ALL_LABEL}
         </button>
