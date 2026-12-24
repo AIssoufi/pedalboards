@@ -234,6 +234,8 @@ export const toDecisionEmail = ({
 	to, decision, pluginId, pluginName, submissionId, isUpdate, note = null, becomesAuthor = false, siteOrigin, adminOrigin
 }) => {
 	const proposal = isUpdate ? `your changes to ${pluginName}` : `your plugin ${pluginName}`;
+	// A request for changes already says "changes" for what the owner asks.
+	const proposalToChange = isUpdate ? `your update of ${pluginName}` : proposal;
 	const myPlugins = { text: 'Open your plugins', url: toAddress({ origin: adminOrigin, path: ADMIN_MY_PLUGINS_PATH }) };
 	switch (decision) {
 		case DECISIONS.approve:
@@ -253,8 +255,8 @@ export const toDecisionEmail = ({
 		case DECISIONS.askChanges:
 			return renderEmail({
 				to,
-				subject: `Changes asked on ${proposal}`,
-				heading: `The owner asked for changes to ${proposal}`,
+				subject: `Changes asked on ${proposalToChange}`,
+				heading: `The owner asked for changes to ${proposalToChange}`,
 				paragraphs: ['Change your proposal as the note says, then send it again.'],
 				note,
 				action: {

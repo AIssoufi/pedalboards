@@ -125,6 +125,7 @@ describe('toDecisionEmail', () => {
 
 		expect(email.to).toBe('lea@accounts.test');
 		expect(email.subject).toBe('LM Tape Echo is live on Pedalboards');
+		expect(email.html).toContain('>LM Tape Echo is live</h1>');
 		expect(email.text).toContain('The owner approved your plugin LM Tape Echo: it is on the site now.');
 		expect(email.text).toContain('See it on the site: https://pedalboards.issoufi.fr/plugin/lm-tape-echo');
 		expect(email.text).not.toContain('plugin author');
@@ -136,27 +137,37 @@ describe('toDecisionEmail', () => {
 		});
 
 		expect(email.subject).toBe('Your changes to LM Tape Echo are live');
+		expect(email.html).toContain('>Your changes to LM Tape Echo are live</h1>');
+		expect(email.text).toContain('The owner approved your changes to LM Tape Echo: it is on the site now.');
 		expect(email.text).toContain('You are now a plugin author');
 		expect(email.text).toContain('https://pedalboards.issoufi.fr/plugin/a%20b');
 	});
 
-	it('gives the note of a request for changes, with the proposal to fix', () => {
-		const email = toDecisionEmail({ ...DECISION, decision: 'ask_changes', note: 'Keep the XY control.' });
+	it.each([
+		[false, 'your plugin LM Tape Echo'],
+		[true, 'your update of LM Tape Echo']
+	])('gives the note of a request for changes (update %s), with the proposal to fix', (isUpdate, proposal) => {
+		const email = toDecisionEmail({
+			...DECISION, decision: 'ask_changes', isUpdate, note: 'Keep the XY control.'
+		});
 
-		expect(email.subject).toBe('Changes asked on your plugin LM Tape Echo');
+		expect(email.subject).toBe(`Changes asked on ${proposal}`);
+		expect(email.html).toContain(`>The owner asked for changes to ${proposal}</h1>`);
+		expect(email.text).toContain(`The owner asked for changes to ${proposal}\n`);
 		expect(email.text).toContain('> Keep the XY control.');
 		expect(email.text).toContain('Open your proposal: https://admin.pedalboards.issoufi.fr/my-plugins/proposals/proposal-1');
 	});
 
 	it.each([
-		[false, 'Your plugin LM Tape Echo was not accepted'],
-		[true, 'Your changes to LM Tape Echo were not accepted']
-	])('gives the note of a refusal (update %s), with the plugins of the author', (isUpdate, subject) => {
+		[false, 'Your plugin LM Tape Echo was not accepted', 'The owner did not accept your plugin LM Tape Echo'],
+		[true, 'Your changes to LM Tape Echo were not accepted', 'The owner did not accept your changes to LM Tape Echo']
+	])('gives the note of a refusal (update %s), with the plugins of the author', (isUpdate, subject, heading) => {
 		const email = toDecisionEmail({
 			...DECISION, decision: 'reject', isUpdate, note: 'Same as RingMod by MDA.'
 		});
 
 		expect(email.subject).toBe(subject);
+		expect(email.html).toContain(`>${heading}</h1>`);
 		expect(email.text).toContain('> Same as RingMod by MDA.');
 		expect(email.text).toContain('Open your plugins: https://admin.pedalboards.issoufi.fr/my-plugins');
 	});
