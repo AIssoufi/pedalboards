@@ -64,7 +64,7 @@ $narrow-max-width: 599px;
 
 .my-boards-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax($card-min-width, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min($card-min-width, 100%), 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
