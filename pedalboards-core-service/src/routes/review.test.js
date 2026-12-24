@@ -503,6 +503,14 @@ describe('POST /admin/submissions/:id/decision', () => {
 		expect(email.text).toContain('https://admin.pedalboards.issoufi.fr/my-plugins/proposals/review-new');
 	});
 
+	it('names the update in a request for changes to a live plugin', async () => {
+		await decide({ id: UPDATE_ID, decision: { decision: 'ask_changes', note: 'Add the Tone control.' } });
+
+		const [email] = sentEmails;
+		expect(email).toMatchObject({ to: LEA.email, subject: 'Changes asked on your update of LM Bitcrusher' });
+		expect(email.text).toContain('The owner asked for changes to your update of LM Bitcrusher\n');
+	});
+
 	it('keeps the decision when its email cannot be sent', async () => {
 		isEmailDown = true;
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
