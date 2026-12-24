@@ -2,9 +2,11 @@
 # `public/`. The API is the Worker on /api/*, which sends its own headers. Syntax:
 # https://developers.cloudflare.com/pages/configuration/headers/
 #
-# Cloudflare Access stands in front of the whole host, so only the signed-in owner gets these
-# files. The Content Security Policy blocks what it does not allow, and the browser logs each
-# violation in the console. It allows:
+# Every visitor can download these files: nothing private may be written in them. The API checks
+# the `owner` role on each request.
+#
+# The Content Security Policy blocks what it does not allow, and the browser logs each violation in
+# the console. It allows:
 # - the API on the origin of the admin, with no cross-origin request;
 # - the pictures that the admin uploads, which the public site serves, and the screenshots of the
 #   MOD Devices API;
