@@ -1,0 +1,32 @@
+// Grey shapes that hold the place of a content while it loads
+
+// One pass of the shimmer across a shape
+$shimmer-duration: 1.4s;
+
+@keyframes placeholder-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+// A shape that shimmers from the line color to the control color; its size and its radius are the
+// caller's
+@mixin shape {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--pb-line-soft) 25%,
+    var(--pb-control) 50%,
+    var(--pb-line-soft) 75%
+  );
+  background-size: 300% 100%;
+  animation: placeholder-shimmer $shimmer-duration ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
