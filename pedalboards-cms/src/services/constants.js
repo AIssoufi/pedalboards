@@ -13,10 +13,10 @@ const MISSING_PLUGIN_ID_MESSAGE = 'The plugin has no id';
  */
 const DOT_SEGMENTS = ['.', '..'];
 
-/** Path of the admin routes of the plugins, which Cloudflare Access closes to visitors */
+/** Path of the admin routes of the plugins, on which the API checks the `owner` role */
 const ADMIN_PLUGINS_PATH = '/api/admin/plugins';
 
-/** Path of the admin route that tells who is signed in, from the token of Cloudflare Access */
+/** Path of the route that tells who is signed in, from the session opened on the site */
 const SIGNED_IN_MEMBER_PATH = '/api/me';
 
 const SIGN_OUT_API_PATH = '/api/auth/sign-out';
