@@ -1,11 +1,12 @@
 // Components
-import ChainError from './chain-error';
+import LoadError from '../load-error';
 import ChainSlot from './chain-slot';
 import ChainSlotPlaceholder from './chain-slot-placeholder';
 
 // Constants
 import {
-  CHAIN_LABEL, INPUT_CAPTION, INPUT_TEXT, OUTPUT_CAPTION, OUTPUT_TEXT, PEDALS_LABEL
+  CHAIN_LABEL, INPUT_CAPTION, INPUT_TEXT, LOAD_ERROR_TEXT, OUTPUT_CAPTION, OUTPUT_TEXT,
+  PEDALS_LABEL
 } from './constants';
 
 // Style
@@ -122,7 +123,11 @@ const SignalChain = ({
           </div>
         </div>
       </div>
-      {hasFailed && <ChainError onRetry={onRetry} />}
+      {hasFailed && (
+        <div className="signal-chain-error">
+          <LoadError text={LOAD_ERROR_TEXT} onRetry={onRetry} />
+        </div>
+      )}
       {children}
     </section>
   );
