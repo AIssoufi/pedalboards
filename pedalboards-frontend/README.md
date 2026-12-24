@@ -17,7 +17,7 @@ Run them in this folder, or from the root with `pnpm --filter pedalboards-fronte
 | `pnpm lint`             | Lints the app with ESLint, and fails on any warning                      |
 | `pnpm check:dev-server` | Starts the dev server on a free port and checks that it serves the app   |
 | `pnpm check:bundle`     | Fails when the scripts of `build/` hold development-only code, its stylesheets a `data:` URL, or its `_headers` lacks a required header; run `pnpm build` first |
-| `pnpm test:smoke`       | Serves `build/` and opens it with Playwright, on the screens of a phone and of a computer, in Chromium and WebKit in the CI and in Chromium alone, one test at a time, elsewhere, with the API answered from `smoke/fixtures` and the headers of `_headers` on its pages; fails on a sideways scroll, a console error, such as a violation of the Content Security Policy, a small text under the minimum contrast or a filter chip that misses a touch. Run `pnpm build` first |
+| `pnpm test:smoke`       | Serves `build/` and opens it with Playwright, on the screens of phones, down to 320 px wide, and of a computer, in Chromium and WebKit in the CI and in Chromium alone, one test at a time, elsewhere, with the API answered from `smoke/fixtures` and the headers of `_headers` on its pages; fails on a sideways scroll, a console error, such as a violation of the Content Security Policy, a small text under the minimum contrast or a filter chip that misses a touch. Run `pnpm build` first |
 | `pnpm report:bundle`    | Builds the app and writes `bundle-report.html`, the share of each package and module in its scripts |
 | `pnpm generate:sitemap` | Writes `public/sitemap.xml` from `data/plugins.json` of the core service |
 

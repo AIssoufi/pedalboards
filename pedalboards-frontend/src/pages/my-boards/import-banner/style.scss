@@ -23,7 +23,7 @@ $texts-min-width: 260px;
 
 .import-banner-texts {
   flex: 1;
-  min-width: $texts-min-width;
+  min-width: min($texts-min-width, 100%);
 }
 
 .import-banner-title {

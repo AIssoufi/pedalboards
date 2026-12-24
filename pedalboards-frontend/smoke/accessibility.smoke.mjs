@@ -5,10 +5,11 @@
 
 // Utils
 import { measureContrast, readTextColors } from './contrast.mjs';
+import { MEMBER_BOARD, signIn } from './member.mjs';
 import { expect, FIXTURE_PLUGINS, test } from './smoke-test.mjs';
 
 // Constants
-import { MIN_TEXT_CONTRAST, SESSION_PATHNAME } from './constants.mjs';
+import { MIN_TEXT_CONTRAST } from './constants.mjs';
 
 /** Themes of the site, and the key of the browser storage that keeps the one picked. */
 const THEMES = ['dark', 'light'];
@@ -43,30 +44,6 @@ const PLUGIN_PATH = `/plugin/${FIXTURE_PLUGINS[0]._id}`;
 /** Link that shares a chain of one pedal. */
 const SHARED_BOARD_PATH = `/board?name=Rig&chain=${FIXTURE_PLUGINS[0]._id}`;
 
-/** Member signed in, and their only pedalboard. */
-const MEMBER = {
-  id: 'member', name: 'Sam', email: 'sam@example.com', role: 'member'
-};
-const MEMBER_BOARD = {
-  id: 'rig',
-  name: 'Rig',
-  pedals: [{ id: FIXTURE_PLUGINS[0]._id, isOn: true }],
-  description: '',
-  isPublic: false,
-  isHidden: false,
-  hiddenReason: '',
-  slug: 'rig',
-  createdAt: '2026-12-01T10:00:00.000Z',
-  updatedAt: '2026-12-01T10:00:00.000Z'
-};
-
-/** Answers of the API to that member, by route. */
-const MEMBER_ANSWERS = Object.freeze({
-  [SESSION_PATHNAME]: { user: MEMBER, session: { id: 'session', userId: MEMBER.id } },
-  '/api/me/favourites': { data: [] },
-  '/api/me/boards': { data: [MEMBER_BOARD] }
-});
-
 /** Height of a chip as it is drawn, and how far its touch area goes above and below, in pixels. */
 const CHIP_HEIGHT = 36;
 const TOUCH_OVERFLOW = 4;
@@ -91,18 +68,6 @@ const EDGE_TOLERANCE = 1;
 const pickTheme = ({ page, theme }) => page.addInitScript(
   ({ key, value }) => window.localStorage.setItem(key, value),
   { key: THEME_STORAGE_KEY, value: theme }
-);
-
-/**
- * Answers the API as it answers a signed-in member. Tried before the fixture routes, which the
- * page set first.
- *
- * @param {import('@playwright/test').Page} page - Page of the test.
- * @returns {Promise<void>} Resolves once the routes are set.
- */
-const signIn = page => page.route(
-  url => Object.hasOwn(MEMBER_ANSWERS, url.pathname),
-  route => route.fulfill({ json: MEMBER_ANSWERS[new URL(route.request().url()).pathname] })
 );
 
 /**
@@ -255,7 +220,7 @@ for (const theme of THEMES) {
     }
 
     test('the red button of a dialog keeps its color and stays readable under the mouse', async ({ page }) => {
-      await signIn(page);
+      await signIn({ page });
       await page.goto('/me/boards');
       await page.getByRole('button', { name: `Delete ${MEMBER_BOARD.name}` }).click();
       const button = page.getByRole('alertdialog').getByRole('button', { name: 'Delete board' });

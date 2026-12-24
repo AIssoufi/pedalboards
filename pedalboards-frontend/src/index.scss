@@ -1,3 +1,5 @@
+@use './styles/visually-hidden';
+
 // The colors, fonts and radii are the custom properties of styles/tokens.css, for both themes
 body {
   margin: 0;
@@ -39,16 +41,7 @@ a {
   outline-offset: 2px;
 }
 
-// Read by screen readers but never seen, such as a title that the design does not show
+// For a text hidden at every width; the mixin hides one on some screens only
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden.text;
 }

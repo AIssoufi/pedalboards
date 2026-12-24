@@ -41,8 +41,9 @@ const ADMIN_ORIGIN = Env.get('backend');
  * Bar at the top of every page: the logo, its mark and the name of the site in live text, which
  * leads to the catalogue, the main navigation, the button that switches the theme, and the
  * account: Sign in, or the menu of the member. My pedalboard counts the pedals of the board in a
- * badge. On small screens a menu button shows and hides the navigation. Must be rendered inside a
- * router and inside the Redux store.
+ * badge. On small screens a menu button shows and hides the navigation; on the narrowest phones
+ * the logo shows its mark alone, its name left to screen readers. Must be rendered inside a router
+ * and inside the Redux store.
  */
 const Header = () => {
   const {
@@ -55,7 +56,7 @@ const Header = () => {
       <div className="site-header-content">
         <Link className="site-logo" to={PLUGINS_PATHNAME}>
           <LogoMark />
-          {SITE_NAME}
+          <span className="site-logo-name">{SITE_NAME}</span>
         </Link>
         <button
           ref={buttonRef}
