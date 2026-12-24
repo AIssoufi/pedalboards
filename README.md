@@ -36,6 +36,7 @@ browse them, tweak their controls and chain them into your own signal path.
 - [API](#api)
 - [How the project is built](#how-the-project-is-built)
 - [Author](#author)
+- [Licence](#licence)
 
 ## Features
 
@@ -185,5 +186,12 @@ The [read routes](pedalboards-core-service/docs/read-routes.md) list every param
 **Issoufi ADAM**, full-stack JavaScript developer:
 [issoufi.fr](https://issoufi.fr) · [GitHub](https://github.com/AIssoufi)
 
-The pedal pictures and the plugin data come from [MOD Devices](https://moddevices.com) and the
-authors of each LV2 plugin.
+## Licence
+
+You may read the code, download it and run it on your own machine, for any noncommercial purpose.
+You may not copy it into another project, publish it again, change it or sell it. The exact terms
+are those of the PolyForm Strict License 1.0.0, in [`LICENSE.md`](LICENSE.md).
+
+They cover the code and the documentation of Pedalboards, not what belongs to others. The pedal
+pictures and the plugin data come from [MOD Devices](https://moddevices.com) and the authors of
+each LV2 plugin, who keep their rights on them, and the dependencies keep their own licences.

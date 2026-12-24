@@ -4,6 +4,7 @@
     "email": "issoufi.adam@etu.unice.fr",
     "url": "https://issoufi.fr/"
   },
+  "license": "SEE LICENSE IN ../LICENSE.md",
   "name": "pedalboards-cms",
   "description": "The admin app where the owner creates, edits and deletes the audio plugins",
   "repository": {
