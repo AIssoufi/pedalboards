@@ -40,12 +40,11 @@ import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { BOARD_PATHNAME } from '../../constants/routes';
 import { REMOVE_BUTTON_CLASS } from '../../components/signal-chain/chain-slot/constants';
+import { LOADING_TEXT } from '../../components/signal-chain/constants';
 import {
   BOARD_DIALOGS,
   EMPTY_OWN_TEXT,
   EMPTY_SHARED_TEXT,
-  LOAD_ERROR_TEXT,
-  LOADING_TEXT,
   PAGE_NAME,
   FAILED_OUTCOMES,
   REMOVE_MISSING_TEXT,
@@ -81,7 +80,9 @@ const CANONICAL_URL = buildCanonicalUrl(BOARD_PATHNAME);
  * link, such as `/board?name=Rig&chain=abgate,rkr-distortion~off`, which shows that chain read
  * only, without touching the visitor's own board, until the visitor copies it. A link edited by
  * hand degrades without a crash: invalid pedals are dropped, and those that the API does not know
- * are counted apart. It renders inside a router and inside the Redux store.
+ * are counted apart. While pedals load, the chain holds their places; when they fail to load, it
+ * offers to ask again, and the board does not export until they are there. It renders inside a
+ * router and inside the Redux store.
  */
 const BoardPage = () => {
   const dispatch = useDispatch();
@@ -107,10 +108,15 @@ const BoardPage = () => {
   const sharedBoard = useMemo(() => parseBoardLink(new URLSearchParams(search)), [search]);
   const board = isShared ? sharedBoard : ownBoard;
   const pedalIds = board.pedals.map(({ id }) => id);
-  const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(pedalIds);
-  const slots = toChainSlots({ pedals: board.pedals, plugins });
+  const {
+    plugins, isLoading, loadingIds, hasFailed, missingIds, retry
+  } = usePluginsOfIds(pedalIds);
+  // The places of the pedals that load are in the chain alone: the rest of the page reads the others
+  const chainSlots = toChainSlots({ pedals: board.pedals, plugins, loadingIds });
+  const slots = chainSlots.filter(slot => !slot.isLoading);
   const knownPedals = board.pedals.filter(({ id }) => !missingIds.includes(id));
-  const selectedIndex = slots.findIndex(slot => slot.id === selectedId);
+  const selectedSlot = slots.find(slot => slot.id === selectedId) ?? null;
+  const selectedIndex = Math.max(chainSlots.indexOf(selectedSlot), 0);
   const hasInstallLines = slots.length > 0 || missingIds.length > 0;
   const pageName = isShared ? SHARED_PAGE_NAME : PAGE_NAME;
   // The pedals load from the first render: the region enters the page empty, then reads the waiting
@@ -182,19 +188,21 @@ const BoardPage = () => {
     setAddedTitles(previous => ({ ...previous, [id]: title }));
   };
 
-  const renderChainMessage = () => {
-    if (hasFailed) return <p className="signal-chain-message" role="alert">{LOAD_ERROR_TEXT}</p>;
+  const handleRetry = () => {
+    retry();
+    // The button is gone with the failure: the chain, whose pedals load again, takes over
+    chainRef.current?.focus();
+  };
 
-    const isEmpty = slots.length === 0;
-    const emptyText = isShared ? EMPTY_SHARED_TEXT : EMPTY_OWN_TEXT;
+  const renderChainMessage = () => {
+    // The chain says it by itself
+    if (hasFailed) return null;
+
+    const isEmpty = board.pedals.length === 0;
     const hasMissing = missingIds.length > 0;
     return (
       <>
-        {isEmpty && (
-          <p className="signal-chain-message">
-            {isLoading ? LOADING_TEXT : emptyText}
-          </p>
-        )}
+        {isEmpty && <p className="signal-chain-message">{isShared ? EMPTY_SHARED_TEXT : EMPTY_OWN_TEXT}</p>}
         {hasMissing && (
           <div className="board-page-missing">
             <p className="signal-chain-message">{buildMissingNote({ count: missingIds.length, isShared })}</p>
@@ -213,7 +221,7 @@ const BoardPage = () => {
     );
   };
 
-  const selectedPedal = <SelectedPedal slot={slots[selectedIndex] ?? null} index={Math.max(selectedIndex, 0)} />;
+  const selectedPedal = <SelectedPedal slot={selectedSlot} index={selectedIndex} />;
   const installList = (
     <InstallList
       className="board-page-install"
@@ -233,11 +241,12 @@ const BoardPage = () => {
       <h1 ref={headingRef} className="visually-hidden" tabIndex={-1}>{pageName}</h1>
       <BoardHead
         name={board.name}
-        summary={buildChainSummary(slots)}
+        summary={buildChainSummary(board.pedals)}
         isShared={isShared}
         ownPedalCount={ownIds.length}
         isSaved={SAVED_OUTCOMES.includes(notice?.outcome)}
         isSaving={isSaving}
+        isExportDisabled={isLoading || hasFailed}
         onRename={handleRename}
         onExport={() => setOpenDialog(BOARD_DIALOGS.EXPORT)}
         onShare={() => setOpenDialog(BOARD_DIALOGS.SHARE)}
@@ -247,13 +256,15 @@ const BoardPage = () => {
       <p className="visually-hidden" role="status">{statusText}</p>
       <SignalChain
         ref={chainRef}
-        slots={slots}
+        slots={chainSlots}
         selectedId={selectedId}
         isReadOnly={isShared}
+        hasFailed={hasFailed}
         onSelect={setSelectedId}
         onToggleBypass={id => dispatch(togglePedalBypass(id))}
         onMove={move => dispatch(moveBoardPedal(move))}
         onRemove={handleRemove}
+        onRetry={handleRetry}
       >
         {renderChainMessage()}
         {!isShared && hasInstallLines && <InstallLink />}

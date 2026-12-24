@@ -17,15 +17,22 @@ import PublicBoard from '.';
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { ERROR_TEXT, INSTALL_LIST_TITLE } from '../../components/install-list/constants';
 import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
-import { PEDALS_LABEL } from '../../components/signal-chain/constants';
+import {
+  CHAIN_LABEL,
+  LOAD_ERROR_TEXT as PEDALS_ERROR_TEXT,
+  LOADING_TEXT as PEDALS_LOADING_TEXT,
+  PEDALS_LABEL,
+  RETRY_TEXT
+} from '../../components/signal-chain/constants';
 import { TITLE_TEXT as NOT_FOUND_TITLE } from '../not-found/constants';
 import {
-  LINK_FAILED_TEXT, LOAD_ERROR_TEXT, LOADING_TEXT, PEDALS_ERROR_TEXT
+  EMPTY_CHAIN_TEXT, LINK_FAILED_TEXT, LOAD_ERROR_TEXT, LOADING_TEXT
 } from './constants';
 
 // Utils
 import { jsonResponse } from '../../test-utils/fetch';
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
+import { holdPluginRequests } from '../../test-utils/plugin-requests';
 
 const MEMBER = {
   id: 'member-1', email: 'sam@example.com', name: 'Sam', role: 'member'
@@ -139,6 +146,11 @@ describe('PublicBoard', () => {
   };
 
   const getChain = () => screen.getByRole('list', { name: PEDALS_LABEL });
+  const getChainRegion = () => screen.getByRole('region', { name: CHAIN_LABEL });
+  const countPlaces = () => getChainRegion().querySelectorAll('.chain-slot-placeholder').length;
+  // The region of the page, the first status of the document, before those of the board and of
+  // the toast
+  const getStatusRegion = () => screen.queryAllByRole('status')[0];
   const toastText = () => document.querySelector('.board-toast-text')?.textContent ?? '';
 
   afterEach(() => {
@@ -231,11 +243,51 @@ describe('PublicBoard', () => {
       expect(screen.getByText('1 pedal of this board is not in the catalogue.')).toBeDefined();
     });
 
-    it('says when its pedals could not be read', async () => {
-      answerRoutes({ 'GET /api/plugins': jsonResponse({ body: { msg: 'down' }, status: 503 }) });
+    it('holds the places of its pedals while they load, which its status region reads', async () => {
+      answerRoutes();
+      const requests = holdPluginRequests(PLUGINS);
       await renderPage();
 
+      expect(countPlaces()).toBe(2);
+      expect(within(getChainRegion()).queryByText(EMPTY_CHAIN_TEXT)).toBeNull();
+      expect(getChainRegion().querySelector('.chain-slot-placeholder-actions')).toBeNull();
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(PEDALS_LOADING_TEXT));
+
+      await requests[0].answer();
+
+      expect(countPlaces()).toBe(0);
+      expect(within(getChain()).getAllByRole('link')).toHaveLength(2);
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('says when its pedals could not be read, then reads them again on demand', async () => {
+      answerRoutes();
+      const requests = holdPluginRequests(PLUGINS);
+      await renderPage();
+      await requests[0].fail();
+
+      const clickRetry = () => fireEvent.click(within(getChainRegion()).getByRole('button', { name: RETRY_TEXT }));
       expect(screen.getByText(PEDALS_ERROR_TEXT).getAttribute('role')).toBe('alert');
+      expect(within(getChainRegion()).queryByText(EMPTY_CHAIN_TEXT)).toBeNull();
+      expect(countPlaces()).toBe(0);
+
+      clickRetry();
+
+      expect(screen.queryByText(PEDALS_ERROR_TEXT)).toBeNull();
+      expect(countPlaces()).toBe(2);
+      expect(document.activeElement).toBe(getChainRegion());
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(PEDALS_LOADING_TEXT));
+
+      await requests[1].fail();
+
+      expect(screen.getAllByText(PEDALS_ERROR_TEXT)).toHaveLength(1);
+      expect(getStatusRegion().textContent).toBe('');
+
+      clickRetry();
+      await requests[2].answer();
+
+      expect(screen.queryByText(PEDALS_ERROR_TEXT)).toBeNull();
+      expect(within(getChain()).getAllByRole('link')).toHaveLength(2);
     });
   });
 
@@ -651,10 +703,6 @@ describe('PublicBoard', () => {
   });
 
   describe('its status region', () => {
-    // The region of the page, the first status of the document, before those of the board and of
-    // the toast
-    const getStatusRegion = () => screen.queryAllByRole('status')[0];
-
     // A route of answerRoutes that answers a board only when the test gives it
     const holdBoard = () => {
       const answers = [];

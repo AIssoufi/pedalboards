@@ -1,0 +1,113 @@
+@use '../../../styles/placeholder';
+
+// Sizes of the slot of chain-slot/style.scss, so that nothing moves when the pedals arrive
+$slot-width: 200px;
+$slot-radius: 18px;
+$slot-padding: 14px;
+$cable-length: 40px;
+$cable-thickness: 3px;
+$position-width: 18px;
+$line-height: 12px;
+$state-width: 44px;
+$state-height: 28px;
+$picture-width: 110px;
+$picture-height: 150px;
+$picture-radius: 12px;
+$title-width: 84px;
+$title-box-height: 17px;
+$action-size: 40px;
+
+.chain-slot-placeholder {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: $slot-width;
+  box-sizing: border-box;
+  margin-left: $cable-length;
+  padding: $slot-padding;
+  background-color: var(--pb-menu);
+  border: 1px solid var(--pb-line-2);
+  border-radius: $slot-radius;
+
+  // The cable that reaches the place
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: $cable-length;
+    height: $cable-thickness;
+    background-color: var(--pb-line-control);
+    border-radius: 2px;
+    transform: translateY(-50%);
+  }
+
+  // The cable that leaves it for a pedal already there
+  & + .chain-slot::before {
+    background-color: var(--pb-line-control);
+  }
+}
+
+.chain-slot-placeholder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.chain-slot-placeholder-position,
+.chain-slot-placeholder-title {
+  @include placeholder.shape;
+
+  height: $line-height;
+  border-radius: var(--pb-radius-tag);
+}
+
+.chain-slot-placeholder-position {
+  width: $position-width;
+}
+
+.chain-slot-placeholder-state {
+  @include placeholder.shape;
+
+  width: $state-width;
+  height: $state-height;
+  border-radius: var(--pb-radius-pill);
+}
+
+.chain-slot-placeholder-pedal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.chain-slot-placeholder-picture {
+  @include placeholder.shape;
+
+  width: $picture-width;
+  height: $picture-height;
+  border-radius: $picture-radius;
+}
+
+// The line is thinner than the text it stands for: the margins make up the difference
+.chain-slot-placeholder-title {
+  width: $title-width;
+  margin: calc(($title-box-height - $line-height) / 2) 0;
+}
+
+.chain-slot-placeholder-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.chain-slot-placeholder-action {
+  @include placeholder.shape;
+
+  width: $action-size;
+  height: $action-size;
+  border-radius: var(--pb-radius-control);
+}

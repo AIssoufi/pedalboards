@@ -91,6 +91,11 @@ $narrow-max-width: 599px;
   background-color: var(--pb-cable-off);
 }
 
+// Towards the amp, while pedals before it load
+.signal-chain-cable-loading {
+  background-color: var(--pb-line-control);
+}
+
 .signal-chain-message {
   margin: 20px 0 0;
   color: var(--pb-muted);

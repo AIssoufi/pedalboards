@@ -13,9 +13,22 @@ describe('toChainSlots', () => {
     const pedals = [{ id: 'rkr-distortion', isOn: false }, { id: 'abgate', isOn: true }];
 
     expect(toChainSlots({ pedals, plugins: [ABGATE, DISTORTION] })).toEqual([
-      { id: 'rkr-distortion', isOn: false, plugin: DISTORTION },
-      { id: 'abgate', isOn: true, plugin: ABGATE }
+      { id: 'rkr-distortion', isOn: false, plugin: DISTORTION, isLoading: false },
+      { id: 'abgate', isOn: true, plugin: ABGATE, isLoading: false }
     ]);
+  });
+
+  it('keeps the place of a pedal that loads, and leaves out one that neither loads nor is known', () => {
+    const pedals = [{ id: 'rkr-distortion', isOn: false }, { id: 'nope', isOn: true }, { id: 'abgate', isOn: true }];
+
+    expect(toChainSlots({ pedals, plugins: [ABGATE], loadingIds: ['rkr-distortion'] })).toEqual([
+      { id: 'rkr-distortion', isOn: false, plugin: null, isLoading: true },
+      { id: 'abgate', isOn: true, plugin: ABGATE, isLoading: false }
+    ]);
+  });
+
+  it('gives no place to a loading id that the chain does not hold', () => {
+    expect(toChainSlots({ pedals: [], plugins: [], loadingIds: ['abgate'] })).toEqual([]);
   });
 
   it('leaves out the pedals whose plugin the API has not given', () => {

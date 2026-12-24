@@ -21,14 +21,15 @@ import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { ERROR_TEXT, INSTALL_LIST_TITLE, LOADING_TEXT as INSTALL_LOADING_TEXT } from '../../components/install-list/constants';
 import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
-import { CHAIN_LABEL, PEDALS_LABEL } from '../../components/signal-chain/constants';
-import { NAME_LABEL } from './board-head/constants';
 import {
-  EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, LOAD_ERROR_TEXT, LOADING_TEXT, REMOVE_MISSING_TEXT
-} from './constants';
+  CHAIN_LABEL, LOAD_ERROR_TEXT, LOADING_TEXT, PEDALS_LABEL, RETRY_TEXT
+} from '../../components/signal-chain/constants';
+import { EXPORT_TEXT, NAME_LABEL } from './board-head/constants';
+import { EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, REMOVE_MISSING_TEXT } from './constants';
 
 // Utils
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
+import { holdPluginRequests } from '../../test-utils/plugin-requests';
 
 const ABGATE = { _id: 'abgate', label: 'abGate', brand: 'Antanas', categories: ['Dynamics'], uri: 'urn:abgate' };
 const AUTOFILTER = { _id: 'c-autofilter', label: 'AutoFilter', brand: 'CAPS', categories: ['Filter'], uri: 'urn:autofilter' };
@@ -108,6 +109,12 @@ describe('BoardPage', () => {
   const getIncompleteText = () => queryInstallList().querySelector('.install-list-incomplete')?.textContent;
   const storedBoard = () => JSON.parse(window.localStorage.getItem(BOARD_STORAGE_KEY));
   const getSummary = () => document.querySelector('.board-head-summary').textContent;
+  const countPlaces = () => getChain().querySelectorAll('.chain-slot-placeholder').length;
+  const queryFailure = () => within(getChain()).queryByRole('alert');
+  const clickRetry = () => fireEvent.click(within(getChain()).getByRole('button', { name: RETRY_TEXT }));
+  const isExportDisabled = () => screen.getByRole('button', { name: EXPORT_TEXT }).disabled;
+  // The region of the page, beside those of the rack and of the toast
+  const getStatusRegion = () => document.querySelector('.board-page > p[role="status"]');
 
   beforeEach(() => {
     vi.spyOn(PedalboardService, 'findPluginsByIds').mockImplementation(async ids => ({
@@ -383,11 +390,108 @@ describe('BoardPage', () => {
       expect(screen.queryByRole('button', { name: REMOVE_MISSING_TEXT })).toBeNull();
     });
 
-    it('reports pedals that could not load', async () => {
-      PedalboardService.findPluginsByIds.mockRejectedValue(new Error('Network'));
-      await renderPage();
+    it('counts the pedals that the catalogue lacks in its line, even when it lacks them all', async () => {
+      await renderPage({
+        board: { name: 'Rig', pedals: [{ id: 'gone', isOn: true }, { id: 'lost', isOn: false }] }
+      });
 
-      expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+      expect(getSummary()).toBe('2 pedals in the chain, 1 bypassed');
+      expect(within(getChain()).queryByText(EMPTY_OWN_TEXT)).toBeNull();
+      expect(within(getChain()).getByText('2 pedals of your board are no longer in the catalogue.')).toBeDefined();
+      expect(isExportDisabled()).toBe(false);
+    });
+
+    describe('adding pedals that fail to load', () => {
+      const ONE_PEDAL_BOARD = { name: 'Rig', pedals: [{ id: 'abgate', isOn: true }] };
+      const getRackButton = title => screen.getByRole('button', { name: `Add ${title} to the chain` });
+
+      // The board of one pedal, shown, then another added from the rack, whose request fails
+      const renderFailedAddition = async () => {
+        const requests = holdPluginRequests(CATALOGUE);
+        await renderPage({ board: ONE_PEDAL_BOARD });
+        await requests[0].answer();
+        fireEvent.click(getRackButton('Distortion'));
+        await requests[1].fail();
+        return requests;
+      };
+
+      it('keeps the pedals in view and the focus in the rack while the new one loads', async () => {
+        const requests = holdPluginRequests(CATALOGUE);
+        await renderPage({ board: ONE_PEDAL_BOARD });
+        await requests[0].answer();
+        const rackButton = getRackButton('Distortion');
+        rackButton.focus();
+
+        fireEvent.click(rackButton);
+
+        expect(getSlotTitles()).toEqual(['abGate']);
+        expect(countPlaces()).toBe(1);
+        expect(getSummary()).toBe('2 pedals in the chain, all active');
+        expect(isExportDisabled()).toBe(true);
+        expect(document.activeElement).toBe(rackButton);
+
+        await requests[1].answer();
+
+        expect(getSlotTitles()).toEqual(['abGate', 'Distortion']);
+        expect(countPlaces()).toBe(0);
+        expect(isExportDisabled()).toBe(false);
+        expect(document.activeElement).toBe(rackButton);
+      });
+
+      it('forgets the failure of a pedal taken out, then added again, until the answer', async () => {
+        const requests = await renderFailedAddition();
+        expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+
+        fireEvent.click(getRackButton('Distortion'));
+        expect(queryFailure()).toBeNull();
+        expect(requests).toHaveLength(2);
+
+        fireEvent.click(getRackButton('Distortion'));
+
+        expect(queryFailure()).toBeNull();
+        expect(getIncompleteText()).toBeUndefined();
+        expect(getSlotTitles()).toEqual(['abGate']);
+        expect(countPlaces()).toBe(1);
+        expect(requests).toHaveLength(3);
+
+        await requests[2].fail();
+
+        expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+        expect(getIncompleteText()).toBe('This list is not complete: Distortion could not be loaded.');
+      });
+
+      it('asks for both pedals at once when another is added after a failure', async () => {
+        const requests = await renderFailedAddition();
+
+        fireEvent.click(getRackButton('AutoFilter'));
+
+        expect(requests[2].ids).toEqual(['rkr-distortion', 'c-autofilter']);
+        expect(queryFailure()).toBeNull();
+        expect(getIncompleteText()).toBeUndefined();
+        expect(getInstallNames()).toEqual(['abGate']);
+        expect(within(queryInstallList()).getAllByRole('list')[0].getAttribute('aria-busy')).toBe('true');
+        expect(countPlaces()).toBe(2);
+
+        await requests[2].fail();
+        expect(getIncompleteText()).toBe('This list is not complete: 2 pedals could not be loaded.');
+
+        // One of the two leaves: the other is asked for again, without a failure until the answer
+        fireEvent.click(getRackButton('AutoFilter'));
+        expect(requests[3].ids).toEqual(['rkr-distortion']);
+        expect(queryFailure()).toBeNull();
+        expect(getIncompleteText()).toBeUndefined();
+      });
+
+      it('keeps the failure, without a request, when a loaded pedal leaves', async () => {
+        const requests = await renderFailedAddition();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove abGate' }));
+
+        expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+        expect(requests).toHaveLength(2);
+        expect(getSummary()).toBe('1 pedal in the chain, all active');
+        expect(within(getChain()).queryByText(EMPTY_OWN_TEXT)).toBeNull();
+      });
     });
 
     describe('what to install', () => {
@@ -474,11 +578,6 @@ describe('BoardPage', () => {
         expect(queryInstallLink()).not.toBeNull();
         expect(within(getChain()).getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Add AutoFilter to the chain' }));
-        await flushAnswers();
-
-        expect(getIncompleteText()).toBe('This list is not complete: 2 pedals could not be loaded.');
-        expect(getInstallNames()).toEqual(['abGate']);
       });
 
       it('takes the sentence away once the failed pedals leave the board', async () => {
@@ -563,13 +662,21 @@ describe('BoardPage', () => {
     it.each([
       ['an empty chain', '/board?chain='],
       ['separators only', '/board?chain=,,,'],
-      ['ids that are not ids', '/board?chain=%20,~off,abgate~on~off']
+      ['blank ids', '/board?chain=%20,~off']
     ])('shows an empty shared board for %s', async (description, url) => {
       await renderPage({ url });
 
       expect(screen.getByRole('heading', { level: 1, name: 'Shared pedalboard' })).toBeDefined();
       expect(within(getChain()).getByText(EMPTY_SHARED_TEXT)).toBeDefined();
       expect(storedBoard()).toEqual(BOARD);
+    });
+
+    it('counts the pedals of a link that the catalogue lacks, rather than calling it empty', async () => {
+      await renderPage({ url: '/board?chain=abgate~on~off' });
+
+      expect(getSummary()).toBe('1 pedal in the chain, 1 bypassed');
+      expect(within(getChain()).getByText('1 pedal of this link is not in the catalogue.')).toBeDefined();
+      expect(within(getChain()).queryByText(EMPTY_SHARED_TEXT)).toBeNull();
     });
 
     it('shows the own board for a link with a name and no chain', async () => {
@@ -601,10 +708,89 @@ describe('BoardPage', () => {
     });
   });
 
-  describe('its status region', () => {
-    // The region of the page, beside those of the rack and of the toast
-    const getStatusRegion = () => document.querySelector('.board-page > p[role="status"]');
+  describe.each([
+    ['the own board', { board: BOARD }],
+    ['a shared link', { url: '/board?name=Rig&chain=abgate,c-autofilter,rkr-distortion~off' }]
+  ])('the pedals of %s', (_case, page) => {
+    const SUMMARY = '3 pedals in the chain, 1 bypassed';
+    const TITLES = ['abGate', 'AutoFilter', 'Distortion'];
 
+    // Neither while they load nor after a failure is the board empty
+    const expectNoEmptyText = () => {
+      expect(getSummary()).toBe(SUMMARY);
+      expect(within(getChain()).queryByText(EMPTY_OWN_TEXT)).toBeNull();
+      expect(within(getChain()).queryByText(EMPTY_SHARED_TEXT)).toBeNull();
+    };
+
+    it('hold their places while they load, without an export', async () => {
+      const requests = holdPluginRequests(CATALOGUE);
+      await renderPage(page);
+
+      expectNoEmptyText();
+      expect(countPlaces()).toBe(3);
+      expect(queryFailure()).toBeNull();
+      expect(isExportDisabled()).toBe(true);
+
+      await requests[0].answer();
+
+      expectNoEmptyText();
+      expect(countPlaces()).toBe(0);
+      expect(getSlotTitles()).toEqual(TITLES);
+      expect(isExportDisabled()).toBe(false);
+    });
+
+    it('say that they failed to load, then load on demand, the focus on the chain', async () => {
+      const requests = holdPluginRequests(CATALOGUE);
+      await renderPage(page);
+      await requests[0].fail();
+
+      expectNoEmptyText();
+      expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+      expect(countPlaces()).toBe(0);
+      expect(isExportDisabled()).toBe(true);
+
+      clickRetry();
+
+      expectNoEmptyText();
+      expect(requests).toHaveLength(2);
+      expect(queryFailure()).toBeNull();
+      expect(countPlaces()).toBe(3);
+      expect(isExportDisabled()).toBe(true);
+      expect(document.activeElement).toBe(getChain());
+
+      await requests[1].fail();
+
+      expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+      expect(screen.getAllByText(LOAD_ERROR_TEXT)).toHaveLength(1);
+
+      clickRetry();
+      await requests[2].answer();
+
+      expectNoEmptyText();
+      expect(queryFailure()).toBeNull();
+      expect(getSlotTitles()).toEqual(TITLES);
+      expect(isExportDisabled()).toBe(false);
+      expect(document.activeElement).toBe(getChain());
+    });
+
+    it('are read as loading again after a failure', async () => {
+      const requests = holdPluginRequests(CATALOGUE);
+      await renderPage(page);
+      await requests[0].fail();
+      await waitPastLiveRegionSettling();
+      expect(getStatusRegion().textContent).toBe('');
+
+      clickRetry();
+
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
+
+      await requests[1].fail();
+      expect(getStatusRegion().textContent).toBe('');
+      expect(queryFailure().textContent).toBe(LOAD_ERROR_TEXT);
+    });
+  });
+
+  describe('its status region', () => {
     // Holds the answer of the pedals until the test gives it
     const holdPedals = () => {
       const answers = [];
@@ -633,7 +819,7 @@ describe('BoardPage', () => {
       await renderPage({ url });
 
       await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
-      expect(within(getChain()).getByText(LOADING_TEXT)).toBeDefined();
+      expect(within(getChain()).queryByText(LOADING_TEXT)).toBeNull();
     });
 
     it('reads nothing once the pedals have loaded, in the same region', async () => {

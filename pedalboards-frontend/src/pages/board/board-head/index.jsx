@@ -35,6 +35,8 @@ import './style.scss';
  *   echoes.
  * @property {boolean} [isSaving=false] - Whether a save to the account runs: the save button says
  *   so, and does nothing until it ends.
+ * @property {boolean} [isExportDisabled=false] - Whether the board cannot be exported, as its pedals
+ *   load or failed to load.
  * @property {(name: string) => void} [onRename] - Called with the name as it is typed.
  * @property {() => void} [onExport] - Called by the export button.
  * @property {() => void} [onShare] - Called by the share button.
@@ -79,6 +81,7 @@ const BoardHead = ({
   ownPedalCount = 0,
   isSaved = false,
   isSaving = false,
+  isExportDisabled = false,
   onRename,
   onExport,
   onShare,
@@ -115,7 +118,14 @@ const BoardHead = ({
         {isShared && <p className="board-head-notice">{buildSharedNotice(ownPedalCount)}</p>}
       </div>
       <div className="board-head-actions">
-        <button type="button" className="board-head-action" onClick={() => call(onExport)}>{EXPORT_TEXT}</button>
+        <button
+          type="button"
+          className="board-head-action"
+          disabled={isExportDisabled}
+          onClick={() => call(onExport)}
+        >
+          {EXPORT_TEXT}
+        </button>
         <button type="button" className="board-head-action" onClick={() => call(onShare)}>{SHARE_TEXT}</button>
         {isShared
           ? <button type="button" className="board-head-primary" onClick={() => call(onCopy)}>{COPY_TO_MINE_TEXT}</button>

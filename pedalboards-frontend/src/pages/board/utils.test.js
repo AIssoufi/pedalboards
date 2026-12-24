@@ -19,12 +19,12 @@ const slot = ({ plugin, isOn = true }) => ({ id: plugin._id, isOn, plugin });
 describe('buildChainSummary', () => {
   it.each([
     ['no pedal', [], 'No pedal in the chain yet'],
-    ['one pedal on', [slot({ plugin: ABGATE })], '1 pedal in the chain, all active'],
-    ['pedals on', [slot({ plugin: ABGATE }), slot({ plugin: DISTORTION })], '2 pedals in the chain, all active'],
-    ['a bypassed pedal', [slot({ plugin: ABGATE }), slot({ plugin: DISTORTION, isOn: false })], '2 pedals in the chain, 1 bypassed'],
-    ['only bypassed pedals', [slot({ plugin: ABGATE, isOn: false })], '1 pedal in the chain, 1 bypassed']
-  ])('counts %s', (_case, slots, text) => {
-    expect(buildChainSummary(slots)).toBe(text);
+    ['one pedal on', [{ id: 'abgate', isOn: true }], '1 pedal in the chain, all active'],
+    ['pedals on', [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: true }], '2 pedals in the chain, all active'],
+    ['a bypassed pedal', [{ id: 'abgate', isOn: true }, { id: 'rkr-distortion', isOn: false }], '2 pedals in the chain, 1 bypassed'],
+    ['only bypassed pedals', [{ id: 'abgate', isOn: false }], '1 pedal in the chain, 1 bypassed']
+  ])('counts %s', (_case, pedals, text) => {
+    expect(buildChainSummary(pedals)).toBe(text);
   });
 });
 

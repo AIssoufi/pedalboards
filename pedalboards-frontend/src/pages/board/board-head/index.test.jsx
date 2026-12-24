@@ -57,6 +57,18 @@ describe('BoardHead', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the export for later on demand, with the same text and the other buttons on', () => {
+    const { onExport } = renderHead({ isExportDisabled: true });
+
+    const button = screen.getByRole('button', { name: EXPORT_TEXT });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+
+    expect(onExport).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: SHARE_TEXT }).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: SAVE_TEXT }).disabled).toBe(false);
+  });
+
   it('echoes a save on its button', () => {
     renderHead({ isSaved: true });
 
