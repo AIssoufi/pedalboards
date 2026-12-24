@@ -30,4 +30,5 @@ $avatar-size: 28px;
 .board-author-name {
   color: var(--pb-text);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }

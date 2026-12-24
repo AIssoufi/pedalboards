@@ -45,6 +45,7 @@ $description-max-width: 620px;
 .details-author {
   margin: 0;
   color: var(--pb-muted);
+  overflow-wrap: anywhere;
 }
 
 .details-meta {
