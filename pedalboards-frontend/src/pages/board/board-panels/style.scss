@@ -1,0 +1,21 @@
+$panel-gap: 24px;
+$side-width: 300px;
+
+// The class, not a media query, sets the columns: they change in the same render as the order of
+// the panels, so that the screen never shows an order that the page does not have
+.board-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: $panel-gap;
+
+  &.is-side-by-side {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) $side-width;
+
+    // The rack takes the left column, beside the two other panels
+    > :first-child {
+      grid-row: 1 / span 2;
+    }
+  }
+}

@@ -4,32 +4,10 @@ import { act, renderHook } from '@testing-library/react';
 // Hooks
 import useMediaQuery from '.';
 
+// Utils
+import { mockMatchMedia } from '../../test-utils/media-query';
+
 const QUERY = '(max-width: 959px)';
-
-/**
- * Stands in for `window.matchMedia`, with one media list whose matching the test changes.
- *
- * @param {boolean} matches - Whether the query matches at first.
- * @returns {{ setMatches: (next: boolean) => void, listenerCount: () => number }} Changes the
- *   matching, telling the listeners, and counts the listeners.
- */
-const mockMatchMedia = (matches) => {
-  const listeners = new Set();
-  const mediaList = {
-    matches,
-    addEventListener: (_, listener) => listeners.add(listener),
-    removeEventListener: (_, listener) => listeners.delete(listener)
-  };
-  window.matchMedia = vi.fn(() => mediaList);
-
-  return {
-    setMatches: (next) => {
-      mediaList.matches = next;
-      listeners.forEach(listener => listener());
-    },
-    listenerCount: () => listeners.size
-  };
-};
 
 afterEach(() => {
   delete window.matchMedia;

@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 // Components
 import BoardHead from './board-head';
+import BoardPanels from './board-panels';
 import BoardRack from './board-rack';
 import ExportDialog from './export-dialog';
 import InstallLink from './install-link';
@@ -275,13 +276,11 @@ const BoardPage = () => {
           {installList}
         </div>
       ) : (
-        <div className="board-page-panels">
-          <BoardRack boardIds={ownIds} onToggle={handleRackToggle} />
-          <div className="board-page-side">
-            {selectedPedal}
-            {installList}
-          </div>
-        </div>
+        <BoardPanels
+          rack={<BoardRack boardIds={ownIds} onToggle={handleRackToggle} />}
+          selectedPedal={selectedPedal}
+          installList={installList}
+        />
       )}
       {openDialog === BOARD_DIALOGS.SHARE && (
         <ShareDialog

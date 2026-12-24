@@ -15,7 +15,7 @@ import FiltersSheet from './filters-sheet';
 
 // Hooks
 import useLiveRegionText from '../../hooks/useLiveRegionText';
-import useMediaQuery from './hooks/useMediaQuery';
+import useMediaQuery from '../../hooks/useMediaQuery';
 
 // Redux
 import {

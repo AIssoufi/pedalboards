@@ -29,6 +29,7 @@ import { EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, REMOVE_MISSING_TEXT } from './consta
 
 // Utils
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
+import { mockMatchMedia } from '../../test-utils/media-query';
 import { holdPluginRequests } from '../../test-utils/plugin-requests';
 
 const ABGATE = { _id: 'abgate', label: 'abGate', brand: 'Antanas', categories: ['Dynamics'], uri: 'urn:abgate' };
@@ -491,6 +492,50 @@ describe('BoardPage', () => {
         expect(requests).toHaveLength(2);
         expect(getSummary()).toBe('1 pedal in the chain, all active');
         expect(within(getChain()).queryByText(EMPTY_OWN_TEXT)).toBeNull();
+      });
+    });
+
+    describe('across the width where the panels fit side by side', () => {
+      const RACK_NAME = 'Add from the rack';
+      const SELECTED_NAME = 'Selected pedal';
+      const PANEL_NAMES = [RACK_NAME, SELECTED_NAME, INSTALL_LIST_TITLE];
+      const STACKED_NAMES = [SELECTED_NAME, RACK_NAME, INSTALL_LIST_TITLE];
+      const getPanelNames = () => screen.getAllByRole('heading', { level: 2 })
+        .map(heading => heading.textContent)
+        .filter(name => PANEL_NAMES.includes(name));
+      const getFilter = () => screen.getByRole('searchbox', { name: 'Filter the rack' });
+
+      afterEach(() => {
+        delete window.matchMedia;
+      });
+
+      it('reads the selected pedal before the rack on a narrow screen, after it on a wide one', async () => {
+        const { setMatches } = mockMatchMedia(true);
+        await renderPage();
+        expect(getPanelNames()).toEqual(STACKED_NAMES);
+
+        act(() => setMatches(false));
+
+        expect(getPanelNames()).toEqual(PANEL_NAMES);
+      });
+
+      it.each([
+        ['narrow to wide', true],
+        ['wide to narrow', false]
+      ])('keeps the selected pedal, the filter and its focus, from %s', async (_case, isStacked) => {
+        const { setMatches } = mockMatchMedia(isStacked);
+        await renderPage();
+        fireEvent.click(within(getChain()).getByRole('button', { name: 'AutoFilter' }));
+        fireEvent.change(getFilter(), { target: { value: 'dist' } });
+        getFilter().focus();
+
+        act(() => setMatches(!isStacked));
+
+        const panel = screen.getByRole('complementary', { name: SELECTED_NAME });
+        expect(within(panel).getByText('AutoFilter')).toBeDefined();
+        expect(getFilter().value).toBe('dist');
+        expect(document.activeElement).toBe(getFilter());
+        expect(PedalboardService.findPlugins).toHaveBeenCalledTimes(1);
       });
     });
 
