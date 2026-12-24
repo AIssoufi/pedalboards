@@ -1,6 +1,6 @@
 // Dependencies
 import {
-  useEffect, useId, useMemo, useState
+  useEffect, useId, useMemo, useRef, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router';
@@ -30,6 +30,7 @@ import usePublicBoard from './hooks/usePublicBoard';
 import { loadAccount, selectAccount } from '../../redux/account/slice';
 
 // Constants
+import { LOADING_TEXT as PEDALS_LOADING_TEXT } from '../../components/signal-chain/constants';
 import { PUBLIC_BOARD_PATHNAME } from '../../constants/routes';
 import { ACCOUNT_STATUS, MEMBER_ROLES } from '../../redux/account/constants';
 import {
@@ -44,8 +45,6 @@ import {
   LOAD_ERROR_TEXT,
   LOADING_TEXT,
   PAGE_NAME,
-  PEDALS_ERROR_TEXT,
-  PEDALS_LOADING_TEXT,
   REPORT_TEXT,
   RETRY_TEXT
 } from './constants';
@@ -85,8 +84,9 @@ const PENDING_ACCOUNT_STATUSES = Object.freeze([ACCOUNT_STATUS.UNKNOWN, ACCOUNT_
  * the description, everyone may report the board by email, but the owner, who hides the board of
  * another member there with a reason (decision 0024, P8 and C3). A banner above
  * the board they hid gives the reason and shows it again. A visually hidden status region, which
- * enters the page empty and stays there, reads the waiting while the board loads. Must be rendered
- * inside a router and inside the Redux store.
+ * enters the page empty and stays there, reads the waiting while the board loads, then while its
+ * pedals do; when they fail to load, the chain offers to ask again. Must be rendered inside a
+ * router and inside the Redux store.
  */
 const PublicBoard = () => {
   const { slug = '' } = useParams();
@@ -100,7 +100,10 @@ const PublicBoard = () => {
   const hiding = useBoardHiding({ slug, onChanged: replaceBoard });
   const { copy, isCopying } = useBoardCopy();
   const pedalIds = useMemo(() => (board ? board.pedals.map(({ id }) => id) : NO_IDS), [board]);
-  const { plugins, isLoading, hasFailed, missingIds } = usePluginsOfIds(pedalIds);
+  const {
+    plugins, isLoading, loadingIds, hasFailed, missingIds, retry
+  } = usePluginsOfIds(pedalIds);
+  const chainRef = useRef(null);
   const aboutId = useId();
   // The time of the visit, from which the page tells when the board changed
   const [now] = useState(() => new Date());
@@ -116,8 +119,9 @@ const PublicBoard = () => {
   const isMissing = status === BOARD_STATUSES.NOT_FOUND;
   const isNotFoundShown = isMissing && !isAccountPending;
   const isBoardWaiting = status === BOARD_STATUSES.LOADING || (isMissing && isAccountPending);
+  const pedalsWaitingText = isLoading ? PEDALS_LOADING_TEXT : '';
   // The board loads from the first render: the region enters the page empty, then reads the waiting
-  const statusText = useLiveRegionText({ text: isBoardWaiting ? LOADING_TEXT : '' });
+  const statusText = useLiveRegionText({ text: isBoardWaiting ? LOADING_TEXT : pedalsWaitingText });
 
   useEffect(() => {
     if (accountStatus === ACCOUNT_STATUS.UNKNOWN) dispatch(loadAccount());
@@ -140,15 +144,20 @@ const PublicBoard = () => {
     setNotice(previous => ({ outcome, count: (previous?.count ?? 0) + 1, boardName: board?.name ?? '' }));
   };
 
-  const renderChainMessage = (slots) => {
-    if (hasFailed) return <p className="signal-chain-message" role="alert">{PEDALS_ERROR_TEXT}</p>;
+  const retryPedals = () => {
+    retry();
+    // The button is gone with the failure: the chain, whose pedals load again, takes over
+    chainRef.current?.focus();
+  };
+
+  const renderChainMessage = () => {
+    // The chain says it by itself
+    if (hasFailed) return null;
 
     const isChainEmpty = board.pedals.length === 0;
-    const isWaiting = slots.length === 0 && isLoading;
     return (
       <>
         {isChainEmpty && <p className="signal-chain-message">{EMPTY_CHAIN_TEXT}</p>}
-        {isWaiting && <p className="signal-chain-message">{PEDALS_LOADING_TEXT}</p>}
         {missingIds.length > 0 && <p className="signal-chain-message">{buildMissingNote(missingIds.length)}</p>}
       </>
     );
@@ -163,7 +172,7 @@ const PublicBoard = () => {
   };
 
   const renderBoard = () => {
-    const slots = toChainSlots({ pedals: board.pedals, plugins });
+    const slots = toChainSlots({ pedals: board.pedals, plugins, loadingIds });
     const hasDescription = isNonBlankText(board.description);
     const hasHiddenBanner = isOwnerView && !board.isOwnBoard && board.isHidden;
 
@@ -197,8 +206,15 @@ const PublicBoard = () => {
         <p className="visually-hidden" role="status">{linkState === LINK_STATES.COPIED ? LINK_COPIED_MESSAGE : ''}</p>
         <p className="public-board-error" role="alert">{linkState === LINK_STATES.FAILED ? LINK_FAILED_TEXT : ''}</p>
         <p className="visually-hidden" role="status">{hiding.message}</p>
-        <SignalChain slots={slots} isReadOnly hasPedalLinks>
-          {renderChainMessage(slots)}
+        <SignalChain
+          ref={chainRef}
+          slots={slots}
+          isReadOnly
+          hasPedalLinks
+          hasFailed={hasFailed}
+          onRetry={retryPedals}
+        >
+          {renderChainMessage()}
         </SignalChain>
         <div className="public-board-panels">
           <div className="public-board-main-panel">

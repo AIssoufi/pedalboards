@@ -1,0 +1,19 @@
+@use '../../../styles/controls';
+
+// The button goes under the sentence when the line is too short for both
+.chain-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.chain-error-text {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.chain-error-retry {
+  @include controls.secondary-button;
+}

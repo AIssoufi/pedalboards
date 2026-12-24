@@ -27,12 +27,6 @@ export const LOAD_ERROR_TEXT = 'Could not load this pedalboard. Check your conne
 /** Text of the button that reads the board again. */
 export const RETRY_TEXT = 'Try again';
 
-/** What the chain says while its pedals load. */
-export const PEDALS_LOADING_TEXT = 'Loading the pedals';
-
-/** Error of pedals that could not be read. */
-export const PEDALS_ERROR_TEXT = 'Could not load the pedals of this board. Check your connection and reload the page.';
-
 /** What the chain says when the board has no pedal. */
 export const EMPTY_CHAIN_TEXT = 'This pedalboard has no pedal.';
 

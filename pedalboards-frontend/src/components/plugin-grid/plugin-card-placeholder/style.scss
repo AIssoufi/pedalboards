@@ -1,3 +1,5 @@
+@use '../../../styles/placeholder';
+
 // Sizes of the card of plugin/style.scss, so that the grid keeps its place when the cards arrive
 $stage-height: 250px;
 $pedal-width: 112px;
@@ -7,18 +9,6 @@ $brand-width: 35%;
 $tag-width: 64px;
 $line-height: 14px;
 $title-height: 20px;
-// One pass of the shimmer across a card
-$shimmer-duration: 1.4s;
-
-@keyframes plugin-card-placeholder-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: 0 0;
-  }
-}
 
 .plugin-card-placeholder {
   display: flex;
@@ -38,25 +28,9 @@ $shimmer-duration: 1.4s;
   background: var(--pb-stage);
 }
 
-// The pedal, the lines and the tags shimmer from the line color to the control color
-%placeholder-shape {
-  display: block;
-  background: linear-gradient(
-    90deg,
-    var(--pb-line-soft) 25%,
-    var(--pb-control) 50%,
-    var(--pb-line-soft) 75%
-  );
-  background-size: 300% 100%;
-  animation: plugin-card-placeholder-shimmer $shimmer-duration ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 .plugin-card-placeholder-pedal {
-  @extend %placeholder-shape;
+  @include placeholder.shape;
+
   width: $pedal-width;
   height: $pedal-height;
   border-radius: var(--pb-radius-control);
@@ -71,7 +45,8 @@ $shimmer-duration: 1.4s;
 }
 
 .plugin-card-placeholder-line {
-  @extend %placeholder-shape;
+  @include placeholder.shape;
+
   height: $line-height;
   border-radius: var(--pb-radius-tag);
 

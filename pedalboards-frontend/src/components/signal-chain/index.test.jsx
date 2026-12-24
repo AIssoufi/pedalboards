@@ -1,13 +1,17 @@
 // Dependencies
 import { createRef } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import {
+  fireEvent, render, screen, within
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 // Components
 import SignalChain from '.';
 
 // Constants
-import { CHAIN_LABEL, PEDALS_LABEL } from './constants';
+import {
+  CHAIN_LABEL, LOAD_ERROR_TEXT, PEDALS_LABEL, RETRY_TEXT
+} from './constants';
 
 const SLOTS = [
   { id: 'abgate', isOn: true, plugin: { label: 'abGate' } },
@@ -15,6 +19,11 @@ const SLOTS = [
   { id: 'cs-chorus-1', isOn: true, plugin: { label: 'CS Chorus 1' } }
 ];
 
+const LOADING_SLOT = {
+  id: 'c-autofilter', isOn: true, plugin: null, isLoading: true
+};
+
+const queryPlaces = () => document.querySelectorAll('.chain-slot-placeholder');
 const getSlotTexts = () => within(screen.getByRole('list', { name: PEDALS_LABEL }))
   .getAllByRole('listitem')
   .map(slot => slot.querySelector('.chain-slot-title').textContent);
@@ -72,6 +81,50 @@ describe('SignalChain', () => {
     expect(screen.getByText('Your chain is empty.')).toBeDefined();
     expect(ref.current).toBe(screen.getByRole('region', { name: CHAIN_LABEL }));
     expect(ref.current.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('holds the place of a pedal that loads, among the others', () => {
+    render(<SignalChain slots={[SLOTS[0], LOADING_SLOT, SLOTS[2]]} />);
+
+    const items = [...document.querySelectorAll('.signal-chain-slots > li')];
+    expect(items.map(item => item.classList.contains('chain-slot-placeholder'))).toEqual([false, true, false]);
+    expect(getSlotTexts()).toEqual(['abGate', 'CS Chorus 1']);
+    // Numbered by its place, so that the number does not change once the pedal is there
+    expect(items[2].textContent).toContain('03');
+  });
+
+  it('draws a chain that loads with its places alone, and no list for a screen reader', () => {
+    render(<SignalChain slots={[LOADING_SLOT, { ...LOADING_SLOT, id: 'abgate', isOn: false }]} />);
+
+    expect(queryPlaces()).toHaveLength(2);
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(document.querySelector('.signal-chain-cable-loading')).not.toBeNull();
+    expect(document.querySelector('.signal-chain-cable-off')).toBeNull();
+  });
+
+  it('draws the cable to the amp as usual once nothing loads', () => {
+    render(<SignalChain slots={SLOTS} />);
+
+    expect(document.querySelector('.signal-chain-cable-loading')).toBeNull();
+  });
+
+  it('says that the pedals failed to load, beside those it has, and asks again', () => {
+    const onRetry = vi.fn();
+    render(<SignalChain slots={SLOTS.slice(0, 1)} hasFailed onRetry={onRetry} />);
+
+    expect(getSlotTexts()).toEqual(['abGate']);
+    expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+    fireEvent.click(screen.getByRole('button', { name: RETRY_TEXT }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing of a failure without one', () => {
+    render(<SignalChain slots={SLOTS} />);
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: RETRY_TEXT })).toBeNull();
   });
 
   it.each([

@@ -86,6 +86,17 @@ $narrow-max-width: 599px;
 
 .board-head-action {
   @include controls.secondary-button;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  // The colors of the button at rest, as it does nothing
+  &:disabled:hover {
+    background-color: var(--pb-surface);
+    border-color: var(--pb-line-control);
+  }
 }
 
 .board-head-primary {

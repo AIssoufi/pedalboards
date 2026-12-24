@@ -46,12 +46,6 @@ export const SAVED_OUTCOMES = Object.freeze([SAVE_OUTCOMES.SAVED, SAVE_OUTCOMES.
 /** Most plugins of the rack, as many as one page of the API gives: the whole catalogue today. */
 export const RACK_PAGE_SIZE = 100;
 
-/** What the status region reads while the pedals of the chain load. */
-export const LOADING_TEXT = 'Loading the pedals';
-
-/** Shown in the chain when its pedals fail to load. */
-export const LOAD_ERROR_TEXT = 'Could not load the pedals of the board, try again later.';
-
 /** Shown under the empty chain of the visitor's own board. */
 export const EMPTY_OWN_TEXT = 'Your chain is empty. Add pedals from the rack below.';
 

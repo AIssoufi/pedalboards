@@ -17,18 +17,19 @@ import { getPluginTitle } from '../../utils/plugin-title';
 import { isNonBlankText } from '../../utils/text';
 
 /**
- * Builds the sentence under the name of the board, which counts its pedals.
+ * Builds the sentence under the name of the board, which counts the pedals that it holds, whether
+ * their plugins are loaded or not.
  *
- * @param {import('../../components/signal-chain/utils').ChainSlot[]} slots - Pedals of the chain.
+ * @param {Array<import('../../redux/board/utils').BoardPedal>} pedals - Pedals of the board.
  * @returns {string} Such as "4 pedals in the chain, 1 bypassed".
  */
-export const buildChainSummary = (slots) => {
-  if (slots.length === 0) return 'No pedal in the chain yet';
+export const buildChainSummary = (pedals) => {
+  if (pedals.length === 0) return 'No pedal in the chain yet';
 
-  const bypassedCount = slots.filter(slot => !slot.isOn).length;
-  const noun = slots.length === 1 ? 'pedal' : 'pedals';
+  const bypassedCount = pedals.filter(pedal => !pedal.isOn).length;
+  const noun = pedals.length === 1 ? 'pedal' : 'pedals';
   const state = bypassedCount > 0 ? `${bypassedCount} bypassed` : 'all active';
-  return `${slots.length} ${noun} in the chain, ${state}`;
+  return `${pedals.length} ${noun} in the chain, ${state}`;
 };
 
 /**

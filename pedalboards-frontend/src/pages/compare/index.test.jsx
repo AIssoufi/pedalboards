@@ -4,7 +4,7 @@ import {
 } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import {
-  MemoryRouter, Route, Routes, useLocation
+  MemoryRouter, Route, Routes, useLocation, useNavigate
 } from 'react-router';
 
 // Redux - store
@@ -22,6 +22,7 @@ import ComparePage from '.';
 
 // Utils
 import { waitPastLiveRegionSettling } from '../../test-utils/live-region';
+import { holdPluginRequests } from '../../test-utils/plugin-requests';
 
 const PORT = { name: 'Gain', min: 0, max: 1 };
 const ABGATE = {
@@ -43,10 +44,12 @@ const flushAnswers = () => act(async () => {});
 
 describe('ComparePage', () => {
   let location;
+  let navigate;
 
-  // Keeps the location shown for the assertions
+  // Keeps the location shown for the assertions, and the navigation for a test that changes it
   const LocationSpy = () => {
     location = useLocation();
+    navigate = useNavigate();
     return null;
   };
 
@@ -283,6 +286,28 @@ describe('ComparePage', () => {
       await renderPage({ selection: toSelection([ABGATE]) });
 
       await waitPastLiveRegionSettling();
+
+      expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+      expect(getStatusRegion().textContent).toBe('');
+    });
+
+    it('forgets the failure of a plugin that leaves, then comes back, until the answer', async () => {
+      const requests = holdPluginRequests(PLUGINS);
+      await renderPage({ url: '/compare?ids=abgate' });
+      await requests[0].answer();
+      act(() => navigate('/compare?ids=abgate,rkr-distortion'));
+      await requests[1].fail();
+      expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+      act(() => navigate('/compare?ids=abgate'));
+      act(() => navigate('/compare?ids=abgate,rkr-distortion'));
+
+      expect(requests).toHaveLength(3);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(columnNames()).toEqual(['abGate']);
+      await waitFor(() => expect(getStatusRegion().textContent).toBe(LOADING_TEXT));
+
+      await requests[2].fail();
 
       expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
       expect(getStatusRegion().textContent).toBe('');
