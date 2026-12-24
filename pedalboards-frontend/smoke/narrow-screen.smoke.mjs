@@ -2,6 +2,9 @@
 // alone under 380 px, the menu of the account stays inside the screen, and "My pedalboards" keeps
 // its cards and its import banner in the width of the screen
 
+// Constants
+import { BOARD_STORAGE_KEY } from './constants.mjs';
+
 // Utils
 import { MEMBER_BOARD, signIn } from './member.mjs';
 import {
@@ -28,9 +31,6 @@ const HIDDEN_TEXT_MAX_WIDTH = 1;
 
 /** Rounding of the layout, in pixels, that is not an overflow. */
 const ROUNDING_TOLERANCE = 0.5;
-
-/** Key of the board in the storage of the browser. */
-const BOARD_STORAGE_KEY = 'pb-board';
 
 /** Board of the browser that the account does not hold, which the banner offers to import. */
 const BROWSER_BOARD = { name: 'Garage', pedals: [{ id: FIXTURE_PLUGINS[1]._id, isOn: true }] };

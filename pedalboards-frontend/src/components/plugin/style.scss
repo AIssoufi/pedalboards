@@ -123,6 +123,7 @@ $board-button-min-width: 131px;
   margin: 2px 0 0;
   color: var(--pb-subtle);
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 // The controls at the foot of the card, which stay at the bottom of cards of the same row. When

@@ -3,6 +3,9 @@ export const STATUS = Object.freeze({
   OK: 200, BAD_REQUEST: 400, NOT_FOUND: 404, NOT_IMPLEMENTED: 501
 });
 
+/** Key of the board in the storage of the browser. */
+export const BOARD_STORAGE_KEY = 'pb-board';
+
 /** Route of the session, whose answer is null for a visitor signed out, as Better Auth gives it. */
 export const SESSION_PATHNAME = '/api/auth/get-session';
 

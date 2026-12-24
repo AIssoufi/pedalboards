@@ -49,6 +49,7 @@ $narrow-max-width: 599px;
   font-family: var(--pb-font-display);
   font-size: 24px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .modal-dialog-title-with-icon {
@@ -69,6 +70,7 @@ $narrow-max-width: 599px;
 .modal-dialog-description {
   margin: 6px 0 0;
   color: var(--pb-muted);
+  overflow-wrap: anywhere;
 }
 
 .modal-dialog-close {
