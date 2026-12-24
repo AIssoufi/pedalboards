@@ -229,6 +229,7 @@ const PluginsPage = () => {
       categories={facets.categories}
       brands={facets.brands}
       hasFailed={facets.hasFailed}
+      onRetry={() => dispatch(loadFacets())}
       selectedSystem={query.system}
       selectedCategory={query.category}
       selectedBrands={query.brands}

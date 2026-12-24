@@ -9,9 +9,8 @@ import { MemoryRouter } from 'react-router';
 import SignalChain from '.';
 
 // Constants
-import {
-  CHAIN_LABEL, LOAD_ERROR_TEXT, PEDALS_LABEL, RETRY_TEXT
-} from './constants';
+import { RETRY_TEXT } from '../load-error/constants';
+import { CHAIN_LABEL, LOAD_ERROR_TEXT, PEDALS_LABEL } from './constants';
 
 const SLOTS = [
   { id: 'abgate', isOn: true, plugin: { label: 'abGate' } },

@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 // Components
 import ErrorBoundary from './index';
 
-const FALLBACK_TEXT = 'Could not load this plugin, try again later.';
+const FALLBACK_TEXT = 'Could not load this plugin. Check your connection and try again.';
 
 // Throws while it renders, as a lazy component whose chunk fails to load
 const Failing = () => {

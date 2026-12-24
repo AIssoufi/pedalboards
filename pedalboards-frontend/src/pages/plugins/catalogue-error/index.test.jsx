@@ -14,7 +14,7 @@ it('alerts that the library is unplugged, with the failed request', () => {
   expect(alert.className).toBe('state-panel state-panel-error');
   expect(screen.getByText('Connection lost')).toBeDefined();
   expect(screen.getByRole('heading', { level: 2, name: 'The plugin library is unplugged' })).toBeDefined();
-  expect(screen.getByText(/We couldn't load the plugins from the server\./)).toBeDefined();
+  expect(screen.getByText('Could not load the plugins. Check your connection and try again.')).toBeDefined();
   expect(screen.getByText('GET /api/plugins?page=3 failed, status 503')).toBeDefined();
 });
 

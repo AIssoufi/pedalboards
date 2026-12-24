@@ -1,7 +1,8 @@
 // Dependencies
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 // Components
+import LoadError from '../../../components/load-error';
 import RackItem from './rack-item';
 
 // Hooks
@@ -42,19 +43,35 @@ const NO_IDS = [];
 /**
  * Rack of the builder: the plugins of the catalogue, which a field filters by title, brand or
  * category, each with a button that adds it to the chain. It loads them when it shows, and says
- * so while they load, when they fail to, and when the filter matches none.
+ * so while they load, when they fail to, with a button to try again, and when the filter matches
+ * none.
  *
  * @param {BoardRackProps} props
  */
 const BoardRack = ({ boardIds = NO_IDS, onToggle }) => {
   const headingId = useId();
   const [filterText, setFilterText] = useState('');
-  const { plugins, isLoading, hasFailed } = useRackPlugins();
+  const headingRef = useRef(null);
+  const {
+    plugins, isLoading, hasFailed, retry
+  } = useRackPlugins();
   const shownPlugins = plugins.filter(plugin => matchesRackFilter({ plugin, text: filterText }));
   const idList = Array.isArray(boardIds) ? boardIds : NO_IDS;
 
+  // The button leaves the page with the failure, so the focus moves to the heading of the rack
+  const handleRetry = () => {
+    retry();
+    headingRef.current?.focus();
+  };
+
   const renderContent = () => {
-    if (hasFailed) return <p className="board-rack-message" role="alert">{RACK_ERROR_TEXT}</p>;
+    if (hasFailed) {
+      return (
+        <div className="board-rack-message">
+          <LoadError text={RACK_ERROR_TEXT} onRetry={handleRetry} />
+        </div>
+      );
+    }
     if (isLoading) return <p className="board-rack-message">{RACK_LOADING_TEXT}</p>;
     if (shownPlugins.length === 0) return <p className="board-rack-message">{buildNoMatchText(filterText)}</p>;
 
@@ -70,7 +87,7 @@ const BoardRack = ({ boardIds = NO_IDS, onToggle }) => {
   return (
     <section className="board-rack" aria-labelledby={headingId}>
       <div className="board-rack-head">
-        <h2 id={headingId} className="board-rack-heading">{RACK_HEADING}</h2>
+        <h2 ref={headingRef} id={headingId} className="board-rack-heading" tabIndex={-1}>{RACK_HEADING}</h2>
         <label className="board-rack-filter">
           <svg
             width={FILTER_ICON_SIZE}

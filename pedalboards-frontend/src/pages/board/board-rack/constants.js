@@ -8,7 +8,7 @@ export const FILTER_LABEL = 'Filter the rack';
 export const RACK_LOADING_TEXT = 'Loading the rack';
 
 /** Shown when the plugins of the rack fail to load. */
-export const RACK_ERROR_TEXT = 'Could not load the rack, try again later.';
+export const RACK_ERROR_TEXT = 'Could not load the rack. Check your connection and try again.';
 
 /** Box of the magnifier of the filter, drawn in 24 by 24 as the other line icons. */
 export const FILTER_ICON_VIEW_BOX = '0 0 24 24';

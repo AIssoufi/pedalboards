@@ -5,7 +5,7 @@ export const ERROR_BADGE = 'Connection lost';
 export const ERROR_TITLE = 'The plugin library is unplugged';
 
 /** Help of a failed request. */
-export const ERROR_TEXT = "We couldn't load the plugins from the server. Check your connection, then try again.";
+export const ERROR_TEXT = 'Could not load the plugins. Check your connection and try again.';
 
 /** Button that repeats the failed request. */
 export const RETRY_TEXT = 'Try again';

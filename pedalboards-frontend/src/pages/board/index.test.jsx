@@ -21,8 +21,9 @@ import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { BOARD_STORAGE_KEY } from '../../redux/board/constants';
 import { ERROR_TEXT, INSTALL_LIST_TITLE, LOADING_TEXT as INSTALL_LOADING_TEXT } from '../../components/install-list/constants';
 import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
+import { RETRY_TEXT } from '../../components/load-error/constants';
 import {
-  CHAIN_LABEL, LOAD_ERROR_TEXT, LOADING_TEXT, PEDALS_LABEL, RETRY_TEXT
+  CHAIN_LABEL, LOAD_ERROR_TEXT, LOADING_TEXT, PEDALS_LABEL
 } from '../../components/signal-chain/constants';
 import { EXPORT_TEXT, NAME_LABEL } from './board-head/constants';
 import { EMPTY_OWN_TEXT, EMPTY_SHARED_TEXT, REMOVE_MISSING_TEXT } from './constants';

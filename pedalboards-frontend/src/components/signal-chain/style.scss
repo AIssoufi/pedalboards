@@ -96,7 +96,8 @@ $narrow-max-width: 599px;
   background-color: var(--pb-line-control);
 }
 
-.signal-chain-message {
+.signal-chain-message,
+.signal-chain-error {
   margin: 20px 0 0;
   color: var(--pb-muted);
 }

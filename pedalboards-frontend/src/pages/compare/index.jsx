@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 // Components
+import LoadError from '../../components/load-error';
 import CompareEmpty from './compare-empty';
 import CompareTable from './compare-table';
 
@@ -51,8 +52,9 @@ const CANONICAL_URL = buildCanonicalUrl(COMPARE_PATHNAME);
  * share. A shared link degrades without a crash: repeated, blank or extra ids are dropped, and an
  * id that the API does not know shows no column. Removing a column takes the plugin out of the
  * selection and, for a URL that names the plugins, out of the URL, then moves the focus to the
- * next remove button, or to the main heading once the table is empty. Without a plugin, the page
- * says how to fill the table. It renders inside a router and inside the Redux store.
+ * next remove button, or to the main heading once the table is empty. When the plugins fail to
+ * load, a button asks for them again. Without a plugin, the page says how to fill the table. It
+ * renders inside a router and inside the Redux store.
  */
 const ComparePage = () => {
   const dispatch = useDispatch();
@@ -66,7 +68,9 @@ const ComparePage = () => {
   const boardIds = useSelector(selectBoardPedalIds);
   const hasLinkIds = searchParams.has(COMPARE_IDS_PARAM);
   const ids = hasLinkIds ? parseCompareIds(searchParams.get(COMPARE_IDS_PARAM)) : toCompareIds(selectionIds);
-  const { plugins, isLoading, hasFailed } = usePluginsOfIds(ids);
+  const {
+    plugins, isLoading, hasFailed, retry
+  } = usePluginsOfIds(ids);
   const hasPlugins = plugins.length > 0;
   // The plugins load from the first render: the region enters the page empty, then reads the waiting
   const statusText = useLiveRegionText({ text: isLoading ? LOADING_TEXT : '' });
@@ -94,8 +98,20 @@ const ComparePage = () => {
     }
   };
 
+  // The button leaves the page with the failure, so the focus moves to the main heading
+  const handleRetry = () => {
+    retry();
+    headingRef.current?.focus();
+  };
+
   const renderContent = () => {
-    if (hasFailed) return <p className="compare-page-message" role="alert">{LOAD_ERROR_TEXT}</p>;
+    if (hasFailed) {
+      return (
+        <div className="compare-page-message">
+          <LoadError text={LOAD_ERROR_TEXT} onRetry={handleRetry} />
+        </div>
+      );
+    }
     if (hasPlugins) {
       return (
         <CompareTable

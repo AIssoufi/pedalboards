@@ -6,7 +6,7 @@ import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { PLUGINS_PATHNAME } from '../../../../constants/routes';
 
 // Utils
-import followMainHeading from './followMainHeading';
+import { followMainHeading } from '../../../../utils/main-heading';
 import followOpenedCard from './followOpenedCard';
 
 /**

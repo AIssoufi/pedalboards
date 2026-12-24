@@ -22,7 +22,7 @@ const CATALOGUE_HEADING = 'Find the pedal. Build the board.';
 // Main heading of the missing page
 const NOT_FOUND_HEADING = 'This page isn\'t plugged in.';
 // Message of the page of a plugin that fails to load
-const LOAD_ERROR_TEXT = 'Could not load this plugin, try again later.';
+const LOAD_ERROR_TEXT = 'Could not load this plugin. Check your connection and try again.';
 const NOT_FOUND_STATUS = 404;
 const SERVER_ERROR_STATUS = 500;
 

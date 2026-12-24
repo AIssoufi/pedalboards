@@ -17,12 +17,12 @@ import PublicBoard from '.';
 import { ACCOUNT_STATUS } from '../../redux/account/constants';
 import { ERROR_TEXT, INSTALL_LIST_TITLE } from '../../components/install-list/constants';
 import { MISSING_TITLE } from '../../components/install-list/install-line/constants';
+import { RETRY_TEXT } from '../../components/load-error/constants';
 import {
   CHAIN_LABEL,
   LOAD_ERROR_TEXT as PEDALS_ERROR_TEXT,
   LOADING_TEXT as PEDALS_LOADING_TEXT,
-  PEDALS_LABEL,
-  RETRY_TEXT
+  PEDALS_LABEL
 } from '../../components/signal-chain/constants';
 import { TITLE_TEXT as NOT_FOUND_TITLE } from '../not-found/constants';
 import {

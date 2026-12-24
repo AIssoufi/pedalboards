@@ -8,7 +8,7 @@ export const ADD_PLUGIN_TEXT = 'Add a plugin';
 export const LOADING_TEXT = 'Loading plugins';
 
 /** Shown in place of the table when the plugins fail to load. */
-export const LOAD_ERROR_TEXT = 'Could not load the plugins to compare, try again later.';
+export const LOAD_ERROR_TEXT = 'Could not load the plugins to compare. Check your connection and try again.';
 
 /** Box of the plus of the link to the catalogue, drawn in 24 by 24 as the other line icons. */
 export const PLUS_ICON_VIEW_BOX = '0 0 24 24';

@@ -11,7 +11,7 @@ export const ALL_LABEL = 'All';
 export const BRAND_HEADING = 'Brand';
 
 /** Shown in place of the chips and the checkboxes when the brands and categories fail to load. */
-export const FACETS_ERROR_TEXT = 'Could not load the filters, try again later.';
+export const FACETS_ERROR_TEXT = 'Could not load the filters. Check your connection and try again.';
 
 /** Level of the headings of the groups, under the main heading of the page. */
 export const DEFAULT_HEADING_LEVEL = 2;

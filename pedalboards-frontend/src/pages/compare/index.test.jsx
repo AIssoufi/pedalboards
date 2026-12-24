@@ -36,7 +36,7 @@ const AUTOFILTER = {
 };
 const PLUGINS = [ABGATE, DISTORTION, AUTOFILTER];
 
-const LOAD_ERROR_TEXT = 'Could not load the plugins to compare, try again later.';
+const LOAD_ERROR_TEXT = 'Could not load the plugins to compare. Check your connection and try again.';
 const LOADING_TEXT = 'Loading plugins';
 
 // Lets the answers of the requests started so far reach the page
@@ -134,6 +134,33 @@ describe('ComparePage', () => {
     await renderPage({ selection: toSelection([ABGATE]) });
 
     expect(screen.getByRole('link', { name: 'Add a plugin' }).getAttribute('href')).toBe('/plugins');
+  });
+
+  it('asks again for the plugins that failed to load, from the button of the failure', async () => {
+    const url = '/compare?ids=abgate,rkr-distortion';
+    const requests = holdPluginRequests(PLUGINS);
+    await renderPage({ url });
+    await requests[0].fail();
+    const retry = () => fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+    retry();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.activeElement).toBe(getHeading());
+
+    await requests[1].fail();
+    expect(screen.getByRole('alert').textContent).toBe(LOAD_ERROR_TEXT);
+
+    retry();
+    await requests[2].answer();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(columnNames()).toEqual(['abGate', 'Distortion']);
+    expect(document.activeElement).toBe(getHeading());
+    expect(requests.map(({ ids }) => ids)).toEqual(Array(3).fill(['abgate', 'rkr-distortion']));
+    expect(`${location.pathname}${location.search}`).toBe(url);
   });
 
   describe('removing a column', () => {

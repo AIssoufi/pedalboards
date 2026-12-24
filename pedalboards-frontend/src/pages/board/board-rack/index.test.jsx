@@ -10,6 +10,7 @@ import { PedalboardService } from '../../../services';
 import BoardRack from '.';
 
 // Constants
+import { RETRY_TEXT } from '../../../components/load-error/constants';
 import {
   FILTER_LABEL, RACK_ERROR_TEXT, RACK_HEADING, RACK_LOADING_TEXT
 } from './constants';
@@ -115,8 +116,31 @@ describe('BoardRack', () => {
     render(<BoardRack />);
     await flushAnswers();
 
-    expect(screen.getByRole('alert').textContent).toBe(RACK_ERROR_TEXT);
+    expect(screen.getByRole('alert').textContent).toBe('Could not load the rack. Check your connection and try again.');
     expect(screen.queryByText(EMPTY_CATALOGUE_TEXT)).toBeNull();
+  });
+
+  it('asks for the rack again from the button of the failure, and keeps the focus in it', async () => {
+    vi.spyOn(PedalboardService, 'findPlugins').mockRejectedValue(new Error('Network'));
+    render(<BoardRack />);
+    await flushAnswers();
+    const retry = async () => {
+      fireEvent.click(screen.getByRole('button', { name: RETRY_TEXT }));
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByText(RACK_LOADING_TEXT)).toBeDefined();
+      await flushAnswers();
+    };
+
+    await retry();
+    expect(screen.getByRole('alert').textContent).toBe(RACK_ERROR_TEXT);
+
+    PedalboardService.findPlugins.mockResolvedValue({ data: PLUGINS });
+    await retry();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(getItemTitles()).toEqual(['abGate', 'CS Chorus 1', 'CS Chorus 2']);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: RACK_HEADING }));
+    expect(PedalboardService.findPlugins).toHaveBeenCalledTimes(3);
   });
 
   it('takes board ids that are not a list as an empty board', async () => {
