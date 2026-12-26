@@ -11,6 +11,9 @@ import {
   COPIED_TEXT, COPY_STATES, COPY_STATUS_TEXTS, COPY_TEXT, SHARE_DESCRIPTION, SHARE_TITLE
 } from './constants';
 
+// Utils
+import { applyStylesheets } from '../../../test-utils/stylesheet';
+
 const LINK = 'https://pedalboards.issoufi.fr/board?name=Funky%20wah%20rig&chain=abgate,rkr-distortion~off';
 
 /**
@@ -66,6 +69,23 @@ describe('ShareDialog', () => {
     expect(select).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: COPY_TEXT })).toBeDefined();
     expect(screen.getByRole('status').textContent).toBe(COPY_STATUS_TEXTS[COPY_STATES.FAILED]);
+  });
+
+  it('keeps its empty status in the page, out of the column, until it has a text', async () => {
+    applyStylesheets('pages/board/share-dialog/style.scss');
+    stubClipboard(vi.fn().mockResolvedValue());
+    render(<ShareDialog link={LINK} />);
+    // Found by its role, so never hidden from a screen reader
+    const status = screen.getByRole('status');
+
+    expect(status.childNodes).toHaveLength(0);
+    expect(getComputedStyle(status).position).toBe('absolute');
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: COPY_TEXT })));
+
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe(COPY_STATUS_TEXTS[COPY_STATES.COPIED]);
+    expect(getComputedStyle(status).position).toBe('static');
   });
 
   it('selects the whole link when the field takes the focus', () => {

@@ -9,6 +9,10 @@ $tick-height: 9px;
 // Height of a button, the minimum target size of a phone with a margin
 $button-height: 44px;
 
+// Height and corners of the taller buttons, those of a page or a panel made of a few actions
+$large-button-height: 48px;
+$large-button-radius: 12px;
+
 // Side of a square button that holds an icon
 $icon-button-size: 40px;
 
@@ -143,6 +147,12 @@ $switch-knob-inset: 3px;
     background-color: var(--pb-accent-hover);
     border-color: var(--pb-accent-hover);
   }
+}
+
+// The size of a taller button, included after the mixin that draws it
+@mixin large-button {
+  height: $large-button-height;
+  border-radius: $large-button-radius;
 }
 
 // A square button that holds an icon or a sign, such as the close button of a dialog, inset in

@@ -1,7 +1,5 @@
 @use '../../../styles/controls';
 
-$action-height: 48px;
-
 .save-prompt-actions {
   display: flex;
   flex-direction: column;
@@ -10,14 +8,13 @@ $action-height: 48px;
 
 .save-prompt-sign-in {
   @include controls.primary-button;
-
-  height: $action-height;
+  @include controls.large-button;
 }
 
 .save-prompt-keep {
   @include controls.secondary-button;
+  @include controls.large-button;
 
-  height: $action-height;
   font-weight: 500;
   background-color: transparent;
 }

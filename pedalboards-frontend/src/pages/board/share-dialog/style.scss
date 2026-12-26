@@ -38,4 +38,10 @@
   margin: 0;
   color: var(--pb-muted);
   font-size: 13px;
+
+  // Out of the column, whose gap would stand beside nothing. Never `display: none`: a screen
+  // reader may not read a status that appears with its text
+  &:empty {
+    position: absolute;
+  }
 }

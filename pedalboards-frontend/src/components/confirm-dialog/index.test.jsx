@@ -4,6 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 // Components
 import ConfirmDialog from '.';
 
+// Utils
+import { applyStylesheets } from '../../test-utils/stylesheet';
+
 const PROPS = {
   title: 'Delete Funky wah rig?',
   description: 'This cannot be undone.',
@@ -11,6 +14,17 @@ const PROPS = {
   confirmText: 'Delete board',
   busyText: 'Deleting…'
 };
+
+const STYLESHEET = 'components/confirm-dialog/style.scss';
+const WAITING_OPACITY = '0.4';
+const FULL_OPACITY = '1';
+
+/**
+ * Reads the opacity of a button of the dialog.
+ *
+ * @param {string} name - Text of the button.
+ */
+const readOpacity = name => getComputedStyle(screen.getByRole('button', { name })).opacity;
 
 describe('ConfirmDialog', () => {
   it('asks its question in an alert dialog, the cancel button focused', () => {
@@ -65,6 +79,25 @@ describe('ConfirmDialog', () => {
     expect(button.className).toContain('confirm-dialog-waiting');
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.getByRole('alertdialog', { name: PROPS.title }).querySelector('.modal-dialog-icon')).not.toBeNull();
+  });
+
+  it('fades its confirm button while it waits for its field, and nothing else', () => {
+    applyStylesheets(STYLESHEET);
+    const { rerender } = render(<ConfirmDialog {...PROPS} isDanger isConfirmDisabled />);
+
+    expect(readOpacity('Delete board')).toBe(WAITING_OPACITY);
+    expect(readOpacity('Keep it')).toBe(FULL_OPACITY);
+
+    rerender(<ConfirmDialog {...PROPS} isDanger />);
+
+    expect(readOpacity('Delete board')).toBe(FULL_OPACITY);
+  });
+
+  it('keeps its confirm button whole while the action runs', () => {
+    applyStylesheets(STYLESHEET);
+    render(<ConfirmDialog {...PROPS} isBusy />);
+
+    expect(readOpacity('Deleting…')).toBe(FULL_OPACITY);
   });
 
   it('keeps its text while busy without a busy text', () => {

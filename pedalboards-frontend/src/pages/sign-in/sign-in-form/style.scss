@@ -1,7 +1,6 @@
 @use '../../../styles/controls';
 
-// Height of the buttons of the card, and of its field, from the design
-$card-button-height: 48px;
+// Height of the field of the card, from the design
 $field-height: 46px;
 // Widest phone layout, where the field reads 16px so that the phone does not zoom on it
 $narrow-max-width: 599px;
@@ -14,10 +13,10 @@ $narrow-max-width: 599px;
 
 .sign-in-provider {
   @include controls.secondary-button;
+  @include controls.large-button;
 
   gap: 10px;
   width: 100%;
-  height: $card-button-height;
   font-weight: 500;
 }
 
@@ -87,9 +86,9 @@ $narrow-max-width: 599px;
 
 .sign-in-submit {
   @include controls.primary-button;
+  @include controls.large-button;
 
   width: 100%;
-  height: $card-button-height;
 }
 
 .sign-in-consent {
