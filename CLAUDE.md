@@ -56,7 +56,8 @@ In the frontend and the CMS:
 - Fold `fixup!` commits before the merge, and rebase a work branch on `master` rather than
   merging `master` into it.
 - A tool migration or a change of architecture adds, in the same pull request, a decision record
-  in `docs/decisions/` (next free number) and a measured step in `docs/evolution.md`.
+  in `docs/decisions/` (next free number) and a measured step in a new file of
+  `docs/evolution/`, listed last in `docs/evolution.md`.
 
 ## Read before
 

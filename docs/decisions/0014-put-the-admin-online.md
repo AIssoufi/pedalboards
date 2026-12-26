@@ -124,6 +124,7 @@
   (Zero Trust, free up to 50 users), an R2 bucket and a Pages project. The owner creates them
   from the checklist of [#261](https://github.com/AIssoufi/pedalboards/issues/261), then gives
   the agent the team domain and the audience tag.
-- The Worker bundle grows by the write routes and the token check. The measured step goes to
-  `docs/evolution.md` with the deployment
+- The [Worker bundle grows](../evolution/admin-routes-behind-access.md) by the write routes and
+  the token check. The measured step goes to
+  [`docs/evolution/admin-online.md`](../evolution/admin-online.md) with the deployment
   ([#269](https://github.com/AIssoufi/pedalboards/issues/269)).

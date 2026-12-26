@@ -62,7 +62,7 @@
 
 - Each pull request runs one more job, of about a minute, mostly spent installing the browsers.
   It ends before the Core service job, so the workflow takes no longer (measured in
-  [`docs/evolution.md`](../evolution.md)).
+  [`docs/evolution/smoke-test-in-real-browsers.md`](../evolution/smoke-test-in-real-browsers.md)).
 - `@playwright/test` is one more dev dependency of the frontend. Dependabot updates it with the
   minor and patch updates of npm, and the CI installs the browsers of the version of the lockfile.
 - A new API call of these pages needs its answer in `smoke/fixture-api.mjs`, or the smoke test
