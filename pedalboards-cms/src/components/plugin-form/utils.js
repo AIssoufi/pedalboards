@@ -1,5 +1,6 @@
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
+import { toSavedText } from '../../../../pedalboards-core-service/src/utils/proposal-text';
 import { toImageSizeFields } from '../../utils/image-copies';
 import { toFactFields, toFactValues, toOfficialUrlError } from '../../utils/plugin-facts';
 
@@ -369,6 +370,38 @@ export const buildPluginFormData = ({
   const copies = Array.isArray(imageCopies) ? imageCopies : [];
   copies.filter(isImageCopy).forEach(({ field, file }) => formData.append(field, file));
   Object.entries(toImageSizeFields(imageSize)).forEach(([field, value]) => formData.append(field, String(value)));
+
+  return formData;
+};
+
+/**
+ * Builds the form that the API reads to change a plugin, with the changed fields alone: the API
+ * keeps the others, so that a save leaves alone what another tab, or an approved proposal, changed
+ * since the form was filled (#487). A field changed when the text to send is not the one that the
+ * plugin gives, whatever the kind of its line breaks. The categories, the author, the systems and
+ * the controls each count as one field.
+ *
+ * @param {Object} [params]
+ * @param {Partial<PluginFormValues>} [params.values] - Values of the form.
+ * @param {unknown} [params.plugin] - Plugin that the form was filled with, as the API gave it.
+ * @param {unknown} [params.imageCopies] - Resized copies of the chosen picture.
+ * @param {unknown} [params.imageSize] - Size of the chosen picture in pixels.
+ * @returns {FormData} The changed fields, an emptied one included, and the picture with its copies
+ *   and its size when one was chosen; no field at all when nothing changed.
+ */
+export const buildChangedFormData = ({
+  values, plugin, imageCopies, imageSize
+} = {}) => {
+  const author = plugin?.author;
+  const formData = buildPluginFormData({
+    values, author, imageCopies, imageSize
+  });
+  const savedFormData = buildPluginFormData({ values: toFormValues({ plugin }), author });
+
+  savedFormData.forEach((savedValue, field) => {
+    const isUnchanged = toSavedText(formData.get(field)) === toSavedText(savedValue);
+    if (isUnchanged) formData.delete(field);
+  });
 
   return formData;
 };

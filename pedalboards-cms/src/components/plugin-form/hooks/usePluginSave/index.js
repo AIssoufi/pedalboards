@@ -11,7 +11,7 @@ import { RequestHelper } from '../../../../helpers';
 import { CONFLICT_STATUS, NO_SAVED_PLUGIN_MESSAGE } from '../../constants';
 
 // Utils
-import { buildPluginFormData, toPluginId } from '../../utils';
+import { buildChangedFormData, buildPluginFormData, toPluginId } from '../../utils';
 import { prepareImageUpload } from '../../../../utils/image-copies';
 
 /**
@@ -39,15 +39,39 @@ const readSavedPlugin = response => {
 };
 
 /**
- * Saves the plugin form: it creates the plugin, or changes the plugin it edits, then gives the
- * plugin that the API saved. A new plugin whose name gives the id of another tells that id. A
- * chosen picture goes with its size and the resized copies that the browser makes of it (decision
- * 0021, #388). The published facts go too, an empty one included, since only the owner saves
- * this way.
+ * Changes a plugin with the fields that differ from it alone. Without any, it sends nothing, since
+ * the API refuses a change without a field, and answers with the plugin as it is.
+ *
+ * @param {Object} params
+ * @param {Object} [params.plugin] - Plugin that the form edits.
+ * @param {import('../../utils').PluginFormValues} params.values - Values of the form.
+ * @param {unknown} params.imageCopies - Resized copies of the chosen picture.
+ * @param {unknown} params.imageSize - Size of the chosen picture in pixels.
+ * @returns {Promise<Object>} The answer of the API, or the plugin in `data` when nothing changed.
+ */
+const sendChanges = async ({
+  plugin, values, imageCopies, imageSize
+}) => {
+  const formData = buildChangedFormData({
+    values, plugin, imageCopies, imageSize
+  });
+  const hasChanges = Array.from(formData.keys()).length > 0;
+
+  return hasChanges
+    ? PedalboardService.updatePlugin({ id: plugin?._id, formData })
+    : { data: plugin };
+};
+
+/**
+ * Saves the plugin form: it creates the plugin with every field, or changes the plugin it edits
+ * with the changed fields alone (#487), then gives the plugin that the API saved. A new plugin whose
+ * name gives the id of another tells that id. A chosen picture goes with its size and the resized
+ * copies that the browser makes of it (decision 0021, #388). The published facts go too, an emptied
+ * one included, since only the owner saves this way.
  *
  * @param {Object} [params]
- * @param {Object} [params.plugin] - Plugin that the form edits, whose author keeps its other
- *   fields.
+ * @param {Object} [params.plugin] - Plugin that the form edits, as the API last gave it: the
+ *   changes are told from it, and its author keeps its other fields.
  * @param {boolean} [params.isNew=false] - Whether the form creates a plugin.
  * @param {(savedPlugin: Object) => void} [params.onSaved] - Called with the saved plugin.
  * @returns {PluginSave} The state of the save and the function that starts it.
@@ -73,17 +97,19 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
     setErrorMessage(RequestHelper.readErrorMessage(error));
   };
 
-  const sendForm = (formData) => (isNew
-    ? PedalboardService.createPlugin(formData)
-    : PedalboardService.updatePlugin({ id: plugin?._id, formData }));
+  const sendForm = ({ values, imageCopies, imageSize }) => (isNew
+    ? PedalboardService.createPlugin(buildPluginFormData({
+      values, author: plugin?.author, imageCopies, imageSize
+    }))
+    : sendChanges({
+      plugin, values, imageCopies, imageSize
+    }));
 
   const save = values => {
     setIsSaving(true);
     clearFailure();
     prepareImageUpload(values?.picture).then(({ size, copies }) => (
-      sendForm(buildPluginFormData({
-        values, author: plugin?.author, imageCopies: copies, imageSize: size
-      }))
+      sendForm({ values, imageCopies: copies, imageSize: size })
     )).then(response => {
       const savedPlugin = readSavedPlugin(response);
       if (!savedPlugin) {

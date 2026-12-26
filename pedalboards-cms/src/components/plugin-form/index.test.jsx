@@ -68,7 +68,7 @@ const choosePicture = () => fireEvent.change(
 describe('PluginForm', () => {
   beforeEach(() => {
     vi.spyOn(PedalboardService, 'updatePlugin').mockImplementation(({ formData }) => (
-      Promise.resolve({ data: { ...AUTOFILTER, brand: formData.get('brand') } })
+      Promise.resolve({ data: { ...AUTOFILTER, ...Object.fromEntries(formData.entries()) } })
     ));
     vi.spyOn(PedalboardService, 'createPlugin').mockResolvedValue({
       data: { _id: 'mda-overdrive', name: 'MDA Overdrive' }
@@ -111,7 +111,7 @@ describe('PluginForm', () => {
     const [[{ id, formData }]] = PedalboardService.updatePlugin.mock.calls;
 
     expect(id).toBe('c-autofilter');
-    expect(formData.get('brand')).toBe('C*');
+    expect(Object.fromEntries(formData.entries())).toEqual({ brand: 'C*' });
     expect(screen.queryByText('Unsaved changes')).toBeNull();
     expect(screen.getByText('Changes to AutoFilter saved')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back to the list' }).getAttribute('href'))
@@ -120,6 +120,54 @@ describe('PluginForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
     expect(screen.queryByText('Changes to AutoFilter saved')).toBeNull();
+  });
+
+  it('keeps what another tab saved, shows it after a save, and compares the next one with it', async () => {
+    const pluginOfOtherTab = { ...AUTOFILTER, brand: 'C*' };
+    PedalboardService.updatePlugin.mockImplementation(({ formData }) => (
+      Promise.resolve({
+        data: { ...pluginOfOtherTab, ...Object.fromEntries(formData.entries()) }
+      })
+    ));
+    renderForm();
+
+    typeInto({ name: 'Version', value: '2.0' });
+    await submit();
+    await flushPromises();
+
+    expect(readField('Brand').value).toBe('C*');
+    expect(readField('Version').value).toBe('2.0');
+
+    typeInto({ name: 'Brand', value: 'CAPS' });
+    await submit();
+    await flushPromises();
+
+    const sentFields = PedalboardService.updatePlugin.mock.calls
+      .map(([{ formData }]) => Object.fromEntries(formData.entries()));
+
+    expect(sentFields).toEqual([{ version: '2.0' }, { brand: 'CAPS' }]);
+  });
+
+  it.each([
+    ['nothing changed', () => {}],
+    ['a field was changed, then put back', () => {
+      typeInto({ name: 'Brand', value: 'C*' });
+      typeInto({ name: 'Brand', value: 'CAPS' });
+    }],
+    ['a field only got blanks around it', () => typeInto({ name: 'Brand', value: ' CAPS ' })]
+  ])('sends nothing when %s, and confirms the save all the same', async (label, change) => {
+    renderForm();
+
+    change();
+    await submit();
+    await flushPromises();
+
+    expect(PedalboardService.updatePlugin).not.toHaveBeenCalled();
+    expect(screen.getByText('Changes to AutoFilter saved')).toBeTruthy();
+    expect(document.querySelector('.save-bar-status').textContent)
+      .toBe('Saved, everything is up to date.');
+    expect(screen.queryByText('Unsaved changes')).toBeNull();
+    expect(readField('Brand').value).toBe('CAPS');
   });
 
   it('places the toast 24 px above the save bar, whatever the height of the bar', () => {
@@ -179,12 +227,11 @@ describe('PluginForm', () => {
 
     const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
 
-    expect(Object.fromEntries(formData.entries())).toMatchObject({
+    expect(Object.fromEntries(formData.entries())).toEqual({
       officialUrl: 'https://caps.example',
       systems: '{"linux":["lv2"],"windows":["vst3"],"macos":[]}',
       price: '',
-      licence: '',
-      package: ''
+      licence: ''
     });
   });
 
@@ -352,6 +399,7 @@ describe('PluginForm', () => {
   it('closes the toast of the last save on a press, and shows the next one', async () => {
     renderForm({ props: { savedMessage: 'MDA Overdrive created' } });
     PedalboardService.updatePlugin.mockRejectedValueOnce(new Error('plugin not found'));
+    choosePicture();
 
     await submit();
     await flushPromises();

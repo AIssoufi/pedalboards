@@ -113,11 +113,11 @@ class PedalboardService {
   }
 
   /**
-   * Replaces the fields of a plugin.
+   * Changes the given fields of a plugin; the API keeps the others.
    * @param {Object|null} [params]
    * @param {string} [params.id] id of the plugin. Without it, or with `.` or `..`, nothing is sent
    * and the promise rejects
-   * @param {FormData} [params.formData] new fields of the plugin
+   * @param {FormData} [params.formData] changed fields of the plugin, one at least
    * @returns {Promise<Object>} the answer of the service, with the plugin in `data`
    */
   async updatePlugin(params) {
