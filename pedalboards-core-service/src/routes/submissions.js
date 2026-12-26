@@ -97,7 +97,8 @@ const readNewProposal = async ({ db, body, hasImage }) => {
  * @param {string} params.memberId - Id of the member.
  * @param {unknown} params.pluginId - Id of the plugin, as the form or the proposal gives it.
  * @param {Record<string, unknown>} params.body - Text fields of the form.
- * @param {boolean} params.hasImage - Whether the form holds a new picture.
+ * @param {boolean} params.hasImage - Whether the proposal holds a picture, sent now or before, which
+ *   is a change by itself.
  * @returns {Promise<{ proposal: Proposal } | { refusal: Refusal }>} The proposal, or why it is
  *   refused: an unknown plugin, or the plugin of someone else.
  * @throws {InvalidInputError} When a field is invalid, or nothing changes.
@@ -207,10 +208,11 @@ export const createSubmissionsRouter = ({ db, images }) => {
 			throwClosedSubmission(submissionId);
 		}
 		const image = await readProposedImage(req.files.image);
+		const hasImage = Boolean(image) || submission.hasImage;
 		const isUpdate = submission.kind === SUBMISSION_KINDS.update;
 		const { proposal, refusal } = isUpdate
-			? await readUpdateProposal({ db, memberId, pluginId: submission.pluginId, body: req.body, hasImage: Boolean(image) })
-			: { proposal: await readNewProposal({ db, body: req.body, hasImage: Boolean(image) || submission.hasImage }) };
+			? await readUpdateProposal({ db, memberId, pluginId: submission.pluginId, body: req.body, hasImage })
+			: { proposal: await readNewProposal({ db, body: req.body, hasImage }) };
 		if (refusal) {
 			res.status(refusal.status).json({ msg: refusal.msg });
 			return;

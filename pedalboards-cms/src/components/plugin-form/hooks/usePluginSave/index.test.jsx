@@ -209,6 +209,22 @@ describe('usePluginSave', () => {
     await flushPromises();
   });
 
+  it.each([
+    ['the taken id', { status: 409, failure: { conflictId: 'mda-overdrive', errorMessage: '' } }],
+    ['the message', { status: 500, failure: { conflictId: '', errorMessage: 'refused' } }]
+  ])('forgets %s of a failed save on demand', async (label, { status, failure }) => {
+    PedalboardService.createPlugin.mockRejectedValue(Object.assign(new Error('refused'), { status }));
+    const result = renderPluginSave({ isNew: true });
+    act(() => result.current.save(OVERDRIVE_VALUES));
+    await flushPromises();
+
+    expect(result.current).toMatchObject(failure);
+
+    act(() => result.current.clearFailure());
+
+    expect(result.current).toMatchObject({ isSaving: false, conflictId: '', errorMessage: '' });
+  });
+
   it('reads a 409 of an edit as an error, not as a taken id', async () => {
     PedalboardService.updatePlugin.mockRejectedValue(
       Object.assign(new Error('taken'), { status: 409 })

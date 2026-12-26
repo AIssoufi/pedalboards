@@ -36,7 +36,10 @@ serves the sign-in on D1 ([`src/auth.js`](../src/auth.js)), which
   proposal in review at a time. The fields are checked for their length and shape (a name of 60
   characters, a description of 2,000, 8 categories, 64 controls whose default lies between their
   min and max, an author picture on https), and the picture for its first bytes, which must match
-  its PNG, JPEG, GIF or WebP type.
+  its PNG, JPEG, GIF or WebP type. The limits live in [`src/proposal-limits.js`](../src/proposal-limits.js),
+  and the way a text is counted in [`src/utils/proposal-text.js`](../src/utils/proposal-text.js):
+  trimmed, a simple emoji and a line break as one character each. The form of the admin panel
+  imports both files, so that it names the field to fix before it sends anything.
 - **Facts of a proposal**: `officialUrl`, `systems`, `price`, `licence` and `package` are read as
   in the [plugin form](admin-routes.md#plugin-form) of the owner, with a limit of 300 characters
   for the official page, 80 for the licence and 60 for the package. All are optional: an empty one

@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { toImageFile } from '../../test/images.js';
-import {
-	MAX_PLUGIN_IMAGE_BYTES,
-	MAX_PROPOSED_CATEGORIES,
-	MAX_PROPOSED_CONTROLS,
-	MAX_PROPOSED_DESCRIPTION_LENGTH,
-	MAX_PROPOSED_TEXT_LENGTHS
-} from '../constants.js';
+import { MAX_PLUGIN_IMAGE_BYTES } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
+import { MAX_PROPOSED_CATEGORIES, MAX_PROPOSED_CONTROLS, MAX_PROPOSED_TEXT_LENGTHS } from '../proposal-limits.js';
 import {
 	hasImageSignature,
 	readProposedAuthor,
@@ -177,15 +172,30 @@ describe('readProposedFields', () => {
 	});
 
 	it('keeps the line breaks and the tabs of the description, and refuses other control characters', () => {
-		expect(readProposedFields({ description: 'One\r\nTwo\tthree' }).description).toBe('One\r\nTwo\tthree');
+		expect(readProposedFields({ description: 'One\r\nTwo\tthree' }).description).toBe('One\nTwo\tthree');
 		expect(() => readProposedFields({ description: `One${BELL}` })).toThrow(InvalidInputError);
 	});
 
 	it('takes a description of the longest length, and refuses one more', () => {
-		const description = 'a'.repeat(MAX_PROPOSED_DESCRIPTION_LENGTH);
+		const description = 'a'.repeat(MAX_PROPOSED_TEXT_LENGTHS.description);
 
 		expect(readProposedFields({ description }).description).toBe(description);
 		expect(() => readProposedFields({ description: `${description}a` })).toThrow(InvalidInputError);
+	});
+
+	it('counts each line break of a form as one character of the description', () => {
+		const lines = 'a\n'.repeat(MAX_PROPOSED_TEXT_LENGTHS.description / 2 - 1);
+		const longest = `${lines}🎸a`;
+		const toFormText = text => text.replaceAll('\n', '\r\n');
+
+		expect(readProposedFields({ description: toFormText(longest) }).description).toBe(longest);
+		expect(() => readProposedFields({ description: toFormText(`${longest}a`) })).toThrow(InvalidInputError);
+	});
+
+	it('does not count the spaces around a text', () => {
+		const name = 'a'.repeat(MAX_PROPOSED_TEXT_LENGTHS.name);
+
+		expect(readProposedFields({ name: `  ${name}  ` }).name).toBe(name);
 	});
 });
 
@@ -299,6 +309,15 @@ describe('toProposedChanges', () => {
 			description: 'A tape delay, explained.',
 			controlPorts: [{ name: 'Time', default: 400, min: 20, max: 2000 }]
 		});
+	});
+
+	it.each([
+		['a form', 'One\r\nTwo'],
+		['a file of data', 'One\nTwo']
+	])('sees no change between the same lines, saved from %s', (_, description) => {
+		const fields = readProposedFields({ description: 'One\r\nTwo' });
+
+		expect(toProposedChanges({ plugin: { ...PLUGIN, description }, fields })).toEqual({});
 	});
 
 	it('sees a new order of the categories as a change', () => {

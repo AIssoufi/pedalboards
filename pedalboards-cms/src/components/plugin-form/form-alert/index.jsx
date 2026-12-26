@@ -15,7 +15,8 @@ import './style.scss';
  */
 
 /**
- * Red banner above the form that tells why it cannot be saved, read at once by screen readers.
+ * Red banner that tells why the form cannot be saved, read at once by screen readers: above the
+ * form for the count of the fields to fix, in the bar at the bottom for what names no field.
  *
  * @param {FormAlertProps} props
  * @returns {import('react').ReactElement} The banner.

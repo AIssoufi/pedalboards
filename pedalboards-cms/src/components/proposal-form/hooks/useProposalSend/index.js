@@ -8,7 +8,9 @@ import { SubmissionService } from '../../../../services';
 import { RequestHelper } from '../../../../helpers';
 
 // Constants
-import { NO_PROPOSAL_MESSAGE, PLUGIN_ID_FIELD } from '../../constants';
+import {
+  NO_PROPOSAL_MESSAGE, PLUGIN_ID_FIELD, REFUSED_FIELD_MESSAGE, REFUSED_FIELD_STATUS
+} from '../../constants';
 
 // Utils
 import { buildPluginFormData } from '../../../plugin-form/utils';
@@ -27,6 +29,19 @@ const readSentProposal = (response) => {
 };
 
 /**
+ * Gives the sentence that tells why a send failed. The API answers a refused field with a message for
+ * developers, so the member reads a sentence of the form instead.
+ *
+ * @param {unknown} error - Failure of the request.
+ * @returns {string} The sentence.
+ */
+const toSendErrorMessage = error => (
+  error?.status === REFUSED_FIELD_STATUS
+    ? REFUSED_FIELD_MESSAGE
+    : RequestHelper.readErrorMessage(error)
+);
+
+/**
  * Sends the form of a proposal to the API: a new proposal, the changes to a live plugin, or a
  * proposal sent again. A second send waits for the answer of the first.
  *
@@ -35,8 +50,13 @@ const readSentProposal = (response) => {
  * @param {string} [params.fixedPluginId=''] - Id of the live plugin that a new proposal changes.
  * @param {Object} [params.author] - Author of the plugin, whose other keys the form keeps.
  * @param {(proposal: Object) => void} [params.onSent] - Called with the proposal once sent.
- * @returns {{ isSending: boolean, errorMessage: string, send: (values: Object) => void }} Whether
- *   a send runs, why the last one failed, and the function that sends the values of the form.
+ * @returns {{
+ *   isSending: boolean,
+ *   errorMessage: string,
+ *   send: (values: Object) => void,
+ *   clearFailure: () => void
+ * }} Whether a send runs, why the last one failed, the function that sends the values of the form
+ *   and the one that forgets that failure.
  */
 const useProposalSend = ({
   submission = null, fixedPluginId = '', author, onSent
@@ -44,9 +64,11 @@ const useProposalSend = ({
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const clearFailure = () => setErrorMessage('');
+
   const fail = (error) => {
     setIsSending(false);
-    setErrorMessage(RequestHelper.readErrorMessage(error));
+    setErrorMessage(toSendErrorMessage(error));
   };
 
   const send = (values) => {
@@ -60,7 +82,7 @@ const useProposalSend = ({
       : SubmissionService.propose(formData);
 
     setIsSending(true);
-    setErrorMessage('');
+    clearFailure();
     request.then((response) => {
       const proposal = readSentProposal(response);
       if (!proposal) {
@@ -73,7 +95,9 @@ const useProposalSend = ({
     }, fail);
   };
 
-  return { isSending, errorMessage, send };
+  return {
+    isSending, errorMessage, send, clearFailure
+  };
 };
 
 export default useProposalSend;

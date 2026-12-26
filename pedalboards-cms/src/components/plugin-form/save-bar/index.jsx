@@ -33,23 +33,31 @@ const toSubmitText = ({ isNew, submitText }) => {
  *   without leaving the focus.
  * @property {string} [cancelTo] - Address that Cancel leads to: the list of the plugins by default.
  * @property {string} [submitText] - Text of the button in place of "Create plugin" or "Save changes".
+ * @property {import('react').ReactNode} [alert] - Answer to the last press of the button that names
+ *   no field to fix, such as the failure of the save: a `FormAlert`, on a line above the rest.
  * @property {import('react').ReactNode} [children] - What stands above the bar and follows its
  *   height, such as the toast of the form.
  */
 
 /**
  * Bar at the bottom of the plugin form, which stays in view: the state of the form, the link back
- * to the list and the button that submits the form.
+ * to the list and the button that submits the form, under what the last press of it met.
  *
  * @param {SaveBarProps} props
  * @returns {import('react').ReactElement} The bar.
  */
 const SaveBar = ({
-  status = '', isNew = false, isSaving = false, cancelTo = PLUGINS_PATH, submitText = '',
+  status = '',
+  isNew = false,
+  isSaving = false,
+  cancelTo = PLUGINS_PATH,
+  submitText = '',
+  alert = null,
   children = null
 }) => (
   <div className="save-bar">
     <div className="save-bar-content">
+      {alert && <div className="save-bar-alert">{alert}</div>}
       <p className="save-bar-status" role="status">{status}</p>
       <div className="save-bar-actions">
         <Link to={cancelTo} className="btn save-bar-cancel">{CANCEL_TEXT}</Link>

@@ -58,6 +58,8 @@ const typeInto = ({ name, value }) => fireEvent.change(readField(name), { target
 const submit = () => act(async () => {
   fireEvent.click(screen.getByRole('button', { name: /Save changes|Create plugin/ }));
 });
+const readBarAlert = () => document.querySelector('.save-bar [role="alert"]');
+const readTopAlert = () => document.querySelector('.plugin-form-head [role="alert"]');
 const choosePicture = () => fireEvent.change(
   document.querySelector('.picture-field input[type="file"]'),
   { target: { files: [PEDAL_PICTURE] } }
@@ -270,7 +272,7 @@ describe('PluginForm', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it('tells the id that another plugin uses, with a link to edit it', async () => {
+  it('tells in the bar the id that another plugin uses, until the name changes', async () => {
     PedalboardService.createPlugin.mockRejectedValue(Object.assign(
       new Error('a plugin with this name already exists'),
       { status: 409 }
@@ -285,15 +287,24 @@ describe('PluginForm', () => {
 
     const alert = screen.getByRole('alert');
 
+    expect(alert).toBe(readBarAlert());
     expect(alert.textContent).toBe(
       'This plugin already existsThe name gives the id autofilter, which another plugin uses. '
       + 'Change the name, or edit that plugin.'
     );
     expect(within(alert).getByRole('link', { name: 'edit that plugin' }).getAttribute('href'))
       .toBe('/plugins/autofilter/edit');
+
+    typeInto({ name: 'Brand', value: 'C*' });
+
+    expect(readBarAlert()).toBe(alert);
+
+    typeInto({ name: 'Name', value: 'AutoFilter 2' });
+
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows the message of a save that failed', async () => {
+  it('shows in the bar the message of a save that failed, until the next press', async () => {
     PedalboardService.updatePlugin.mockRejectedValue(Object.assign(new Error('plugin not found'), {
       status: 404
     }));
@@ -303,8 +314,56 @@ describe('PluginForm', () => {
     await submit();
     await flushPromises();
 
-    expect(screen.getByRole('alert').textContent).toBe('plugin not found');
+    const alert = screen.getByRole('alert');
+
+    expect(alert).toBe(readBarAlert());
+    expect(alert.textContent).toBe('plugin not found');
     expect(screen.getByText('Unsaved changes')).toBeTruthy();
+
+    typeInto({ name: 'Name', value: 'AutoFilter 2' });
+
+    expect(readBarAlert()).toBe(alert);
+
+    await submit();
+    await flushPromises();
+
+    // A new element, which a screen reader reads again
+    expect(readBarAlert().textContent).toBe('plugin not found');
+    expect(readBarAlert()).not.toBe(alert);
+  });
+
+  it('drops the message of a failed save once a press finds a field to fix', async () => {
+    PedalboardService.updatePlugin.mockRejectedValue(new Error('plugin not found'));
+    renderForm();
+    typeInto({ name: 'Brand', value: 'C*' });
+    await submit();
+    await flushPromises();
+
+    expect(readBarAlert()).not.toBeNull();
+
+    typeInto({ name: 'Brand', value: '' });
+    await submit();
+
+    expect(readBarAlert()).toBeNull();
+    expect(readTopAlert().textContent).toBe('1 field needs a fix before saving.');
+    expect(document.activeElement).toBe(readField('Brand'));
+  });
+
+  it('closes the toast of the last save on a press, and shows the next one', async () => {
+    renderForm({ props: { savedMessage: 'MDA Overdrive created' } });
+    PedalboardService.updatePlugin.mockRejectedValueOnce(new Error('plugin not found'));
+
+    await submit();
+    await flushPromises();
+
+    expect(screen.queryByText('MDA Overdrive created')).toBeNull();
+    expect(readBarAlert().textContent).toBe('plugin not found');
+
+    await submit();
+    await flushPromises();
+
+    expect(readBarAlert()).toBeNull();
+    expect(screen.getByText('Changes to AutoFilter saved')).toBeTruthy();
   });
 
   it('ignores a second submit while a save is under way', async () => {

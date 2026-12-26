@@ -56,6 +56,21 @@ describe('IdentityCard', () => {
     expect(readField('Name').getAttribute('aria-invalid')).toBe('false');
   });
 
+  it.each([
+    ['Label', 'label'],
+    ['Version', 'version'],
+    ['LV2 identifier (URI)', 'uri'],
+    ['Categories', 'categories']
+  ])('shows the problem of the field %s, which describes it', (label, field) => {
+    render(<IdentityCard values={VALUES} errors={{ [field]: 'Too long.' }} />);
+
+    const noteId = readField(label).getAttribute('aria-describedby');
+
+    expect(readField(label).getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(noteId).textContent).toBe('Too long.');
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+  });
+
   it('gives each changed field and each category to its callback', () => {
     const onFieldChange = vi.fn();
     const onAddCategories = vi.fn();

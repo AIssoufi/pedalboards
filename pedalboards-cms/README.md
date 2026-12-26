@@ -87,7 +87,8 @@ The form groups the identity, the description and the author, and the controls o
 beside a preview of the pedal as the site shows it and the field of its picture, which takes a
 click or a dropped file. The name gives the id of a new plugin, shown as it is typed. A save
 shows the problems under their fields, sums them up above the form and focuses the first one; a
-name that gives the id of another plugin says so, with a link to its form. While a field holds
+name that gives the id of another plugin says so in the bar at the bottom, beside the button, with
+a link to its form, and so does a save that fails for another reason. While a field holds
 an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
@@ -120,7 +121,8 @@ The form of a proposal is the form of the plugin, without the delete: the publis
 too. It sends a new plugin, whose id follows its name until the owner approves it, or the changes to
 a live plugin, whose id stays; the API keeps only the fields that changed, so the form opens each
 other field, a fact too, with the value of the site. A proposal that the owner sent back shows their note
-above the form. Once sent, the form leads back to `/my-plugins` with a toast. The address of the
+above the form. A send that fails without a field to fix, or with nothing to send, says so in the
+bar at the bottom. Once sent, the form leads back to `/my-plugins` with a toast. The address of the
 changes to a plugin whose update is already open leads to that proposal, since a plugin has one
 open proposal at most. The picture of a proposal comes from the API, to the member alone.
 

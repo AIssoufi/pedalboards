@@ -42,6 +42,7 @@ const FactsCard = ({
   const fieldProps = field => ({
     id: FIELD_IDS[field],
     value: values[field],
+    error: errors[field],
     onChange: value => changeField({ field, value }),
     ...FACT_FIELDS[field]
   });
@@ -52,7 +53,6 @@ const FactsCard = ({
         {...fieldProps('officialUrl')}
         type="url"
         isMono
-        error={errors.officialUrl}
         isErrorAnnounced
       />
       <SystemsField

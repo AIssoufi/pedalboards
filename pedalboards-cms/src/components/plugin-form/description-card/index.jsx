@@ -15,6 +15,7 @@ import './style.scss';
 /**
  * @typedef {object} DescriptionCardProps
  * @property {Partial<import('../utils').PluginFormValues>} [values={}] - Values of the form.
+ * @property {Partial<import('../utils').PluginFormErrors>} [errors={}] - Problems to show.
  * @property {(params: { field: string, value: string }) => void} [onFieldChange] - Called with a
  *   changed field.
  */
@@ -25,11 +26,12 @@ import './style.scss';
  * @param {DescriptionCardProps} props
  * @returns {import('react').ReactElement} The card.
  */
-const DescriptionCard = ({ values = {}, onFieldChange }) => {
+const DescriptionCard = ({ values = {}, errors = {}, onFieldChange }) => {
   // Gives the props of the text field of a value of the form
   const fieldProps = field => ({
     id: FIELD_IDS[field],
     value: values[field],
+    error: errors[field],
     onChange: value => {
       if (typeof onFieldChange === 'function') onFieldChange({ field, value });
     },

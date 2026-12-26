@@ -22,6 +22,9 @@ import {
   validatePluginForm
 } from './utils';
 
+// Constants
+import { CHECKED_FIELDS, FIELD_IDS } from './constants';
+
 const AUTOFILTER = {
   _id: 'c-autofilter',
   name: 'AutoFilter',
@@ -320,6 +323,12 @@ describe('countProblems', () => {
     })).toBe(4);
   });
 
+  it('counts each field that only a proposal checks', () => {
+    expect(countProblems({
+      label: 'x', version: 'x', uri: 'x', categories: 'x', description: 'x', authorName: 'x', authorAvatarUrl: 'x', licence: 'x', package: 'x'
+    })).toBe(9);
+  });
+
   it.each([undefined, null, {}, { controlPorts: 'none' }])('counts no problem for %p', errors => {
     expect(countProblems(errors)).toBe(0);
   });
@@ -593,7 +602,24 @@ describe('toPortProblemField', () => {
     ['a min above the max', { ...VALID_PORT, min: '2' }, 'min'],
     ['a default out of range', { ...VALID_PORT, default: '3' }, 'default']
   ])('picks the field of %s', (label, port, field) => {
-    expect(toPortProblemField(port)).toBe(field);
+    expect(toPortProblemField({ port })).toBe(field);
+  });
+
+  it.each([
+    ['the name of a valid control', VALID_PORT],
+    ['the name before a value', { ...VALID_PORT, default: '3' }]
+  ])('picks %s for a problem of another form', (label, port) => {
+    expect(toPortProblemField({ port, error: 'Use 40 characters at most.' })).toBe('name');
+  });
+
+  it('picks the value that a given problem is about', () => {
+    const port = { ...VALID_PORT, default: '3' };
+
+    expect(toPortProblemField({ port, error: toPortError(port) })).toBe('default');
+  });
+
+  it('picks nothing when the given problem is empty', () => {
+    expect(toPortProblemField({ port: { ...VALID_PORT, name: '' }, error: '' })).toBe('');
   });
 
   it('picks the name without a control', () => {
@@ -611,6 +637,7 @@ describe('toFirstProblemId', () => {
   const noProblem = {
     name: '', brand: '', officialUrl: '', picture: '', controlPorts: ['', '']
   };
+  const wrongDefault = toPortError(ports[1]);
 
   it.each([
     ['the name first', { ...noProblem, name: 'x', brand: 'x' }, 'plugin-name'],
@@ -619,7 +646,16 @@ describe('toFirstProblemId', () => {
     ['the official page before the controls',
       { ...noProblem, officialUrl: 'x', controlPorts: ['', 'x'] }, 'plugin-official-page'],
     ['the field of the first control with a problem',
-      { ...noProblem, controlPorts: ['', 'x'], picture: 'x' }, 'port-7-default'],
+      { ...noProblem, controlPorts: ['', wrongDefault], picture: 'x' }, 'port-7-default'],
+    ['the name of a control for another problem',
+      { ...noProblem, controlPorts: ['Use 40 characters at most.', wrongDefault] }, 'port-4-name'],
+    ['the label before the brand', { ...noProblem, label: 'x', brand: 'x' }, 'plugin-label'],
+    ['the categories before the description', { ...noProblem, categories: 'x', description: 'x' },
+      FIELD_IDS.categories],
+    ['the author before the official page', { ...noProblem, authorName: 'x', officialUrl: 'x' },
+      FIELD_IDS.authorName],
+    ['the name of the download before the controls',
+      { ...noProblem, package: 'x', controlPorts: ['x', ''] }, FIELD_IDS.package],
     ['the picture last', { ...noProblem, picture: 'x' }, 'plugin-picture'],
     ['nothing without a problem', noProblem, '']
   ])('focuses %s', (label, errors, id) => {
@@ -649,15 +685,23 @@ describe('toShownErrors', () => {
   const errors = {
     name: 'x', brand: 'y', officialUrl: 'v', picture: 'z', controlPorts: ['', 'w']
   };
+  const NO_ERRORS = {
+    ...Object.fromEntries(CHECKED_FIELDS.map(field => [field, ''])), picture: '', controlPorts: []
+  };
 
   it('shows every problem once a save was tried', () => {
-    expect(toShownErrors({ errors, hasTried: true })).toEqual(errors);
+    expect(toShownErrors({ errors, hasTried: true })).toEqual({ ...NO_ERRORS, ...errors });
+  });
+
+  it('shows the problems that only a proposal has', () => {
+    const proposalErrors = { ...NO_ERRORS, categories: 'x', description: 'y', licence: 'z' };
+
+    expect(toShownErrors({ errors: proposalErrors, hasTried: true })).toEqual(proposalErrors);
+    expect(toShownErrors({ errors: proposalErrors })).toEqual(NO_ERRORS);
   });
 
   it('shows only the problem of a chosen picture before', () => {
-    expect(toShownErrors({ errors, picture: PICTURE })).toEqual({
-      name: '', brand: '', officialUrl: '', picture: 'z', controlPorts: []
-    });
+    expect(toShownErrors({ errors, picture: PICTURE })).toEqual({ ...NO_ERRORS, picture: 'z' });
   });
 
   it('hides the missing picture before a save is tried', () => {
@@ -665,15 +709,12 @@ describe('toShownErrors', () => {
   });
 
   it('reads missing problems as none', () => {
-    expect(toShownErrors({ errors: { name: 42, controlPorts: 'x' }, hasTried: true })).toEqual({
-      name: '', brand: '', officialUrl: '', picture: '', controlPorts: []
-    });
+    expect(toShownErrors({ errors: { name: 42, controlPorts: 'x' }, hasTried: true }))
+      .toEqual(NO_ERRORS);
   });
 
   it('shows nothing without parameters', () => {
-    expect(toShownErrors()).toEqual({
-      name: '', brand: '', officialUrl: '', picture: '', controlPorts: []
-    });
+    expect(toShownErrors()).toEqual(NO_ERRORS);
   });
 });
 

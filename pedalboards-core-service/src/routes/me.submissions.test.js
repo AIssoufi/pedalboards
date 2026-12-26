@@ -13,6 +13,7 @@ import { createApp } from '../app.js';
 import { createAuth } from '../auth.js';
 import { MAX_KEPT_SUBMISSIONS, MESSAGES, SUBMISSION_STATUSES } from '../constants.js';
 import { insertPlugin } from '../db/plugin-writes.js';
+import { MAX_PROPOSED_TEXT_LENGTHS } from '../proposal-limits.js';
 import { toSubmissionImageKey } from '../storage/images.js';
 import { createAuthRouter } from './auth.js';
 import { createImageRouter } from './images.js';
@@ -371,6 +372,23 @@ describe('POST /me/submissions, changes to a plugin', () => {
 		expect(body.data).toMatchObject({ kind: 'update', fields: {}, hasImage: true });
 	});
 
+	it('takes a description of the longest length with line breaks and an emoji, counted as in the form', async () => {
+		const lines = 'a\n'.repeat(MAX_PROPOSED_TEXT_LENGTHS.description / 2 - 1);
+		const longest = `${lines}🎸a`;
+		// A browser sends each line break as CRLF
+		const propose = text => call({
+			member: 'lea',
+			method: 'POST',
+			form: toForm({ fields: { pluginId: LEA_PLUGIN.id, description: text.replaceAll('\n', '\r\n') } })
+		});
+
+		expect(await propose(`${longest}a`)).toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
+		const { status, body } = await propose(longest);
+
+		expect(status).toBe(201);
+		expect(body.data.fields.description).toBe(longest);
+	});
+
 	it('refuses changes that change nothing', async () => {
 		const form = toForm({ fields: { pluginId: LEA_PLUGIN.id, description: 'Crushes the bits.' } });
 
@@ -429,6 +447,26 @@ describe('PUT /me/submissions/:submissionId', () => {
 		expect(refused).toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
 		expect(accepted.status).toBe(200);
 		expect(accepted.body.data.fields).toMatchObject({ ...FACTS, officialUrl: null, licence: 'MIT' });
+	});
+
+	it('keeps the picture as the only change once the other fields are back to those of the site', async () => {
+		const siteFields = { pluginId: LEA_PLUGIN.id, description: 'Crushes the bits.' };
+		const proposed = toForm({ fields: { ...siteFields, description: 'Crushes more.' }, image: toImageFile({ type: 'image/webp' }) });
+		const { body: { data: { id } } } = await call({ member: 'lea', method: 'POST', form: proposed });
+
+		const { status, body } = await call({ member: 'lea', method: 'PUT', path: `${SUBMISSIONS_PATH}/${id}`, form: toForm({ fields: siteFields }) });
+
+		expect(status).toBe(200);
+		expect(body.data).toMatchObject({ id, kind: 'update', fields: {}, hasImage: true });
+	});
+
+	it('refuses to send changes again, without a picture, that change nothing any more', async () => {
+		const siteFields = { pluginId: LEA_PLUGIN.id, description: 'Crushes the bits.' };
+		const proposed = toForm({ fields: { ...siteFields, description: 'Crushes more.' } });
+		const { body: { data: { id } } } = await call({ member: 'lea', method: 'POST', form: proposed });
+
+		expect(await call({ member: 'lea', method: 'PUT', path: `${SUBMISSIONS_PATH}/${id}`, form: toForm({ fields: siteFields }) }))
+			.toEqual({ status: 400, body: { msg: MESSAGES.invalidInput } });
 	});
 
 	it('follows a new name of a new plugin, unless the site holds it', async () => {

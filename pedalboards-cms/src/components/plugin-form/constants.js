@@ -65,6 +65,15 @@ export const FIELD_IDS = Object.freeze({
   picture: 'plugin-picture'
 });
 
+/**
+ * Fields of the form that may show a message under them, in the order of the page. The controls come
+ * after them, then the picture.
+ */
+export const CHECKED_FIELDS = Object.freeze([
+  'name', 'label', 'brand', 'version', 'uri', 'categories', 'description', 'authorName',
+  'authorAvatarUrl', 'officialUrl', 'licence', 'package'
+]);
+
 /** Banner of a new plugin whose name gives the id of another, around the id and the link */
 export const CONFLICT_TEXTS = Object.freeze({
   title: 'This plugin already exists',
