@@ -29,6 +29,10 @@
     box-shadow: var(--pb-field-focus);
   }
 
+  &[data-error='true'] {
+    border-color: var(--pb-danger);
+  }
+
   // The input takes the rest of the line, without a frame of its own
   input {
     flex: 1 1 160px;
@@ -59,14 +63,22 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   padding: 4px 4px 4px 10px;
   color: var(--pb-text);
   background-color: var(--pb-control);
   border-radius: var(--pb-radius-tag);
   font-size: 13px;
 
+  // A long category wraps in its chip, which would widen the page on a narrow screen
+  .category-field-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   button {
     display: grid;
+    flex: none;
     place-items: center;
     width: 22px;
     height: 22px;

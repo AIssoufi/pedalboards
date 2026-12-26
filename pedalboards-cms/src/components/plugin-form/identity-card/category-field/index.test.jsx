@@ -47,6 +47,24 @@ describe('CategoryField', () => {
     expect(onAdd).toHaveBeenCalledExactlyOnceWith('Delay, Echo');
   });
 
+  it('shows its problem in place of its hint, and marks the input invalid', () => {
+    const { rerender } = renderField({ hint: 'Press Enter.', error: 'Use 8 categories at most.' });
+
+    const note = document.getElementById(readInput().getAttribute('aria-describedby'));
+
+    expect(note.textContent).toBe('Use 8 categories at most.');
+    expect(note.getAttribute('data-error')).toBe('true');
+    expect(note.getAttribute('role')).toBeNull();
+    expect(readInput().getAttribute('aria-invalid')).toBe('true');
+    expect(document.querySelector('.category-field-box').getAttribute('data-error')).toBe('true');
+    expect(screen.queryByText('Press Enter.')).toBeNull();
+
+    rerender(<CategoryField id="plugin-categories" label="Categories" hint="Press Enter." />);
+
+    expect(screen.getByText('Press Enter.').getAttribute('data-error')).toBe('false');
+    expect(readInput().getAttribute('aria-invalid')).toBe('false');
+  });
+
   it('adds nothing for a text of spaces', () => {
     const onAdd = vi.fn();
     renderField({ onAdd });

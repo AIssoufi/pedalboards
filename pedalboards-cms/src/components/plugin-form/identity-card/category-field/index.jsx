@@ -16,6 +16,7 @@ import './style.scss';
  * @property {string} [id] - Id of the input.
  * @property {string} [label=''] - Visible name of the field.
  * @property {string} [hint=''] - Help under the field.
+ * @property {string} [error=''] - Problem of the categories, shown in place of the hint.
  * @property {string[]} [categories=[]] - Categories of the plugin, shown as chips.
  * @property {(text: string) => void} [onAdd] - Called with a typed text, which may hold several
  *   categories separated by commas.
@@ -31,11 +32,13 @@ import './style.scss';
  * @returns {import('react').ReactElement} The field.
  */
 const CategoryField = ({
-  id, label = '', hint = '', categories = [], onAdd, onRemove
+  id, label = '', hint = '', error = '', categories = [], onAdd, onRemove
 }) => {
   const [draft, setDraft] = useState('');
   const chips = Array.isArray(categories) ? categories : [];
-  const hintId = hint && id ? `${id}-note` : undefined;
+  const hasError = error !== '';
+  const note = hasError ? error : hint;
+  const noteId = note && id ? `${id}-note` : undefined;
 
   const add = () => {
     if (draft.trim() !== '' && typeof onAdd === 'function') onAdd(draft);
@@ -61,12 +64,12 @@ const CategoryField = ({
   return (
     <div className="category-field">
       <label htmlFor={id} className="text-field-label">{label}</label>
-      <div className="category-field-box">
+      <div className="category-field-box" data-error={hasError}>
         {chips.length > 0 && (
           <ul className="category-field-chips">
             {chips.map(category => (
               <li key={category} className="category-field-chip">
-                {category}
+                <span className="category-field-name">{category}</span>
                 <button
                   type="button"
                   aria-label={`Remove ${category}`}
@@ -83,13 +86,14 @@ const CategoryField = ({
           type="text"
           value={draft}
           placeholder={CATEGORY_PLACEHOLDER}
-          aria-describedby={hintId}
+          aria-invalid={hasError}
+          aria-describedby={noteId}
           onChange={event => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={add}
         />
       </div>
-      {hint && <p id={hintId} className="text-field-note">{hint}</p>}
+      {note && <p id={noteId} className="text-field-note" data-error={hasError}>{note}</p>}
     </div>
   );
 };

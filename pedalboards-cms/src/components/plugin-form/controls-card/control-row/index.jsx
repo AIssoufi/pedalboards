@@ -31,7 +31,7 @@ const ControlRow = ({
 }) => {
   const { key } = port;
   const hasError = typeof error === 'string' && error !== '';
-  const problemField = hasError ? toPortProblemField(port) : '';
+  const problemField = hasError ? toPortProblemField({ port, error }) : '';
   const errorId = `port-${key}-error`;
   const portName = typeof port.name === 'string' && port.name.trim() !== ''
     ? port.name.trim()

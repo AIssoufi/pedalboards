@@ -72,6 +72,16 @@ describe('FactsCard', () => {
     expect(screen.queryByText(/Left empty, the site says/)).toBeNull();
   });
 
+  it.each([['Licence', 'licence'], ['Download name', 'package']])('shows the problem of the field %s, which describes it', (label, field) => {
+    render(<FactsCard values={VALUES} errors={{ [field]: 'Too long.' }} />);
+
+    const input = screen.getByRole('textbox', { name: label });
+    const noteId = input.getAttribute('aria-describedby');
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(noteId).textContent).toBe('Too long.');
+  });
+
   it('renders empty facts without props, and ignores a change', () => {
     render(<FactsCard />);
 

@@ -42,6 +42,7 @@ const IdentityCard = ({
   const fieldProps = field => ({
     id: FIELD_IDS[field],
     value: values[field],
+    error: errors[field],
     onChange: value => {
       if (typeof onFieldChange === 'function') onFieldChange({ field, value });
     },
@@ -51,9 +52,9 @@ const IdentityCard = ({
   return (
     <FormCard title={IDENTITY_CARD.title} description={IDENTITY_CARD.description}>
       <div className="identity-card-pairs">
-        <TextField {...fieldProps('name')} isRequired error={errors.name} />
+        <TextField {...fieldProps('name')} isRequired />
         <TextField {...fieldProps('label')} />
-        <TextField {...fieldProps('brand')} isRequired error={errors.brand} />
+        <TextField {...fieldProps('brand')} isRequired />
         <TextField {...fieldProps('version')} isMono />
       </div>
       <p className="identity-card-id">
@@ -66,6 +67,7 @@ const IdentityCard = ({
         id={FIELD_IDS.categories}
         label={IDENTITY_FIELDS.categories.label}
         hint={IDENTITY_FIELDS.categories.hint}
+        error={errors.categories}
         categories={values.categories}
         onAdd={onAddCategories}
         onRemove={onRemoveCategory}

@@ -67,6 +67,15 @@ describe('ControlRow', () => {
     expect(readInput('Name of control 1').getAttribute('aria-invalid')).toBe('false');
   });
 
+  it('marks the name for a problem of its length', () => {
+    renderRow({ port: DRIVE, error: 'Use 40 characters at most.' });
+
+    const invalidFields = document.querySelectorAll('[aria-invalid="true"]');
+
+    expect(screen.getByText('Use 40 characters at most.')).toBeTruthy();
+    expect(Array.from(invalidFields, field => field.value)).toEqual([DRIVE.name]);
+  });
+
   it('shows no problem row without a problem', () => {
     renderRow({ port: DRIVE });
 

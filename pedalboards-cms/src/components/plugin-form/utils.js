@@ -5,6 +5,7 @@ import { toFactFields, toFactValues, toOfficialUrlError } from '../../utils/plug
 
 // Constants
 import {
+  CHECKED_FIELDS,
   FIELD_IDS,
   FORM_ERRORS,
   MAX_PICTURE_BYTES,
@@ -47,10 +48,22 @@ import {
  */
 
 /**
+ * Messages of the form, empty for a valid field. The form of the owner checks the name, the brand
+ * and the official page only; the form of a proposal checks each field that the API limits.
+ *
  * @typedef {object} PluginFormErrors
- * @property {string} name - Message of the name, empty when it is valid.
+ * @property {string} name - Message of the name.
+ * @property {string} [label] - Message of the label.
  * @property {string} brand - Message of the brand.
+ * @property {string} [version] - Message of the version.
+ * @property {string} [uri] - Message of the LV2 identifier.
+ * @property {string} [categories] - Message of the categories.
+ * @property {string} [description] - Message of the description.
+ * @property {string} [authorName] - Message of the author.
+ * @property {string} [authorAvatarUrl] - Message of the address of the picture of the author.
  * @property {string} officialUrl - Message of the official page.
+ * @property {string} [licence] - Message of the licence.
+ * @property {string} [package] - Message of the name of the download.
  * @property {string} picture - Message of the picture.
  * @property {string[]} controlPorts - Message of each control, in their order.
  */
@@ -276,12 +289,10 @@ export const validatePluginForm = ({ values, isNew = false } = {}) => {
  * @returns {number} The number of fields and controls with a message.
  */
 export const countProblems = errors => {
-  const {
-    name, brand, officialUrl, picture, controlPorts
-  } = errors || {};
-  const portMessages = Array.isArray(controlPorts) ? controlPorts : [];
+  const portMessages = Array.isArray(errors?.controlPorts) ? errors.controlPorts : [];
+  const fieldMessages = CHECKED_FIELDS.map(field => errors?.[field]);
 
-  return [name, brand, officialUrl, picture, ...portMessages].filter(Boolean).length;
+  return [...fieldMessages, ...portMessages, errors?.picture].filter(Boolean).length;
 };
 
 /**
@@ -439,15 +450,21 @@ export const toSavedMessage = ({ name, isNew = false } = {}) => {
 export const toPortFieldId = ({ key, field = 'name' } = {}) => `port-${key}-${field}`;
 
 /**
- * Picks the field of a control that its problem is about: the name when it has none, else the
- * first value that is not a number, else the min above the max, else the default.
+ * Picks the field of a control that its problem is about: the name when it has none or when the
+ * problem is one that toPortError does not look for, such as a name that is too long, else the first
+ * value that is not a number, else the min above the max, else the default.
  *
- * @param {Partial<PortValues>} [port]
+ * @param {Object} [params]
+ * @param {Partial<PortValues>} [params.port] - Values of the control.
+ * @param {string} [params.error] - Its problem; the one that toPortError finds without it.
  * @returns {string} The field: name, default, min or max; an empty text for a valid control.
  */
-export const toPortProblemField = (port = {}) => {
-  if (toPortError(port) === '') return '';
-  if (toText(port.name).trim() === '') return 'name';
+export const toPortProblemField = ({ port = {}, error = toPortError(port) } = {}) => {
+  if (error === '') return '';
+
+  const isNameMissing = toText(port.name).trim() === '';
+  const isOtherProblem = error !== toPortError(port);
+  if (isNameMissing || isOtherProblem) return 'name';
 
   const notNumberField = ['default', 'min', 'max'].find(field => !isNumberText(port[field]));
   if (notNumberField) return notNumberField;
@@ -456,8 +473,8 @@ export const toPortProblemField = (port = {}) => {
 };
 
 /**
- * Gives the id of the first field with a problem, in the order of the page: the name, the brand,
- * the official page, the controls, then the picture.
+ * Gives the id of the first field with a problem, in the order of the page: the fields of the cards,
+ * the controls, then the picture.
  *
  * @param {Object} [params]
  * @param {Partial<PluginFormErrors>} [params.errors] - Problems of the form.
@@ -465,19 +482,20 @@ export const toPortProblemField = (port = {}) => {
  * @returns {string} The id, or an empty text when no field has a problem.
  */
 export const toFirstProblemId = ({ errors, values } = {}) => {
-  const {
-    name, brand, officialUrl, picture, controlPorts: portErrors
-  } = errors || {};
+  const firstField = CHECKED_FIELDS.find(field => errors?.[field]);
+  if (firstField) return FIELD_IDS[firstField];
+
+  const portErrors = Array.isArray(errors?.controlPorts) ? errors.controlPorts : [];
   const ports = Array.isArray(values?.controlPorts) ? values.controlPorts : [];
-  const portIndex = Array.isArray(portErrors) ? portErrors.findIndex(Boolean) : -1;
+  const portIndex = portErrors.findIndex(Boolean);
   const port = ports[portIndex];
+  if (port) {
+    const field = toPortProblemField({ port, error: portErrors[portIndex] });
 
-  if (name) return FIELD_IDS.name;
-  if (brand) return FIELD_IDS.brand;
-  if (officialUrl) return FIELD_IDS.officialUrl;
-  if (port) return toPortFieldId({ key: port.key, field: toPortProblemField(port) });
+    return toPortFieldId({ key: port.key, field });
+  }
 
-  return picture ? FIELD_IDS.picture : '';
+  return errors?.picture ? FIELD_IDS.picture : '';
 };
 
 /**
@@ -507,21 +525,15 @@ export const toProblemSummary = problemCount => {
  * @returns {PluginFormErrors} The problems to show, empty for the others.
  */
 export const toShownErrors = ({ errors, hasTried = false, picture } = {}) => {
-  const allErrors = {
-    name: toText(errors?.name),
-    brand: toText(errors?.brand),
-    officialUrl: toText(errors?.officialUrl),
-    picture: toText(errors?.picture),
-    controlPorts: Array.isArray(errors?.controlPorts) ? errors.controlPorts : []
-  };
-  if (hasTried === true) return allErrors;
+  const showsAll = hasTried === true;
+  const showsPicture = showsAll || picture instanceof Blob;
+  const portErrors = Array.isArray(errors?.controlPorts) ? errors.controlPorts : [];
+  const fieldErrors = CHECKED_FIELDS.map(field => [field, showsAll ? toText(errors?.[field]) : '']);
 
   return {
-    name: '',
-    brand: '',
-    officialUrl: '',
-    picture: picture instanceof Blob ? allErrors.picture : '',
-    controlPorts: []
+    ...Object.fromEntries(fieldErrors),
+    picture: showsPicture ? toText(errors?.picture) : '',
+    controlPorts: showsAll ? portErrors : []
   };
 };
 
