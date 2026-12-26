@@ -76,6 +76,6 @@
 - A test of the Vite configurations and one of the Playwright configuration pin these settings,
   so that a change of them shows in a pull request.
 - The first run of the Smoke test job after a new Playwright version fills the cache; the next
-  ones restore it (measured in [`docs/evolution.md`](../evolution.md)).
+  ones restore it (measured in [`docs/evolution/targeted-checks.md`](../evolution/targeted-checks.md)).
 - `CLAUDE.md`, the README, the development guide and [`docs/ai-workflow/`](../ai-workflow/checks.md)
   describe the checks on the server and in the CI.

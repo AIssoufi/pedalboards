@@ -154,7 +154,8 @@
   - a Turnstile widget;
   - the Worker secrets: the auth secret, the two OAuth clients, the email key and the Turnstile
     key.
-- The Worker bundle grows by Better Auth: the measured step goes to `docs/evolution.md` with
+- The Worker bundle grows by Better Auth: the measured step goes to
+  [`docs/evolution/member-accounts.md`](../evolution/member-accounts.md) with
   [#292](https://github.com/AIssoufi/pedalboards/issues/292).
 
 ## Tickets

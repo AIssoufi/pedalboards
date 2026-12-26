@@ -80,8 +80,8 @@ In [#36](https://github.com/AIssoufi/pedalboards/issues/36):
 | Frontend audit advisories, critical / high / moderate / low | 0 / 3 / 3 / 0 | 0 / 0 / 0 / 0 |
 | Workspace audit advisories, critical / high / moderate / low | 27 / 99 / 69 / 24 | 27 / 99 / 69 / 24 |
 
-Measured as in the [evolution](../evolution.md): base and branch in turn, three runs each, on an
-Apple M3 with Node.js 24.22.0 and pnpm 12.14.0.
+Measured as in the [evolution](../evolution/frontend-redux-toolkit.md): base and branch in
+turn, three runs each, on an Apple M3 with Node.js 24.22.0 and pnpm 12.14.0.
 
 - The script that the page loads loses 59,122 B, 20,656 B gzipped, and the frontend has no
   audit advisory left, since those of `lodash` are gone. The workspace keeps those of the CMS.
