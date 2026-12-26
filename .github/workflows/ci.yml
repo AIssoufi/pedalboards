@@ -141,6 +141,10 @@ jobs:
       # of the tools (docs/decisions/0023-lint-react-with-eslint-react-on-eslint-10.md)
       - name: Test the React lint rules
         run: pnpm --workspace-root run test:eslint-react
+      # The rules that keep the modules of each outside provider in its adapter, in the three apps
+      # (docs/development/provider-lint-rules.md)
+      - name: Test the provider lint rules
+        run: pnpm --workspace-root run test:eslint-providers
       # pnpm audit reads the lockfile of the whole workspace, whatever the install, and exits 1 as
       # soon as it reports an advisory: the next step decides. When the registry fails, the report
       # stays empty and the next step fails too

@@ -6,6 +6,11 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 import {
+  APP_MESSAGES,
+  buildProviderConfigs,
+  buildProviderRules
+} from '../tools/eslint-providers/index.mjs';
+import {
   PLUGIN_NAME,
   REACT_RULES,
   localReactPlugin,
@@ -45,6 +50,7 @@ export default [
   { ignores: ['build/', '.wrangler/'] },
   js.configs.recommended,
   importX.flatConfigs.recommended,
+  ...buildProviderConfigs({ messages: APP_MESSAGES }),
   ...REACT_PRESETS.map(preset => ({ ...preset, files: APP_FILES })),
   {
     files: APP_FILES,
@@ -56,6 +62,8 @@ export default [
     rules: {
       ...RULES_CHECKED_BY_REACT_HOOKS,
       ...REACT_RULES,
+      // The two rules of the providers again, with the options that the React rules give them
+      ...buildProviderRules({ messages: APP_MESSAGES, baseRules: REACT_RULES }),
       // An import cycle already broke a test suite, whose module was still undefined when it ran
       'import-x/no-cycle': 'error'
     }

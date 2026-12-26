@@ -9,7 +9,7 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
 | Frontend | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | CMS | `pnpm install --frozen-lockfile`, `pnpm run lint`, `CI=true pnpm test`, `CI=true pnpm run build`, `pnpm run check:bundle`, `pnpm --workspace-root run test:dev-server-check`, `pnpm run check:dev-server` |
 | Core service | `pnpm install --frozen-lockfile`, `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
-| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm --workspace-root run test:eslint-react`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
+| Repository tools | `pnpm install --frozen-lockfile --filter pedalboards --filter pedalboards-tools`, `pnpm run lint`, `pnpm --workspace-root run test:audit-check`, `pnpm --workspace-root run test:eslint-react`, `pnpm --workspace-root run test:eslint-providers`, `pnpm audit --json > "$RUNNER_TEMP/audit.json" \|\| true`, `pnpm --workspace-root run check:audit-paths "$RUNNER_TEMP/audit.json"` |
 | [Smoke test](smoke-test.md) | `pnpm install --frozen-lockfile --filter pedalboards-frontend`, the browsers restored from the cache of their Playwright version, or `pnpm exec playwright install --only-shell chromium webkit` when it misses, `pnpm exec playwright install-deps chromium webkit`, `CI=true pnpm run build`, `pnpm run test:smoke` |
 
 - To reproduce a failing job, run its steps in the app's folder, or in `tools`.
@@ -35,5 +35,6 @@ test of the frontend, which cache the pnpm store, and one job for `tools`, which
   `tools`, and the commitlint that its tests import from the root.
 - The tests of `tools` run in the Frontend and CMS jobs, in the
   [commit messages](commit-messages.md#workflow) workflow, in the [live check](live-check.md)
-  workflow and, for the [audit check](dependencies.md#audit-check) and the
-  [React lint rules](react-lint-rules.md), in the Repository tools job.
+  workflow and, for the [audit check](dependencies.md#audit-check), the
+  [React lint rules](react-lint-rules.md) and the [provider lint rules](provider-lint-rules.md), in
+  the Repository tools job.
