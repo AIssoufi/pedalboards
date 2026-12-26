@@ -1,8 +1,9 @@
 // Smoke test of the built frontend in a real browser, on a phone-sized viewport: the plugins page,
 // a search, a system and the page of each fixture plugin show their plugins, without a sideways
-// scroll or an error in the console, the official page of a plugin opens in a new tab, and the
-// loader of a plugin page fills the width of its details and stays in place from the download of
-// the details to the answer of the plugin
+// scroll or an error in the console, the count of the plugins reads on the line of the menu of the
+// sorts on a wide screen, the official page of a plugin opens in a new tab, and the loader of a
+// plugin page fills the width of its details and stays in place from the download of the details to
+// the answer of the plugin
 
 // Utils
 import {
@@ -25,6 +26,16 @@ const PICKED_SYSTEM = { id: 'windows', name: 'Windows' };
 /** Fixture plugins known to run on that system, and the others. */
 const SYSTEM_PLUGINS = FIXTURE_PLUGINS.filter(({ systems }) => Object.hasOwn(systems ?? {}, PICKED_SYSTEM.id));
 const PLUGINS_WITHOUT_SYSTEM = FIXTURE_PLUGINS.filter(plugin => !SYSTEM_PLUGINS.includes(plugin));
+
+/** Screen where the count of the plugins stands beside the menu of the sorts. */
+const WIDE_VIEWPORT = { width: 1280, height: 800 };
+
+/** The count of the plugins, and the label of the menu of the sorts beside it. */
+const COUNT_SELECTOR = '.catalogue-count';
+const SORT_LABEL_SELECTOR = '.catalogue-sort-label';
+
+/** Widest gap between the baselines of two texts that read on the same line, in pixels. */
+const MAX_BASELINE_GAP = 1;
 
 /** Plugin whose page the test of the loader opens. */
 const [WAITED_PLUGIN] = FIXTURE_PLUGINS;
@@ -73,6 +84,30 @@ const measureLoaderWidths = ({ placeSelector, loaderSelector }) => ({
 });
 
 /**
+ * Measures the gap between the lines of two texts, run in the browser. Self-contained, since
+ * Playwright sends its source to the browser.
+ *
+ * @param {Object} params
+ * @param {string} params.textSelector - Selector of the first text.
+ * @param {string} params.otherTextSelector - Selector of the other text.
+ * @returns {number} The distance between the baselines of their last lines, in pixels.
+ */
+const measureBaselineGap = ({ textSelector, otherTextSelector }) => {
+  const measureBaseline = (selector) => {
+    // An empty inline block stands on the baseline of its line
+    const marker = document.createElement('span');
+    marker.style.display = 'inline-block';
+    document.querySelector(selector).append(marker);
+    const { bottom } = marker.getBoundingClientRect();
+    marker.remove();
+
+    return bottom;
+  };
+
+  return Math.abs(measureBaseline(textSelector) - measureBaseline(otherTextSelector));
+};
+
+/**
  * Finds the card of a plugin by its title, which its label gives.
  *
  * @param {Object} params
@@ -91,6 +126,20 @@ test('the plugins page lists the plugins', async ({ page }) => {
     await expect(getCardTitle({ page, label })).toBeVisible();
   }
   await expectNoSidewaysScroll(page);
+});
+
+test('the count of the plugins reads on the line of "Sort by" on a wide screen', async ({ page }) => {
+  await page.setViewportSize(WIDE_VIEWPORT);
+  await page.goto('/plugins');
+
+  await expect(page.locator(COUNT_SELECTOR)).toContainText(String(FIXTURE_PLUGINS.length));
+  // Both lines in one run of the page: a font that arrives between two calls would move the bar
+  const baselineGap = await page.evaluate(measureBaselineGap, {
+    textSelector: COUNT_SELECTOR,
+    otherTextSelector: SORT_LABEL_SELECTOR
+  });
+
+  expect(baselineGap).toBeLessThanOrEqual(MAX_BASELINE_GAP);
 });
 
 test('the cards load a resized copy of each screenshot, never the full screenshot', async ({ page }) => {
