@@ -73,6 +73,8 @@ const typeInto = ({ name, value }) => fireEvent.change(readField(name), { target
 const submit = name => act(async () => {
   fireEvent.click(screen.getByRole('button', { name }));
 });
+const readBarAlert = () => document.querySelector('.save-bar [role="alert"]');
+const readTopAlert = () => document.querySelector('.plugin-form-head [role="alert"]');
 const choosePicture = () => fireEvent.change(
   document.querySelector('.picture-field input[type="file"]'),
   { target: { files: [PEDAL_PICTURE] } }
@@ -241,13 +243,68 @@ describe('ProposalForm', () => {
     await submit('Send changes for review');
     await flushPromises();
 
-    expect(screen.getByRole('alert').textContent).toBe(NOTHING_TO_SEND);
+    expect(screen.getByRole('alert')).toBe(readBarAlert());
+    expect(readBarAlert().textContent).toBe(NOTHING_TO_SEND);
     expect(SubmissionService.propose).not.toHaveBeenCalled();
     expect(readPath()).toBe('/my-plugins/form');
 
     typeInto({ name: 'Brand', value: 'LM' });
 
     expect(screen.queryByRole('alert')).toBeNull();
+
+    // Back to the plugin of the site, nothing shows before the next press
+    typeInto({ name: 'Brand', value: 'LM Audio' });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('gives a new alert to screen readers for a second press without any change', async () => {
+    renderForm({ plugin: TAPE_ECHO });
+    await submit('Send changes for review');
+    const alert = readBarAlert();
+
+    await submit('Send changes for review');
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(readBarAlert().textContent).toBe(NOTHING_TO_SEND);
+    expect(readBarAlert()).not.toBe(alert);
+  });
+
+  it('drops the message of a failed send once a press has nothing to send', async () => {
+    SubmissionService.propose.mockRejectedValueOnce(new Error('Service down'));
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Brand', value: 'LM' });
+    await submit('Send changes for review');
+    await flushPromises();
+    typeInto({ name: 'Brand', value: 'LM Audio' });
+
+    expect(readBarAlert().textContent).toBe('Service down');
+
+    await submit('Send changes for review');
+
+    expect(readBarAlert().textContent).toBe(NOTHING_TO_SEND);
+
+    typeInto({ name: 'Brand', value: 'LM' });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('drops the message of a failed send once a press finds a field to fix', async () => {
+    SubmissionService.propose.mockRejectedValueOnce(new Error('Service down'));
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Brand', value: 'LM' });
+    await submit('Send changes for review');
+    await flushPromises();
+
+    typeInto({ name: 'Name', value: '' });
+
+    expect(readBarAlert().textContent).toBe('Service down');
+
+    await submit('Send changes for review');
+
+    expect(readBarAlert()).toBeNull();
+    expect(readTopAlert().textContent).toBe('1 field needs a fix before saving.');
+    expect(document.activeElement).toBe(readField('Name'));
   });
 
   it('sends nothing again once the proposal is back to the plugin of the site', async () => {
@@ -282,7 +339,8 @@ describe('ProposalForm', () => {
     await submit('Send changes for review');
     await flushPromises();
 
-    expect(screen.getByRole('alert').textContent)
+    expect(screen.getByRole('alert')).toBe(readBarAlert());
+    expect(readBarAlert().textContent)
       .toBe('Could not send your proposal: one of its fields was refused. Check the fields, then send it again.');
     expect(readField('Brand').value).toBe('LM');
   });
@@ -336,7 +394,8 @@ describe('ProposalForm', () => {
     await submit('Send changes for review');
     await flushPromises();
 
-    expect(screen.getByText('a proposal for this plugin is already in review')).toBeTruthy();
+    expect(screen.getByRole('alert')).toBe(readBarAlert());
+    expect(readBarAlert().textContent).toBe('a proposal for this plugin is already in review');
     expect(readPath()).toBe('/my-plugins/form');
   });
 

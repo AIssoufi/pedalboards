@@ -50,14 +50,21 @@ const toSendErrorMessage = error => (
  * @param {string} [params.fixedPluginId=''] - Id of the live plugin that a new proposal changes.
  * @param {Object} [params.author] - Author of the plugin, whose other keys the form keeps.
  * @param {(proposal: Object) => void} [params.onSent] - Called with the proposal once sent.
- * @returns {{ isSending: boolean, errorMessage: string, send: (values: Object) => void }} Whether
- *   a send runs, why the last one failed, and the function that sends the values of the form.
+ * @returns {{
+ *   isSending: boolean,
+ *   errorMessage: string,
+ *   send: (values: Object) => void,
+ *   clearFailure: () => void
+ * }} Whether a send runs, why the last one failed, the function that sends the values of the form
+ *   and the one that forgets that failure.
  */
 const useProposalSend = ({
   submission = null, fixedPluginId = '', author, onSent
 } = {}) => {
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const clearFailure = () => setErrorMessage('');
 
   const fail = (error) => {
     setIsSending(false);
@@ -75,7 +82,7 @@ const useProposalSend = ({
       : SubmissionService.propose(formData);
 
     setIsSending(true);
-    setErrorMessage('');
+    clearFailure();
     request.then((response) => {
       const proposal = readSentProposal(response);
       if (!proposal) {
@@ -88,7 +95,9 @@ const useProposalSend = ({
     }, fail);
   };
 
-  return { isSending, errorMessage, send };
+  return {
+    isSending, errorMessage, send, clearFailure
+  };
 };
 
 export default useProposalSend;

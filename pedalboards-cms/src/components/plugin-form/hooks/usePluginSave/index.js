@@ -22,6 +22,7 @@ import { prepareImageUpload } from '../../../../utils/image-copies';
  * @property {string} errorMessage - Message of the last failed save, empty otherwise.
  * @property {(values: import('../../utils').PluginFormValues) => void} save - Creates or
  *   changes the plugin.
+ * @property {() => void} clearFailure - Forgets why the last save failed, the taken id included.
  */
 
 /**
@@ -56,6 +57,11 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
   const [conflictId, setConflictId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  const clearFailure = () => {
+    setConflictId('');
+    setErrorMessage('');
+  };
+
   const handleFailure = ({ error, values }) => {
     const isConflict = isNew && error?.status === CONFLICT_STATUS;
 
@@ -73,8 +79,7 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
 
   const save = values => {
     setIsSaving(true);
-    setConflictId('');
-    setErrorMessage('');
+    clearFailure();
     prepareImageUpload(values?.picture).then(({ size, copies }) => (
       sendForm(buildPluginFormData({
         values, author: plugin?.author, imageCopies: copies, imageSize: size
@@ -92,7 +97,7 @@ const usePluginSave = ({ plugin, isNew = false, onSaved } = {}) => {
   };
 
   return {
-    isSaving, conflictId, errorMessage, save
+    isSaving, conflictId, errorMessage, save, clearFailure
   };
 };
 

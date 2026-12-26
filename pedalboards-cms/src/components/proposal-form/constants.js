@@ -46,13 +46,13 @@ export const PROPOSAL_ERRORS = Object.freeze({
   avatarNotHttps: 'Enter a full address that starts with https://.'
 });
 
-/** Sentence above the changes to a live plugin that change nothing */
+/** Sentence of the bar for the changes to a live plugin that change nothing */
 export const NOTHING_TO_SEND_TEXT = 'Nothing to send: change at least one field first.';
 
 /** HTTP status of a proposal with a field that the API refuses */
 export const REFUSED_FIELD_STATUS = 400;
 
-/** Sentence above a proposal with a field that the API refuses, whose own message names no field */
+/** Sentence of the bar for a field that the API refuses, since its own message names no field */
 export const REFUSED_FIELD_MESSAGE = 'Could not send your proposal: one of its fields was refused. Check the fields, then send it again.';
 
 /** Name of the form field that names the live plugin that a proposal changes */

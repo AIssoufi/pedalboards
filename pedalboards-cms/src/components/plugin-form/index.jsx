@@ -1,9 +1,10 @@
 // Dependencies
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
 // Components
 import ConfirmDialog from '../confirm-dialog';
+import ConflictAlert from './conflict-alert';
 import ControlsCard from './controls-card';
 import DeletePluginDialog from '../delete-plugin-dialog';
 import DescriptionCard from './description-card';
@@ -14,7 +15,6 @@ import IdentityCard from './identity-card';
 import LineIcon from '../line-icon';
 import PictureField from './picture-field';
 import PreviewCard from './preview-card';
-import RequestError from '../request-error';
 import SaveBar from './save-bar';
 import Toast from '../toast';
 
@@ -27,7 +27,7 @@ import usePluginSave from './hooks/usePluginSave';
 import { LINE_ICONS } from '../line-icon/constants';
 import { PLUGINS_PATH } from '../../utils/admin-paths/constants';
 import {
-  CONFLICT_TEXTS, DELETE_PLUGIN_TEXT, FIELD_IDS, LEAVE_DIALOG, TOAST_ACTION_TEXT
+  DELETE_PLUGIN_TEXT, FIELD_IDS, LEAVE_DIALOG, TOAST_ACTION_TEXT
 } from './constants';
 
 // Utils
@@ -62,10 +62,10 @@ import './style.scss';
 /**
  * Form of the owner that adds a plugin or edits one: its identity, its description and author,
  * where to get it, its controls, a preview as the site shows it and its picture, with a bar that
- * saves at the bottom. The problems show once a save is tried, and the first one takes the focus.
- * Leaving with unsaved changes asks first. A created plugin opens in its edit form; an edited one
- * shows a toast. An edited plugin can be deleted, after a dialog that asks first: the list then
- * shows a toast.
+ * saves at the bottom. The problems show once a save is tried, and the first one takes the focus; a
+ * failed save says why in the bar. Leaving with unsaved changes asks first. A created plugin opens
+ * in its edit form; an edited one shows a toast. An edited plugin can be deleted, after a dialog
+ * that asks first: the list then shows a toast.
  *
  * @param {PluginFormProps} props
  * @returns {import('react').ReactElement} The form.
@@ -97,7 +97,7 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
   };
 
   const {
-    isSaving, conflictId, errorMessage, save
+    isSaving, conflictId, errorMessage, save, clearFailure
   } = usePluginSave({ plugin: savedPlugin, isNew, onSaved: handleSaved });
 
   // The deleted plugin drops its changes, so that the leave guard lets the form go to the list
@@ -119,7 +119,9 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
   }, [pendingExit, isDirty, navigate]);
 
   const shownErrors = toShownErrors({ errors, hasTried, picture: values.picture });
-  const showsSummary = hasTried && problemCount > 0 && conflictId === '';
+  const showsSummary = hasTried && problemCount > 0;
+  const hasConflict = conflictId !== '';
+  const errorAlert = errorMessage !== '' && <FormAlert>{errorMessage}</FormAlert>;
   // A change makes the message of the last save stale
   const shownToast = isDirty ? '' : toastMessage;
   const pluginId = isNew ? '' : savedPlugin?._id ?? '';
@@ -128,11 +130,19 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
     : '';
   const siteUrl = isNew ? '' : buildSitePluginUrl({ siteUrl: Env.get('frontend'), id: pluginId });
 
+  // Another name gives another id, which may be free
+  const handleIdentityChange = ({ field, value }) => {
+    if (field === 'name' && hasConflict) clearFailure();
+    setField({ field, value });
+  };
+
   const handleSubmit = event => {
     event.preventDefault();
     if (isSaving) return;
 
     markTried();
+    clearFailure();
+    setToastMessage('');
     if (problemCount > 0) {
       document.getElementById(toFirstProblemId({ errors, values }))?.focus();
       return;
@@ -144,19 +154,7 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
     <form className="plugin-form" noValidate onSubmit={handleSubmit}>
       <div className="plugin-form-head">
         <FormHeader pluginTitle={isNew ? '' : getPluginTitle(savedPlugin)} isDirty={isDirty} />
-        {conflictId !== '' && (
-          <FormAlert title={CONFLICT_TEXTS.title}>
-            {CONFLICT_TEXTS.start}
-            {' '}
-            <code>{conflictId}</code>
-            {CONFLICT_TEXTS.middle}
-            {' '}
-            <Link to={toEditPluginPath(conflictId)}>{CONFLICT_TEXTS.link}</Link>
-            {CONFLICT_TEXTS.end}
-          </FormAlert>
-        )}
         {showsSummary && <FormAlert>{toProblemSummary(problemCount)}</FormAlert>}
-        <RequestError message={errorMessage} />
       </div>
       <div className="plugin-form-columns">
         <div className="plugin-form-main">
@@ -164,7 +162,7 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
             values={values}
             errors={shownErrors}
             pluginId={pluginId}
-            onFieldChange={setField}
+            onFieldChange={handleIdentityChange}
             onAddCategories={addCategories}
             onRemoveCategory={removeCategory}
           />
@@ -211,6 +209,7 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
         })}
         isNew={isNew}
         isSaving={isSaving}
+        alert={hasConflict ? <ConflictAlert conflictId={conflictId} /> : errorAlert}
       >
         <Toast
           message={shownToast}

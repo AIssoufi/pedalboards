@@ -28,6 +28,12 @@
   }
 }
 
+// On its own line, over the whole width of the bar, which grows upwards
+.save-bar-alert {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
 .save-bar-status {
   margin: 0;
   color: var(--pb-muted);

@@ -67,6 +67,23 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: 'Create plugin' })).toBeTruthy();
   });
 
+  it('shows the answer to the last press first, on a line of its own', () => {
+    applyStylesheets('components/plugin-form/save-bar/style.scss');
+    renderBar({ alert: <p role="alert">plugin not found</p> });
+
+    const line = screen.getByRole('alert').parentElement;
+
+    expect(line).toBe(document.querySelector('.save-bar-content').firstElementChild);
+    expect(getComputedStyle(line).flex).toBe('1 0 100%');
+  });
+
+  it.each([undefined, null, false, ''])('leaves no line for the alert %j', alert => {
+    renderBar({ alert });
+
+    expect(document.querySelector('.save-bar-content').firstElementChild)
+      .toBe(screen.getByRole('status'));
+  });
+
   it('keeps the look of its button during a save, with a waiting cursor', () => {
     applyStylesheets('components/plugin-form/save-bar/style.scss');
     renderBar({ isSaving: true });

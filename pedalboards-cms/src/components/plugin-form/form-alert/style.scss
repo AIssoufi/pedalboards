@@ -31,6 +31,7 @@
 .form-alert-text {
   margin: 0;
   font-size: 14px;
+  overflow-wrap: anywhere;
 
   .form-alert-title + & {
     color: var(--pb-muted);

@@ -104,6 +104,19 @@ describe('useProposalSend', () => {
     expect(onSent).not.toHaveBeenCalled();
   });
 
+  it('forgets why the last send failed on demand', async () => {
+    vi.spyOn(SubmissionService, 'propose').mockRejectedValue(Object.assign(new Error('invalid parameters'), { status: 400 }));
+    const result = renderSend({});
+    act(() => result.current.send(VALUES));
+    await flushPromises();
+
+    expect(result.current.errorMessage).not.toBe('');
+
+    act(() => result.current.clearFailure());
+
+    expect(result.current).toMatchObject({ isSending: false, errorMessage: '' });
+  });
+
   it('tells to check the fields when the API refuses one of them', async () => {
     vi.spyOn(SubmissionService, 'propose').mockRejectedValue(Object.assign(new Error('invalid parameters'), { status: 400 }));
     const result = renderSend({});
