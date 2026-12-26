@@ -8,11 +8,12 @@ import { ReviewService } from '../../../services';
 
 // Utils
 import { flushPromises, render } from '../../../test-utils';
-import { applyStylesheets } from '../../../test-utils/stylesheet';
+import { applyPhoneStylesheets, applyStylesheets } from '../../../test-utils/stylesheet';
 
 // Components
 import DecisionForm from '.';
 
+const STYLESHEETS = ['index.scss', 'pages/review-proposal/decision-form/style.scss'];
 const SUBMISSION = {
   id: 'proposal-1',
   kind: 'update',
@@ -208,5 +209,17 @@ describe('DecisionForm', () => {
     const { container } = renderForm({});
 
     expect(container.innerHTML).toBe('');
+  });
+
+  it.each([
+    { screenName: 'a computer', applyStyles: applyStylesheets, fontSize: '14px' },
+    { screenName: 'a phone', applyStyles: applyPhoneStylesheets, fontSize: '16px' }
+  ])('writes the note in $fontSize on $screenName', ({ applyStyles, fontSize }) => {
+    applyStyles(...STYLESHEETS);
+    renderForm({ submission: SUBMISSION });
+
+    choose('Reject');
+
+    expect(getComputedStyle(screen.getByRole('textbox')).fontSize).toBe(fontSize);
   });
 });

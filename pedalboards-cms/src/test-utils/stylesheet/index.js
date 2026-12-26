@@ -6,6 +6,9 @@ import { onTestFinished } from 'vitest';
 // A path rather than a URL, which jsdom would resolve against the address of its page
 const SOURCE_FOLDER = join(import.meta.dirname, '../..');
 
+// Query of `$top-bar-max-width` in `styles/_layout.scss`, up to which the admin is a phone page
+const PHONE_QUERY = '(max-width: 767px)';
+
 /**
  * Compiles a stylesheet of the admin, since Vitest leaves the imported ones empty.
  *
@@ -35,4 +38,31 @@ const applyStylesheets = (...paths) => {
   onTestFinished(() => elements.forEach(element => element.remove()));
 };
 
-export { applyStylesheets, compileStylesheet };
+/**
+ * Puts the rules that a stylesheet keeps for a phone in the place of their media query, which jsdom
+ * never matches.
+ *
+ * @param {CSSStyleSheet} sheet - Stylesheet already in the page.
+ */
+const applyPhoneRules = sheet => {
+  // From the last one, since each change moves the rules that follow it
+  Array.from(sheet.cssRules, (rule, index) => ({ rule, index })).reverse().forEach(({ rule, index }) => {
+    if (rule.media?.mediaText !== PHONE_QUERY) return;
+
+    const phoneRules = Array.from(rule.cssRules, ({ cssText }) => cssText).reverse();
+    sheet.deleteRule(index);
+    phoneRules.forEach(cssText => sheet.insertRule(cssText, index));
+  });
+};
+
+/**
+ * Applies stylesheets of the admin as {@link applyStylesheets} does, on a screen of at most 767 px.
+ *
+ * @param {...string} paths - Paths of the stylesheets from `src`, in the order of the page.
+ */
+const applyPhoneStylesheets = (...paths) => {
+  applyStylesheets(...paths);
+  Array.from(document.styleSheets).forEach(applyPhoneRules);
+};
+
+export { applyPhoneStylesheets, applyStylesheets, compileStylesheet };

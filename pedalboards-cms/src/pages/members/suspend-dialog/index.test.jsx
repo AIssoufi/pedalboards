@@ -3,11 +3,13 @@ import { fireEvent, screen } from '@testing-library/react';
 
 // Utils
 import { render } from '../../../test-utils';
+import { applyPhoneStylesheets, applyStylesheets } from '../../../test-utils/stylesheet';
 
 // Components
 import SuspendDialog from '.';
 
 const FIELD_NAME = 'Reason, sent to the member';
+const STYLESHEETS = ['index.scss', 'pages/members/suspend-dialog/style.scss'];
 
 describe('SuspendDialog', () => {
   it('asks to suspend the member, says what it does, and focuses the reason', () => {
@@ -82,5 +84,15 @@ describe('SuspendDialog', () => {
     const { container } = render(<SuspendDialog name="Léa Martin" />);
 
     expect(container.innerHTML).toBe('');
+  });
+
+  it.each([
+    { screenName: 'a computer', applyStyles: applyStylesheets, fontSize: '14px' },
+    { screenName: 'a phone', applyStyles: applyPhoneStylesheets, fontSize: '16px' }
+  ])('writes the reason in $fontSize on $screenName', ({ applyStyles, fontSize }) => {
+    applyStyles(...STYLESHEETS);
+    render(<SuspendDialog isOpen />);
+
+    expect(getComputedStyle(screen.getByRole('textbox', { name: FIELD_NAME })).fontSize).toBe(fontSize);
   });
 });

@@ -39,5 +39,7 @@
 /*
  * Fields: height 44px, radius 10px, background --pb-inset, border 1px --pb-line-strong,
  * hover border --pb-line-heavy, focus border #FFB224 with --pb-field-focus, invalid border
- * --pb-danger. Values, versions, ids and URIs use --pb-font-mono at 13px.
+ * --pb-danger. The text is 15px in the plugin form, under a label of 14px and weight 500, and 14px
+ * elsewhere; values, versions, ids and URIs use --pb-font-mono at 13px. Up to 767px wide, every
+ * field is 16px, so that an iPhone does not zoom into it.
  */

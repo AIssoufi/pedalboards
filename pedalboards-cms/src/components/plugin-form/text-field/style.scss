@@ -8,14 +8,17 @@
 .text-field-label {
   color: var(--pb-text-2);
   font-size: 14px;
+  font-weight: 500;
 }
 
 .text-field-star {
   color: var(--pb-accent-text);
 }
 
-.text-field-control {
+// Under its field, so that its size wins over the common one of the inputs, in index.scss
+.text-field .text-field-control {
   width: 100%;
+  font-size: 15px;
 
   // Versions, URIs and addresses read as code
   &[data-mono='true'] {
