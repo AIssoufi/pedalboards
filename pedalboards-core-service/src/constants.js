@@ -463,31 +463,6 @@ export const MAX_KEPT_SUBMISSIONS = 10;
 /** Prefix of the keys of the proposed pictures in the R2 bucket, which no public route serves */
 export const SUBMISSION_IMAGE_KEY_PREFIX = 'submissions/';
 
-/** Longest text of a proposed plugin, in characters, by field, the description aside */
-export const MAX_PROPOSED_TEXT_LENGTHS = Object.freeze({
-	name: 60,
-	label: 40,
-	brand: 40,
-	version: 30,
-	uri: 300,
-	officialUrl: 300,
-	licence: 80,
-	package: 60,
-	authorName: 60,
-	authorAvatarUrl: 300,
-	category: 30,
-	controlName: 40
-});
-
-/** Longest description of a proposed plugin, in characters */
-export const MAX_PROPOSED_DESCRIPTION_LENGTH = 2000;
-
-/** Most categories of a proposed plugin */
-export const MAX_PROPOSED_CATEGORIES = 8;
-
-/** Most controls of a proposed plugin */
-export const MAX_PROPOSED_CONTROLS = 64;
-
 /** Decisions of the owner on a proposal in review (#298) */
 export const DECISIONS = Object.freeze({ approve: 'approve', askChanges: 'ask_changes', reject: 'reject' });
 

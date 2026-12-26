@@ -2,18 +2,13 @@
 // any member, so each field is checked for its length and its shape, and the picture for its first
 // bytes. The fields are those of the plugin form of the admin, without the count of pedalboards,
 // which the owner keeps.
-import {
-	MAX_PLUGIN_ID_LENGTH,
-	MAX_PROPOSED_CATEGORIES,
-	MAX_PROPOSED_CONTROLS,
-	MAX_PROPOSED_DESCRIPTION_LENGTH,
-	MAX_PROPOSED_TEXT_LENGTHS,
-	PLUGIN_FORMATS
-} from '../constants.js';
+import { MAX_PLUGIN_ID_LENGTH, PLUGIN_FORMATS } from '../constants.js';
 import { InvalidInputError } from '../errors.js';
+import { MAX_PROPOSED_CATEGORIES, MAX_PROPOSED_CONTROLS, MAX_PROPOSED_TEXT_LENGTHS } from '../proposal-limits.js';
 import { parseAuthor, parseCategories, parseControlPorts, readPluginImage } from './plugin-form.js';
 import { parseOfficialUrl, parseOptionalText, parsePrice, parseSystems } from './plugin-facts.js';
 import { toPluginId } from './plugin-id.js';
+import { countCharacters, isHttpsAddress, toSavedText } from './proposal-text.js';
 
 /** Control characters, which a text of one line may not hold */
 const CONTROL_CHARACTERS = /\p{Cc}/u;
@@ -29,9 +24,6 @@ const PROPOSED_FIELDS = [
 
 /** Fields that a proposal may not leave empty once it gives them */
 const REQUIRED_FIELDS = ['name', 'brand'];
-
-/** Protocol of the address of the picture of an author */
-const AVATAR_PROTOCOL = 'https:';
 
 /** Number of first bytes that tell the type of a picture */
 const SIGNATURE_LENGTH = 12;
@@ -72,18 +64,10 @@ const IMAGE_SIGNATURES = {
  */
 
 /**
- * Counts the characters of a text, an emoji as one.
- *
- * @param {string} text - Text.
- * @returns {number} Its number of characters.
- */
-const countCharacters = text => [...text].length;
-
-/**
  * Checks a text of a proposal: its length, and that it holds no control character.
  *
  * @param {Object} params
- * @param {string} params.text - Text, already trimmed.
+ * @param {string} params.text - Text, as toSavedText gives it.
  * @param {number} params.maxLength - Most characters.
  * @param {string} params.field - Field, which the error names.
  * @param {boolean} [params.isMultiline] - Whether line breaks and tabs are allowed.
@@ -98,22 +82,6 @@ const checkText = ({ text, maxLength, field, isMultiline = false }) => {
 	}
 	return text;
 };
-
-/**
- * Reads a text of a JSON field: a string, trimmed, or an empty text for any other value.
- *
- * @param {unknown} value - Value of the JSON field.
- * @returns {string} The text.
- */
-const toText = value => (typeof value === 'string' ? value.trim() : '');
-
-/**
- * Tells whether a text is an https address, the only one that the picture of an author may have.
- *
- * @param {string} text - Text.
- * @returns {boolean} Whether it is one.
- */
-const isHttpsAddress = text => URL.canParse(text) && new URL(text).protocol === AVATAR_PROTOCOL;
 
 /**
  * Reads the categories of a proposal, from the text of the form: a list separated by commas.
@@ -140,9 +108,9 @@ export const readProposedCategories = value => {
  */
 export const readProposedAuthor = value => {
 	const author = parseAuthor(value);
-	const name = checkText({ text: toText(author.name), maxLength: MAX_PROPOSED_TEXT_LENGTHS.authorName, field: 'author' });
+	const name = checkText({ text: toSavedText(author.name), maxLength: MAX_PROPOSED_TEXT_LENGTHS.authorName, field: 'author' });
 	const avatarUrl = checkText({
-		text: toText(author.avatarUrl), maxLength: MAX_PROPOSED_TEXT_LENGTHS.authorAvatarUrl, field: 'author picture'
+		text: toSavedText(author.avatarUrl), maxLength: MAX_PROPOSED_TEXT_LENGTHS.authorAvatarUrl, field: 'author picture'
 	});
 	const isValidAvatar = avatarUrl === '' || isHttpsAddress(avatarUrl);
 	if (!isValidAvatar) {
@@ -160,7 +128,7 @@ export const readProposedAuthor = value => {
  * @throws {InvalidInputError} When its name is empty or too long, or its numbers do not fit.
  */
 const readProposedControl = control => {
-	const name = checkText({ text: toText(control.name), maxLength: MAX_PROPOSED_TEXT_LENGTHS.controlName, field: 'control name' });
+	const name = checkText({ text: toSavedText(control.name), maxLength: MAX_PROPOSED_TEXT_LENGTHS.controlName, field: 'control name' });
 	const { default: defaultValue, min, max } = control;
 	const areNumbers = [defaultValue, min, max].every(Number.isFinite);
 	const isValidControl = name !== '' && areNumbers && min <= defaultValue && defaultValue <= max;
@@ -186,19 +154,18 @@ export const readProposedControls = value => {
 };
 
 /**
- * Reads one text field of a proposal.
+ * Reads one text field of a proposal. The line breaks of a description count as one character each,
+ * as in the form.
  *
  * @param {Object} params
  * @param {string} params.field - Field, such as `brand`.
  * @param {string} params.value - Its value in the form.
- * @returns {string} The text, trimmed.
+ * @returns {string} The text, as it is saved.
  * @throws {InvalidInputError} When it is too long or holds a control character.
  */
-const readProposedText = ({ field, value }) => {
-	const isDescription = field === 'description';
-	const maxLength = isDescription ? MAX_PROPOSED_DESCRIPTION_LENGTH : MAX_PROPOSED_TEXT_LENGTHS[field];
-	return checkText({ text: value.trim(), maxLength, field, isMultiline: isDescription });
-};
+const readProposedText = ({ field, value }) => checkText({
+	text: toSavedText(value), maxLength: MAX_PROPOSED_TEXT_LENGTHS[field], field, isMultiline: field === 'description'
+});
 
 /**
  * Reads the official page of a proposal: an http or https address, on one line.
@@ -208,7 +175,7 @@ const readProposedText = ({ field, value }) => {
  * @throws {InvalidInputError} When it is another address, or one that is too long.
  */
 const readProposedOfficialUrl = value => parseOfficialUrl(
-	checkText({ text: value.trim(), maxLength: MAX_PROPOSED_TEXT_LENGTHS.officialUrl, field: 'official page' })
+	checkText({ text: toSavedText(value), maxLength: MAX_PROPOSED_TEXT_LENGTHS.officialUrl, field: 'official page' })
 );
 
 /**
@@ -228,7 +195,7 @@ const readProposedLicence = value => parseOptionalText(readProposedText({ field:
  * @throws {InvalidInputError} When it is too long or holds a control character.
  */
 const readProposedPackage = value => parseOptionalText(
-	checkText({ text: value.trim(), maxLength: MAX_PROPOSED_TEXT_LENGTHS.package, field: 'download name' })
+	checkText({ text: toSavedText(value), maxLength: MAX_PROPOSED_TEXT_LENGTHS.package, field: 'download name' })
 );
 
 /** Readers of the fields of a proposal that are not plain texts, or whose empty text means unknown */
@@ -301,8 +268,9 @@ const toComparableSystems = systems => Object.entries(PLUGIN_FORMATS)
 
 /**
  * Gives a value of a plugin in the shape that a proposal gives it, so that the two compare: a text
- * trimmed, a fact that is not known as an empty text, the author and the controls with their keys
- * of a proposal only.
+ * trimmed, its line breaks as one character each even when the form of the owner saved it as CRLF, a
+ * fact that is not known as an empty text, the author and the controls with their keys of a proposal
+ * only.
  *
  * @param {Object} params
  * @param {string} params.field - Field, such as `author`.
@@ -314,16 +282,16 @@ const toComparableValue = ({ field, value }) => {
 		return Array.isArray(value) ? value : [];
 	}
 	if (field === 'author') {
-		return { name: toText(value?.name), avatarUrl: toText(value?.avatarUrl) };
+		return { name: toSavedText(value?.name), avatarUrl: toSavedText(value?.avatarUrl) };
 	}
 	if (field === 'systems') {
 		return toComparableSystems(value);
 	}
 	if (field === 'controlPorts') {
 		const controls = Array.isArray(value) ? value : [];
-		return controls.map(control => ({ name: toText(control?.name), default: control?.default, min: control?.min, max: control?.max }));
+		return controls.map(control => ({ name: toSavedText(control?.name), default: control?.default, min: control?.min, max: control?.max }));
 	}
-	return toText(value);
+	return toSavedText(value);
 };
 
 /**
