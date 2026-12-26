@@ -1,4 +1,5 @@
-// Height of the count line while it is empty, so that the bar keeps its place
+// Height of the count line, kept while it is empty so that the bar keeps its place. The text takes
+// it too, which centers it on the line of "Sort by" and of its menu
 $count-line-min-height: 24px;
 // Widest layout with the "Filters" button in the bar (see NARROW_LAYOUT_QUERY in ../constants.js)
 $narrow-layout-max-width: 959px;
@@ -28,6 +29,7 @@ $small-phone-max-width: 359px;
   min-height: $count-line-min-height;
   margin: 0;
   color: var(--pb-muted);
+  line-height: $count-line-min-height;
 
   strong {
     color: var(--pb-text);
