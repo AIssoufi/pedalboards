@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 
 // Utils
 import { render } from '../../../test-utils';
+import { applyStylesheets } from '../../../test-utils/stylesheet';
 
 // Components
 import SaveBar from '.';
@@ -64,5 +65,14 @@ describe('SaveBar', () => {
     renderBar({ isNew: true, submitText });
 
     expect(screen.getByRole('button', { name: 'Create plugin' })).toBeTruthy();
+  });
+
+  it('keeps the look of its button during a save, with a waiting cursor', () => {
+    applyStylesheets('components/plugin-form/save-bar/style.scss');
+    renderBar({ isSaving: true });
+
+    const { opacity, cursor } = getComputedStyle(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect({ opacity, cursor }).toEqual({ opacity: '1', cursor: 'wait' });
   });
 });

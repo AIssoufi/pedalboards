@@ -8,6 +8,7 @@ import { PedalboardService } from '../../services';
 
 // Utils
 import { flushPromises, render } from '../../test-utils';
+import { applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import PluginForm from '.';
@@ -117,6 +118,18 @@ describe('PluginForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
     expect(screen.queryByText('Changes to AutoFilter saved')).toBeNull();
+  });
+
+  it('places the toast 24 px above the save bar, whatever the height of the bar', () => {
+    applyStylesheets('components/plugin-form/save-bar/style.scss', 'components/toast/style.scss');
+    renderForm({ props: { savedMessage: 'MDA Overdrive created' } });
+
+    const region = screen.getByText('MDA Overdrive created').closest('.toast-region');
+    const { position, bottom } = getComputedStyle(region);
+
+    expect(region.parentElement.className).toBe('save-bar');
+    expect(getComputedStyle(region.parentElement).position).toBe('sticky');
+    expect({ position, bottom }).toEqual({ position: 'absolute', bottom: 'calc(100% + 24px)' });
   });
 
   it('hides the toast of the last save once a field changes', async () => {

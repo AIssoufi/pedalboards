@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 
 // Utils
 import { render } from '../../../test-utils';
+import { compileStylesheet } from '../../../test-utils/stylesheet';
 
 // Components
 import PreviewCard from '.';
@@ -23,6 +24,13 @@ describe('PreviewCard', () => {
   afterEach(() => {
     URL.createObjectURL = createObjectURL;
     URL.revokeObjectURL = revokeObjectURL;
+  });
+
+  // The stage is a gradient, which a background color leaves out
+  it('puts the pedal on the stage of the site', () => {
+    const css = compileStylesheet('components/plugin-form/preview-card/style.scss');
+
+    expect(css).toMatch(/\.preview-card-stage \{[^}]*\sbackground: var\(--pb-stage\);/);
   });
 
   it('shows the name and the details of the plugin as they are typed', () => {

@@ -1,10 +1,19 @@
-// The toast, at the bottom right of the screen, above the bar of the form
+// Space between the toast and the edges of the window, or the bar under it
+$toast-margin: 24px;
+
+// The toast, at the bottom right of the window
 .toast-region {
   position: fixed;
-  right: 24px;
-  bottom: 96px;
+  right: $toast-margin;
+  bottom: $toast-margin;
   z-index: 20;
-  max-width: calc(100% - 48px);
+  max-width: calc(100% - #{2 * $toast-margin});
+
+  // Above the bar that holds it, whatever the height of the bar
+  &[data-above-parent='true'] {
+    position: absolute;
+    bottom: calc(100% + #{$toast-margin});
+  }
 }
 
 .toast {
@@ -39,11 +48,7 @@
   flex: none;
   color: var(--pb-accent-text);
   font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
+  text-decoration: underline;
 }
 
 .toast-dismiss {

@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react';
 
 // Utils
 import { render } from '../../test-utils';
+import { applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import ApiUnreachable from '.';
@@ -51,6 +52,15 @@ describe('ApiUnreachable', () => {
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.disabled).toBe(false);
     expect(onRetry).not.toHaveBeenCalled();
+  });
+
+  it('keeps the look of its button while the request runs again, with a waiting cursor', () => {
+    applyStylesheets('components/api-unreachable/style.scss');
+    render(<ApiUnreachable isRetrying />);
+
+    const { opacity, cursor } = getComputedStyle(screen.getByRole('button', { name: 'Trying again…' }));
+
+    expect({ opacity, cursor }).toEqual({ opacity: '1', cursor: 'progress' });
   });
 
   it('ignores "Try again" without a callback', () => {

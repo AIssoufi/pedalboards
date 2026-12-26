@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 
 // Utils
 import { render } from '../../test-utils';
+import { applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import Toast from '.';
@@ -59,5 +60,45 @@ describe('Toast', () => {
     renderToast({});
 
     expect(screen.getByRole('status').innerHTML).toBe('');
+  });
+});
+
+describe('the look of Toast', () => {
+  /**
+   * Renders a toast with its styles.
+   *
+   * @param {Object} [props] - Props of the toast, besides its message.
+   * @returns {CSSStyleDeclaration} The style of its live region, which places it.
+   */
+  const readPlace = (props = {}) => {
+    applyStylesheets('components/toast/style.scss');
+    renderToast({ message: 'Saved', ...props });
+
+    return getComputedStyle(screen.getByRole('status'));
+  };
+
+  it.each([
+    ['by default', {}],
+    ['for a value that is not true', { isAboveParent: 'yes' }]
+  ])('stands 24 px above the bottom of the window %s', (label, props) => {
+    const { position, right, bottom } = readPlace(props);
+
+    expect({ position, right, bottom }).toEqual({ position: 'fixed', right: '24px', bottom: '24px' });
+  });
+
+  it('stands 24 px above the whole height of its parent', () => {
+    const { position, right, bottom } = readPlace({ isAboveParent: true });
+
+    expect({ position, right, bottom })
+      .toEqual({ position: 'absolute', right: '24px', bottom: 'calc(100% + 24px)' });
+  });
+
+  it('underlines its link at rest', () => {
+    readPlace({ actionText: 'Back to the list', actionTo: '/plugins' });
+
+    const { textDecoration, fontWeight } = getComputedStyle(screen.getByRole('link'));
+
+    expect(textDecoration).toContain('underline');
+    expect(fontWeight).toBe('600');
   });
 });
