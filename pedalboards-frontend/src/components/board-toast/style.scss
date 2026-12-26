@@ -38,8 +38,12 @@ $toast-layer: 20;
   stroke-width: 2.4;
 }
 
-.board-toast-text strong {
-  font-weight: 600;
+.board-toast-text {
+  overflow-wrap: anywhere;
+
+  strong {
+    font-weight: 600;
+  }
 }
 
 .board-toast-link {

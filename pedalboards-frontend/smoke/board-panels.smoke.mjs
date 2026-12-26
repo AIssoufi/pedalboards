@@ -3,6 +3,9 @@
 // its right anywhere else, up to the two widths around the limit. The selected pedal and the
 // filter of the rack stay when the screen turns, and a phone does not zoom into the filter
 
+// Constants
+import { BOARD_STORAGE_KEY } from './constants.mjs';
+
 // Utils
 import { expect, FIXTURE_PLUGINS, test } from './smoke-test.mjs';
 
@@ -25,9 +28,6 @@ const FIELD_FONT_SIZE = '16px';
 
 /** Names of the panels, which their headings show. */
 const PANEL_NAME_PATTERN = /^(Add from the rack|Selected pedal|What to install)$/;
-
-/** Key of the board in the storage of the browser. */
-const BOARD_STORAGE_KEY = 'pb-board';
 
 /** Board of the browser, whose second pedal the test selects. */
 const [FIRST_PLUGIN, SECOND_PLUGIN] = FIXTURE_PLUGINS;

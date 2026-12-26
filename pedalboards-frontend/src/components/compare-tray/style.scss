@@ -27,6 +27,7 @@ $tray-z-index: 30;
   min-width: 0;
   margin: 0;
   color: var(--pb-text);
+  overflow-wrap: anywhere;
 
   strong {
     font-weight: 600;
