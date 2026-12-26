@@ -8,7 +8,7 @@ import { PedalboardService } from '../../services';
 
 // Utils
 import { flushPromises, render } from '../../test-utils';
-import { applyStylesheets } from '../../test-utils/stylesheet';
+import { applyPhoneStylesheets, applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import PluginForm from '.';
@@ -24,6 +24,16 @@ const AUTOFILTER = {
     name: 'Depth', default: 0.5, min: 0, max: 1
   }]
 };
+
+// In the order of the page: the common style of the fields, then that of each one
+const FIELD_STYLESHEETS = [
+  'index.scss',
+  'components/plugin-form/text-field/style.scss',
+  'components/plugin-form/identity-card/category-field/style.scss',
+  'components/plugin-form/facts-card/choice-group/style.scss',
+  'components/plugin-form/controls-card/style.scss'
+];
+const FORM_PATHS = ['/plugins/new', '/plugins/c-autofilter/edit'];
 
 // The functions of the environment, put back after each test
 const { createObjectURL, revokeObjectURL } = URL;
@@ -55,6 +65,11 @@ const renderForm = ({ props, path = '/plugins/c-autofilter/edit' } = {}) => {
 
 const readField = name => screen.getByRole('textbox', { name });
 const typeInto = ({ name, value }) => fireEvent.change(readField(name), { target: { value } });
+const readFont = element => {
+  const { fontSize, fontWeight } = getComputedStyle(element);
+
+  return `${fontSize} ${fontWeight}`;
+};
 const submit = () => act(async () => {
   fireEvent.click(screen.getByRole('button', { name: /Save changes|Create plugin/ }));
 });
@@ -168,6 +183,30 @@ describe('PluginForm', () => {
       .toBe('Saved, everything is up to date.');
     expect(screen.queryByText('Unsaved changes')).toBeNull();
     expect(readField('Brand').value).toBe('CAPS');
+  });
+
+  it.each(FORM_PATHS)('gives one size to the labels and one to the typed texts, on %s', path => {
+    applyStylesheets(...FIELD_STYLESHEETS);
+    renderForm({ path });
+
+    const labels = document.querySelectorAll('.text-field-label, .choice-group legend');
+    const fields = screen.getAllByRole('textbox');
+    const monoFields = fields.filter(({ dataset }) => dataset.mono === 'true');
+    const textFields = fields.filter(field => !monoFields.includes(field));
+
+    expect(new Set(Array.from(labels, readFont))).toEqual(new Set(['14px 500']));
+    expect(new Set(textFields.map(readFont))).toEqual(new Set(['15px 400']));
+    expect(new Set(monoFields.map(readFont))).toEqual(new Set(['13px 400']));
+    expect(textFields).toContain(readField('Categories'));
+    expect(textFields).toContain(readField('Description'));
+    expect(monoFields).toContain(readField('Version'));
+  });
+
+  it.each(FORM_PATHS)('writes every field in 16 px on a phone, which then does not zoom, on %s', path => {
+    applyPhoneStylesheets(...FIELD_STYLESHEETS);
+    renderForm({ path });
+
+    expect(new Set(screen.getAllByRole('textbox').map(readFont))).toEqual(new Set(['16px 400']));
   });
 
   it('places the toast 24 px above the save bar, whatever the height of the bar', () => {

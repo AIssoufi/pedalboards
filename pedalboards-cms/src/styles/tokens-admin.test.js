@@ -59,6 +59,11 @@ const RED_BUTTON_CASES = RED_BUTTONS.flatMap(
   button => RED_BUTTON_LOOKS.map(look => ({ ...button, ...look }))
 );
 
+const GHOST_PEDAL_PATH = '../../pedalboards-frontend/src/components/ghost-pedal/style.scss';
+// The darkest shade of the inner shadow of the pedal behind the name at its foot, measured in a
+// browser
+const GHOST_PEDAL_FOOT_SHADE = 'rgba(0, 0, 0, 0.18)';
+
 const readSource = path => readFileSync(join(SOURCE_FOLDER, path), 'utf8');
 
 /**
@@ -180,5 +185,31 @@ describe('the green of a success', () => {
   it('keeps its background in the light theme', () => {
     expect(TOKENS[LIGHT]['--pb-ok']).toBe('#167345');
     expect(TOKENS[LIGHT]['--pb-ok-bg']).toBe('rgba(30, 142, 87, 0.10)');
+  });
+});
+
+describe('the name at the foot of the drawn pedal', () => {
+  const pedal = readDeclarations({
+    css: compileStylesheet(GHOST_PEDAL_PATH), selector: '.ghost-pedal-strong'
+  });
+
+  it.each([DARK, LIGHT])('is readable in the preview of a new plugin, in the %s theme', theme => {
+    expect(computeContrast({
+      color: resolveValue({ value: pedal['--ghost-pedal-ink'], theme }),
+      background: GHOST_PEDAL_FOOT_SHADE,
+      surface: resolveValue({ value: pedal['--ghost-pedal-color'], theme })
+    })).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+});
+
+describe('the pill of the unsaved changes', () => {
+  it.each([DARK, LIGHT])('is readable on the page, in the %s theme', theme => {
+    const tokens = TOKENS[theme];
+
+    expect(computeContrast({
+      color: tokens['--pb-accent-text'],
+      background: tokens['--pb-accent-tint'],
+      surface: tokens['--pb-bg']
+    })).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 });

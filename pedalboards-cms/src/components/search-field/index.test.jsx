@@ -3,12 +3,14 @@ import { fireEvent, screen } from '@testing-library/react';
 
 // Utils
 import { render } from '../../test-utils';
+import { applyPhoneStylesheets, applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import SearchField from '.';
 
 const LABEL = 'Search the plugins';
 const PLACEHOLDER = 'Search by name, brand or id';
+const STYLESHEETS = ['index.scss', 'components/search-field/style.scss'];
 
 const readField = () => screen.getByRole('searchbox', { name: LABEL });
 
@@ -54,5 +56,15 @@ describe('SearchField', () => {
     render(<SearchField label={LABEL} placeholder={PLACEHOLDER} />);
 
     expect(readField().value).toBe('');
+  });
+
+  it.each([
+    { screenName: 'a computer', applyStyles: applyStylesheets, fontSize: '14px' },
+    { screenName: 'a phone', applyStyles: applyPhoneStylesheets, fontSize: '16px' }
+  ])('writes the search in $fontSize on $screenName', ({ applyStyles, fontSize }) => {
+    applyStyles(...STYLESHEETS);
+    render(<SearchField label={LABEL} />);
+
+    expect(getComputedStyle(readField()).fontSize).toBe(fontSize);
   });
 });

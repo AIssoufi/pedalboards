@@ -44,6 +44,7 @@
     width: 100%;
     min-height: 38px;
     box-sizing: border-box;
+    font-size: 15px;
 
     &[data-mono='true'] {
       font-family: var(--pb-font-mono);
