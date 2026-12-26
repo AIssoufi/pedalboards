@@ -19,6 +19,17 @@ const AVATAR_PROTOCOL = 'https:';
 export const toSavedText = value => (typeof value === 'string' ? value.replace(FORM_LINE_BREAK, '\n').trim() : '');
 
 /**
+ * Gives a text as two of them compare: as saved, without the blanks at the end of each line, which
+ * nobody sees. A blank line, or a space within a sentence, still counts (#491).
+ *
+ * @param {unknown} value - Text as the form sends it, as the site holds it, or any other value.
+ * @returns {string} The text to compare, or an empty text for any other value.
+ * @example
+ * toComparableText('One  \r\nTwo'); // 'One\nTwo'
+ */
+export const toComparableText = value => toSavedText(value).split('\n').map(line => line.trimEnd()).join('\n');
+
+/**
  * Counts the characters of a text, a simple emoji as one.
  *
  * @param {string} text - Text, as toSavedText gives it.

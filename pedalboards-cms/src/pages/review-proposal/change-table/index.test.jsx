@@ -49,8 +49,9 @@ describe('ChangeTable', () => {
       <ChangeTable submission={{ kind: 'update', fields: { officialUrl: 'javascript:alert(1)' } }} plugin={PLUGIN} />
     );
 
-    expect(container.querySelector('.change-table-proposed').textContent).toBe('javascript:alert(1)');
-    expect(container.querySelector('.change-table-now').textContent).toBe('(none)');
+    expect(container.querySelector('.field-value-proposed').textContent).toBe('javascript:alert(1)');
+    expect(container.querySelector('.field-value-now')).toBeNull();
+    expect(container.querySelector('.field-value-empty .visually-hidden').textContent).toBe('Empty field');
     expect(screen.queryByRole('link')).toBeNull();
   });
 
@@ -70,6 +71,14 @@ describe('ChangeTable', () => {
     expect(container.querySelector('table')).toBeNull();
     expect(container.querySelector('.change-table-empty').textContent).toBe('No field changes.');
     expect(container.querySelector('.change-table-others')).toBeNull();
+  });
+
+  it('says that no field changes when the only field is the one of the site', () => {
+    const submission = { kind: 'update', status: 'pending', fields: { description: 'One\r\nTwo' } };
+    const { container } = render(<ChangeTable submission={submission} plugin={{ ...PLUGIN, description: 'One\nTwo' }} />);
+
+    expect(container.querySelector('.change-table-empty').textContent).toBe('No field changes.');
+    expect(container.querySelector('.change-table-count').textContent).toBe('0 fields');
   });
 
   it('renders an empty card without a proposal', () => {

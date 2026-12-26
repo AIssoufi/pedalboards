@@ -40,7 +40,7 @@ export const FIELD_LABELS = Object.freeze([
 /** Field that holds the controls, which the table compares one by one */
 export const CONTROLS_FIELD = 'controlPorts';
 
-/** Value of a field or a control that the plugin does not have */
+/** Value of a control that the plugin does not have */
 export const NONE_TEXT = '(none)';
 
 /** Proposed value of a control that the proposal removes */

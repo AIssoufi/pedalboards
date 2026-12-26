@@ -1,0 +1,31 @@
+// A value in a tinted box: the former one struck through, the proposed one in the color of a passing
+// check
+.field-value {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--pb-radius-control);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.field-value-now {
+  color: var(--pb-text-2);
+  background-color: var(--pb-danger-bg);
+  text-decoration: line-through;
+  text-decoration-color: var(--pb-danger-text);
+}
+
+.field-value-proposed {
+  color: var(--pb-text);
+  background-color: var(--pb-ok-bg);
+}
+
+// An empty field, on either side: a dashed box without a tint. Its border takes one pixel of the
+// padding, so that it keeps the size of the others
+.field-value-empty {
+  padding: 7px 9px;
+  color: var(--pb-muted);
+  border: 1px dashed var(--pb-line-strong);
+}

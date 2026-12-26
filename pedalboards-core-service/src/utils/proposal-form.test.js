@@ -320,6 +320,22 @@ describe('toProposedChanges', () => {
 		expect(toProposedChanges({ plugin: { ...PLUGIN, description }, fields })).toEqual({});
 	});
 
+	it.each([
+		['line', 'One  \r\nTwo'],
+		['text', 'One\r\nTwo \r\n']
+	])('sees no change in blanks at the end of a %s, on either side', (_, text) => {
+		const plugin = { ...PLUGIN, description: 'One\nTwo' };
+
+		expect(toProposedChanges({ plugin, fields: readProposedFields({ description: text }) })).toEqual({});
+		expect(toProposedChanges({ plugin: { ...PLUGIN, description: text }, fields: { description: 'One\nTwo' } })).toEqual({});
+	});
+
+	it('sees a blank line within a description as a change', () => {
+		const fields = readProposedFields({ description: 'One\r\n\r\nTwo' });
+
+		expect(toProposedChanges({ plugin: { ...PLUGIN, description: 'One\nTwo' }, fields })).toEqual({ description: 'One\n\nTwo' });
+	});
+
 	it('sees a new order of the categories as a change', () => {
 		const fields = readProposedFields({ categories: 'Modulator, Delay' });
 

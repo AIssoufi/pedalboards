@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countCharacters, isHttpsAddress, toSavedText } from './proposal-text.js';
+import { countCharacters, isHttpsAddress, toComparableText, toSavedText } from './proposal-text.js';
 
 describe('toSavedText', () => {
 	it.each([
@@ -16,6 +16,30 @@ describe('toSavedText', () => {
 
 	it.each([undefined, null, 12, ['One'], { text: 'One' }])('gives an empty text for %j', value => {
 		expect(toSavedText(value)).toBe('');
+	});
+});
+
+describe('toComparableText', () => {
+	it.each([
+		['line breaks of a form', 'One\r\nTwo'],
+		['blanks at the end of a line', 'One \t\nTwo'],
+		['blanks at the end of a line of a form', 'One  \r\nTwo'],
+		['blanks at the end of the text', 'One\nTwo \n ']
+	])('gives the same text with %s', (_, value) => {
+		expect(toComparableText(value)).toBe('One\nTwo');
+	});
+
+	it.each([
+		['a blank line added', 'One\n\nTwo'],
+		['a space at the start of a line', 'One\n Two'],
+		['a space within a line', 'O ne\nTwo'],
+		['a capital letter', 'one\nTwo']
+	])('gives another text with %s', (_, value) => {
+		expect(toComparableText(value)).toBe(value);
+	});
+
+	it.each([undefined, null, 12, ['One']])('gives an empty text for %j', value => {
+		expect(toComparableText(value)).toBe('');
 	});
 });
 

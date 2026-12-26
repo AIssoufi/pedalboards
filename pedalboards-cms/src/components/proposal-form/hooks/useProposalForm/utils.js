@@ -1,5 +1,5 @@
 // Utils
-import { isHttpsAddress, toSavedText } from '../../../../../../pedalboards-core-service/src/utils/proposal-text';
+import { isHttpsAddress, toComparableText, toSavedText } from '../../../../../../pedalboards-core-service/src/utils/proposal-text';
 import { isTooLong, toLengthError } from '../../../../utils/text-limits';
 import {
   addCategories, buildPluginFormData, toFormValues, validatePluginForm
@@ -106,12 +106,12 @@ export const validateProposalForm = ({ values, isNew = false } = {}) => {
  * Gives the fields that the form sends, but the picture, as one text to compare.
  *
  * @param {Object} values - Values of the form.
- * @returns {string} The name and the saved text of each field.
+ * @returns {string} The name and the text to compare of each field.
  */
 const toComparableForm = values => {
   const formData = buildPluginFormData({ values: { ...values, picture: null } });
 
-  return JSON.stringify(Array.from(formData, ([field, value]) => [field, toSavedText(value)]));
+  return JSON.stringify(Array.from(formData, ([field, value]) => [field, toComparableText(value)]));
 };
 
 /**

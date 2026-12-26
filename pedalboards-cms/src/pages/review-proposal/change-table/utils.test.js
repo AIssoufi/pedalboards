@@ -27,12 +27,12 @@ describe('formatFieldValue', () => {
     [['Delay', ' Reverb ', '', 3], 'Delay, Reverb'],
     [2, '2'],
     [0, '0'],
-    ['', '(none)'],
-    [[], '(none)'],
-    [null, '(none)'],
-    [undefined, '(none)'],
-    [Number.NaN, '(none)'],
-    [{ text: 'x' }, '(none)']
+    ['', ''],
+    [[], ''],
+    [null, ''],
+    [undefined, ''],
+    [Number.NaN, ''],
+    [{ text: 'x' }, '']
   ])('writes %j as %j', (value, text) => {
     expect(formatFieldValue(value)).toBe(text);
   });
@@ -42,27 +42,27 @@ describe('formatField', () => {
   it.each([
     ['systems', { macos: ['au', 'vst3'], windows: [], linux: ['lv2'] }, 'Linux: LV2\nWindows\nmacOS: VST3, AU'],
     ['systems', { windows: null }, 'Windows'],
-    ['systems', {}, '(none)'],
-    ['systems', { amiga: ['lv2'] }, '(none)'],
-    ['systems', 'linux', '(none)'],
-    ['systems', null, '(none)'],
+    ['systems', {}, ''],
+    ['systems', { amiga: ['lv2'] }, ''],
+    ['systems', 'linux', ''],
+    ['systems', null, ''],
     ['price', 'free', 'Free'],
     ['price', 'paid', 'Paid'],
     ['price', 'cheap', 'cheap'],
-    ['price', null, '(none)'],
+    ['price', null, ''],
     ['author', { name: ' Léa Martin ', avatarUrl: '' }, 'Léa Martin'],
     ['author', { name: 'Léa Martin', avatarUrl: 'https://lm-audio.example/lea.png' }, 'Léa Martin\nhttps://lm-audio.example/lea.png'],
-    ['author', { name: '', avatarUrl: '' }, '(none)'],
-    ['author', null, '(none)'],
+    ['author', { name: '', avatarUrl: '' }, ''],
+    ['author', null, ''],
     ['officialUrl', 'javascript:alert(1)', 'javascript:alert(1)'],
-    ['licence', null, '(none)']
+    ['licence', null, '']
   ])('writes the %s %j as %j', (field, value, text) => {
     expect(formatField({ field, source: { [field]: value } })).toBe(text);
   });
 
-  it.each([undefined, null, {}])('writes a field of %j as none', (source) => {
-    expect(formatField({ field: 'price', source })).toBe('(none)');
-    expect(formatField({ field: 'systems', source })).toBe('(none)');
+  it.each([undefined, null, {}])('writes a field of %j as empty', (source) => {
+    expect(formatField({ field: 'price', source })).toBe('');
+    expect(formatField({ field: 'systems', source })).toBe('');
   });
 });
 
@@ -98,7 +98,7 @@ describe('toChangeRows', () => {
     ]);
   });
 
-  it('puts each changed fact beside the one of the site, a removed one and an unknown one as none', () => {
+  it('puts each changed fact beside the one of the site, a removed one and an unknown one as empty', () => {
     const plugin = { ...BITCRUSHER, officialUrl: 'http://lm-audio.example/bitcrusher', licence: 'GPL-3.0-or-later', price: 'free' };
     const submission = {
       kind: 'update',
@@ -118,13 +118,13 @@ describe('toChangeRows', () => {
         proposed: 'https://www.lm-audio.example/plugins/bitcrusher'
       },
       {
-        key: 'systems', label: 'Runs on', now: '(none)', proposed: 'Linux: LV2\nWindows: VST3'
+        key: 'systems', label: 'Runs on', now: '', proposed: 'Linux: LV2\nWindows: VST3'
       },
       {
-        key: 'licence', label: 'Licence', now: 'GPL-3.0-or-later', proposed: '(none)'
+        key: 'licence', label: 'Licence', now: 'GPL-3.0-or-later', proposed: ''
       },
       {
-        key: 'package', label: 'Download name', now: '(none)', proposed: 'LM Audio'
+        key: 'package', label: 'Download name', now: '', proposed: 'LM Audio'
       }
     ]);
   });
@@ -152,7 +152,7 @@ describe('toChangeRows', () => {
         key: 'control-Bits', label: 'Control "Bits"', now: 'min 1, max 16, default 8', proposed: 'min 1, max 24, default 8'
       },
       {
-        key: 'control-Mix', label: 'Control "Mix"', now: '(none)', proposed: 'new: min 0, max 1, default 1'
+        key: 'control-Mix', label: 'Control "Mix"', now: '', proposed: 'new: min 0, max 1, default 1'
       },
       {
         key: 'control-Tone', label: 'Control "Tone"', now: 'min 0, max 10, default 5', proposed: 'removed'
@@ -165,10 +165,10 @@ describe('toChangeRows', () => {
 
     expect(toChangeRows({ submission, plugin: null })).toEqual([
       {
-        key: 'brand', label: 'Brand', now: '(none)', proposed: 'LM'
+        key: 'brand', label: 'Brand', now: '', proposed: 'LM'
       },
       {
-        key: 'control-Mix', label: 'Control "Mix"', now: '(none)', proposed: 'new: min 0, max 1, default 1'
+        key: 'control-Mix', label: 'Control "Mix"', now: '', proposed: 'new: min 0, max 1, default 1'
       }
     ]);
   });
@@ -209,6 +209,40 @@ describe('toChangeRows', () => {
     ]);
   });
 
+  it.each([
+    ['another kind of line break', 'One\r\nTwo'],
+    ['blanks at the end of a line', 'One \t\nTwo'],
+    ['blanks at the end of the text', 'One\nTwo \n']
+  ])('gives no row for a waiting description that differs by %s', (_, description) => {
+    const submission = { kind: 'update', status: 'pending', fields: { description, name: 'LM Crusher' } };
+    const plugin = { ...BITCRUSHER, description: 'One\nTwo' };
+
+    expect(toChangeRows({ submission, plugin }).map(({ key }) => key)).toEqual(['name']);
+  });
+
+  it.each(['One\n\nTwo', 'One\n Two', 'one\nTwo'])('gives a row for the visible change of %j', (description) => {
+    const submission = { kind: 'update', status: 'pending', fields: { description } };
+
+    expect(toChangeRows({ submission, plugin: { ...BITCRUSHER, description: 'One\nTwo' } })).toHaveLength(1);
+  });
+
+  it('keeps the rows of an approved update, whose values the site holds', () => {
+    const submission = { kind: 'update', status: 'approved', fields: { name: 'LM Bitcrusher' } };
+
+    expect(toChangeRows({ submission, plugin: BITCRUSHER })).toEqual([{
+      key: 'name', label: 'Name', now: 'LM Bitcrusher', proposed: 'LM Bitcrusher'
+    }]);
+  });
+
+  it('tells an author named "(none)" from no author', () => {
+    const typed = { author: { name: '(none)', avatarUrl: '' } };
+    const row = { key: 'author', label: 'Author' };
+
+    expect(toChangeRows({ submission: { kind: 'update', fields: typed }, plugin: BITCRUSHER }))
+      .toEqual([{ ...row, now: '', proposed: '(none)' }]);
+    expect(toChangeRows({ submission: { kind: 'new', fields: typed } })).toEqual([{ ...row, now: null, proposed: '(none)' }]);
+  });
+
   it('gives no row for an update of the picture alone', () => {
     expect(toChangeRows({ submission: { kind: 'update', fields: {}, hasImage: true }, plugin: BITCRUSHER })).toEqual([]);
   });
@@ -230,13 +264,14 @@ describe('toOtherFieldsText', () => {
     const fields = {
       officialUrl: 'https://lm-audio.example', systems: { linux: [] }, licence: null, package: 'LM Audio'
     };
+    const plugin = { ...BITCRUSHER, licence: 'MIT' };
 
-    expect(toOtherFieldsText({ kind: 'update', fields }))
+    expect(toOtherFieldsText({ submission: { kind: 'update', fields }, plugin }))
       .toBe('Unchanged: Name, Label, Brand, Version, LV2 identifier, Author, Categories, Description, Price.');
   });
 
   it('names the published facts of an update sent without them as unchanged', () => {
-    expect(toOtherFieldsText({ kind: 'update', fields: { name: 'LM Crusher' } }))
+    expect(toOtherFieldsText({ submission: { kind: 'update', fields: { name: 'LM Crusher' } } }))
       .toMatch(/Description, Official page, Runs on, Price, Licence, Download name\.$/);
   });
 
@@ -255,7 +290,25 @@ describe('toOtherFieldsText', () => {
       licence: null
     };
 
-    expect(toOtherFieldsText({ kind: 'new', fields })).toBe('Left empty: Label, LV2 identifier, Licence, Download name.');
+    expect(toOtherFieldsText({ submission: { kind: 'new', fields } })).toBe('Left empty: Label, LV2 identifier, Licence, Download name.');
+  });
+
+  it('names a field that an update repeats, and not the ones it empties', () => {
+    const plugin = { ...BITCRUSHER, description: 'One\nTwo', licence: 'MIT' };
+    const submission = { kind: 'update', fields: { description: 'One\r\nTwo', licence: null } };
+    const text = toOtherFieldsText({ submission, plugin });
+
+    expect(text).toContain('Description');
+    expect(text).not.toContain('Licence');
+  });
+
+  it('does not name a field that a new plugin fills with "(none)"', () => {
+    const fields = { name: 'TB Fuzz', licence: '(none)', author: { name: '(none)', avatarUrl: '' } };
+    const text = toOtherFieldsText({ submission: { kind: 'new', fields } });
+
+    expect(text).not.toContain('Author');
+    expect(text).not.toContain('Licence');
+    expect(text).toContain('Brand');
   });
 
   it('gives an empty text when every field has its row', () => {
@@ -263,12 +316,18 @@ describe('toOtherFieldsText', () => {
       'name', 'label', 'brand', 'version', 'uri', 'author', 'categories', 'description', 'officialUrl', 'systems', 'price',
       'licence', 'package'
     ].map(field => [field, null]));
+    const plugin = {
+      name: 'x', label: 'x', brand: 'x', version: 'x', uri: 'x', author: { name: 'x' }, categories: ['x'], description: 'x',
+      officialUrl: 'x', systems: { linux: [] }, price: 'free', licence: 'x', package: 'x'
+    };
 
-    expect(toOtherFieldsText({ kind: 'update', fields })).toBe('');
+    expect(toOtherFieldsText({ submission: { kind: 'update', fields }, plugin })).toBe('');
   });
 
-  it.each([undefined, null, {}, { fields: ['name'] }])('names every field as empty for %j', (submission) => {
-    expect(toOtherFieldsText(submission)).toMatch(/^Left empty: Name, .*, Download name\.$/);
+  it.each([
+    undefined, {}, { submission: null }, { submission: {} }, { submission: { fields: ['name'] } }
+  ])('names every field as empty for %j', (params) => {
+    expect(toOtherFieldsText(params)).toMatch(/^Left empty: Name, .*, Download name\.$/);
   });
 });
 

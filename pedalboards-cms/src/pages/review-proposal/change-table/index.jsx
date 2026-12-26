@@ -1,4 +1,5 @@
 // Components
+import FieldValue from './field-value';
 import OpenPageLink from './open-page-link';
 
 // Constants
@@ -35,7 +36,7 @@ const ChangeTable = ({ submission = null, plugin = null }) => {
   const rows = toChangeRows({ submission, plugin });
   const title = isUpdate ? TABLE_TITLES.update : TABLE_TITLES.new;
   const hasRows = rows.length > 0;
-  const otherFieldsText = hasRows ? toOtherFieldsText(submission) : '';
+  const otherFieldsText = hasRows ? toOtherFieldsText({ submission, plugin }) : '';
 
   return (
     <section className="change-table" aria-labelledby="change-table-title">
@@ -61,12 +62,12 @@ const ChangeTable = ({ submission = null, plugin = null }) => {
                 <th scope="row">{label}</th>
                 {isUpdate && (
                   <td>
-                    <span className="change-table-now">{now}</span>
+                    <FieldValue text={now ?? ''} side={PAGE_SIDES.now} />
                     {key === OFFICIAL_PAGE_FIELD && <OpenPageLink address={now} side={PAGE_SIDES.now} />}
                   </td>
                 )}
                 <td>
-                  <span className="change-table-proposed">{proposed}</span>
+                  <FieldValue text={proposed} side={PAGE_SIDES.proposed} />
                   {key === OFFICIAL_PAGE_FIELD && <OpenPageLink address={proposed} side={PAGE_SIDES.proposed} />}
                 </td>
               </tr>

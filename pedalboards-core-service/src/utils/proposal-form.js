@@ -8,7 +8,7 @@ import { MAX_PROPOSED_CATEGORIES, MAX_PROPOSED_CONTROLS, MAX_PROPOSED_TEXT_LENGT
 import { parseAuthor, parseCategories, parseControlPorts, readPluginImage } from './plugin-form.js';
 import { parseOfficialUrl, parseOptionalText, parsePrice, parseSystems } from './plugin-facts.js';
 import { toPluginId } from './plugin-id.js';
-import { countCharacters, isHttpsAddress, toSavedText } from './proposal-text.js';
+import { countCharacters, isHttpsAddress, toComparableText, toSavedText } from './proposal-text.js';
 
 /** Control characters, which a text of one line may not hold */
 const CONTROL_CHARACTERS = /\p{Cc}/u;
@@ -268,9 +268,9 @@ const toComparableSystems = systems => Object.entries(PLUGIN_FORMATS)
 
 /**
  * Gives a value of a plugin in the shape that a proposal gives it, so that the two compare: a text
- * trimmed, its line breaks as one character each even when the form of the owner saved it as CRLF, a
- * fact that is not known as an empty text, the author and the controls with their keys of a proposal
- * only.
+ * trimmed, its line breaks as one character each even when the form of the owner saved it as CRLF and
+ * without the blanks at the end of its lines, a fact that is not known as an empty text, the author
+ * and the controls with their keys of a proposal only.
  *
  * @param {Object} params
  * @param {string} params.field - Field, such as `author`.
@@ -291,7 +291,7 @@ const toComparableValue = ({ field, value }) => {
 		const controls = Array.isArray(value) ? value : [];
 		return controls.map(control => ({ name: toSavedText(control?.name), default: control?.default, min: control?.min, max: control?.max }));
 	}
-	return toSavedText(value);
+	return toComparableText(value);
 };
 
 /**
