@@ -211,13 +211,15 @@ const PluginForm = ({ plugin = null, isNew = false, savedMessage = '' }) => {
         })}
         isNew={isNew}
         isSaving={isSaving}
-      />
-      <Toast
-        message={shownToast}
-        actionText={TOAST_ACTION_TEXT}
-        actionTo={PLUGINS_PATH}
-        onDismiss={() => setToastMessage('')}
-      />
+      >
+        <Toast
+          message={shownToast}
+          actionText={TOAST_ACTION_TEXT}
+          actionTo={PLUGINS_PATH}
+          isAboveParent
+          onDismiss={() => setToastMessage('')}
+        />
+      </SaveBar>
       <ConfirmDialog
         isOpen={leaveGuard.isAsking}
         title={LEAVE_DIALOG.title}

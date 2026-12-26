@@ -78,6 +78,7 @@ const OpenDialog = ({
   const answer = callback => {
     if (isBusy !== true) callIfFunction(callback);
   };
+  const isWaitingForField = isConfirmDisabled === true && isBusy !== true;
   const canConfirm = isBusy !== true && isConfirmDisabled !== true;
   const hasBusyText = isBusy === true && isNonEmptyText(busyText);
 
@@ -127,7 +128,7 @@ const OpenDialog = ({
           type="button"
           className="btn confirm-dialog-confirm"
           data-tone={tone}
-          data-waiting={isConfirmDisabled === true || undefined}
+          data-waiting={isWaitingForField || undefined}
           aria-disabled={!canConfirm}
           onClick={() => {
             if (canConfirm) callIfFunction(onConfirm);

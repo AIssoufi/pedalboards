@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react';
 
 // Utils
 import { render } from '../../test-utils';
+import { applyStylesheets } from '../../test-utils/stylesheet';
 
 // Components
 import ConfirmDialog from '.';
@@ -14,6 +15,9 @@ const LEAVE_PROPS = {
   cancelText: 'Stay',
   confirmText: 'Leave'
 };
+
+const STYLESHEET = 'components/confirm-dialog/style.scss';
+const FULL_OPACITY = '1';
 
 const readDialog = () => screen.getByRole('alertdialog');
 
@@ -217,4 +221,38 @@ describe('ConfirmDialog with a field', () => {
 
     expect(screen.getByRole('button', { name: 'Suspend' })).toBeDefined();
   });
+
+  it('rounds its corners as the dialogs of the site', () => {
+    applyStylesheets(STYLESHEET);
+    renderWithField();
+
+    expect(getComputedStyle(readDialog()).borderRadius).toBe('20px');
+  });
+
+  it('fades its confirm button while it waits for the field, and nothing else', () => {
+    applyStylesheets(STYLESHEET);
+    renderWithField({ isConfirmDisabled: true });
+
+    const confirm = getComputedStyle(screen.getByRole('button', { name: 'Suspend' }));
+    const cancel = getComputedStyle(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm.opacity).toBe('0.4');
+    expect(confirm.cursor).toBe('not-allowed');
+    expect(cancel.opacity).toBe(FULL_OPACITY);
+  });
+
+  // The field may be emptied while the action runs: the button still tells of the action
+  it.each([false, true])(
+    'keeps the look of its buttons while the action runs, with a waiting cursor (field to fill: %p)',
+    isConfirmDisabled => {
+      applyStylesheets(STYLESHEET);
+      renderWithField({ isBusy: true, isConfirmDisabled });
+
+      ['Cancel', 'Suspending…'].forEach(name => {
+        const { opacity, cursor } = getComputedStyle(screen.getByRole('button', { name }));
+
+        expect({ name, opacity, cursor }).toEqual({ name, opacity: FULL_OPACITY, cursor: 'wait' });
+      });
+    }
+  );
 });

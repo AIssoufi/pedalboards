@@ -33,6 +33,8 @@ const toSubmitText = ({ isNew, submitText }) => {
  *   without leaving the focus.
  * @property {string} [cancelTo] - Address that Cancel leads to: the list of the plugins by default.
  * @property {string} [submitText] - Text of the button in place of "Create plugin" or "Save changes".
+ * @property {import('react').ReactNode} [children] - What stands above the bar and follows its
+ *   height, such as the toast of the form.
  */
 
 /**
@@ -43,20 +45,24 @@ const toSubmitText = ({ isNew, submitText }) => {
  * @returns {import('react').ReactElement} The bar.
  */
 const SaveBar = ({
-  status = '', isNew = false, isSaving = false, cancelTo = PLUGINS_PATH, submitText = ''
+  status = '', isNew = false, isSaving = false, cancelTo = PLUGINS_PATH, submitText = '',
+  children = null
 }) => (
   <div className="save-bar">
-    <p className="save-bar-status" role="status">{status}</p>
-    <div className="save-bar-actions">
-      <Link to={cancelTo} className="btn save-bar-cancel">{CANCEL_TEXT}</Link>
-      <button
-        type="submit"
-        className="btn bg-primary save-bar-save"
-        aria-disabled={isSaving === true}
-      >
-        {toSubmitText({ isNew, submitText })}
-      </button>
+    <div className="save-bar-content">
+      <p className="save-bar-status" role="status">{status}</p>
+      <div className="save-bar-actions">
+        <Link to={cancelTo} className="btn save-bar-cancel">{CANCEL_TEXT}</Link>
+        <button
+          type="submit"
+          className="btn bg-primary save-bar-save"
+          aria-disabled={isSaving === true}
+        >
+          {toSubmitText({ isNew, submitText })}
+        </button>
+      </div>
     </div>
+    {children}
   </div>
 );
 

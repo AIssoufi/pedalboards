@@ -8,6 +8,7 @@ import { ReviewService } from '../../../services';
 
 // Utils
 import { flushPromises, render } from '../../../test-utils';
+import { applyStylesheets } from '../../../test-utils/stylesheet';
 
 // Components
 import DecisionForm from '.';
@@ -176,6 +177,18 @@ describe('DecisionForm', () => {
     await flushPromises();
 
     expect(decide).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the look of its button while the decision is sent, with a waiting cursor', async () => {
+    vi.spyOn(ReviewService, 'decide').mockReturnValue(new Promise(() => {}));
+    applyStylesheets('pages/review-proposal/decision-form/style.scss');
+    renderForm({ submission: SUBMISSION });
+
+    await submit();
+
+    const { opacity, cursor } = getComputedStyle(screen.getByRole('button', { name: 'Sending…' }));
+
+    expect({ opacity, cursor }).toEqual({ opacity: '1', cursor: 'progress' });
   });
 
   it('sends the owner to the members page when the author is suspended', async () => {
