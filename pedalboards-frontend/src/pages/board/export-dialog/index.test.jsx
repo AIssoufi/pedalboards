@@ -11,6 +11,7 @@ import {
 
 // Utils
 import * as exportUtils from './utils';
+import { applyStylesheets } from '../../../test-utils/stylesheet';
 
 const JSON_TEXT = '{\n  "name": "Funky wah rig"\n}';
 
@@ -48,6 +49,23 @@ describe('ExportDialog', () => {
 
     expect(screen.getByRole('status').textContent).toBe(DOWNLOAD_ERROR_TEXT);
     expect(screen.getByRole('button', { name: DOWNLOAD_TEXT })).toBeDefined();
+  });
+
+  it('keeps its empty status in the page, out of the column, until it has a text', () => {
+    applyStylesheets('pages/board/export-dialog/style.scss');
+    vi.spyOn(exportUtils, 'downloadTextFile').mockReturnValue(false);
+    render(<ExportDialog json={JSON_TEXT} fileName="funky-wah-rig.json" />);
+    // Found by its role, so never hidden from a screen reader
+    const status = screen.getByRole('status');
+
+    expect(status.childNodes).toHaveLength(0);
+    expect(getComputedStyle(status).position).toBe('absolute');
+
+    fireEvent.click(screen.getByRole('button', { name: DOWNLOAD_TEXT }));
+
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe(DOWNLOAD_ERROR_TEXT);
+    expect(getComputedStyle(status).position).toBe('static');
   });
 
   it.each([

@@ -8,6 +8,9 @@ import SavePrompt from '.';
 // Constants
 import { KEEP_HERE_TEXT, NO_ACCOUNT_NOTE, SIGN_IN_TEXT } from './constants';
 
+// Utils
+import { applyStylesheets } from '../../../test-utils/stylesheet';
+
 /**
  * Renders the prompt inside a router.
  *
@@ -36,6 +39,20 @@ describe('SavePrompt', () => {
     renderPrompt();
 
     expect(document.activeElement).toBe(screen.getByRole('link', { name: SIGN_IN_TEXT }));
+  });
+
+  it('draws its two actions as tall buttons, with the corners of their size', () => {
+    applyStylesheets('pages/board/save-prompt/style.scss');
+    renderPrompt();
+
+    [
+      screen.getByRole('link', { name: SIGN_IN_TEXT }),
+      screen.getByRole('button', { name: KEEP_HERE_TEXT })
+    ].forEach((action) => {
+      const { height, borderRadius } = getComputedStyle(action);
+
+      expect({ height, borderRadius }).toEqual({ height: '48px', borderRadius: '12px' });
+    });
   });
 
   it('names a board without a name by the default name', () => {

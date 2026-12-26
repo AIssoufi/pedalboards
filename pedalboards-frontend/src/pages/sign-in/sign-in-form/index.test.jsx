@@ -7,6 +7,9 @@ import { MemoryRouter } from 'react-router';
 // Components
 import SignInForm from '.';
 
+// Utils
+import { applyStylesheets } from '../../../test-utils/stylesheet';
+
 const INVALID_EMAIL_MESSAGE = 'Enter a valid email address, like name@example.com.';
 
 /**
@@ -35,6 +38,17 @@ it('offers GitHub, Google, then a link by email, and links the terms and the pri
   expect(screen.getByRole('link', { name: 'terms of use' }).getAttribute('href')).toBe('/terms');
   expect(screen.getByRole('link', { name: 'privacy policy' }).getAttribute('href')).toBe('/privacy');
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('draws its three actions as tall buttons, with the corners of their size', () => {
+  applyStylesheets('pages/sign-in/sign-in-form/style.scss');
+  renderForm();
+
+  expect(screen.getAllByRole('button').map((button) => {
+    const { height, borderRadius } = getComputedStyle(button);
+
+    return { height, borderRadius };
+  })).toEqual(Array.from({ length: 3 }, () => ({ height: '48px', borderRadius: '12px' })));
 });
 
 it('asks for the provider chosen', () => {
