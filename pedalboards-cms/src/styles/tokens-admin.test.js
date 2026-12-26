@@ -1,10 +1,10 @@
 // Dependencies
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compile } from 'sass';
 
 // Utils
 import { computeContrast } from '../test-utils/contrast';
+import { compileStylesheet } from '../test-utils/stylesheet';
 
 // Paths rather than URLs, which jsdom would resolve against the address of its page
 const SOURCE_FOLDER = join(import.meta.dirname, '..');
@@ -120,8 +120,7 @@ const resolveValue = ({ value, theme }) => {
  * @returns {{ color?: string, background?: string, border?: string, filter?: string }} Its values.
  */
 const readButtonLook = ({ path, selector, theme }) => {
-  const { css } = compile(join(SOURCE_FOLDER, path), { loadPaths: [SOURCE_FOLDER] });
-  const declarations = readDeclarations({ css, selector });
+  const declarations = readDeclarations({ css: compileStylesheet(path), selector });
   const read = property => resolveValue({ value: declarations[property], theme });
 
   return {
