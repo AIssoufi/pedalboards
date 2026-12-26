@@ -118,7 +118,7 @@ To reproduce a failing job, run its steps in its folder, never the whole CI:
 | `pedalboards-cms` | the same, without the smoke test |
 | `pedalboards-core-service` | `pnpm run lint`, `pnpm run check:screenshots`, `pnpm test`, `pnpm run build`, `pnpm run check:bundle` |
 | `tools` | `pnpm run lint` |
-| the root | `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`, `pnpm test:audit-check`, `pnpm test:eslint-react`, then `pnpm audit --json > audit.json` and `pnpm check:audit-paths audit.json`, which fails when an advisory reaches a package through another project than `pedalboards-cms` |
+| the root | `pnpm test:commit-messages`, `pnpm test:dev-server-check`, `pnpm test:live-check`, `pnpm test:audit-check`, `pnpm test:eslint-react`, `pnpm test:eslint-providers`, then `pnpm audit --json > audit.json` and `pnpm check:audit-paths audit.json`, which fails when an advisory reaches a package through another project than `pedalboards-cms` |
 
 ## 6. Stop
 

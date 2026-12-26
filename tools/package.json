@@ -1,7 +1,7 @@
 {
   "name": "pedalboards-tools",
   "version": "1.0.0",
-  "description": "The commitlint rule, the hook script, the dev server check, the live check, the audit check and the React lint rules of the repository",
+  "description": "The commitlint rule, the hook script, the dev server check, the live check, the audit check, the React lint rules and the provider lint rules of the repository",
   "private": true,
   "engines": {
     "node": ">=26"

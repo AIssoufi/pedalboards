@@ -13,6 +13,7 @@ its data and its scripts are in the [README of the API](../pedalboards-core-serv
 | [Live check](development/live-check.md) | The hourly check of the live site fails, or a route must join it |
 | [Dependencies](development/dependencies.md) | Dependabot opens a pull request, or the audit of the CI fails |
 | [React lint rules](development/react-lint-rules.md) | You change the lint of the React code, or wonder where a rule comes from |
+| [Provider lint rules](development/provider-lint-rules.md) | The lint refuses an import of Cloudflare, Better Auth, Resend or Turnstile, or you add an outside provider |
 | [Deployment](development/deployment.md) | You want to know how the site, the API and the admin are built and deployed |
 | [Headers, sitemap, icons and unknown paths](development/served-files.md) | You change a header, the cache, the icons, the sitemap or what an unknown path answers |
 | [Online admin](development/online-admin.md) | You set up the pictures bucket or the Pages project of the admin, or check that the admin is closed to visitors |
