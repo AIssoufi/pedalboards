@@ -26,6 +26,7 @@ describe('findOpenProposal', () => {
     expect(findOpenProposal({ plugins: [TAPE_ECHO], submissions: [UPDATE], id: 'proposal-1' })).toEqual({
       submission: UPDATE,
       plugin: { ...TAPE_ECHO, description: 'A tape delay with wow.' },
+      livePlugin: TAPE_ECHO,
       pictureUrl: 'https://cdn/tape-echo.png'
     });
   });
@@ -50,6 +51,7 @@ describe('findOpenProposal', () => {
     const found = findOpenProposal({ plugins: [], submissions: [NEW_PLUGIN], id: 'proposal-2' });
 
     expect(found.plugin).toEqual({ name: 'LM Octaver', brand: 'LM Audio' });
+    expect(found.livePlugin).toBeNull();
     expect(found.pictureUrl).toMatch(/\/api\/me\/submissions\/proposal-2\/image$/);
   });
 

@@ -104,6 +104,19 @@ describe('useProposalSend', () => {
     expect(onSent).not.toHaveBeenCalled();
   });
 
+  it('tells to check the fields when the API refuses one of them', async () => {
+    vi.spyOn(SubmissionService, 'propose').mockRejectedValue(Object.assign(new Error('invalid parameters'), { status: 400 }));
+    const result = renderSend({});
+
+    act(() => result.current.send(VALUES));
+    await flushPromises();
+
+    expect(result.current).toMatchObject({
+      isSending: false,
+      errorMessage: 'Could not send your proposal: one of its fields was refused. Check the fields, then send it again.'
+    });
+  });
+
   it.each([{}, { data: {} }, undefined])('fails on an answer without a proposal: %j', async (answer) => {
     vi.spyOn(SubmissionService, 'propose').mockResolvedValue(answer);
     const result = renderSend({});

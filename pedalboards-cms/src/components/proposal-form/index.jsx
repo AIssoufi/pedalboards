@@ -18,13 +18,15 @@ import SaveBar from '../plugin-form/save-bar';
 
 // Hooks
 import useLeaveGuard from '../plugin-form/hooks/useLeaveGuard';
-import usePluginForm from '../plugin-form/hooks/usePluginForm';
+import useProposalForm from './hooks/useProposalForm';
 import useProposalSend from './hooks/useProposalSend';
 
 // Constants
 import { FIELD_IDS, LEAVE_DIALOG } from '../plugin-form/constants';
 import { MY_PLUGINS_PATH } from '../../utils/admin-paths/constants';
-import { AUTHOR_SPACE_CRUMB, CHANGES_REQUESTED_STATUS, LEAVE_DESCRIPTION } from './constants';
+import {
+  AUTHOR_SPACE_CRUMB, CHANGES_REQUESTED_STATUS, LEAVE_DESCRIPTION, NOTHING_TO_SEND_TEXT
+} from './constants';
 
 // Utils
 import { isNonBlankText } from 'pedalboards-frontend/src/utils/text';
@@ -45,6 +47,8 @@ import '../plugin-form/style.scss';
  * @typedef {Object} ProposalFormProps
  * @property {Object | null} [plugin] - Values the form starts from: a live plugin for its changes,
  *   or the fields of the proposal sent again. Without them, the form proposes a new plugin.
+ * @property {Object | null} [livePlugin] - Plugin of the site that a proposal sent again changes,
+ *   which tells whether it still changes something; the first send starts from it, in `plugin`.
  * @property {Object | null} [submission] - Proposal sent again, with its status and the note of
  *   the owner.
  * @property {string} [currentPictureUrl=''] - Picture shown until the member chooses another.
@@ -58,13 +62,20 @@ import '../plugin-form/style.scss';
  * @param {ProposalFormProps} props
  * @returns {import('react').ReactElement} The form.
  */
-const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = '' }) => {
+const ProposalForm = ({
+  plugin = null, livePlugin = null, submission = null, currentPictureUrl = ''
+}) => {
   const navigate = useNavigate();
   const setup = toProposalSetup({ plugin, submission });
   const {
-    values, isDirty, hasTried, errors, problemCount, setField, addCategories, removeCategory,
-    toggleSystem, toggleFormat, addPort, setPort, removePort, markTried, reset
-  } = usePluginForm({ plugin, isNew: setup.isNewForm });
+    values, isDirty, hasTried, errors, problemCount, hasChanges, setField, addCategories,
+    removeCategory, toggleSystem, toggleFormat, addPort, setPort, removePort, markTried, reset
+  } = useProposalForm({
+    plugin,
+    livePlugin: setup.isUpdate && setup.isFirstSend ? plugin : livePlugin,
+    hasHeldPicture: submission?.hasImage === true,
+    isNew: setup.isNewForm
+  });
   const [sentMessage, setSentMessage] = useState('');
   const leaveGuard = useLeaveGuard({ when: isDirty });
 
@@ -88,6 +99,7 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
 
   const shownErrors = toShownErrors({ errors, hasTried, picture: values.picture });
   const showsSummary = hasTried && problemCount > 0;
+  const showsNothingToSend = hasTried && problemCount === 0 && !hasChanges;
   const isChangesRequested = submission?.status === CHANGES_REQUESTED_STATUS;
   const pictureUrl = isNonBlankText(currentPictureUrl) ? currentPictureUrl : '';
   const siteUrl = setup.isUpdate
@@ -103,7 +115,7 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
       document.getElementById(toFirstProblemId({ errors, values }))?.focus();
       return;
     }
-    send(values);
+    if (hasChanges) send(values);
   };
 
   return (
@@ -119,6 +131,7 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
         />
         {isChangesRequested && <OwnerNote note={submission.note} decidedAt={submission.decidedAt} />}
         {showsSummary && <FormAlert>{toProblemSummary(problemCount)}</FormAlert>}
+        {showsNothingToSend && <FormAlert>{NOTHING_TO_SEND_TEXT}</FormAlert>}
         <RequestError message={errorMessage} />
       </div>
       <div className="plugin-form-columns">
@@ -131,7 +144,7 @@ const ProposalForm = ({ plugin = null, submission = null, currentPictureUrl = ''
             onAddCategories={addCategories}
             onRemoveCategory={removeCategory}
           />
-          <DescriptionCard values={values} onFieldChange={setField} />
+          <DescriptionCard values={values} errors={shownErrors} onFieldChange={setField} />
           <FactsCard
             values={values}
             errors={shownErrors}

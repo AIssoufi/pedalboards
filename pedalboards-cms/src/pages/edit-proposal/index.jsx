@@ -33,6 +33,7 @@ const EditProposal = () => {
       <ProposalForm
         key={proposal.submission.id}
         plugin={proposal.plugin}
+        livePlugin={proposal.livePlugin}
         submission={proposal.submission}
         currentPictureUrl={proposal.pictureUrl}
       />

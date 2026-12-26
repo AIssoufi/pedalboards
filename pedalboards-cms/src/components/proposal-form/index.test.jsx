@@ -43,6 +43,8 @@ const CHANGES_REQUESTED = {
 
 const SENT_PROPOSAL = { id: 'proposal-9', kind: 'new', status: 'pending' };
 
+const NOTHING_TO_SEND = 'Nothing to send: change at least one field first.';
+
 // The functions of the environment, put back after each test
 const { createObjectURL, revokeObjectURL } = URL;
 
@@ -189,6 +191,100 @@ describe('ProposalForm', () => {
     expect(screen.getByText('Enter a full address that starts with https:// or http://.')).toBeTruthy();
     expect(document.activeElement).toBe(readField('Official page'));
     expect(SubmissionService.propose).not.toHaveBeenCalled();
+  });
+
+  it('shows the limit under each text that is too long, and focuses the first one of the page', async () => {
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Official page', value: `https://lm-audio.example/${'x'.repeat(300)}` });
+    typeInto({ name: 'Author', value: 'x'.repeat(61) });
+
+    expect(screen.queryByText(/characters at most/)).toBeNull();
+
+    await submit('Send changes for review');
+
+    expect(document.querySelector('.form-alert').textContent).toBe('2 fields need a fix before saving.');
+    expect(screen.getByText('Use 300 characters at most.')).toBeTruthy();
+    expect(screen.getByText('Use 60 characters at most.')).toBeTruthy();
+    expect(document.activeElement).toBe(readField('Author'));
+    expect(readField('Author').value).toHaveLength(61);
+    expect(SubmissionService.propose).not.toHaveBeenCalled();
+  });
+
+  it('removes the message of a long text as soon as it fits', async () => {
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Description', value: 'x'.repeat(2001) });
+    await submit('Send changes for review');
+
+    expect(screen.getByText('Use 2,000 characters at most.')).toBeTruthy();
+    expect(screen.getByText('2,001 characters')).toBeTruthy();
+
+    typeInto({ name: 'Description', value: 'x'.repeat(2000) });
+
+    expect(screen.queryByText('Use 2,000 characters at most.')).toBeNull();
+    expect(readField('Description').getAttribute('aria-invalid')).toBe('false');
+  });
+
+  it('counts the category typed last, which the button adds', async () => {
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Categories', value: 'x'.repeat(31) });
+    fireEvent.blur(readField('Categories'));
+    await submit('Send changes for review');
+
+    expect(screen.getByText('Use 30 characters at most for each category.')).toBeTruthy();
+    expect(document.activeElement).toBe(readField('Categories'));
+    expect(SubmissionService.propose).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for a plugin of the site without any change, and says so until one is made', async () => {
+    const { readPath } = renderForm({ plugin: TAPE_ECHO });
+
+    await submit('Send changes for review');
+    await flushPromises();
+
+    expect(screen.getByRole('alert').textContent).toBe(NOTHING_TO_SEND);
+    expect(SubmissionService.propose).not.toHaveBeenCalled();
+    expect(readPath()).toBe('/my-plugins/form');
+
+    typeInto({ name: 'Brand', value: 'LM' });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('sends nothing again once the proposal is back to the plugin of the site', async () => {
+    renderForm({
+      plugin: { ...TAPE_ECHO, brand: 'LM' }, livePlugin: TAPE_ECHO, submission: CHANGES_REQUESTED
+    });
+    typeInto({ name: 'Brand', value: 'LM Audio' });
+
+    await submit('Send changes for review');
+
+    expect(screen.getByRole('alert').textContent).toBe(NOTHING_TO_SEND);
+    expect(SubmissionService.resend).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['its proposed fields', { plugin: { ...TAPE_ECHO, brand: 'LM' }, submission: CHANGES_REQUESTED }],
+    ['its proposed picture', { plugin: TAPE_ECHO, submission: { ...CHANGES_REQUESTED, hasImage: true } }]
+  ])('sends a proposal again as it is for %s', async (label, props) => {
+    renderForm({ ...props, livePlugin: TAPE_ECHO });
+
+    await submit('Send changes for review');
+    await flushPromises();
+
+    expect(SubmissionService.resend).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks to check the fields when the API refuses one, and keeps what was typed', async () => {
+    SubmissionService.propose.mockRejectedValueOnce(Object.assign(new Error('invalid parameters'), { status: 400 }));
+    renderForm({ plugin: TAPE_ECHO });
+    typeInto({ name: 'Brand', value: 'LM' });
+
+    await submit('Send changes for review');
+    await flushPromises();
+
+    expect(screen.getByRole('alert').textContent)
+      .toBe('Could not send your proposal: one of its fields was refused. Check the fields, then send it again.');
+    expect(readField('Brand').value).toBe('LM');
   });
 
   it('shows the note of the owner, and sends the fixed proposal again', async () => {

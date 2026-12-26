@@ -8,7 +8,9 @@ import { SubmissionService } from '../../../../services';
 import { RequestHelper } from '../../../../helpers';
 
 // Constants
-import { NO_PROPOSAL_MESSAGE, PLUGIN_ID_FIELD } from '../../constants';
+import {
+  NO_PROPOSAL_MESSAGE, PLUGIN_ID_FIELD, REFUSED_FIELD_MESSAGE, REFUSED_FIELD_STATUS
+} from '../../constants';
 
 // Utils
 import { buildPluginFormData } from '../../../plugin-form/utils';
@@ -25,6 +27,19 @@ const readSentProposal = (response) => {
 
   return hasId ? proposal : null;
 };
+
+/**
+ * Gives the sentence that tells why a send failed. The API answers a refused field with a message for
+ * developers, so the member reads a sentence of the form instead.
+ *
+ * @param {unknown} error - Failure of the request.
+ * @returns {string} The sentence.
+ */
+const toSendErrorMessage = error => (
+  error?.status === REFUSED_FIELD_STATUS
+    ? REFUSED_FIELD_MESSAGE
+    : RequestHelper.readErrorMessage(error)
+);
 
 /**
  * Sends the form of a proposal to the API: a new proposal, the changes to a live plugin, or a
@@ -46,7 +61,7 @@ const useProposalSend = ({
 
   const fail = (error) => {
     setIsSending(false);
-    setErrorMessage(RequestHelper.readErrorMessage(error));
+    setErrorMessage(toSendErrorMessage(error));
   };
 
   const send = (values) => {

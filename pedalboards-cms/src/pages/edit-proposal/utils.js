@@ -13,6 +13,8 @@ import { pickPictureUrl } from '../../utils/plugin-picture-url';
  * @typedef {Object} OpenProposal
  * @property {Object} submission - The proposal.
  * @property {Object} plugin - Its fields, over the live plugin for an update.
+ * @property {Object | null} livePlugin - The live plugin that an update changes; null for a new
+ *   plugin.
  * @property {string} pictureUrl - Its proposed picture, else the picture of the live plugin.
  */
 
@@ -51,6 +53,7 @@ export const findOpenProposal = ({ plugins, submissions, id }) => {
   return {
     submission,
     plugin: { ...livePlugin, ...fields },
+    livePlugin,
     pictureUrl: submission.hasImage === true
       ? SubmissionService.buildImageUrl(submission.id)
       : pickPictureUrl(livePlugin)
