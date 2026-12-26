@@ -136,6 +136,7 @@ describe('hasProposedChanges', () => {
 
   it.each([
     ['a text', { brand: 'LM' }],
+    ['a blank line within a text', { description: 'A tape delay.\n\nWith wow.' }],
     ['a removed text', { licence: '' }],
     ['a category', { categories: ['Delay'] }],
     ['the main category', { categories: ['Reverb', 'Delay'] }],
@@ -152,6 +153,7 @@ describe('hasProposedChanges', () => {
   it.each([
     ['spaces around a text', { name: ' LM Tape Echo ' }],
     ['another kind of line break', { description: 'A tape delay.\r\nWith wow.' }],
+    ['spaces at the end of a line', { description: 'A tape delay.  \nWith wow.' }],
     ['a number written in another way', { controlPorts: [{ ...VALUES.controlPorts[0], default: '0.20' }] }]
   ])('finds no change in %s', (label, changes) => {
     expect(hasProposedChanges({ values: { ...VALUES, ...changes }, livePlugin: TAPE_ECHO }))

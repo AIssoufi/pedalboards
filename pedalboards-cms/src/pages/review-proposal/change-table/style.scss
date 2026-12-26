@@ -80,31 +80,6 @@
   font-size: 13px;
 }
 
-// Each value in a tinted box: the former one struck through, the proposed one in the color of a
-// passing check
-.change-table-now,
-.change-table-proposed {
-  display: block;
-  padding: 8px 10px;
-  border-radius: var(--pb-radius-control);
-  font-size: 14px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.change-table-now {
-  color: var(--pb-text-2);
-  background-color: var(--pb-danger-bg);
-  text-decoration: line-through;
-  text-decoration-color: var(--pb-danger-text);
-}
-
-.change-table-proposed {
-  color: var(--pb-text);
-  background-color: var(--pb-ok-bg);
-}
-
 // The fields without a row, named under the table
 .change-table-others {
   margin: 0;
