@@ -26,6 +26,9 @@ const AUTOFILTER = {
   author: { name: 'MOD Team', homepage: 'x' }
 };
 
+// Values of the form of the plugin above, with one field changed
+const CHANGED_VALUES = { ...toFormValues({ plugin: AUTOFILTER }), brand: 'C*' };
+
 const OVERDRIVE_VALUES = { ...toFormValues({ isNew: true }), name: 'MDA Overdrive', brand: 'MDA' };
 
 // Renders the hook in a component and keeps its last result in `result.current`
@@ -77,34 +80,64 @@ describe('usePluginSave', () => {
     expect(result.current).toMatchObject({ isSaving: false, conflictId: '', errorMessage: '' });
   });
 
-  it('changes the edited plugin, and keeps the other fields of its author', async () => {
+  it('creates a plugin with every field, an empty published fact included', async () => {
+    const result = renderPluginSave({ isNew: true });
+
+    act(() => result.current.save({ ...OVERDRIVE_VALUES, price: 'free' }));
+    await flushPromises();
+
+    const [[formData]] = PedalboardService.createPlugin.mock.calls;
+
+    expect([...formData.keys()].toSorted()).toEqual([
+      'author', 'brand', 'categories', 'controlPorts', 'description', 'label', 'licence', 'name',
+      'officialUrl', 'package', 'price', 'systems', 'uri', 'version'
+    ]);
+    expect(readSentFields(formData)).toMatchObject({ price: 'free', officialUrl: '', licence: '' });
+  });
+
+  it('changes the edited plugin with the changed field alone, then gives the plugin saved', async () => {
     const onSaved = vi.fn();
     const result = renderPluginSave({ plugin: AUTOFILTER, onSaved });
 
-    act(() => result.current.save({ ...toFormValues({ plugin: AUTOFILTER }), brand: 'C*' }));
+    act(() => result.current.save(CHANGED_VALUES));
     await flushPromises();
 
     const [[{ id, formData }]] = PedalboardService.updatePlugin.mock.calls;
 
     expect(id).toBe('c-autofilter');
-    expect(JSON.parse(formData.get('author'))).toEqual({
-      name: 'MOD Team', homepage: 'x', avatarUrl: ''
-    });
+    expect(readSentFields(formData)).toEqual({ brand: 'C*' });
     expect(onSaved).toHaveBeenCalledExactlyOnceWith({ ...AUTOFILTER, brand: 'C*' });
   });
 
-  it('sends the published facts, an empty one included', async () => {
-    const plugin = { ...AUTOFILTER, price: 'free', systems: { linux: [] } };
-    const result = renderPluginSave({ plugin });
+  it('keeps the other fields of a changed author', async () => {
+    const result = renderPluginSave({ plugin: AUTOFILTER });
 
-    act(() => result.current.save(toFormValues({ plugin })));
+    act(() => result.current.save({
+      ...toFormValues({ plugin: AUTOFILTER }), authorName: 'CAPS Team'
+    }));
     await flushPromises();
 
     const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
 
-    expect(readSentFields(formData)).toMatchObject({
-      officialUrl: '', systems: '{"linux":[]}', price: 'free', licence: '', package: ''
+    expect([...formData.keys()]).toEqual(['author']);
+    expect(JSON.parse(formData.get('author'))).toEqual({
+      name: 'CAPS Team', homepage: 'x', avatarUrl: ''
     });
+  });
+
+  it('sends nothing when no field changed, and gives the plugin of the form back', async () => {
+    const onSaved = vi.fn();
+    const result = renderPluginSave({ plugin: AUTOFILTER, onSaved });
+
+    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+
+    expect(result.current.isSaving).toBe(true);
+
+    await flushPromises();
+
+    expect(PedalboardService.updatePlugin).not.toHaveBeenCalled();
+    expect(onSaved).toHaveBeenCalledExactlyOnceWith(AUTOFILTER);
+    expect(result.current).toMatchObject({ isSaving: false, conflictId: '', errorMessage: '' });
   });
 
   it('sends a chosen picture with its size and the copies that the browser made of it', async () => {
@@ -128,6 +161,8 @@ describe('usePluginSave', () => {
     expect(formData.get('imageCopy200')).toBe(copy);
     expect(formData.get('imageWidth')).toBe('261');
     expect(formData.get('imageHeight')).toBe('430');
+    expect([...formData.keys()].toSorted())
+      .toEqual(['image', 'imageCopy200', 'imageHeight', 'imageWidth']);
     expect(result.current.isSaving).toBe(false);
   });
 
@@ -148,7 +183,7 @@ describe('usePluginSave', () => {
   it('sends no size without a picture, so that the plugin keeps the one of its image', async () => {
     const result = renderPluginSave({ plugin: AUTOFILTER });
 
-    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    act(() => result.current.save(CHANGED_VALUES));
     await flushPromises();
 
     const [[{ formData }]] = PedalboardService.updatePlugin.mock.calls;
@@ -194,14 +229,14 @@ describe('usePluginSave', () => {
     ));
     const result = renderPluginSave({ plugin: AUTOFILTER });
 
-    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    act(() => result.current.save(CHANGED_VALUES));
     await flushPromises();
 
     expect(result.current).toMatchObject({
       isSaving: false, errorMessage: 'plugin not found', conflictId: ''
     });
 
-    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    act(() => result.current.save(CHANGED_VALUES));
 
     expect(result.current.errorMessage).toBe('');
 
@@ -231,7 +266,7 @@ describe('usePluginSave', () => {
     );
     const result = renderPluginSave({ plugin: AUTOFILTER });
 
-    act(() => result.current.save(toFormValues({ plugin: AUTOFILTER })));
+    act(() => result.current.save(CHANGED_VALUES));
     await flushPromises();
 
     expect(result.current).toMatchObject({ errorMessage: 'taken', conflictId: '' });

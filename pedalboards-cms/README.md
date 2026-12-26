@@ -92,6 +92,12 @@ a link to its form, and so does a save that fails for another reason. While a fi
 an unsaved change, a pill says so, and leaving through a link or Back asks first, as the browser
 does on a reload. A created plugin opens in its edit form; each save ends with a toast.
 
+The save of an edited plugin sends only the fields that changed since the form opened or was last
+saved, so it leaves alone what another tab, or an approved proposal, changed meanwhile: the form
+then shows both. When the same field changed on both sides, the last save wins, without a warning.
+Any future form that edits something follows the same rule
+([#487](https://github.com/AIssoufi/pedalboards/issues/487)).
+
 "Where to get it" holds the published facts of the plugin: its official page, the systems it runs
 on with their formats, its price, its licence and the name of its download. Each is optional: one
 left empty is saved as unknown, which the site says. The official page must be a full `http://` or

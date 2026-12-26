@@ -1,6 +1,7 @@
 // Utils
 import {
   addCategories,
+  buildChangedFormData,
   buildPluginFormData,
   countProblems,
   toControlPorts,
@@ -507,6 +508,112 @@ describe('buildPluginFormData', () => {
       '{"name":"MOD","avatarUrl":""}']
   ])('reads %s safely', (label, values, field, expected) => {
     expect(buildPluginFormData({ values, author: 'MOD Team' }).get(field)).toBe(expected);
+  });
+});
+
+describe('buildChangedFormData', () => {
+  const plugin = {
+    ...AUTOFILTER,
+    description: 'One\r\nTwo',
+    officialUrl: 'https://caps.example',
+    systems: { linux: ['lv2'], macos: [] },
+    price: 'free',
+    licence: 'MIT',
+    package: 'caps'
+  };
+  const savedValues = toFormValues({ plugin });
+
+  // Fields to send once the given values changed in the form of the plugin
+  const readChanges = changedValues => Object.fromEntries(
+    buildChangedFormData({ values: { ...savedValues, ...changedValues }, plugin }).entries()
+  );
+
+  it('gives no field when nothing changed', () => {
+    expect(readChanges({})).toEqual({});
+  });
+
+  it.each([
+    ['name', { name: 'Gate' }, { name: 'Gate' }],
+    ['label', { label: 'Gate' }, { label: 'Gate' }],
+    ['brand', { brand: 'C*' }, { brand: 'C*' }],
+    ['version', { version: '2.0' }, { version: '2.0' }],
+    ['uri', { uri: 'urn:gate' }, { uri: 'urn:gate' }],
+    ['description', { description: 'One\n\nTwo' }, { description: 'One\n\nTwo' }],
+    ['categories', { categories: ['Filter', 'Delay'] }, { categories: 'Filter, Delay' }],
+    ['official page', { officialUrl: 'https://mod.example' }, { officialUrl: 'https://mod.example' }],
+    ['price', { price: 'paid' }, { price: 'paid' }],
+    ['licence', { licence: 'GPL' }, { licence: 'GPL' }],
+    ['package', { package: 'caps-lv2' }, { package: 'caps-lv2' }]
+  ])('gives the changed %s alone', (label, changedValues, expected) => {
+    expect(readChanges(changedValues)).toEqual(expected);
+  });
+
+  it.each([
+    ['licence', { licence: '' }, { licence: '' }],
+    ['description', { description: ' ' }, { description: '' }],
+    ['list of categories', { categories: [] }, { categories: '' }]
+  ])('gives an emptied %s, for the API to clear it', (label, changedValues, expected) => {
+    expect(readChanges(changedValues)).toEqual(expected);
+  });
+
+  it('gives the whole author when its name or the address of its picture changed', () => {
+    const author = { name: 'MOD Team', avatarUrl: 'https://mod.example/a.png', homepage: 'https://moddevices.com' };
+    const changes = readChanges({ authorAvatarUrl: author.avatarUrl });
+
+    expect(Object.keys(changes)).toEqual(['author']);
+    expect(JSON.parse(changes.author)).toEqual(author);
+  });
+
+  it('gives the whole list of controls when one changed', () => {
+    const [mode, frequency] = savedValues.controlPorts;
+    const changes = readChanges({ controlPorts: [mode, { ...frequency, max: '5000' }] });
+
+    expect(Object.keys(changes)).toEqual(['controlPorts']);
+    expect(JSON.parse(changes.controlPorts)).toEqual([
+      AUTOFILTER.controlPorts[0],
+      { ...AUTOFILTER.controlPorts[1], max: 5000 }
+    ]);
+  });
+
+  it('gives a new picture alone, with its copies and its size', () => {
+    const picture = makePicture();
+    const copy = makePicture({ type: 'image/webp' });
+    const formData = buildChangedFormData({
+      values: { ...savedValues, picture },
+      plugin,
+      imageCopies: [{ field: 'imageCopy200', file: copy }],
+      imageSize: { width: 261, height: 430 }
+    });
+
+    expect(Object.fromEntries(formData.entries())).toEqual({
+      image: picture, imageCopy200: copy, imageWidth: '261', imageHeight: '430'
+    });
+  });
+
+  it.each([
+    ['blanks around a text', { brand: ' CAPS ' }],
+    ['the line breaks that a text area gives', { description: 'One\nTwo' }]
+  ])('reads %s as no change', (label, changedValues) => {
+    expect(readChanges(changedValues)).toEqual({});
+  });
+
+  it('reads a plugin with missing or odd fields as unchanged', () => {
+    const oddPlugin = {
+      _id: 'odd', name: ' Odd ', brand: 42, categories: 'Filter', author: 'MOD', controlPorts: null, systems: []
+    };
+    const formData = buildChangedFormData({
+      values: toFormValues({ plugin: oddPlugin }), plugin: oddPlugin
+    });
+
+    expect([...formData.keys()]).toEqual([]);
+  });
+
+  it('gives what was typed when there is no plugin to compare with', () => {
+    const values = { name: 'Gate' };
+
+    expect(Object.fromEntries(buildChangedFormData({ values }).entries()))
+      .toMatchObject({ name: 'Gate' });
+    expect([...buildChangedFormData().keys()]).toEqual([]);
   });
 });
 
