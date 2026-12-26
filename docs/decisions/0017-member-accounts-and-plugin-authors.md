@@ -46,8 +46,8 @@
 - Better Auth, with its `magicLink` plugin and the GitHub and Google providers. With Arctic, the
   sessions, the links, the linking of accounts and the limits would be security code of our own.
 - It runs in the Worker on `/api/auth/*`, and its tables come with a migration in `migrations/`.
-- `pnpm check:bundle` measures it. If the bundle passes the size limit of the free plan, Arctic
-  and sessions of our own are the way out.
+- `pnpm check:bundle` measures it, against the size limit of the free plan. The replacements are in
+  [Way out](#way-out).
 
 ### Email: Resend, on its free plan, the owner's choice
 
@@ -59,7 +59,8 @@
 
 - The sign-in links need a few emails a day: Resend fits at no cost, from
   `no-reply@pedalboards.issoufi.fr`. Changing the provider later changes one function.
-- The provider becomes a processor named on the privacy page.
+- The provider becomes a processor named on the privacy page. How to change it:
+  [0027](0027-emails-through-resend.md).
 
 ### Sessions
 
@@ -158,21 +159,42 @@
   [`docs/evolution/member-accounts.md`](../evolution/member-accounts.md) with
   [#292](https://github.com/AIssoufi/pedalboards/issues/292).
 
+## Way out
+
+Added on 2026-12-26 ([#507](https://github.com/AIssoufi/pedalboards/issues/507)), for the sign-in:
+Better Auth, GitHub and Google. The emails have theirs in [0027](0027-emails-through-resend.md),
+the check against robots in [0028](0028-check-against-robots-with-turnstile.md).
+
+- **Port**, in `pedalboards-core-service`: `createSessionCheck` and `createRoleCheck` of
+  `src/session.js`, which give the routes our own member (`id`, `email`, `name`, `role`).
+- **Adapter:** `src/auth.js`, which knows GitHub and Google, and `src/routes/auth.js`. The lint
+  refuses `better-auth` elsewhere, but for the first two leaks.
+- **Leaks**, in the same folder: `src/session.js` and `src/routes/me.js`, which import it; its
+  paths, cookies and codes in `src/constants.js`; its secret in `src/worker-app.js`; its tables in
+  `src/db/` (`accounts.js`, `members.js`, `purge.js`, `sign-in-emails.js`).
+- **Leaks in the apps:** its routes in `src/services/constants.js` of both, and in the frontend in
+  `src/services/account.service.js` and `smoke/constants.mjs`; its refusal of an unlink in
+  `src/pages/account-settings/sign-in-methods/constants.js`; its cookies on the privacy page.
+
+| Replacement | What it lacks |
+| --- | --- |
+| Sessions and OAuth calls of our own | All the security code to write and keep: links by email, linked accounts, limits. Arctic, the library compared above, is deprecated since July 2026 |
+| Clerk, hosted, free up to 50,000 users a month | The members at a third party, the reason for its refusal above, and its screens and scripts in the site |
+
+The steps to change:
+
+1. **Code:** the adapter, the two imports, the paths of both apps. The routes keep their checks.
+2. **Settings:** the callback addresses at GitHub and Google, their secrets and the new keys.
+3. **Data:** `users` stays, and its id stays the key of the boards, the favourites and the
+   proposals. `accounts` gives the GitHub or Google id of each member. No password to move.
+4. **Members:** one new sign-in, with the same button or a link by email.
+
+**Expensive to leave:** the links by email, the linking of accounts and the limits, which Better
+Auth gives today. GitHub or Google alone costs little to drop: their members sign in with a link
+sent to the same address.
+
 ## Tickets
 
-1. [#290](https://github.com/AIssoufi/pedalboards/issues/290) The privacy, terms and legal notice
-   pages.
-2. [#291](https://github.com/AIssoufi/pedalboards/issues/291) The settings of the accounts for the
-   owner.
-3. [#292](https://github.com/AIssoufi/pedalboards/issues/292) Accounts, sessions and roles in the
-   API.
-4. [#293](https://github.com/AIssoufi/pedalboards/issues/293) Sign in, the account menu and the
-   footer.
-5. [#294](https://github.com/AIssoufi/pedalboards/issues/294) The pedalboards and the favourites in
-   the account.
-6. [#295](https://github.com/AIssoufi/pedalboards/issues/295) The shared pedalboard page.
-7. [#296](https://github.com/AIssoufi/pedalboards/issues/296) The account settings, the export and
-   the deletion.
-8. [#297](https://github.com/AIssoufi/pedalboards/issues/297) Plugin authors in the admin.
-9. [#298](https://github.com/AIssoufi/pedalboards/issues/298) The review queue and the members.
-10. [#299](https://github.com/AIssoufi/pedalboards/issues/299) The emails.
+Issues [#290](https://github.com/AIssoufi/pedalboards/issues/290) to
+[#299](https://github.com/AIssoufi/pedalboards/issues/299), under
+[#288](https://github.com/AIssoufi/pedalboards/issues/288).

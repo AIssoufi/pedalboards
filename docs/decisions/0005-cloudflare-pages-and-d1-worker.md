@@ -80,11 +80,10 @@
 
 ### Deployment
 
-- **Workers Builds deploys the Worker.** Cloudflare, connected to the GitHub repository, builds
-  the Worker on each push to `master`, from `pedalboards-core-service`. It runs `pnpm run deploy`:
+- **Workers Builds deploys the Worker** on each push to `master`, from `pedalboards-core-service`,
+  through the connection of Cloudflare to the GitHub repository. It runs `pnpm run deploy`:
   `wrangler d1 migrations apply DB --remote`, then `wrangler deploy`.
-- **Pages deploys the frontend.** It builds on each push, from the same repository.
-- **Nothing in GitHub holds a Cloudflare token.**
+- **Pages deploys the frontend** in the same way. Nothing in GitHub holds a Cloudflare token.
 
 ### Tests
 
@@ -156,24 +155,44 @@ Made for issue [#27](https://github.com/AIssoufi/pedalboards/issues/27).
 - The advisories are counted as critical / high / moderate / low.
 - The advisories of the core service are those of `pnpm audit --json` whose path starts at
   `pedalboards-core-service`. The production row comes from `pnpm audit --prod --json`.
-- The 21 advisories left all come from `jsdom` 15. pnpm links it to Vitest as an optional peer
-  dependency, from the frontend's Create React App toolchain. The Worker never loads it.
-- Update 2026-10-27: the core service now declares `jsdom` ^30.1.3, so these advisories left it
-  ([#128](https://github.com/AIssoufi/pedalboards/issues/128)).
+- The 21 advisories left came from `jsdom` 15, which the Worker never loads. They left with
+  `jsdom` 30 on 2026-10-27 ([#128](https://github.com/AIssoufi/pedalboards/issues/128)).
 - The packages are counted with `pnpm ls --depth Infinity --parseable` in the core service folder.
 - The test runs are the wall time of `pnpm test` in the core service folder. The run now starts
   the Workers runtime and applies the migrations before the tests.
 - The Worker bundle size is the one that `pnpm run build` prints.
 
-### Follow-ups
+## Way out
 
-- **The Cloudflare side is set up by hand, once.** The owner creates the D1 database, the Workers
-  Builds connection, the Pages project, its custom domain and the preview variable of the API
-  address. The `database_id` of the D1 database is in `pedalboards-core-service/wrangler.jsonc`.
-- **Preview deployments of Pages** run on `*.pages.dev`, where `/api` does not exist. Their
-  `REACT_APP_CORE_SERVICE` variable points at `https://pedalboards.issoufi.fr`, which the CORS
-  headers of the Worker allow.
-- **The CMS is not deployed.** Its write routes wait for
-  [#53](https://github.com/AIssoufi/pedalboards/issues/53).
-- **Local development.** `pnpm start:core-service` runs the Worker with `wrangler dev` on port 8080,
-  where the frontend and the CMS already call it, on a local D1 that it migrates first.
+Added on 2026-12-26 ([#507](https://github.com/AIssoufi/pedalboards/issues/507)). This small free
+site is tied to its host on purpose: no port above D1 or R2, and no second host written in advance.
+
+- **Adapter**, in `pedalboards-core-service`: the entries `src/index.js` and `src/local.js`, which
+  hand the database, the bucket and the settings to the app; `src/db/` for D1; for R2,
+  `src/storage/images.js`, under our own keys. The lint refuses the modules of Cloudflare elsewhere.
+- **Leaks** in the same folder: the R2 objects that `src/routes/images.js`, `submissions.js` and
+  `review.js` read; `HTMLRewriter` and a `fetch` that Pages answers in `src/board-page.js`
+  ([0018](0018-link-previews-of-the-public-pedalboards.md)); D1 and the header `cf-connecting-ip`
+  in `src/auth.js`; D1 in `src/local-app.js`; the types `D1Database` and `R2Bucket` in the JSDoc;
+  `vitest.config.js` and 27 files of the tests, which import `cloudflare:` modules. Outside the
+  code: three `wrangler.jsonc`, three `public/_headers`, the legal notice and the privacy page.
+
+| Replacement | What it lacks |
+| --- | --- |
+| A server of our own: Express on Node.js, SQLite, files on its disk | Not free; TLS, updates, backups, cron and headers to run ourselves; no network of caches |
+| Netlify, Turso (SQLite) and an S3 storage | Three accounts for one, and free plans that stop the site at their limit: 300 credits a month on Netlify, 15 for each deploy; 500 million rows read a month on Turso |
+
+The steps to change:
+
+1. **Code:** two entries; an object with the `prepare`, `bind`, `first`, `all`, `run` and `batch` of
+   D1 over the new driver, which keeps `src/db/` as it is; the same for the four calls to R2; the
+   board page; the address of the client; the tests on Node.js.
+2. **Settings:** the variables, new values for the secrets that nobody kept, the daily purge, the
+   removal of `deleted/` after 7 days, the headers, the builds on `master`, then the DNS.
+3. **Data:** `wrangler d1 export` writes SQL that SQLite reads, and blocks the database meanwhile;
+   the bucket is copied through its S3 API.
+4. **Members:** the same addresses, no change to their boards during the move, and a new sign-in,
+   since Cloudflare never shows `BETTER_AUTH_SECRET` again.
+
+**Expensive to leave:** the tests, which run in the Workers runtime, then the board page and the
+three deployments. The queries are SQLite, so a move to PostgreSQL would cost far more.
