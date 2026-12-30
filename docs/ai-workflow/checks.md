@@ -21,8 +21,9 @@ What the session checked becomes tests: one per component and helper, with edge 
 values, and for a bug a test that fails without the fix. Then it runs the checks of its change, as
 the next section says.
 
-The conventions it follows as it writes come from the root `CLAUDE.md` and the coding rules of the
-agents, for instance:
+The conventions it follows as it writes come from the root `AGENTS.md`,
+[`docs/agents/frontend.md`](../agents/frontend.md) for the frontend and the CMS, and the coding
+rules of the agents, for instance:
 
 - the layout: one folder per component, shared helpers in `src/utils/<name>/`;
 - the code: named constants at module level, named-parameter objects, readable conditions,

@@ -22,7 +22,7 @@ package, then closes the issue of the package. Nothing is copied into the reposi
 The master session starts a ticket session on the ticket: a new Git worktree on a branch named
 after the ticket (`PEDAL-47` for issue #47), started from `master`, and a window of its own in the
 tmux session `fleet` of the owner's server, named after the ticket. The session is told only
-`Traite le ticket PEDAL-47.`: it reads the issue, its comments and the root `CLAUDE.md` for the
+`Traite le ticket PEDAL-47.`: it reads the issue, its comments and the root `AGENTS.md` for the
 rest.
 
 ## 3. The commits

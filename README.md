@@ -175,7 +175,7 @@ The [read routes](pedalboards-core-service/docs/read-routes.md) list every param
 - **Checked on every pull request.** Tests, lint, builds, bundle checks, a dev server check, an
   audit of the dependencies and a smoke test of the frontend in Chromium and WebKit run in the CI;
   [Conventional Commits](https://www.conventionalcommits.org/) with a `Refs: PEDAL-<n>` trailer
-  link every commit to its issue. The rules are in [`CLAUDE.md`](CLAUDE.md).
+  link every commit to its issue. The rules are in [`AGENTS.md`](AGENTS.md).
 - **Watched every hour.** The
   [live check](https://github.com/AIssoufi/pedalboards/actions/workflows/live-check.yml) requests
   the pages of the live site and the routes of its API, so that an outage of Cloudflare Pages, of

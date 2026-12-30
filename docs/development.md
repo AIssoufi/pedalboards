@@ -1,7 +1,7 @@
 # Development guide
 
 The details behind the [README](../README.md), one file per question. The conventions that
-contributors and coding agents follow are in [`CLAUDE.md`](../CLAUDE.md). The routes of the API,
+contributors and coding agents follow are in [`AGENTS.md`](../AGENTS.md). The routes of the API,
 its data and its scripts are in the [README of the API](../pedalboards-core-service/README.md).
 
 | File | Read it when |
