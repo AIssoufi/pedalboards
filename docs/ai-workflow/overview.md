@@ -38,5 +38,5 @@ what each ticket checks and where the trail is kept.
 | [Traces](traces.md) | Where to find the trail of every decision |
 | [Tooling](tooling.md) | The tools the agents work with on this repository |
 
-The conventions the agents follow are in the root [`CLAUDE.md`](../../CLAUDE.md), and the
+The conventions the agents follow are in the root [`AGENTS.md`](../../AGENTS.md), and the
 history of the stack in [`docs/evolution.md`](../evolution.md).
